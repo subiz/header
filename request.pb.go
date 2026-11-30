@@ -6547,7 +6547,7 @@ type CrawlUrlRequest struct {
 	Screenshoot                   string                 `protobuf:"bytes,20,opt,name=screenshoot,proto3" json:"screenshoot,omitempty"`                 // true || 1366x768
 	RenderText                    string                 `protobuf:"bytes,21,opt,name=render_text,json=renderText,proto3" json:"render_text,omitempty"` // markdown -> do not return body
 	ProductOnly                   bool                   `protobuf:"varint,22,opt,name=product_only,json=productOnly,proto3" json:"product_only,omitempty"`
-	Fast                          bool                   `protobuf:"varint,23,opt,name=fast,proto3" json:"fast,omitempty"`
+	Fast                          bool                   `protobuf:"varint,23,opt,name=fast,proto3" json:"fast,omitempty"` // enable fast mode -> use stale gcs cache
 	unknownFields                 protoimpl.UnknownFields
 	sizeCache                     protoimpl.SizeCache
 }

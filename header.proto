@@ -4250,12 +4250,6 @@ message Locale {
 	string description = 7;
 }
 
-message AccountImage {
-	account.Account img = 2;
-	account.Agent owner = 3;
-	string header_version = 4;
-}
-
 message UserViews {
 	common.Context ctx = 1;
 	string account_id = 2;
@@ -4295,19 +4289,6 @@ message UserView {
 	bool keep_secondary = 31; // return secondary, do not transform to primary
 
 	WorkflowCondition condition = 32;
-}
-
-message CountTouchpointResponse {
-	common.Context ctx = 1;
-	string account_id = 2;
-
-	message TouchpointCount {
-		string channel = 2;
-		string source = 3;
-		// string id = 4;
-		int64 count = 5;
-	}
-	repeated TouchpointCount counts = 4;
 }
 
 message SuggestLeadFieldResponse {
@@ -5103,20 +5084,18 @@ message Product {
 	map<string, Block> i18n_description_block = 70; // (shared) long description generated
 
 	string llm_summary = 71; // @readonly
+	int64 llm_summary_at = 72;
+	string llm_summary_trace = 73;
 
 	repeated File attachments = 80;
 	// string category_id = 81;
 	ProductValidity validity = 82;
-	int64 purchase_deadline = 85; // no available for sale after this ms
-	string availability_url = 86; // (shared)
-	int64 disable_availability_fetch = 87;
-	string last_availability_fetched = 88; // ms
-	string last_availability_status = 89;	 // success | failed
-	string last_availability_error = 90;	// 500
+	// int64 purchase_deadline = 85; // no available for sale after this ms
+	// string availability_url = 86; // (shared)
 
 	repeated ProductOffer offers = 92;
 
-	bool auto_enrich = 93;
+	bool auto_enrich = 93; // @deprecated
 	repeated ProductEnrichSource enrich_sources = 94;
 	int64 fpv_total_enriched_cost = 95; // vnd
 	int64 fpv_last_enriched_cost = 96; // vnd
@@ -5365,11 +5344,6 @@ message KV {
 	string modified_by = 13;
 }
 
-message ProductCategoryBuildQueryExample {
-	repeated LLMChatHistoryEntry history = 4;
-	string output = 5;
-}
-
 message ProductCategory {
 	string id = 4;
 	string name = 5; // english name
@@ -5378,21 +5352,14 @@ message ProductCategory {
 	map<string, JSONSchema> attributes = 8;
 
 	repeated string _attr_refs = 10; // internal use only
-	repeated ProductCategoryBuildQueryExample _build_query_examples = 11; // internal use only
+	// repeated ProductCategoryBuildQueryExample _build_query_examples = 11; // internal use only
 	repeated string looking_for_keywords = 12;
 	string industry = 13;
 	repeated string terms = 14;
-	repeated ProductCategoryExtractExample keyword_extract_examples = 15;
+	// repeated ProductCategoryExtractExample keyword_extract_examples = 15;
 	repeated string training_questions = 16;
 	repeated string custom_training_questions = 17;
 	string summary_builder_prompt = 18;
-}
-
-message ProductCategoryExtractExample {
-	string history = 4;
-	repeated string includes = 5;
-	repeated string excludes = 6;
-	string explain = 7;
 }
 
 message ProductCategories {
