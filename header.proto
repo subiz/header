@@ -2082,7 +2082,9 @@ message Integration {
 	// 84, use 84
 	// trimprefix: remove 0 or 84
 	// zcc: zcc standard
+	// only for to_number
 	string number_format = 105; // "" = 0, 84, zcc
+	string from_number_fromat = 111; // if empty -> use like number_format
 
 	repeated ResourceGroupMember permissions = 100;
 	string lead_agent_group = 103;
@@ -2182,7 +2184,6 @@ message Integration {
 	string airbnb_owner_host_id = 229; // Host.host_id với role LISTING_OWNER.
 	string airbnb_primary_host_id = 230; // Chỉ gán khi xác định được primary host thực tế.
 	repeated AirbnbHost airbnb_hosts = 231;
-
 
 	string airbnb_viewer_id = 232; // Numeric Airbnb User ID của session đọc dữ liệu.
 	int64 first_observed_at_ms = 233;
@@ -4572,43 +4573,6 @@ enum ShippingProvider {
 	none = 20;
 }
 
-message IntegratedShipping {
-	common.Context ctx = 1;
-	string account_id = 2;
-
-	string id = 18;
-	string codename = 3; // ghtk, ghn, ahamove, viettelpost, shipchung, ninjavan, grabexpress, ahamove, hcmpost, vnpost, jntexpress, supership, heyu
-	string shipping_shop_id = 4;
-
-	string name = 5;
-	string phone = 6;
-	string email = 7;
-	string password = 8;
-	string api_token = 9;
-
-	string access_token = 10;
-	string refresh_token = 11;
-
-	int64 first_integrated = 13;
-	int64 integrated = 14;
-	string integrated_by = 17;
-
-	int64 last_used = 12;
-	int64 first_error = 15;
-	string connect_status = 16; // connected || disconnected
-	string ghn_client_id = 19;
-	string ghn_shop_id = 20;
-	string ghn_otp = 22;
-	Address address = 21;
-}
-
-message IntegratedShippings {
-	common.Context ctx = 1;
-	repeated IntegratedShipping integrated_shippings = 2;
-	string anchor = 3;
-	int64 total = 4;
-}
-
 message PaymentMethod {
 	common.Context ctx = 1;
 	string account_id = 2;
@@ -5095,8 +5059,8 @@ message Product {
 
 	repeated ProductOffer offers = 92;
 
-	bool auto_enrich = 93; // @deprecated
-	repeated ProductEnrichSource enrich_sources = 94;
+	// bool auto_enrich = 93; // @deprecated
+	// repeated ProductEnrichSource enrich_sources = 94;
 	int64 fpv_total_enriched_cost = 95; // vnd
 	int64 fpv_last_enriched_cost = 96; // vnd
 	string from_url = 97; // read only, crawled from this url

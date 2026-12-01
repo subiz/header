@@ -166,12 +166,6 @@ service AccountMgr {
 	rpc DeleteSubizPaymentMethod(Id) returns (Empty);
 	rpc MakeDefaultSubizPaymentMethod(Id) returns (Empty);
 
-	rpc ListIntegratedShippingProviders(Ids) returns (header.IntegratedShippings);
-	rpc DeintegrateShippingProvider(header.IntegratedShipping) returns (Empty);
-	rpc IntegrateShippingProvider(header.IntegratedShipping) returns (header.IntegratedShipping);
-	rpc SendGHNAffiliateOTP(header.IntegratedShipping) returns (header.IntegratedShipping);
-	rpc EnterGHNAffiliateOTP(header.IntegratedShipping) returns (header.IntegratedShipping);
-
 	rpc UpdateAgentPresence (account.Presence) returns (account.Presence);
 	rpc ListAgentOnlines (ListAgentOnlineRequest) returns (account.Presences); // internal only
 

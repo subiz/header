@@ -2244,111 +2244,106 @@ var RefererMgr_ServiceDesc = grpc.ServiceDesc{
 }
 
 const (
-	AccountMgr_ReloadAgent_FullMethodName                     = "/header.AccountMgr/ReloadAgent"
-	AccountMgr_InviteEmails_FullMethodName                    = "/header.AccountMgr/InviteEmails"
-	AccountMgr_GetInviteLink_FullMethodName                   = "/header.AccountMgr/GetInviteLink"
-	AccountMgr_RegenerateInviteLink_FullMethodName            = "/header.AccountMgr/RegenerateInviteLink"
-	AccountMgr_CheckInviteLink_FullMethodName                 = "/header.AccountMgr/CheckInviteLink"
-	AccountMgr_JoinAccount_FullMethodName                     = "/header.AccountMgr/JoinAccount"
-	AccountMgr_RequestOTP_FullMethodName                      = "/header.AccountMgr/RequestOTP"
-	AccountMgr_LoginUsingOTP_FullMethodName                   = "/header.AccountMgr/LoginUsingOTP"
-	AccountMgr_CheckEmailUsed_FullMethodName                  = "/header.AccountMgr/CheckEmailUsed"
-	AccountMgr_UpdateAgentProfile_FullMethodName              = "/header.AccountMgr/UpdateAgentProfile"
-	AccountMgr_GetAgentProfile_FullMethodName                 = "/header.AccountMgr/GetAgentProfile"
-	AccountMgr_ListAgentProfileAccounts_FullMethodName        = "/header.AccountMgr/ListAgentProfileAccounts"
-	AccountMgr_Login_FullMethodName                           = "/header.AccountMgr/Login"
-	AccountMgr_CreateGroup_FullMethodName                     = "/header.AccountMgr/CreateGroup"
-	AccountMgr_UpdateGroup_FullMethodName                     = "/header.AccountMgr/UpdateGroup"
-	AccountMgr_GetGroup_FullMethodName                        = "/header.AccountMgr/GetGroup"
-	AccountMgr_UpdatePassword_FullMethodName                  = "/header.AccountMgr/UpdatePassword"
-	AccountMgr_UpdateAgent_FullMethodName                     = "/header.AccountMgr/UpdateAgent"
-	AccountMgr_DeleteAgent_FullMethodName                     = "/header.AccountMgr/DeleteAgent"
-	AccountMgr_DeleteAccount_FullMethodName                   = "/header.AccountMgr/DeleteAccount"
-	AccountMgr_SubizUpdateAccount_FullMethodName              = "/header.AccountMgr/SubizUpdateAccount"
-	AccountMgr_CreateAgent_FullMethodName                     = "/header.AccountMgr/CreateAgent"
-	AccountMgr_GetAgent_FullMethodName                        = "/header.AccountMgr/GetAgent"
-	AccountMgr_LookupAgentById_FullMethodName                 = "/header.AccountMgr/LookupAgentById"
-	AccountMgr_GetAccount_FullMethodName                      = "/header.AccountMgr/GetAccount"
-	AccountMgr_UpdateAccount_FullMethodName                   = "/header.AccountMgr/UpdateAccount"
-	AccountMgr_CreateAccount_FullMethodName                   = "/header.AccountMgr/CreateAccount"
-	AccountMgr_ListAgents_FullMethodName                      = "/header.AccountMgr/ListAgents"
-	AccountMgr_MatchAgent_FullMethodName                      = "/header.AccountMgr/MatchAgent"
-	AccountMgr_DeleteGroup_FullMethodName                     = "/header.AccountMgr/DeleteGroup"
-	AccountMgr_ListGroups2_FullMethodName                     = "/header.AccountMgr/ListGroups2"
-	AccountMgr_MatchGroup_FullMethodName                      = "/header.AccountMgr/MatchGroup"
-	AccountMgr_SbzChangeEmail_FullMethodName                  = "/header.AccountMgr/SbzChangeEmail"
-	AccountMgr_SyncPublicHolidays_FullMethodName              = "/header.AccountMgr/SyncPublicHolidays"
-	AccountMgr_TransferOwner_FullMethodName                   = "/header.AccountMgr/TransferOwner"
-	AccountMgr_CheckLoginSession_FullMethodName               = "/header.AccountMgr/CheckLoginSession"
-	AccountMgr_ListLoginSessions_FullMethodName               = "/header.AccountMgr/ListLoginSessions"
-	AccountMgr_LogoutSession_FullMethodName                   = "/header.AccountMgr/LogoutSession"
-	AccountMgr_CreateApiKey_FullMethodName                    = "/header.AccountMgr/CreateApiKey"
-	AccountMgr_GetLanguage_FullMethodName                     = "/header.AccountMgr/GetLanguage"
-	AccountMgr_UpdateLanguage_FullMethodName                  = "/header.AccountMgr/UpdateLanguage"
-	AccountMgr_GetShopSetting_FullMethodName                  = "/header.AccountMgr/GetShopSetting"
-	AccountMgr_UpdateShopSetting_FullMethodName               = "/header.AccountMgr/UpdateShopSetting"
-	AccountMgr_ReadCurrency_FullMethodName                    = "/header.AccountMgr/ReadCurrency"
-	AccountMgr_AutoSyncCurrency_FullMethodName                = "/header.AccountMgr/AutoSyncCurrency"
-	AccountMgr_ListShopAddresses_FullMethodName               = "/header.AccountMgr/ListShopAddresses"
-	AccountMgr_CreateShopAddress_FullMethodName               = "/header.AccountMgr/CreateShopAddress"
-	AccountMgr_UpdateShopAddress_FullMethodName               = "/header.AccountMgr/UpdateShopAddress"
-	AccountMgr_DeleteShopAddress_FullMethodName               = "/header.AccountMgr/DeleteShopAddress"
-	AccountMgr_ListTaxes_FullMethodName                       = "/header.AccountMgr/ListTaxes"
-	AccountMgr_CreateTax_FullMethodName                       = "/header.AccountMgr/CreateTax"
-	AccountMgr_UpdateTax_FullMethodName                       = "/header.AccountMgr/UpdateTax"
-	AccountMgr_DeleteTax_FullMethodName                       = "/header.AccountMgr/DeleteTax"
-	AccountMgr_CreateCancellationCode_FullMethodName          = "/header.AccountMgr/CreateCancellationCode"
-	AccountMgr_ListCancellationCodes_FullMethodName           = "/header.AccountMgr/ListCancellationCodes"
-	AccountMgr_UpdateCancellationCode_FullMethodName          = "/header.AccountMgr/UpdateCancellationCode"
-	AccountMgr_MakeDefaultTax_FullMethodName                  = "/header.AccountMgr/MakeDefaultTax"
-	AccountMgr_ListPaymentMethods_FullMethodName              = "/header.AccountMgr/ListPaymentMethods"
-	AccountMgr_CreatePaymentMethod_FullMethodName             = "/header.AccountMgr/CreatePaymentMethod"
-	AccountMgr_UpdatePaymentMethod_FullMethodName             = "/header.AccountMgr/UpdatePaymentMethod"
-	AccountMgr_DeletePaymentMethod_FullMethodName             = "/header.AccountMgr/DeletePaymentMethod"
-	AccountMgr_MakeDefaultPaymentMethod_FullMethodName        = "/header.AccountMgr/MakeDefaultPaymentMethod"
-	AccountMgr_ListSubizPaymentMethods_FullMethodName         = "/header.AccountMgr/ListSubizPaymentMethods"
-	AccountMgr_UpdateSubizPaymentMethod_FullMethodName        = "/header.AccountMgr/UpdateSubizPaymentMethod"
-	AccountMgr_DeleteSubizPaymentMethod_FullMethodName        = "/header.AccountMgr/DeleteSubizPaymentMethod"
-	AccountMgr_MakeDefaultSubizPaymentMethod_FullMethodName   = "/header.AccountMgr/MakeDefaultSubizPaymentMethod"
-	AccountMgr_ListIntegratedShippingProviders_FullMethodName = "/header.AccountMgr/ListIntegratedShippingProviders"
-	AccountMgr_DeintegrateShippingProvider_FullMethodName     = "/header.AccountMgr/DeintegrateShippingProvider"
-	AccountMgr_IntegrateShippingProvider_FullMethodName       = "/header.AccountMgr/IntegrateShippingProvider"
-	AccountMgr_SendGHNAffiliateOTP_FullMethodName             = "/header.AccountMgr/SendGHNAffiliateOTP"
-	AccountMgr_EnterGHNAffiliateOTP_FullMethodName            = "/header.AccountMgr/EnterGHNAffiliateOTP"
-	AccountMgr_UpdateAgentPresence_FullMethodName             = "/header.AccountMgr/UpdateAgentPresence"
-	AccountMgr_ListAgentOnlines_FullMethodName                = "/header.AccountMgr/ListAgentOnlines"
-	AccountMgr_ReportAvailibilities_FullMethodName            = "/header.AccountMgr/ReportAvailibilities"
-	AccountMgr_NewID_FullMethodName                           = "/header.AccountMgr/NewID"
-	AccountMgr_LockLogin_FullMethodName                       = "/header.AccountMgr/LockLogin"
-	AccountMgr_UnlockLogin_FullMethodName                     = "/header.AccountMgr/UnlockLogin"
-	AccountMgr_ListBills_FullMethodName                       = "/header.AccountMgr/ListBills"
-	AccountMgr_ListPromotionPrograms_FullMethodName           = "/header.AccountMgr/ListPromotionPrograms"
-	AccountMgr_ListPromotionCodesOfProgram_FullMethodName     = "/header.AccountMgr/ListPromotionCodesOfProgram"
-	AccountMgr_ListPromotionCodesOfAgent_FullMethodName       = "/header.AccountMgr/ListPromotionCodesOfAgent"
-	AccountMgr_UpsertPromotionCode_FullMethodName             = "/header.AccountMgr/UpsertPromotionCode"
-	AccountMgr_CheckPromotionCode_FullMethodName              = "/header.AccountMgr/CheckPromotionCode"
-	AccountMgr_GetPromotionCode_FullMethodName                = "/header.AccountMgr/GetPromotionCode"
-	AccountMgr_DeletePromotionCode_FullMethodName             = "/header.AccountMgr/DeletePromotionCode"
-	AccountMgr_RedeemPromotionCode_FullMethodName             = "/header.AccountMgr/RedeemPromotionCode"
-	AccountMgr_ListPromotionProgramInvoices_FullMethodName    = "/header.AccountMgr/ListPromotionProgramInvoices"
-	AccountMgr_CreateStripeCheckoutSession_FullMethodName     = "/header.AccountMgr/CreateStripeCheckoutSession"
-	AccountMgr_OnStripeEvent_FullMethodName                   = "/header.AccountMgr/OnStripeEvent"
-	AccountMgr_LookupStripePaymentMethod_FullMethodName       = "/header.AccountMgr/LookupStripePaymentMethod"
-	AccountMgr_AddBankAccount_FullMethodName                  = "/header.AccountMgr/AddBankAccount"
-	AccountMgr_UpdateBankAccount_FullMethodName               = "/header.AccountMgr/UpdateBankAccount"
-	AccountMgr_DeleteBankAccount_FullMethodName               = "/header.AccountMgr/DeleteBankAccount"
-	AccountMgr_ListBankAccounts_FullMethodName                = "/header.AccountMgr/ListBankAccounts"
-	AccountMgr_VerifyBankAccount_FullMethodName               = "/header.AccountMgr/VerifyBankAccount"
-	AccountMgr_GenerateBankTransferRequest_FullMethodName     = "/header.AccountMgr/GenerateBankTransferRequest"
-	AccountMgr_GetSetupFeatureStatus_FullMethodName           = "/header.AccountMgr/GetSetupFeatureStatus"
-	AccountMgr_UpdateSetupFeatureStatus_FullMethodName        = "/header.AccountMgr/UpdateSetupFeatureStatus"
-	AccountMgr_ListActiveAccountIds_FullMethodName            = "/header.AccountMgr/ListActiveAccountIds"
-	AccountMgr_GetOAuthClient_FullMethodName                  = "/header.AccountMgr/GetOAuthClient"
-	AccountMgr_ListOAuthClients_FullMethodName                = "/header.AccountMgr/ListOAuthClients"
-	AccountMgr_StartOAuthAuthorization_FullMethodName         = "/header.AccountMgr/StartOAuthAuthorization"
-	AccountMgr_GetOAuthAuthorization_FullMethodName           = "/header.AccountMgr/GetOAuthAuthorization"
-	AccountMgr_ApproveOAuthAuthorization_FullMethodName       = "/header.AccountMgr/ApproveOAuthAuthorization"
-	AccountMgr_ExchangeOAuthToken_FullMethodName              = "/header.AccountMgr/ExchangeOAuthToken"
+	AccountMgr_ReloadAgent_FullMethodName                   = "/header.AccountMgr/ReloadAgent"
+	AccountMgr_InviteEmails_FullMethodName                  = "/header.AccountMgr/InviteEmails"
+	AccountMgr_GetInviteLink_FullMethodName                 = "/header.AccountMgr/GetInviteLink"
+	AccountMgr_RegenerateInviteLink_FullMethodName          = "/header.AccountMgr/RegenerateInviteLink"
+	AccountMgr_CheckInviteLink_FullMethodName               = "/header.AccountMgr/CheckInviteLink"
+	AccountMgr_JoinAccount_FullMethodName                   = "/header.AccountMgr/JoinAccount"
+	AccountMgr_RequestOTP_FullMethodName                    = "/header.AccountMgr/RequestOTP"
+	AccountMgr_LoginUsingOTP_FullMethodName                 = "/header.AccountMgr/LoginUsingOTP"
+	AccountMgr_CheckEmailUsed_FullMethodName                = "/header.AccountMgr/CheckEmailUsed"
+	AccountMgr_UpdateAgentProfile_FullMethodName            = "/header.AccountMgr/UpdateAgentProfile"
+	AccountMgr_GetAgentProfile_FullMethodName               = "/header.AccountMgr/GetAgentProfile"
+	AccountMgr_ListAgentProfileAccounts_FullMethodName      = "/header.AccountMgr/ListAgentProfileAccounts"
+	AccountMgr_Login_FullMethodName                         = "/header.AccountMgr/Login"
+	AccountMgr_CreateGroup_FullMethodName                   = "/header.AccountMgr/CreateGroup"
+	AccountMgr_UpdateGroup_FullMethodName                   = "/header.AccountMgr/UpdateGroup"
+	AccountMgr_GetGroup_FullMethodName                      = "/header.AccountMgr/GetGroup"
+	AccountMgr_UpdatePassword_FullMethodName                = "/header.AccountMgr/UpdatePassword"
+	AccountMgr_UpdateAgent_FullMethodName                   = "/header.AccountMgr/UpdateAgent"
+	AccountMgr_DeleteAgent_FullMethodName                   = "/header.AccountMgr/DeleteAgent"
+	AccountMgr_DeleteAccount_FullMethodName                 = "/header.AccountMgr/DeleteAccount"
+	AccountMgr_SubizUpdateAccount_FullMethodName            = "/header.AccountMgr/SubizUpdateAccount"
+	AccountMgr_CreateAgent_FullMethodName                   = "/header.AccountMgr/CreateAgent"
+	AccountMgr_GetAgent_FullMethodName                      = "/header.AccountMgr/GetAgent"
+	AccountMgr_LookupAgentById_FullMethodName               = "/header.AccountMgr/LookupAgentById"
+	AccountMgr_GetAccount_FullMethodName                    = "/header.AccountMgr/GetAccount"
+	AccountMgr_UpdateAccount_FullMethodName                 = "/header.AccountMgr/UpdateAccount"
+	AccountMgr_CreateAccount_FullMethodName                 = "/header.AccountMgr/CreateAccount"
+	AccountMgr_ListAgents_FullMethodName                    = "/header.AccountMgr/ListAgents"
+	AccountMgr_MatchAgent_FullMethodName                    = "/header.AccountMgr/MatchAgent"
+	AccountMgr_DeleteGroup_FullMethodName                   = "/header.AccountMgr/DeleteGroup"
+	AccountMgr_ListGroups2_FullMethodName                   = "/header.AccountMgr/ListGroups2"
+	AccountMgr_MatchGroup_FullMethodName                    = "/header.AccountMgr/MatchGroup"
+	AccountMgr_SbzChangeEmail_FullMethodName                = "/header.AccountMgr/SbzChangeEmail"
+	AccountMgr_SyncPublicHolidays_FullMethodName            = "/header.AccountMgr/SyncPublicHolidays"
+	AccountMgr_TransferOwner_FullMethodName                 = "/header.AccountMgr/TransferOwner"
+	AccountMgr_CheckLoginSession_FullMethodName             = "/header.AccountMgr/CheckLoginSession"
+	AccountMgr_ListLoginSessions_FullMethodName             = "/header.AccountMgr/ListLoginSessions"
+	AccountMgr_LogoutSession_FullMethodName                 = "/header.AccountMgr/LogoutSession"
+	AccountMgr_CreateApiKey_FullMethodName                  = "/header.AccountMgr/CreateApiKey"
+	AccountMgr_GetLanguage_FullMethodName                   = "/header.AccountMgr/GetLanguage"
+	AccountMgr_UpdateLanguage_FullMethodName                = "/header.AccountMgr/UpdateLanguage"
+	AccountMgr_GetShopSetting_FullMethodName                = "/header.AccountMgr/GetShopSetting"
+	AccountMgr_UpdateShopSetting_FullMethodName             = "/header.AccountMgr/UpdateShopSetting"
+	AccountMgr_ReadCurrency_FullMethodName                  = "/header.AccountMgr/ReadCurrency"
+	AccountMgr_AutoSyncCurrency_FullMethodName              = "/header.AccountMgr/AutoSyncCurrency"
+	AccountMgr_ListShopAddresses_FullMethodName             = "/header.AccountMgr/ListShopAddresses"
+	AccountMgr_CreateShopAddress_FullMethodName             = "/header.AccountMgr/CreateShopAddress"
+	AccountMgr_UpdateShopAddress_FullMethodName             = "/header.AccountMgr/UpdateShopAddress"
+	AccountMgr_DeleteShopAddress_FullMethodName             = "/header.AccountMgr/DeleteShopAddress"
+	AccountMgr_ListTaxes_FullMethodName                     = "/header.AccountMgr/ListTaxes"
+	AccountMgr_CreateTax_FullMethodName                     = "/header.AccountMgr/CreateTax"
+	AccountMgr_UpdateTax_FullMethodName                     = "/header.AccountMgr/UpdateTax"
+	AccountMgr_DeleteTax_FullMethodName                     = "/header.AccountMgr/DeleteTax"
+	AccountMgr_CreateCancellationCode_FullMethodName        = "/header.AccountMgr/CreateCancellationCode"
+	AccountMgr_ListCancellationCodes_FullMethodName         = "/header.AccountMgr/ListCancellationCodes"
+	AccountMgr_UpdateCancellationCode_FullMethodName        = "/header.AccountMgr/UpdateCancellationCode"
+	AccountMgr_MakeDefaultTax_FullMethodName                = "/header.AccountMgr/MakeDefaultTax"
+	AccountMgr_ListPaymentMethods_FullMethodName            = "/header.AccountMgr/ListPaymentMethods"
+	AccountMgr_CreatePaymentMethod_FullMethodName           = "/header.AccountMgr/CreatePaymentMethod"
+	AccountMgr_UpdatePaymentMethod_FullMethodName           = "/header.AccountMgr/UpdatePaymentMethod"
+	AccountMgr_DeletePaymentMethod_FullMethodName           = "/header.AccountMgr/DeletePaymentMethod"
+	AccountMgr_MakeDefaultPaymentMethod_FullMethodName      = "/header.AccountMgr/MakeDefaultPaymentMethod"
+	AccountMgr_ListSubizPaymentMethods_FullMethodName       = "/header.AccountMgr/ListSubizPaymentMethods"
+	AccountMgr_UpdateSubizPaymentMethod_FullMethodName      = "/header.AccountMgr/UpdateSubizPaymentMethod"
+	AccountMgr_DeleteSubizPaymentMethod_FullMethodName      = "/header.AccountMgr/DeleteSubizPaymentMethod"
+	AccountMgr_MakeDefaultSubizPaymentMethod_FullMethodName = "/header.AccountMgr/MakeDefaultSubizPaymentMethod"
+	AccountMgr_UpdateAgentPresence_FullMethodName           = "/header.AccountMgr/UpdateAgentPresence"
+	AccountMgr_ListAgentOnlines_FullMethodName              = "/header.AccountMgr/ListAgentOnlines"
+	AccountMgr_ReportAvailibilities_FullMethodName          = "/header.AccountMgr/ReportAvailibilities"
+	AccountMgr_NewID_FullMethodName                         = "/header.AccountMgr/NewID"
+	AccountMgr_LockLogin_FullMethodName                     = "/header.AccountMgr/LockLogin"
+	AccountMgr_UnlockLogin_FullMethodName                   = "/header.AccountMgr/UnlockLogin"
+	AccountMgr_ListBills_FullMethodName                     = "/header.AccountMgr/ListBills"
+	AccountMgr_ListPromotionPrograms_FullMethodName         = "/header.AccountMgr/ListPromotionPrograms"
+	AccountMgr_ListPromotionCodesOfProgram_FullMethodName   = "/header.AccountMgr/ListPromotionCodesOfProgram"
+	AccountMgr_ListPromotionCodesOfAgent_FullMethodName     = "/header.AccountMgr/ListPromotionCodesOfAgent"
+	AccountMgr_UpsertPromotionCode_FullMethodName           = "/header.AccountMgr/UpsertPromotionCode"
+	AccountMgr_CheckPromotionCode_FullMethodName            = "/header.AccountMgr/CheckPromotionCode"
+	AccountMgr_GetPromotionCode_FullMethodName              = "/header.AccountMgr/GetPromotionCode"
+	AccountMgr_DeletePromotionCode_FullMethodName           = "/header.AccountMgr/DeletePromotionCode"
+	AccountMgr_RedeemPromotionCode_FullMethodName           = "/header.AccountMgr/RedeemPromotionCode"
+	AccountMgr_ListPromotionProgramInvoices_FullMethodName  = "/header.AccountMgr/ListPromotionProgramInvoices"
+	AccountMgr_CreateStripeCheckoutSession_FullMethodName   = "/header.AccountMgr/CreateStripeCheckoutSession"
+	AccountMgr_OnStripeEvent_FullMethodName                 = "/header.AccountMgr/OnStripeEvent"
+	AccountMgr_LookupStripePaymentMethod_FullMethodName     = "/header.AccountMgr/LookupStripePaymentMethod"
+	AccountMgr_AddBankAccount_FullMethodName                = "/header.AccountMgr/AddBankAccount"
+	AccountMgr_UpdateBankAccount_FullMethodName             = "/header.AccountMgr/UpdateBankAccount"
+	AccountMgr_DeleteBankAccount_FullMethodName             = "/header.AccountMgr/DeleteBankAccount"
+	AccountMgr_ListBankAccounts_FullMethodName              = "/header.AccountMgr/ListBankAccounts"
+	AccountMgr_VerifyBankAccount_FullMethodName             = "/header.AccountMgr/VerifyBankAccount"
+	AccountMgr_GenerateBankTransferRequest_FullMethodName   = "/header.AccountMgr/GenerateBankTransferRequest"
+	AccountMgr_GetSetupFeatureStatus_FullMethodName         = "/header.AccountMgr/GetSetupFeatureStatus"
+	AccountMgr_UpdateSetupFeatureStatus_FullMethodName      = "/header.AccountMgr/UpdateSetupFeatureStatus"
+	AccountMgr_ListActiveAccountIds_FullMethodName          = "/header.AccountMgr/ListActiveAccountIds"
+	AccountMgr_GetOAuthClient_FullMethodName                = "/header.AccountMgr/GetOAuthClient"
+	AccountMgr_ListOAuthClients_FullMethodName              = "/header.AccountMgr/ListOAuthClients"
+	AccountMgr_StartOAuthAuthorization_FullMethodName       = "/header.AccountMgr/StartOAuthAuthorization"
+	AccountMgr_GetOAuthAuthorization_FullMethodName         = "/header.AccountMgr/GetOAuthAuthorization"
+	AccountMgr_ApproveOAuthAuthorization_FullMethodName     = "/header.AccountMgr/ApproveOAuthAuthorization"
+	AccountMgr_ExchangeOAuthToken_FullMethodName            = "/header.AccountMgr/ExchangeOAuthToken"
 )
 
 // AccountMgrClient is the client API for AccountMgr service.
@@ -2423,11 +2418,6 @@ type AccountMgrClient interface {
 	UpdateSubizPaymentMethod(ctx context.Context, in *SubizPaymentMethod, opts ...grpc.CallOption) (*Response, error)
 	DeleteSubizPaymentMethod(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error)
 	MakeDefaultSubizPaymentMethod(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error)
-	ListIntegratedShippingProviders(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*IntegratedShippings, error)
-	DeintegrateShippingProvider(ctx context.Context, in *IntegratedShipping, opts ...grpc.CallOption) (*Empty, error)
-	IntegrateShippingProvider(ctx context.Context, in *IntegratedShipping, opts ...grpc.CallOption) (*IntegratedShipping, error)
-	SendGHNAffiliateOTP(ctx context.Context, in *IntegratedShipping, opts ...grpc.CallOption) (*IntegratedShipping, error)
-	EnterGHNAffiliateOTP(ctx context.Context, in *IntegratedShipping, opts ...grpc.CallOption) (*IntegratedShipping, error)
 	UpdateAgentPresence(ctx context.Context, in *account.Presence, opts ...grpc.CallOption) (*account.Presence, error)
 	ListAgentOnlines(ctx context.Context, in *ListAgentOnlineRequest, opts ...grpc.CallOption) (*account.Presences, error)
 	ReportAvailibilities(ctx context.Context, in *AvailibilityReportRequest, opts ...grpc.CallOption) (*ReportResponse, error)
@@ -3134,56 +3124,6 @@ func (c *accountMgrClient) MakeDefaultSubizPaymentMethod(ctx context.Context, in
 	return out, nil
 }
 
-func (c *accountMgrClient) ListIntegratedShippingProviders(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*IntegratedShippings, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(IntegratedShippings)
-	err := c.cc.Invoke(ctx, AccountMgr_ListIntegratedShippingProviders_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *accountMgrClient) DeintegrateShippingProvider(ctx context.Context, in *IntegratedShipping, opts ...grpc.CallOption) (*Empty, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Empty)
-	err := c.cc.Invoke(ctx, AccountMgr_DeintegrateShippingProvider_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *accountMgrClient) IntegrateShippingProvider(ctx context.Context, in *IntegratedShipping, opts ...grpc.CallOption) (*IntegratedShipping, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(IntegratedShipping)
-	err := c.cc.Invoke(ctx, AccountMgr_IntegrateShippingProvider_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *accountMgrClient) SendGHNAffiliateOTP(ctx context.Context, in *IntegratedShipping, opts ...grpc.CallOption) (*IntegratedShipping, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(IntegratedShipping)
-	err := c.cc.Invoke(ctx, AccountMgr_SendGHNAffiliateOTP_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *accountMgrClient) EnterGHNAffiliateOTP(ctx context.Context, in *IntegratedShipping, opts ...grpc.CallOption) (*IntegratedShipping, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(IntegratedShipping)
-	err := c.cc.Invoke(ctx, AccountMgr_EnterGHNAffiliateOTP_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *accountMgrClient) UpdateAgentPresence(ctx context.Context, in *account.Presence, opts ...grpc.CallOption) (*account.Presence, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(account.Presence)
@@ -3596,11 +3536,6 @@ type AccountMgrServer interface {
 	UpdateSubizPaymentMethod(context.Context, *SubizPaymentMethod) (*Response, error)
 	DeleteSubizPaymentMethod(context.Context, *Id) (*Empty, error)
 	MakeDefaultSubizPaymentMethod(context.Context, *Id) (*Empty, error)
-	ListIntegratedShippingProviders(context.Context, *Ids) (*IntegratedShippings, error)
-	DeintegrateShippingProvider(context.Context, *IntegratedShipping) (*Empty, error)
-	IntegrateShippingProvider(context.Context, *IntegratedShipping) (*IntegratedShipping, error)
-	SendGHNAffiliateOTP(context.Context, *IntegratedShipping) (*IntegratedShipping, error)
-	EnterGHNAffiliateOTP(context.Context, *IntegratedShipping) (*IntegratedShipping, error)
 	UpdateAgentPresence(context.Context, *account.Presence) (*account.Presence, error)
 	ListAgentOnlines(context.Context, *ListAgentOnlineRequest) (*account.Presences, error)
 	ReportAvailibilities(context.Context, *AvailibilityReportRequest) (*ReportResponse, error)
@@ -3844,21 +3779,6 @@ func (UnimplementedAccountMgrServer) DeleteSubizPaymentMethod(context.Context, *
 }
 func (UnimplementedAccountMgrServer) MakeDefaultSubizPaymentMethod(context.Context, *Id) (*Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method MakeDefaultSubizPaymentMethod not implemented")
-}
-func (UnimplementedAccountMgrServer) ListIntegratedShippingProviders(context.Context, *Ids) (*IntegratedShippings, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListIntegratedShippingProviders not implemented")
-}
-func (UnimplementedAccountMgrServer) DeintegrateShippingProvider(context.Context, *IntegratedShipping) (*Empty, error) {
-	return nil, status.Error(codes.Unimplemented, "method DeintegrateShippingProvider not implemented")
-}
-func (UnimplementedAccountMgrServer) IntegrateShippingProvider(context.Context, *IntegratedShipping) (*IntegratedShipping, error) {
-	return nil, status.Error(codes.Unimplemented, "method IntegrateShippingProvider not implemented")
-}
-func (UnimplementedAccountMgrServer) SendGHNAffiliateOTP(context.Context, *IntegratedShipping) (*IntegratedShipping, error) {
-	return nil, status.Error(codes.Unimplemented, "method SendGHNAffiliateOTP not implemented")
-}
-func (UnimplementedAccountMgrServer) EnterGHNAffiliateOTP(context.Context, *IntegratedShipping) (*IntegratedShipping, error) {
-	return nil, status.Error(codes.Unimplemented, "method EnterGHNAffiliateOTP not implemented")
 }
 func (UnimplementedAccountMgrServer) UpdateAgentPresence(context.Context, *account.Presence) (*account.Presence, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpdateAgentPresence not implemented")
@@ -5171,96 +5091,6 @@ func _AccountMgr_MakeDefaultSubizPaymentMethod_Handler(srv interface{}, ctx cont
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AccountMgr_ListIntegratedShippingProviders_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Ids)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AccountMgrServer).ListIntegratedShippingProviders(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AccountMgr_ListIntegratedShippingProviders_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AccountMgrServer).ListIntegratedShippingProviders(ctx, req.(*Ids))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AccountMgr_DeintegrateShippingProvider_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(IntegratedShipping)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AccountMgrServer).DeintegrateShippingProvider(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AccountMgr_DeintegrateShippingProvider_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AccountMgrServer).DeintegrateShippingProvider(ctx, req.(*IntegratedShipping))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AccountMgr_IntegrateShippingProvider_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(IntegratedShipping)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AccountMgrServer).IntegrateShippingProvider(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AccountMgr_IntegrateShippingProvider_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AccountMgrServer).IntegrateShippingProvider(ctx, req.(*IntegratedShipping))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AccountMgr_SendGHNAffiliateOTP_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(IntegratedShipping)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AccountMgrServer).SendGHNAffiliateOTP(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AccountMgr_SendGHNAffiliateOTP_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AccountMgrServer).SendGHNAffiliateOTP(ctx, req.(*IntegratedShipping))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AccountMgr_EnterGHNAffiliateOTP_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(IntegratedShipping)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AccountMgrServer).EnterGHNAffiliateOTP(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AccountMgr_EnterGHNAffiliateOTP_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AccountMgrServer).EnterGHNAffiliateOTP(ctx, req.(*IntegratedShipping))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _AccountMgr_UpdateAgentPresence_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(account.Presence)
 	if err := dec(in); err != nil {
@@ -6143,26 +5973,6 @@ var AccountMgr_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "MakeDefaultSubizPaymentMethod",
 			Handler:    _AccountMgr_MakeDefaultSubizPaymentMethod_Handler,
-		},
-		{
-			MethodName: "ListIntegratedShippingProviders",
-			Handler:    _AccountMgr_ListIntegratedShippingProviders_Handler,
-		},
-		{
-			MethodName: "DeintegrateShippingProvider",
-			Handler:    _AccountMgr_DeintegrateShippingProvider_Handler,
-		},
-		{
-			MethodName: "IntegrateShippingProvider",
-			Handler:    _AccountMgr_IntegrateShippingProvider_Handler,
-		},
-		{
-			MethodName: "SendGHNAffiliateOTP",
-			Handler:    _AccountMgr_SendGHNAffiliateOTP_Handler,
-		},
-		{
-			MethodName: "EnterGHNAffiliateOTP",
-			Handler:    _AccountMgr_EnterGHNAffiliateOTP_Handler,
 		},
 		{
 			MethodName: "UpdateAgentPresence",
