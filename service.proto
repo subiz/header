@@ -1187,6 +1187,14 @@ service CampaignMgr {
 	rpc DeleteCampaign(Id) returns (Empty);
 	rpc OnEvent(Event) returns (Empty);
 	rpc ListCampaignSendLog(CampaignSendLogRequest) returns (CampaignSendLog);
+	// POST /campaigns/{campaign_id}/send-messages/-/estimate-retry
+	// Read-only estimate for the same failed email selection as retry, across all pages.
+	// total_valids counts eligible recipients. estimated_credit_spend_fpv sums the
+	// expected cost of their retry emails in millionths of VND.
+	rpc EstimateRetryCampaignSendMessages(CampaignSendLogRequest) returns (Response); // CheckCampaignResponse
+	// POST /campaigns/{campaign_id}/send-messages/-/retry
+	// HTTP 202 once the request is accepted for background processing.
+	rpc RetryCampaignSendMessages(CampaignSendLogRequest) returns (Empty);
 	rpc ReportBroadcastCampaign(Id) returns (BroadcastCampaignMetrics);
 	rpc ReportBroadcastCampaignTimeseries(BroadcastCampaignTimeseriesRequest) returns (BroadcastCampaignTimeseries);
 	rpc PollChromeExtensionCommand(PollChromeExtensionCommandRequest) returns (Response);

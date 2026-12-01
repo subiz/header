@@ -931,6 +931,9 @@ message CampaignSendLogRequest {
 	string query = 19; // customer name/email/phone search
 	string channel = 20; // optional; canonical channel, e.g. zns, facebook, email
 	string message_id = 21; // optional MarketingMessage.id
+
+	repeated string user_ids = 25;
+	repeated string exclude_user_ids = 26; // only valid with filter
 }
 
 message BroadcastCampaignTimeseriesRequest {

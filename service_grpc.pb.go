@@ -33052,6 +33052,8 @@ const (
 	CampaignMgr_DeleteCampaign_FullMethodName                    = "/header.CampaignMgr/DeleteCampaign"
 	CampaignMgr_OnEvent_FullMethodName                           = "/header.CampaignMgr/OnEvent"
 	CampaignMgr_ListCampaignSendLog_FullMethodName               = "/header.CampaignMgr/ListCampaignSendLog"
+	CampaignMgr_EstimateRetryCampaignSendMessages_FullMethodName = "/header.CampaignMgr/EstimateRetryCampaignSendMessages"
+	CampaignMgr_RetryCampaignSendMessages_FullMethodName         = "/header.CampaignMgr/RetryCampaignSendMessages"
 	CampaignMgr_ReportBroadcastCampaign_FullMethodName           = "/header.CampaignMgr/ReportBroadcastCampaign"
 	CampaignMgr_ReportBroadcastCampaignTimeseries_FullMethodName = "/header.CampaignMgr/ReportBroadcastCampaignTimeseries"
 	CampaignMgr_PollChromeExtensionCommand_FullMethodName        = "/header.CampaignMgr/PollChromeExtensionCommand"
@@ -33080,6 +33082,14 @@ type CampaignMgrClient interface {
 	DeleteCampaign(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error)
 	OnEvent(ctx context.Context, in *Event, opts ...grpc.CallOption) (*Empty, error)
 	ListCampaignSendLog(ctx context.Context, in *CampaignSendLogRequest, opts ...grpc.CallOption) (*CampaignSendLog, error)
+	// POST /campaigns/{campaign_id}/send-messages/-/estimate-retry
+	// Read-only estimate for the same failed email selection as retry, across all pages.
+	// total_valids counts eligible recipients. estimated_credit_spend_fpv sums the
+	// expected cost of their retry emails in millionths of VND.
+	EstimateRetryCampaignSendMessages(ctx context.Context, in *CampaignSendLogRequest, opts ...grpc.CallOption) (*Response, error)
+	// POST /campaigns/{campaign_id}/send-messages/-/retry
+	// HTTP 202 once the request is accepted for background processing.
+	RetryCampaignSendMessages(ctx context.Context, in *CampaignSendLogRequest, opts ...grpc.CallOption) (*Empty, error)
 	ReportBroadcastCampaign(ctx context.Context, in *Id, opts ...grpc.CallOption) (*BroadcastCampaignMetrics, error)
 	ReportBroadcastCampaignTimeseries(ctx context.Context, in *BroadcastCampaignTimeseriesRequest, opts ...grpc.CallOption) (*BroadcastCampaignTimeseries, error)
 	PollChromeExtensionCommand(ctx context.Context, in *PollChromeExtensionCommandRequest, opts ...grpc.CallOption) (*Response, error)
@@ -33196,6 +33206,26 @@ func (c *campaignMgrClient) ListCampaignSendLog(ctx context.Context, in *Campaig
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(CampaignSendLog)
 	err := c.cc.Invoke(ctx, CampaignMgr_ListCampaignSendLog_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *campaignMgrClient) EstimateRetryCampaignSendMessages(ctx context.Context, in *CampaignSendLogRequest, opts ...grpc.CallOption) (*Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Response)
+	err := c.cc.Invoke(ctx, CampaignMgr_EstimateRetryCampaignSendMessages_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *campaignMgrClient) RetryCampaignSendMessages(ctx context.Context, in *CampaignSendLogRequest, opts ...grpc.CallOption) (*Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Empty)
+	err := c.cc.Invoke(ctx, CampaignMgr_RetryCampaignSendMessages_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -33336,6 +33366,14 @@ type CampaignMgrServer interface {
 	DeleteCampaign(context.Context, *Id) (*Empty, error)
 	OnEvent(context.Context, *Event) (*Empty, error)
 	ListCampaignSendLog(context.Context, *CampaignSendLogRequest) (*CampaignSendLog, error)
+	// POST /campaigns/{campaign_id}/send-messages/-/estimate-retry
+	// Read-only estimate for the same failed email selection as retry, across all pages.
+	// total_valids counts eligible recipients. estimated_credit_spend_fpv sums the
+	// expected cost of their retry emails in millionths of VND.
+	EstimateRetryCampaignSendMessages(context.Context, *CampaignSendLogRequest) (*Response, error)
+	// POST /campaigns/{campaign_id}/send-messages/-/retry
+	// HTTP 202 once the request is accepted for background processing.
+	RetryCampaignSendMessages(context.Context, *CampaignSendLogRequest) (*Empty, error)
 	ReportBroadcastCampaign(context.Context, *Id) (*BroadcastCampaignMetrics, error)
 	ReportBroadcastCampaignTimeseries(context.Context, *BroadcastCampaignTimeseriesRequest) (*BroadcastCampaignTimeseries, error)
 	PollChromeExtensionCommand(context.Context, *PollChromeExtensionCommandRequest) (*Response, error)
@@ -33387,6 +33425,12 @@ func (UnimplementedCampaignMgrServer) OnEvent(context.Context, *Event) (*Empty, 
 }
 func (UnimplementedCampaignMgrServer) ListCampaignSendLog(context.Context, *CampaignSendLogRequest) (*CampaignSendLog, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListCampaignSendLog not implemented")
+}
+func (UnimplementedCampaignMgrServer) EstimateRetryCampaignSendMessages(context.Context, *CampaignSendLogRequest) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method EstimateRetryCampaignSendMessages not implemented")
+}
+func (UnimplementedCampaignMgrServer) RetryCampaignSendMessages(context.Context, *CampaignSendLogRequest) (*Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method RetryCampaignSendMessages not implemented")
 }
 func (UnimplementedCampaignMgrServer) ReportBroadcastCampaign(context.Context, *Id) (*BroadcastCampaignMetrics, error) {
 	return nil, status.Error(codes.Unimplemented, "method ReportBroadcastCampaign not implemented")
@@ -33621,6 +33665,42 @@ func _CampaignMgr_ListCampaignSendLog_Handler(srv interface{}, ctx context.Conte
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(CampaignMgrServer).ListCampaignSendLog(ctx, req.(*CampaignSendLogRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CampaignMgr_EstimateRetryCampaignSendMessages_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CampaignSendLogRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CampaignMgrServer).EstimateRetryCampaignSendMessages(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CampaignMgr_EstimateRetryCampaignSendMessages_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CampaignMgrServer).EstimateRetryCampaignSendMessages(ctx, req.(*CampaignSendLogRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CampaignMgr_RetryCampaignSendMessages_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CampaignSendLogRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CampaignMgrServer).RetryCampaignSendMessages(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CampaignMgr_RetryCampaignSendMessages_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CampaignMgrServer).RetryCampaignSendMessages(ctx, req.(*CampaignSendLogRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -33887,6 +33967,14 @@ var CampaignMgr_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListCampaignSendLog",
 			Handler:    _CampaignMgr_ListCampaignSendLog_Handler,
+		},
+		{
+			MethodName: "EstimateRetryCampaignSendMessages",
+			Handler:    _CampaignMgr_EstimateRetryCampaignSendMessages_Handler,
+		},
+		{
+			MethodName: "RetryCampaignSendMessages",
+			Handler:    _CampaignMgr_RetryCampaignSendMessages_Handler,
 		},
 		{
 			MethodName: "ReportBroadcastCampaign",

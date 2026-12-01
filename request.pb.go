@@ -7179,12 +7179,14 @@ type CampaignSendLogRequest struct {
 	// Normalized recipient result: waiting, sending, success, failed, skipped.
 	// Empty means all. Keep status above for legacy clients; reject conflicting
 	// status/result filters rather than silently ignoring either one.
-	Result        string `protobuf:"bytes,18,opt,name=result,proto3" json:"result,omitempty"`
-	Query         string `protobuf:"bytes,19,opt,name=query,proto3" json:"query,omitempty"`                          // customer name/email/phone search
-	Channel       string `protobuf:"bytes,20,opt,name=channel,proto3" json:"channel,omitempty"`                      // optional; canonical channel, e.g. zns, facebook, email
-	MessageId     string `protobuf:"bytes,21,opt,name=message_id,json=messageId,proto3" json:"message_id,omitempty"` // optional MarketingMessage.id
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Result         string   `protobuf:"bytes,18,opt,name=result,proto3" json:"result,omitempty"`
+	Query          string   `protobuf:"bytes,19,opt,name=query,proto3" json:"query,omitempty"`                          // customer name/email/phone search
+	Channel        string   `protobuf:"bytes,20,opt,name=channel,proto3" json:"channel,omitempty"`                      // optional; canonical channel, e.g. zns, facebook, email
+	MessageId      string   `protobuf:"bytes,21,opt,name=message_id,json=messageId,proto3" json:"message_id,omitempty"` // optional MarketingMessage.id
+	UserIds        []string `protobuf:"bytes,25,rep,name=user_ids,json=userIds,proto3" json:"user_ids,omitempty"`
+	ExcludeUserIds []string `protobuf:"bytes,26,rep,name=exclude_user_ids,json=excludeUserIds,proto3" json:"exclude_user_ids,omitempty"` // only valid with filter
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *CampaignSendLogRequest) Reset() {
@@ -7362,6 +7364,20 @@ func (x *CampaignSendLogRequest) GetMessageId() string {
 		return x.MessageId
 	}
 	return ""
+}
+
+func (x *CampaignSendLogRequest) GetUserIds() []string {
+	if x != nil {
+		return x.UserIds
+	}
+	return nil
+}
+
+func (x *CampaignSendLogRequest) GetExcludeUserIds() []string {
+	if x != nil {
+		return x.ExcludeUserIds
+	}
+	return nil
 }
 
 type BroadcastCampaignTimeseriesRequest struct {
@@ -10975,7 +10991,7 @@ const file_request_proto_rawDesc = "" +
 	"\x12worker_unavailable\x10\x02\x12\x15\n" +
 	"\x11retryable_failure\x10\x03\x12\x15\n" +
 	"\x11permanent_failure\x10\x04\x12\x16\n" +
-	"\x12unknown_after_send\x10\x05\"\x9f\x05\n" +
+	"\x12unknown_after_send\x10\x05\"\xe4\x05\n" +
 	"\x16CampaignSendLogRequest\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
 	"\n" +
@@ -11002,7 +11018,9 @@ const file_request_proto_rawDesc = "" +
 	"\x05query\x18\x13 \x01(\tR\x05query\x12\x18\n" +
 	"\achannel\x18\x14 \x01(\tR\achannel\x12\x1d\n" +
 	"\n" +
-	"message_id\x18\x15 \x01(\tR\tmessageId\"\x97\x02\n" +
+	"message_id\x18\x15 \x01(\tR\tmessageId\x12\x19\n" +
+	"\buser_ids\x18\x19 \x03(\tR\auserIds\x12(\n" +
+	"\x10exclude_user_ids\x18\x1a \x03(\tR\x0eexcludeUserIds\"\x97\x02\n" +
 	"\"BroadcastCampaignTimeseriesRequest\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
 	"\n" +

@@ -7400,7 +7400,6 @@ message Response {
 	// Absent when idle. Only issue work for authorized Pages the worker reports ready.
 	ChromeExtensionCommand chrome_extension_command = 335;
 	int64 next_poll_at = 336; // Unix ms. Idle polls back off from 30 to 45 to 60 seconds.
-
 }
 
 message ReportCount {
@@ -9436,10 +9435,6 @@ message AIAgentOverrideRule {
 	string id = 3; // human_handoff, knowledge_not_found
 	string name = 4;
 
-	// repeated AIFunction functions = 9; // use when action = function
-	// string hook = 8; // '' = before_reply, after_reply
-	// string agent_id = 6; // use when action = assign
-
 	AIIntent intent = 13;
 	WorkflowCondition condition = 14;
 	int64 disabled = 15;
@@ -10331,6 +10326,7 @@ message AIFunction {
 
 	// name=system_update_welcome_message
 	Message welcome_message = 34;
+	repeated Message welcome_messages = 43;
 	string welcome_message_prompt = 35;
 	repeated Trigger welcome_message_triggers = 36;
 	Frequently welcome_message_initiative_frequency = 44;
