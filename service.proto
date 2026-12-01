@@ -1200,14 +1200,6 @@ service CampaignMgr {
 	rpc PollChromeExtensionCommand(PollChromeExtensionCommandRequest) returns (Response);
 	rpc ReportChomeExtensionCommand(ReportChromeExtensionCommandRequest) returns (Response);
 
-	rpc ListOutboundCallEntries(ListOutboundCallRequest) returns (OutboundCallEntries);
-	rpc UpdateOutboundCall(OutboundCallEntry) returns (OutboundCallEntry);
-	rpc ImportOutboundCall(ImportOutboundCallEntryRequest) returns (ImportOutboundCallEntryResponse);
-	rpc GetOutboundCall(OutboundCallEntry) returns (header.OutboundCallEntry);
-	rpc RemoveOutboudCall(OutboundCallEntry) returns (header.Empty);
-	rpc ReportOutboundCalls(OutboundCallReportRequest) returns(OutboundCallReportResponse);
-	rpc ReassignOutboundCall(ListOutboundCallRequest) returns (Empty);
-
 	rpc SendTestMessage(TestMessageRequest) returns (header.Response);
 }
 

@@ -711,9 +711,9 @@ message Data {
 
 	BusinessEmailAddresses business_email_address = 104;
 	FormSubmission form_submission = 105;
-	OutboundCallEntry outbound_call_entry = 106;
+	// OutboundCallEntry outbound_call_entry = 106;
 
-	OutboundCallUpdateEvent outbound_call_update = 108;
+	// OutboundCallUpdateEvent outbound_call_update = 108;
 	BannedUser banned_user = 109;
 	// Credit credit = 110;
 	account.Bill subiz_bill = 111;
@@ -6267,7 +6267,7 @@ message Campaign {
 	// broadcast: unit is number of users tried
 
 	repeated MarketingMessage messages = 15;
-	OutboundCallCampaign outbound_call = 16;
+	// OutboundCallCampaign outbound_call = 16;
 
 	string state = 18; // pause (default), active
 
@@ -6299,7 +6299,7 @@ message Campaign {
 	int64 broadcast_recent_sent_at = 41;
 	int64 broadcast_finished_at = 42;
 
-	string purpose = 43; // CUSTOMER_SUPPORT, TRANSACTION, PROMOTION
+	// string purpose = 43; // CUSTOMER_SUPPORT, TRANSACTION, PROMOTION
 
 	int64 broadcast_delivered_count = 44;
 	int64 broadcast_read_count = 45;
@@ -6308,7 +6308,7 @@ message Campaign {
 	int64 broadcast_failed_count = 53;
 	int64 broadcast_ack_count = 55;
 	int64 broadcast_sent_count = 56;
-	string credit_id = 49;
+	// string credit_id = 49;
 	int64 state_updated_at = 50; // only save time user (agent,accout) updated
 	string state_updated_by = 52;
 	string from_page = 54; // lead
@@ -6316,123 +6316,6 @@ message Campaign {
 	int64 modified = 57;
 
 	int64 total_credit_spend_fpv = 58; // vnd
-}
-
-message OutboundCallCampaign {
-	repeated string managers = 3;
-	repeated string members = 4;
-	// string outcomes = 5;
-	string outbound_numbers = 6;
-	bool rotate_outbound_numbers = 7;
-
-	Form form = 8;
-	bool enable_recording = 9;
-
-	int32 max_retries = 10;
-	int32 max_call_duration_sec = 11; // default 1800
-	int64 sec_between_retries = 12; // 300 = 5 min
-
-	enum AssignStrategy {
-		unassigned = 0 ; // empty
-		roundrobin = 1;
-		weight = 6;
-		least_unfinished_agent = 7;
-		least_called_agent = 8;
-	}
-	string assign_strategy = 13;
-	map<string, int64> agent_weight = 14; // ag245 -> 2445 => 24.45%
-}
-
-message ListOutboundCallRequest {
-	common.Context ctx = 1;
-	string account_id = 2;
-	string campaign_id = 3;
-
-	string anchor = 4;
-	int64 limit = 5; // could be negative
-
-	string state = 6;
-	string status = 7;
-	string assignee = 8; // empty = all , unassigned, agid
-	string query = 9;
-	string order_by = 10; // created
-
-	repeated string user_ids = 12;
-	repeated int64 last_modifieds = 13;
-
-	WorkflowCondition condition = 14;
-
-	//repeated string numbers = 15;
-	repeated string exclude_user_ids = 16;
-
-	string strategy = 17; // unassigned
-	map<string, int64> agent_weight = 18; // ag245 -> 2445 => 24.45%
-
-	bool id_only = 19;
-}
-
-message OutboundCallEntries {
-	common.Context ctx = 1;
-	string account_id = 2;
-	string campaign_id = 3;
-
-	repeated OutboundCallEntry entries = 4;
-
-	int64 total = 5; // total matched the query
-
-	// quick statistic
-	int64 num_open_assigned = 20;
-	int64 num_assigned = 21;
-	int64 num_goal_reached = 22;
-	int64 num_unassigned = 23;
-	int64 total_open = 24;
-	int64 total_all = 25;
-}
-
-message ImportOutboundCallEntryRequest {
-	common.Context ctx = 1;
-	string account_id = 2;
-	string campaign_id = 3;
-
-	repeated OutboundCallEntry entries = 5;
-	string on_duplicate = 6; // override, skip
-	string assign_strategy = 13; // weight
-	map<string, int64> agent_weight = 14; // agduc -> 5 => 24.45%
-}
-
-message OutboundCallEntry {
-	common.Context ctx = 1;
-	string account_id = 2;
-	string campaign_id = 3;
-
-	string number = 4; // , ; or / delimeter
-	string from_number = 5;
-	string user_id = 6; // from segment // primary
-	string last_call_status = 7; // (last call status, read only) empty, calling, answered, noanswer (busy), failed (wrong_number or congestion), cancel, deleted
-	// bool goal_reached = 8;
-	string assignee = 9;
-	string created_by = 10;
-
-	int64 call_sec = 11; // sec
-	string caller = 12;
-	int64 called = 13;
-	string call_id = 14; // conversation id
-	// string next_call_id = 16; // realtime only
-	int64 created = 18;
-	int64 scheduled_in = 19;
-	FormSubmission submission = 23; // dont return to client
-	int64 updated = 25;
-	int64 num_attempts = 26;
-	bool do_not_call = 27;
-
-	string note = 28; // max 1024
-	int64 reattempt_at = 29;
-
-	int64 total_call_sec = 30;
-	string state = 31; // open, called, goal, deleted
-	string state_updated_by = 32;
-
-	int64 done_at = 33;
 }
 
 message MarketingMessage {
@@ -6675,83 +6558,6 @@ message ListFormSubmissionRequest {
 	int64 to = 10; // Unix ms, exclusive; 0 = unbounded
 	// Same condition semantics as FormReportRequest. Reset anchor when filters change.
 	repeated WorkflowCondition conditions = 11;
-}
-
-message OutboundCallReportRequest {
-	common.Context ctx = 1;
-	string account_id = 2;
-	string campaign_id = 3;
-
-	string agent_id = 4;
-	string goal_reached = 6; // empty, yes, no
-
-	int64 from_hour = 10;
-	int64 to_hour = 11;
-
-	string range = 12; // hour, day
-	string timezone = 13; // +07:00
-}
-
-message ImportOutboundCallEntryResponse {
-	common.Context ctx = 1;
-	string account_id = 2;
-	string campaign_id = 3;
-	int64 num_success = 4;
-	repeated int64 error_indices = 5;
-	repeated string error_codes = 6;
-}
-
-message OutboundCallReportResponse {
-	common.Context ctx = 1;
-	string account_id = 2;
-
-	int64 total_call = 5;
-	int64 total_called = 6;
-
-	int64 num_goal_reached = 7;
-	int64 percent_goal_reached = 8; // 50%(5000), 24,34% (2434)
-
-	int64 num_anser_calls = 9;
-	int64 num_noanswer_calls = 10;
-	int64 num_do_not_calls = 11;
-
-	int64 total_call_sec = 12;
-	int64 avg_call_sec = 13; // 20.7sec => 2070
-
-	repeated int64 num_call_datapoints = 14;
-	repeated int64 num_goal_reach_call_datapoints = 15;
-
-	repeated OutboundCallAgentReport agents = 16;
-	repeated OutboundCallSurveyReport surveys = 17;
-
-	repeated int64 num_new_call_datapoints = 18;
-	int64 total_new_call = 19;
-	repeated int64 accumulate_open_call_datapoints = 20;
-}
-
-message OutboundCallSurveyReport {
-	string question_key = 3;
-
-	repeated int64 datapoints = 4;
-	repeated string labels = 5;
-}
-
-message OutboundCallAgentReport {
-	string agent_id = 3;
-	int64 num_calls = 5;
-	int64 num_goal_reacheds = 6;
-	int64 total_call_sec = 7;
-	int64 avg_call_sec = 8;
-
-	int64 num_answer_calls = 9;
-	int64 num_noanswer_calls = 10;
-	int64 num_do_not_calls = 11;
-
-	int64 num_today_calls = 12;
-	int64 num_today_goal_reacheds = 13;
-
-	int64 num_assigned_calls = 14; // total call assigned to specific agent
-	int64 num_open_calls = 15; // total open call for specific agent
 }
 
 message HourEventMeta {
@@ -7719,21 +7525,6 @@ message AccSubs {
 	int64 total_advanced = 7;
 	int64 total_advanced_unlimited_agent = 8;
 	int64 total = 9;
-}
-
-message OutboundCallUpdateEvent {
-	common.Context ctx = 1;
-	string account_id = 2;
-	string campaign_id = 3;
-
-	int64 num_open_assigned = 10;
-	int64 num_assigned = 11;
-	int64 num_goal_reached = 12;
-	int64 num_unassigned = 13;
-	int64 total_open = 14;
-	int64 total_all = 15;
-
-	repeated OutboundCallAgentReport agents = 6;
 }
 
 message String {

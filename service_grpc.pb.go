@@ -33058,13 +33058,6 @@ const (
 	CampaignMgr_ReportBroadcastCampaignTimeseries_FullMethodName = "/header.CampaignMgr/ReportBroadcastCampaignTimeseries"
 	CampaignMgr_PollChromeExtensionCommand_FullMethodName        = "/header.CampaignMgr/PollChromeExtensionCommand"
 	CampaignMgr_ReportChomeExtensionCommand_FullMethodName       = "/header.CampaignMgr/ReportChomeExtensionCommand"
-	CampaignMgr_ListOutboundCallEntries_FullMethodName           = "/header.CampaignMgr/ListOutboundCallEntries"
-	CampaignMgr_UpdateOutboundCall_FullMethodName                = "/header.CampaignMgr/UpdateOutboundCall"
-	CampaignMgr_ImportOutboundCall_FullMethodName                = "/header.CampaignMgr/ImportOutboundCall"
-	CampaignMgr_GetOutboundCall_FullMethodName                   = "/header.CampaignMgr/GetOutboundCall"
-	CampaignMgr_RemoveOutboudCall_FullMethodName                 = "/header.CampaignMgr/RemoveOutboudCall"
-	CampaignMgr_ReportOutboundCalls_FullMethodName               = "/header.CampaignMgr/ReportOutboundCalls"
-	CampaignMgr_ReassignOutboundCall_FullMethodName              = "/header.CampaignMgr/ReassignOutboundCall"
 	CampaignMgr_SendTestMessage_FullMethodName                   = "/header.CampaignMgr/SendTestMessage"
 )
 
@@ -33094,13 +33087,6 @@ type CampaignMgrClient interface {
 	ReportBroadcastCampaignTimeseries(ctx context.Context, in *BroadcastCampaignTimeseriesRequest, opts ...grpc.CallOption) (*BroadcastCampaignTimeseries, error)
 	PollChromeExtensionCommand(ctx context.Context, in *PollChromeExtensionCommandRequest, opts ...grpc.CallOption) (*Response, error)
 	ReportChomeExtensionCommand(ctx context.Context, in *ReportChromeExtensionCommandRequest, opts ...grpc.CallOption) (*Response, error)
-	ListOutboundCallEntries(ctx context.Context, in *ListOutboundCallRequest, opts ...grpc.CallOption) (*OutboundCallEntries, error)
-	UpdateOutboundCall(ctx context.Context, in *OutboundCallEntry, opts ...grpc.CallOption) (*OutboundCallEntry, error)
-	ImportOutboundCall(ctx context.Context, in *ImportOutboundCallEntryRequest, opts ...grpc.CallOption) (*ImportOutboundCallEntryResponse, error)
-	GetOutboundCall(ctx context.Context, in *OutboundCallEntry, opts ...grpc.CallOption) (*OutboundCallEntry, error)
-	RemoveOutboudCall(ctx context.Context, in *OutboundCallEntry, opts ...grpc.CallOption) (*Empty, error)
-	ReportOutboundCalls(ctx context.Context, in *OutboundCallReportRequest, opts ...grpc.CallOption) (*OutboundCallReportResponse, error)
-	ReassignOutboundCall(ctx context.Context, in *ListOutboundCallRequest, opts ...grpc.CallOption) (*Empty, error)
 	SendTestMessage(ctx context.Context, in *TestMessageRequest, opts ...grpc.CallOption) (*Response, error)
 }
 
@@ -33272,76 +33258,6 @@ func (c *campaignMgrClient) ReportChomeExtensionCommand(ctx context.Context, in 
 	return out, nil
 }
 
-func (c *campaignMgrClient) ListOutboundCallEntries(ctx context.Context, in *ListOutboundCallRequest, opts ...grpc.CallOption) (*OutboundCallEntries, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(OutboundCallEntries)
-	err := c.cc.Invoke(ctx, CampaignMgr_ListOutboundCallEntries_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *campaignMgrClient) UpdateOutboundCall(ctx context.Context, in *OutboundCallEntry, opts ...grpc.CallOption) (*OutboundCallEntry, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(OutboundCallEntry)
-	err := c.cc.Invoke(ctx, CampaignMgr_UpdateOutboundCall_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *campaignMgrClient) ImportOutboundCall(ctx context.Context, in *ImportOutboundCallEntryRequest, opts ...grpc.CallOption) (*ImportOutboundCallEntryResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ImportOutboundCallEntryResponse)
-	err := c.cc.Invoke(ctx, CampaignMgr_ImportOutboundCall_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *campaignMgrClient) GetOutboundCall(ctx context.Context, in *OutboundCallEntry, opts ...grpc.CallOption) (*OutboundCallEntry, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(OutboundCallEntry)
-	err := c.cc.Invoke(ctx, CampaignMgr_GetOutboundCall_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *campaignMgrClient) RemoveOutboudCall(ctx context.Context, in *OutboundCallEntry, opts ...grpc.CallOption) (*Empty, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Empty)
-	err := c.cc.Invoke(ctx, CampaignMgr_RemoveOutboudCall_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *campaignMgrClient) ReportOutboundCalls(ctx context.Context, in *OutboundCallReportRequest, opts ...grpc.CallOption) (*OutboundCallReportResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(OutboundCallReportResponse)
-	err := c.cc.Invoke(ctx, CampaignMgr_ReportOutboundCalls_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *campaignMgrClient) ReassignOutboundCall(ctx context.Context, in *ListOutboundCallRequest, opts ...grpc.CallOption) (*Empty, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Empty)
-	err := c.cc.Invoke(ctx, CampaignMgr_ReassignOutboundCall_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *campaignMgrClient) SendTestMessage(ctx context.Context, in *TestMessageRequest, opts ...grpc.CallOption) (*Response, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Response)
@@ -33378,13 +33294,6 @@ type CampaignMgrServer interface {
 	ReportBroadcastCampaignTimeseries(context.Context, *BroadcastCampaignTimeseriesRequest) (*BroadcastCampaignTimeseries, error)
 	PollChromeExtensionCommand(context.Context, *PollChromeExtensionCommandRequest) (*Response, error)
 	ReportChomeExtensionCommand(context.Context, *ReportChromeExtensionCommandRequest) (*Response, error)
-	ListOutboundCallEntries(context.Context, *ListOutboundCallRequest) (*OutboundCallEntries, error)
-	UpdateOutboundCall(context.Context, *OutboundCallEntry) (*OutboundCallEntry, error)
-	ImportOutboundCall(context.Context, *ImportOutboundCallEntryRequest) (*ImportOutboundCallEntryResponse, error)
-	GetOutboundCall(context.Context, *OutboundCallEntry) (*OutboundCallEntry, error)
-	RemoveOutboudCall(context.Context, *OutboundCallEntry) (*Empty, error)
-	ReportOutboundCalls(context.Context, *OutboundCallReportRequest) (*OutboundCallReportResponse, error)
-	ReassignOutboundCall(context.Context, *ListOutboundCallRequest) (*Empty, error)
 	SendTestMessage(context.Context, *TestMessageRequest) (*Response, error)
 	mustEmbedUnimplementedCampaignMgrServer()
 }
@@ -33443,27 +33352,6 @@ func (UnimplementedCampaignMgrServer) PollChromeExtensionCommand(context.Context
 }
 func (UnimplementedCampaignMgrServer) ReportChomeExtensionCommand(context.Context, *ReportChromeExtensionCommandRequest) (*Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method ReportChomeExtensionCommand not implemented")
-}
-func (UnimplementedCampaignMgrServer) ListOutboundCallEntries(context.Context, *ListOutboundCallRequest) (*OutboundCallEntries, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListOutboundCallEntries not implemented")
-}
-func (UnimplementedCampaignMgrServer) UpdateOutboundCall(context.Context, *OutboundCallEntry) (*OutboundCallEntry, error) {
-	return nil, status.Error(codes.Unimplemented, "method UpdateOutboundCall not implemented")
-}
-func (UnimplementedCampaignMgrServer) ImportOutboundCall(context.Context, *ImportOutboundCallEntryRequest) (*ImportOutboundCallEntryResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ImportOutboundCall not implemented")
-}
-func (UnimplementedCampaignMgrServer) GetOutboundCall(context.Context, *OutboundCallEntry) (*OutboundCallEntry, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetOutboundCall not implemented")
-}
-func (UnimplementedCampaignMgrServer) RemoveOutboudCall(context.Context, *OutboundCallEntry) (*Empty, error) {
-	return nil, status.Error(codes.Unimplemented, "method RemoveOutboudCall not implemented")
-}
-func (UnimplementedCampaignMgrServer) ReportOutboundCalls(context.Context, *OutboundCallReportRequest) (*OutboundCallReportResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ReportOutboundCalls not implemented")
-}
-func (UnimplementedCampaignMgrServer) ReassignOutboundCall(context.Context, *ListOutboundCallRequest) (*Empty, error) {
-	return nil, status.Error(codes.Unimplemented, "method ReassignOutboundCall not implemented")
 }
 func (UnimplementedCampaignMgrServer) SendTestMessage(context.Context, *TestMessageRequest) (*Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method SendTestMessage not implemented")
@@ -33777,132 +33665,6 @@ func _CampaignMgr_ReportChomeExtensionCommand_Handler(srv interface{}, ctx conte
 	return interceptor(ctx, in, info, handler)
 }
 
-func _CampaignMgr_ListOutboundCallEntries_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListOutboundCallRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(CampaignMgrServer).ListOutboundCallEntries(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: CampaignMgr_ListOutboundCallEntries_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(CampaignMgrServer).ListOutboundCallEntries(ctx, req.(*ListOutboundCallRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _CampaignMgr_UpdateOutboundCall_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(OutboundCallEntry)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(CampaignMgrServer).UpdateOutboundCall(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: CampaignMgr_UpdateOutboundCall_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(CampaignMgrServer).UpdateOutboundCall(ctx, req.(*OutboundCallEntry))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _CampaignMgr_ImportOutboundCall_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ImportOutboundCallEntryRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(CampaignMgrServer).ImportOutboundCall(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: CampaignMgr_ImportOutboundCall_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(CampaignMgrServer).ImportOutboundCall(ctx, req.(*ImportOutboundCallEntryRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _CampaignMgr_GetOutboundCall_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(OutboundCallEntry)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(CampaignMgrServer).GetOutboundCall(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: CampaignMgr_GetOutboundCall_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(CampaignMgrServer).GetOutboundCall(ctx, req.(*OutboundCallEntry))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _CampaignMgr_RemoveOutboudCall_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(OutboundCallEntry)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(CampaignMgrServer).RemoveOutboudCall(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: CampaignMgr_RemoveOutboudCall_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(CampaignMgrServer).RemoveOutboudCall(ctx, req.(*OutboundCallEntry))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _CampaignMgr_ReportOutboundCalls_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(OutboundCallReportRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(CampaignMgrServer).ReportOutboundCalls(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: CampaignMgr_ReportOutboundCalls_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(CampaignMgrServer).ReportOutboundCalls(ctx, req.(*OutboundCallReportRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _CampaignMgr_ReassignOutboundCall_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListOutboundCallRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(CampaignMgrServer).ReassignOutboundCall(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: CampaignMgr_ReassignOutboundCall_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(CampaignMgrServer).ReassignOutboundCall(ctx, req.(*ListOutboundCallRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _CampaignMgr_SendTestMessage_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(TestMessageRequest)
 	if err := dec(in); err != nil {
@@ -33991,34 +33753,6 @@ var CampaignMgr_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ReportChomeExtensionCommand",
 			Handler:    _CampaignMgr_ReportChomeExtensionCommand_Handler,
-		},
-		{
-			MethodName: "ListOutboundCallEntries",
-			Handler:    _CampaignMgr_ListOutboundCallEntries_Handler,
-		},
-		{
-			MethodName: "UpdateOutboundCall",
-			Handler:    _CampaignMgr_UpdateOutboundCall_Handler,
-		},
-		{
-			MethodName: "ImportOutboundCall",
-			Handler:    _CampaignMgr_ImportOutboundCall_Handler,
-		},
-		{
-			MethodName: "GetOutboundCall",
-			Handler:    _CampaignMgr_GetOutboundCall_Handler,
-		},
-		{
-			MethodName: "RemoveOutboudCall",
-			Handler:    _CampaignMgr_RemoveOutboudCall_Handler,
-		},
-		{
-			MethodName: "ReportOutboundCalls",
-			Handler:    _CampaignMgr_ReportOutboundCalls_Handler,
-		},
-		{
-			MethodName: "ReassignOutboundCall",
-			Handler:    _CampaignMgr_ReassignOutboundCall_Handler,
 		},
 		{
 			MethodName: "SendTestMessage",
