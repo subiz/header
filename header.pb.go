@@ -47963,6 +47963,8 @@ type ActionLLM struct {
 	ToolChoiceFunction        *AIFunction                  `protobuf:"bytes,20,opt,name=tool_choice_function,json=toolChoiceFunction,proto3" json:"tool_choice_function,omitempty"`
 	StopAfterFunctionCall     bool                         `protobuf:"varint,23,opt,name=stop_after_function_call,json=stopAfterFunctionCall,proto3" json:"stop_after_function_call,omitempty"` // only call function without completion
 	AppendInstructionVariable string                       `protobuf:"bytes,26,opt,name=append_instruction_variable,json=appendInstructionVariable,proto3" json:"append_instruction_variable,omitempty"`
+	Name                      string                       `protobuf:"bytes,27,opt,name=name,proto3" json:"name,omitempty"`
+	Verbosity                 string                       `protobuf:"bytes,28,opt,name=verbosity,proto3" json:"verbosity,omitempty"`
 	unknownFields             protoimpl.UnknownFields
 	sizeCache                 protoimpl.SizeCache
 }
@@ -48140,6 +48142,20 @@ func (x *ActionLLM) GetStopAfterFunctionCall() bool {
 func (x *ActionLLM) GetAppendInstructionVariable() string {
 	if x != nil {
 		return x.AppendInstructionVariable
+	}
+	return ""
+}
+
+func (x *ActionLLM) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *ActionLLM) GetVerbosity() string {
+	if x != nil {
+		return x.Verbosity
 	}
 	return ""
 }
@@ -86049,7 +86065,7 @@ const file_header_proto_rawDesc = "" +
 	"\x0erequired_level\x18\x04 \x01(\tR\rrequiredLevel\x12!\n" +
 	"\fon_collected\x18\a \x01(\tR\vonCollected\x12%\n" +
 	"\x0eon_uncollected\x18\b \x01(\tR\ronUncollected\x12!\n" +
-	"\fon_unhandled\x18\t \x01(\tR\vonUnhandled\"\xc5\a\n" +
+	"\fon_unhandled\x18\t \x01(\tR\vonUnhandled\"\xf7\a\n" +
 	"\tActionLLM\x12-\n" +
 	"\x12system_instruction\x18\x04 \x01(\tR\x11systemInstruction\x12\x14\n" +
 	"\x05model\x18\x05 \x01(\tR\x05model\x12G\n" +
@@ -86075,7 +86091,9 @@ const file_header_proto_rawDesc = "" +
 	"toolChoice\x12D\n" +
 	"\x14tool_choice_function\x18\x14 \x01(\v2\x12.header.AIFunctionR\x12toolChoiceFunction\x127\n" +
 	"\x18stop_after_function_call\x18\x17 \x01(\bR\x15stopAfterFunctionCall\x12>\n" +
-	"\x1bappend_instruction_variable\x18\x1a \x01(\tR\x19appendInstructionVariable\"u\n" +
+	"\x1bappend_instruction_variable\x18\x1a \x01(\tR\x19appendInstructionVariable\x12\x12\n" +
+	"\x04name\x18\x1b \x01(\tR\x04name\x12\x1c\n" +
+	"\tverbosity\x18\x1c \x01(\tR\tverbosity\"u\n" +
 	"\x1bLLMResponseJSONSchemaFormat\x12\x12\n" +
 	"\x04name\x18\x04 \x01(\tR\x04name\x12\x16\n" +
 	"\x06strict\x18\x05 \x01(\bR\x06strict\x12*\n" +

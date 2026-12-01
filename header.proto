@@ -7000,6 +7000,8 @@ message ActionLLM {
 	// bool use_rag = 25;
 
 	string append_instruction_variable = 26;
+	string name = 27;
+	string verbosity = 28;
 }
 
 message LLMResponseJSONSchemaFormat {
