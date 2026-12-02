@@ -7387,6 +7387,17 @@ message CreditEntryDataZaloZNS {
 	string phone_number = 6;
 }
 
+message CreditEntryDataManualMessengerMessage {
+	string page_id = 3;
+	string thread_id = 4;
+	string user_id = 5;
+}
+
+message CreditEntryDataZaloPersonalMessage {
+	string zpa_id = 3;
+	string user_id = 4; // from zalo
+}
+
 message CreditEntryDataZaloRequestCall {
 	string oa_id = 3;
 	// string message_id = 4; // from zalo
@@ -7415,6 +7426,8 @@ message CreditEntryData {
 	CreditEntryDataAITraining ai_training = 10;
 	CreditEntryDataAIMessage ai_message = 11;
 	CreditEntryDataAIMessage ai_follow_message = 12;
+	CreditEntryDataManualMessengerMessage manual_messenger_message = 13;
+	CreditEntryDataZaloPersonalMessage zalo_personal_message = 14;
 }
 
 message CreditEntryDataAITraining {
