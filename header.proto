@@ -4488,7 +4488,6 @@ message Address {
 	string name = 48; // addrdb
 }
 
-
 message ShippingInfo {
 	string account_id = 2;
 	Address address = 5;
@@ -4553,24 +4552,6 @@ message ShippingInfo {
 	string submitted_by = 55;
 
 	bool pickup_at_shop = 56;
-}
-
-enum ShippingProvider {
-	direct = 0;
-	private = 1;
-	ghtk = 2;
-	shipchung = 3;
-	ninjavan = 4;
-	grabexpress = 5;
-	ahamove = 6;
-	hcmpost = 7;
-	vnpost = 8;
-	jntexpress = 9;
-	supership = 10;
-	heyu = 11;
-	viettelpost = 12;
-	ghn = 13;
-	none = 20;
 }
 
 message PaymentMethod {
@@ -6294,6 +6275,7 @@ message Campaign {
 	WorkflowCondition trigger_condition = 34;
 
 	UsersRequest audient_request = 39; // write only when create
+	CampaignRecipientPage recipient_page = 60; // Only used by CheckCampaign.
 
 	int64 broadcast_first_sent_at = 40;
 	int64 broadcast_recent_sent_at = 41;
@@ -9112,6 +9094,34 @@ message UsersRequest {
 	bool keep_secondary = 6; // return secondary, do not transform to primary
 }
 
+message CountRecipientsRequest {
+	string account_id = 2; // Routing account; audience.account_id, if set, must match.
+	UsersRequest audience = 3;
+	string channel = 4; // email, zns, zalo_personal or facebook (Messenger).
+	ZNSValidation zns_validation = 5; // Required for zns only.
+	CampaignRecipientPage recipient_page = 6;
+
+	message ZNSValidation {
+		ZnsTemplate template = 1; // Status and parameter rules for eligibility.
+		map<string, string> zns_template_data_field = 2; // Same mapping expressions as Message.
+		map<string, string> zns_template_default_data = 3;
+		string timezone = 4; // Account timezone when the user has no timezone.
+	}
+}
+
+message CountRecipientsResponse {
+	int64 total_users = 1; // Selected users after exclusions.
+	int64 eligible_users = 2; // Selected users who can receive this message.
+	// For one message: distinct normalized email addresses or ZNS phone numbers,
+	// or one delivery per eligible user for Messenger and Zalo Personal.
+	int64 delivery_count = 3;
+	repeated User valid_users = 20;
+	repeated User invalid_users = 21;
+	repeated string invalid_reasons = 22; // Aligned with invalid_users.
+	int64 matched_valids = 27; // Eligible users matching recipient_page.keyword, before pagination.
+	int64 matched_invalids = 28;
+}
+
 message BankTransferRequest {
 	common.Context ctx = 1;
 	string account_id = 2;
@@ -11276,6 +11286,8 @@ message CheckCampaignResponse {
 	int64 total_valids = 24;
 	int64 total_invalids = 25;
 	int64 estimated_credit_spend_fpv = 26; // vnd
+	int64 matched_valids = 27; // Eligible users matching recipient_page.keyword, before pagination.
+	int64 matched_invalids = 28;
 }
 
 // Một reservation có confirmation code. Inquiry chưa có code vẫn thuộc
@@ -11441,4 +11453,12 @@ message ObjectUpdate {
 message ObjectFieldSet {
 	string path = 1; // GJSON path relative to the object root.
 	google.protobuf.Value value = 2; // An explicit JSON value, including zero, false and null.
+}
+
+// Recipient preview for one channel. The keyword and offset affect rows only;
+// audience totals and the delivery estimate always cover the entire audience.
+message CampaignRecipientPage {
+	int32 limit = 1; // Per group, maximum 100. Zero requests counters only.
+	int64 offset = 2; // Within each group after filtering, ordered by selected user ID.
+	string keyword = 3; // User ID, name, email, phone or profile ID.
 }
