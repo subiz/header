@@ -5042,8 +5042,8 @@ message Product {
 
 	// bool auto_enrich = 93; // @deprecated
 	// repeated ProductEnrichSource enrich_sources = 94;
-	int64 fpv_total_enriched_cost = 95; // vnd
-	int64 fpv_last_enriched_cost = 96; // vnd
+	// int64 fpv_total_enriched_cost = 95; // vnd
+	// int64 fpv_last_enriched_cost = 96; // vnd
 	string from_url = 97; // read only, crawled from this url
 	int64 crawled = 101;
 	int64 last_crawl_status = 102;

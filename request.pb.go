@@ -3668,38 +3668,41 @@ func (x *ListBuyerIdsByOrderValueRequest) GetUserIds() []string {
 }
 
 type OrdersRequest struct {
-	state               protoimpl.MessageState `protogen:"open.v1"`
-	Ctx                 *common.Context        `protobuf:"bytes,1,opt,name=ctx,proto3" json:"ctx,omitempty"`
-	AccountId           string                 `protobuf:"bytes,2,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
-	UserId              string                 `protobuf:"bytes,3,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"` // list order by user
-	Status              string                 `protobuf:"bytes,4,opt,name=status,proto3" json:"status,omitempty"`               // list order by status
-	CreatedHourFrom     int64                  `protobuf:"varint,5,opt,name=created_hour_from,json=createdHourFrom,proto3" json:"created_hour_from,omitempty"`
-	CreatedHourTo       int64                  `protobuf:"varint,6,opt,name=created_hour_to,json=createdHourTo,proto3" json:"created_hour_to,omitempty"`
-	DueDateHourFrom     int64                  `protobuf:"varint,20,opt,name=due_date_hour_from,json=dueDateHourFrom,proto3" json:"due_date_hour_from,omitempty"`
-	DueDateHourTo       int64                  `protobuf:"varint,21,opt,name=due_date_hour_to,json=dueDateHourTo,proto3" json:"due_date_hour_to,omitempty"`
-	IssueHourFrom       int64                  `protobuf:"varint,22,opt,name=issue_hour_from,json=issueHourFrom,proto3" json:"issue_hour_from,omitempty"`
-	IssueHourTo         int64                  `protobuf:"varint,23,opt,name=issue_hour_to,json=issueHourTo,proto3" json:"issue_hour_to,omitempty"`
-	IncludeDeleted      bool                   `protobuf:"varint,7,opt,name=include_deleted,json=includeDeleted,proto3" json:"include_deleted,omitempty"`
-	Limit               int32                  `protobuf:"varint,8,opt,name=limit,proto3" json:"limit,omitempty"`
-	Anchor              string                 `protobuf:"bytes,9,opt,name=anchor,proto3" json:"anchor,omitempty"`
-	Offset              int32                  `protobuf:"varint,18,opt,name=offset,proto3" json:"offset,omitempty"`
-	Dim                 string                 `protobuf:"bytes,17,opt,name=dim,proto3" json:"dim,omitempty"`
-	OrderBy             string                 `protobuf:"bytes,19,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`
-	Ids                 []string               `protobuf:"bytes,10,rep,name=ids,proto3" json:"ids,omitempty"`
-	Modifieds           []int64                `protobuf:"varint,11,rep,packed,name=modifieds,proto3" json:"modifieds,omitempty"`
-	Query               string                 `protobuf:"bytes,12,opt,name=query,proto3" json:"query,omitempty"`
-	IsDraft             bool                   `protobuf:"varint,13,opt,name=is_draft,json=isDraft,proto3" json:"is_draft,omitempty"`
-	PaymentStatus       string                 `protobuf:"bytes,14,opt,name=payment_status,json=paymentStatus,proto3" json:"payment_status,omitempty"`
-	PosIds              []string               `protobuf:"bytes,15,rep,name=pos_ids,json=posIds,proto3" json:"pos_ids,omitempty"`
-	Salesperson         []string               `protobuf:"bytes,16,rep,name=salesperson,proto3" json:"salesperson,omitempty"` // agent ids
-	Statuses            []string               `protobuf:"bytes,24,rep,name=statuses,proto3" json:"statuses,omitempty"`
-	NotStatuses         []string               `protobuf:"bytes,25,rep,name=not_statuses,json=notStatuses,proto3" json:"not_statuses,omitempty"`
-	ShippingStatuses    []string               `protobuf:"bytes,26,rep,name=shipping_statuses,json=shippingStatuses,proto3" json:"shipping_statuses,omitempty"`
-	NotShippingStatuses []string               `protobuf:"bytes,27,rep,name=not_shipping_statuses,json=notShippingStatuses,proto3" json:"not_shipping_statuses,omitempty"`
-	Tags                []string               `protobuf:"bytes,33,rep,name=tags,proto3" json:"tags,omitempty"` // and
-	Pipeline            string                 `protobuf:"bytes,30,opt,name=pipeline,proto3" json:"pipeline,omitempty"`
-	PipelineStage       string                 `protobuf:"bytes,31,opt,name=pipeline_stage,json=pipelineStage,proto3" json:"pipeline_stage,omitempty"`
-	AssignedAgentId     string                 `protobuf:"bytes,32,opt,name=assigned_agent_id,json=assignedAgentId,proto3" json:"assigned_agent_id,omitempty"`
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Ctx       *common.Context        `protobuf:"bytes,1,opt,name=ctx,proto3" json:"ctx,omitempty"`
+	AccountId string                 `protobuf:"bytes,2,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
+	UserId    string                 `protobuf:"bytes,3,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"` // Legacy single-user filter, used when user_ids is empty.
+	// Match orders belonging to any of these Order.user.id values.
+	// When non-empty, takes precedence over user_id; an empty list preserves the legacy filter behavior.
+	UserIds             []string `protobuf:"bytes,34,rep,name=user_ids,json=userIds,proto3" json:"user_ids,omitempty"`
+	Status              string   `protobuf:"bytes,4,opt,name=status,proto3" json:"status,omitempty"` // list order by status
+	CreatedHourFrom     int64    `protobuf:"varint,5,opt,name=created_hour_from,json=createdHourFrom,proto3" json:"created_hour_from,omitempty"`
+	CreatedHourTo       int64    `protobuf:"varint,6,opt,name=created_hour_to,json=createdHourTo,proto3" json:"created_hour_to,omitempty"`
+	DueDateHourFrom     int64    `protobuf:"varint,20,opt,name=due_date_hour_from,json=dueDateHourFrom,proto3" json:"due_date_hour_from,omitempty"`
+	DueDateHourTo       int64    `protobuf:"varint,21,opt,name=due_date_hour_to,json=dueDateHourTo,proto3" json:"due_date_hour_to,omitempty"`
+	IssueHourFrom       int64    `protobuf:"varint,22,opt,name=issue_hour_from,json=issueHourFrom,proto3" json:"issue_hour_from,omitempty"`
+	IssueHourTo         int64    `protobuf:"varint,23,opt,name=issue_hour_to,json=issueHourTo,proto3" json:"issue_hour_to,omitempty"`
+	IncludeDeleted      bool     `protobuf:"varint,7,opt,name=include_deleted,json=includeDeleted,proto3" json:"include_deleted,omitempty"`
+	Limit               int32    `protobuf:"varint,8,opt,name=limit,proto3" json:"limit,omitempty"`
+	Anchor              string   `protobuf:"bytes,9,opt,name=anchor,proto3" json:"anchor,omitempty"`
+	Offset              int32    `protobuf:"varint,18,opt,name=offset,proto3" json:"offset,omitempty"`
+	Dim                 string   `protobuf:"bytes,17,opt,name=dim,proto3" json:"dim,omitempty"`
+	OrderBy             string   `protobuf:"bytes,19,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`
+	Ids                 []string `protobuf:"bytes,10,rep,name=ids,proto3" json:"ids,omitempty"`
+	Modifieds           []int64  `protobuf:"varint,11,rep,packed,name=modifieds,proto3" json:"modifieds,omitempty"`
+	Query               string   `protobuf:"bytes,12,opt,name=query,proto3" json:"query,omitempty"`
+	IsDraft             bool     `protobuf:"varint,13,opt,name=is_draft,json=isDraft,proto3" json:"is_draft,omitempty"`
+	PaymentStatus       string   `protobuf:"bytes,14,opt,name=payment_status,json=paymentStatus,proto3" json:"payment_status,omitempty"`
+	PosIds              []string `protobuf:"bytes,15,rep,name=pos_ids,json=posIds,proto3" json:"pos_ids,omitempty"`
+	Salesperson         []string `protobuf:"bytes,16,rep,name=salesperson,proto3" json:"salesperson,omitempty"` // agent ids
+	Statuses            []string `protobuf:"bytes,24,rep,name=statuses,proto3" json:"statuses,omitempty"`
+	NotStatuses         []string `protobuf:"bytes,25,rep,name=not_statuses,json=notStatuses,proto3" json:"not_statuses,omitempty"`
+	ShippingStatuses    []string `protobuf:"bytes,26,rep,name=shipping_statuses,json=shippingStatuses,proto3" json:"shipping_statuses,omitempty"`
+	NotShippingStatuses []string `protobuf:"bytes,27,rep,name=not_shipping_statuses,json=notShippingStatuses,proto3" json:"not_shipping_statuses,omitempty"`
+	Tags                []string `protobuf:"bytes,33,rep,name=tags,proto3" json:"tags,omitempty"` // and
+	Pipeline            string   `protobuf:"bytes,30,opt,name=pipeline,proto3" json:"pipeline,omitempty"`
+	PipelineStage       string   `protobuf:"bytes,31,opt,name=pipeline_stage,json=pipelineStage,proto3" json:"pipeline_stage,omitempty"`
+	AssignedAgentId     string   `protobuf:"bytes,32,opt,name=assigned_agent_id,json=assignedAgentId,proto3" json:"assigned_agent_id,omitempty"`
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
 }
@@ -3753,6 +3756,13 @@ func (x *OrdersRequest) GetUserId() string {
 		return x.UserId
 	}
 	return ""
+}
+
+func (x *OrdersRequest) GetUserIds() []string {
+	if x != nil {
+		return x.UserIds
+	}
+	return nil
 }
 
 func (x *OrdersRequest) GetStatus() string {
@@ -10576,12 +10586,13 @@ const file_request_proto_rawDesc = "" +
 	"\vorder_value\x18\x03 \x01(\v2\x17.header.NumberConditionR\n" +
 	"orderValue\x12\x16\n" +
 	"\x06anchor\x18\x04 \x01(\tR\x06anchor\x12\x19\n" +
-	"\buser_ids\x18\x06 \x03(\tR\auserIds\"\xfa\a\n" +
+	"\buser_ids\x18\x06 \x03(\tR\auserIds\"\x95\b\n" +
 	"\rOrdersRequest\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
 	"\n" +
 	"account_id\x18\x02 \x01(\tR\taccountId\x12\x17\n" +
-	"\auser_id\x18\x03 \x01(\tR\x06userId\x12\x16\n" +
+	"\auser_id\x18\x03 \x01(\tR\x06userId\x12\x19\n" +
+	"\buser_ids\x18\" \x03(\tR\auserIds\x12\x16\n" +
 	"\x06status\x18\x04 \x01(\tR\x06status\x12*\n" +
 	"\x11created_hour_from\x18\x05 \x01(\x03R\x0fcreatedHourFrom\x12&\n" +
 	"\x0fcreated_hour_to\x18\x06 \x01(\x03R\rcreatedHourTo\x12+\n" +

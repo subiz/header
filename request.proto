@@ -445,7 +445,10 @@ message OrdersRequest {
 	common.Context ctx = 1;
 	string account_id = 2;
 
-	string user_id = 3; // list order by user
+	string user_id = 3; // Legacy single-user filter, used when user_ids is empty.
+	// Match orders belonging to any of these Order.user.id values.
+	// When non-empty, takes precedence over user_id; an empty list preserves the legacy filter behavior.
+	repeated string user_ids = 34;
 	string status = 4; // list order by status
 
 	int64 created_hour_from = 5;

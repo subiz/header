@@ -34350,15 +34350,15 @@ type Product struct {
 	Offers   []*ProductOffer  `protobuf:"bytes,92,rep,name=offers,proto3" json:"offers,omitempty"`
 	// bool auto_enrich = 93; // @deprecated
 	// repeated ProductEnrichSource enrich_sources = 94;
-	FpvTotalEnrichedCost int64  `protobuf:"varint,95,opt,name=fpv_total_enriched_cost,json=fpvTotalEnrichedCost,proto3" json:"fpv_total_enriched_cost,omitempty"` // vnd
-	FpvLastEnrichedCost  int64  `protobuf:"varint,96,opt,name=fpv_last_enriched_cost,json=fpvLastEnrichedCost,proto3" json:"fpv_last_enriched_cost,omitempty"`    // vnd
-	FromUrl              string `protobuf:"bytes,97,opt,name=from_url,json=fromUrl,proto3" json:"from_url,omitempty"`                                             // read only, crawled from this url
-	Crawled              int64  `protobuf:"varint,101,opt,name=crawled,proto3" json:"crawled,omitempty"`
-	LastCrawlStatus      int64  `protobuf:"varint,102,opt,name=last_crawl_status,json=lastCrawlStatus,proto3" json:"last_crawl_status,omitempty"`
-	Modified             int64  `protobuf:"varint,99,opt,name=modified,proto3" json:"modified,omitempty"`
-	Error                *Error `protobuf:"bytes,100,opt,name=error,proto3" json:"error,omitempty"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	// int64 fpv_total_enriched_cost = 95; // vnd
+	// int64 fpv_last_enriched_cost = 96; // vnd
+	FromUrl         string `protobuf:"bytes,97,opt,name=from_url,json=fromUrl,proto3" json:"from_url,omitempty"` // read only, crawled from this url
+	Crawled         int64  `protobuf:"varint,101,opt,name=crawled,proto3" json:"crawled,omitempty"`
+	LastCrawlStatus int64  `protobuf:"varint,102,opt,name=last_crawl_status,json=lastCrawlStatus,proto3" json:"last_crawl_status,omitempty"`
+	Modified        int64  `protobuf:"varint,99,opt,name=modified,proto3" json:"modified,omitempty"`
+	Error           *Error `protobuf:"bytes,100,opt,name=error,proto3" json:"error,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *Product) Reset() {
@@ -34739,20 +34739,6 @@ func (x *Product) GetOffers() []*ProductOffer {
 		return x.Offers
 	}
 	return nil
-}
-
-func (x *Product) GetFpvTotalEnrichedCost() int64 {
-	if x != nil {
-		return x.FpvTotalEnrichedCost
-	}
-	return 0
-}
-
-func (x *Product) GetFpvLastEnrichedCost() int64 {
-	if x != nil {
-		return x.FpvLastEnrichedCost
-	}
-	return 0
 }
 
 func (x *Product) GetFromUrl() string {
@@ -83273,7 +83259,7 @@ const file_header_proto_rawDesc = "" +
 	"\runique_values\x18\a \x01(\x03R\funiqueValues\"M\n" +
 	"\x10ProductPropValue\x12\x14\n" +
 	"\x05value\x18\x06 \x01(\tR\x05value\x12#\n" +
-	"\rproduct_count\x18\b \x01(\x03R\fproductCount\"\x93\x10\n" +
+	"\rproduct_count\x18\b \x01(\x03R\fproductCount\"\xa7\x0f\n" +
 	"\aProduct\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
 	"\n" +
@@ -83332,9 +83318,7 @@ const file_header_proto_rawDesc = "" +
 	"\x11llm_summary_trace\x18I \x01(\tR\x0fllmSummaryTrace\x12.\n" +
 	"\vattachments\x18P \x03(\v2\f.header.FileR\vattachments\x123\n" +
 	"\bvalidity\x18R \x01(\v2\x17.header.ProductValidityR\bvalidity\x12,\n" +
-	"\x06offers\x18\\ \x03(\v2\x14.header.ProductOfferR\x06offers\x125\n" +
-	"\x17fpv_total_enriched_cost\x18_ \x01(\x03R\x14fpvTotalEnrichedCost\x123\n" +
-	"\x16fpv_last_enriched_cost\x18` \x01(\x03R\x13fpvLastEnrichedCost\x12\x19\n" +
+	"\x06offers\x18\\ \x03(\v2\x14.header.ProductOfferR\x06offers\x12\x19\n" +
 	"\bfrom_url\x18a \x01(\tR\afromUrl\x12\x18\n" +
 	"\acrawled\x18e \x01(\x03R\acrawled\x12*\n" +
 	"\x11last_crawl_status\x18f \x01(\x03R\x0flastCrawlStatus\x12\x1a\n" +
