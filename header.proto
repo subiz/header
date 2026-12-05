@@ -8805,6 +8805,7 @@ message AgentProfile {
 	string referrer_by = 39;
 
 	repeated AgentAccount accounts = 40;
+	account.Agent agent = 41; // readonly
 }
 
 message AgentAccount {
