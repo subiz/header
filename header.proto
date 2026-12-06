@@ -292,6 +292,7 @@ message User {
 	string merged_by = 76; // deprecated
 	int64 merged = 77; // deprecated
 	string merged_reason = 78; // deprecated same_email, same_phone, same_record_id
+	repeated UserCompany companies = 80;   //
 
 	Error error = 79;
 }
@@ -7188,6 +7189,9 @@ message Response {
 	// Absent when idle. Only issue work for authorized Pages the worker reports ready.
 	ChromeExtensionCommand chrome_extension_command = 335;
 	int64 next_poll_at = 336; // Unix ms. Idle polls back off from 30 to 45 to 60 seconds.
+
+	Company company = 337;
+	repeated Company companies = 338;
 }
 
 message ReportCount {
@@ -11128,7 +11132,7 @@ message RecordFilter {
 }
 
 message RecordFilterCondition {
-	string key = 3; // type, assignee, pipeline_stage, is_deleted, is_draft, user_id
+	string key = 3; // type, assignee, pipeline_stage, is_deleted, is_draft, user_id, source_id, due_at
 	string op = 4; // contain_one (default), contain_all, not_contain_all
 	repeated string tags = 5;
 	string touchpoint_channel = 6;
@@ -11156,6 +11160,10 @@ message RecordFilterCondition {
 
 	Touchpoint touchpoint = 35;
 	string pipeline_stage = 38;
+
+	repeated string source_ids = 39; // exact match on Record.source_id
+	int64 due_from_ms = 40; // Record.due_at >= due_from_ms, 0 = no lower bound
+	int64 due_to_ms = 41; // Record.due_at <= due_to_ms, 0 = no upper bound
 }
 
 message RuleAICondition {
@@ -11462,4 +11470,35 @@ message CampaignRecipientPage {
 	int32 limit = 1; // Per group, maximum 100. Zero requests counters only.
 	int64 offset = 2; // Within each group after filtering, ordered by selected user ID.
 	string keyword = 3; // User ID, name, email, phone or profile ID.
+}
+
+message Company {
+	common.Context ctx = 1;
+	string account_id = 2;
+
+	string id = 3;
+	// name, domain, tax_code, phone, email, address, industry, size, source_id (mã bên CRM)
+	repeated Attribute attributes = 18;
+
+	repeated string owners = 41;      // CSKH phụ trách
+	repeated UserLabel labels = 42;
+
+	int64 created = 59;
+	int64 updated = 60;
+	int64 deleted = 72;
+	string deleted_by = 73;
+
+	string source_id = 19;
+
+	Error error = 79;
+}
+
+message UserCompany {
+	common.Context ctx = 1;
+	string account_id = 2;
+
+	string company_id = 3;
+	string role = 4;        // decision_maker | primary_contact | technical | other
+	bool is_primary = 5;
+	int64 created = 6;
 }
