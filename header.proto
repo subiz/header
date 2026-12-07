@@ -5414,34 +5414,6 @@ message SubstringIndex {
 	int32 length = 4;
 }
 
-message PipelineStage {
-	string account_id = 2;
-	string pipeline = 20;
-	string id = 3; // gen by client
-	int64 created = 5;
-	string created_by = 6;
-	string name = 7;
-	// string description = 8;
-	Block description = 12;
-
-	bool is_closed = 9; // order auto confirmed when move to this stage
-	int64 probability = 10; // * 100 100 => won 0 => lost
-
-	int64 rotten_days = 11;
-	string automation_id = 13; // bot_id
-	int64 updated = 14;
-	string updated_by = 15;
-
-	// auto-assign to agent
-	repeated PipelineRule routes = 17;
-	repeated Task tasks = 18;
-
-	int64 auto_confirm_order = 19; // temporary
-
-	int64 deleted = 22;
-	string category = 21; // unstarted | open | completed | canceled
-}
-
 message PipelineRule {
 	common.Context ctx = 1;
 	string account_id = 2;
@@ -5491,6 +5463,35 @@ message Pipeline {
 
 	int64 archived = 12;
 	string archived_by = 13;
+	bool is_system = 15; // readonly
+}
+
+message PipelineStage {
+	string account_id = 2;
+	string pipeline = 20;
+	string id = 3; // gen by client
+	int64 created = 5;
+	string created_by = 6;
+	string name = 7;
+	// string description = 8;
+	Block description = 12;
+
+	bool is_closed = 9; // order auto confirmed when move to this stage
+	int64 probability = 10; // * 100 100 => won 0 => lost
+
+	int64 rotten_days = 11;
+	string automation_id = 13; // bot_id
+	int64 updated = 14;
+	string updated_by = 15;
+
+	// auto-assign to agent
+	repeated PipelineRule routes = 17;
+	repeated Record tasks = 18;
+
+	int64 auto_confirm_order = 19; // temporary
+
+	int64 deleted = 22;
+	string category = 21; // unstarted | open | completed | canceled
 }
 
 message Tasks {
@@ -7997,6 +7998,7 @@ message RecordType {
 	string account_id = 2;
 	string id = 3;
 	// string prefix = 4; // max 3 character, lowercase: sbz, tec, ret
+	string kind = 4; // ticket | request | issue | task | deal
 	string category = 5; // purchase_request | quote_request | booking_request | registration_request | service_request | subscription_request
 
 	string name = 6;
@@ -8021,6 +8023,8 @@ message RecordType {
 	int64 num_unreads = 25;
 	int64 num_updates = 26; // non-important
 	Error error = 20;
+
+	bool is_system = 27;
 }
 
 message RecordPipeline {
@@ -8043,9 +8047,9 @@ message RecordAssociation {
 	common.Context ctx = 1;
 	string account_id = 2;
 	string record_id = 3;
-	string type = 4; // user, ticket, conversation
+	string type = 4; // user | ticket | conversation | record
 	string to_id = 5; // us 123
-	string relationship = 6; // contact, parent, children, manager
+	string relationship = 6; // contact, parent, children, manager, dupplicated_of
 	string by = 7;
 }
 
@@ -8056,8 +8060,8 @@ message Record {
 	string id = 3; // 56
 	string title = 4;
 	string pipeline = 5;
-	string pipeline_stage = 6;
-	string type_id = 7;
+	string stage = 6;
+	string type_id = 7; // system: rttask | rtticket | rtdeal; request defaults: rt<category>; or a custom rt... id
 
 	bool is_draft = 8;
 
@@ -8067,9 +8071,9 @@ message Record {
 
 	string priority = 12; // low, medium, high, urgent
 	repeated Tag tags = 13;
-	int64 closed = 14;
-	string status = 15; // unassigned, open, hold, closed
-	string outcome = 16; // computed khi status=closed: won (stage completed) | lost (stage canceled), còn lại empty
+	int64 closed = 14; // computed: set when the record enters a completed/canceled stage, 0 otherwise
+	reserved 15; // was status; the pipeline stage is the only lifecycle state
+	string outcome = 16; // computed from the stage category when closed: completed | canceled; empty otherwise
 	int64 amount_fpv = 17;
 
 	string assignee = 19; // The id representing the admin assigned to the ticket.
@@ -8077,7 +8081,7 @@ message Record {
 
 	Touchpoint touchpoint = 21; // read-only copy from conversation touchpoint
 
-	string duplicate_of = 26;
+	// string duplicate_of = 26;
 
 	// RouteResult assigned_to = 30;
 	// RouteResult reassigned_to = 31;
@@ -8108,9 +8112,9 @@ message Record {
 	Error error = 87; // access_deny, not_found
 	string created_by = 91; // can change
 
-	string source_id = 94; // immutable, unique per (account_id, type_id); lookup id "<type_id>~<source_id>" (GetRecord, MatchRecords, UpdateRecord)
+	string source_id = 94; // immutable, unique per account_id (client should namespace it, e.g. "shopify:123"); lookup id "source.<source_id>" (GetRecord, MatchRecords)
 
-	repeated Product products = 113;
+	repeated OrderItem items = 113;
 	repeated File attachments = 116;
 
 	repeated RecordAssociation associations = 121;
@@ -8141,7 +8145,7 @@ message Ticket {
 	string account_id = 2;
 
 	string id = 3;
-	string number = 27; //SUB-1,SUB-2,...
+	string number = 27; // SUB-1,SUB-2,...
 	string title = 4;
 	string category = 5; // readonly from type: customer, back-office, tracker
 	string type_id = 6;

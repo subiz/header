@@ -1906,7 +1906,7 @@ func (x PipelineRule_AssignType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use PipelineRule_AssignType.Descriptor instead.
 func (PipelineRule_AssignType) EnumDescriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{278, 0}
+	return file_header_proto_rawDescGZIP(), []int{277, 0}
 }
 
 type AgentProfile_ProfileState int32
@@ -37464,6 +37464,339 @@ func (x *SubstringIndex) GetLength() int32 {
 	return 0
 }
 
+type PipelineRule struct {
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	Ctx        *common.Context        `protobuf:"bytes,1,opt,name=ctx,proto3" json:"ctx,omitempty"`
+	AccountId  string                 `protobuf:"bytes,2,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
+	Id         string                 `protobuf:"bytes,3,opt,name=id,proto3" json:"id,omitempty"`
+	Priority   int32                  `protobuf:"varint,4,opt,name=priority,proto3" json:"priority,omitempty"`
+	AssignType string                 `protobuf:"bytes,5,opt,name=assign_type,json=assignType,proto3" json:"assign_type,omitempty"`
+	AssignTos  []string               `protobuf:"bytes,6,rep,name=assign_tos,json=assignTos,proto3" json:"assign_tos,omitempty"`
+	Enabled    bool                   `protobuf:"varint,8,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	Updated    int64                  `protobuf:"varint,9,opt,name=updated,proto3" json:"updated,omitempty"`
+	UpdatedBy  string                 `protobuf:"bytes,10,opt,name=updated_by,json=updatedBy,proto3" json:"updated_by,omitempty"`
+	// and
+	Conditions    []*BotCondition `protobuf:"bytes,11,rep,name=conditions,proto3" json:"conditions,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PipelineRule) Reset() {
+	*x = PipelineRule{}
+	mi := &file_header_proto_msgTypes[277]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PipelineRule) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PipelineRule) ProtoMessage() {}
+
+func (x *PipelineRule) ProtoReflect() protoreflect.Message {
+	mi := &file_header_proto_msgTypes[277]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PipelineRule.ProtoReflect.Descriptor instead.
+func (*PipelineRule) Descriptor() ([]byte, []int) {
+	return file_header_proto_rawDescGZIP(), []int{277}
+}
+
+func (x *PipelineRule) GetCtx() *common.Context {
+	if x != nil {
+		return x.Ctx
+	}
+	return nil
+}
+
+func (x *PipelineRule) GetAccountId() string {
+	if x != nil {
+		return x.AccountId
+	}
+	return ""
+}
+
+func (x *PipelineRule) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *PipelineRule) GetPriority() int32 {
+	if x != nil {
+		return x.Priority
+	}
+	return 0
+}
+
+func (x *PipelineRule) GetAssignType() string {
+	if x != nil {
+		return x.AssignType
+	}
+	return ""
+}
+
+func (x *PipelineRule) GetAssignTos() []string {
+	if x != nil {
+		return x.AssignTos
+	}
+	return nil
+}
+
+func (x *PipelineRule) GetEnabled() bool {
+	if x != nil {
+		return x.Enabled
+	}
+	return false
+}
+
+func (x *PipelineRule) GetUpdated() int64 {
+	if x != nil {
+		return x.Updated
+	}
+	return 0
+}
+
+func (x *PipelineRule) GetUpdatedBy() string {
+	if x != nil {
+		return x.UpdatedBy
+	}
+	return ""
+}
+
+func (x *PipelineRule) GetConditions() []*BotCondition {
+	if x != nil {
+		return x.Conditions
+	}
+	return nil
+}
+
+type Pipelines struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Ctx           *common.Context        `protobuf:"bytes,1,opt,name=ctx,proto3" json:"ctx,omitempty"`
+	AccountId     string                 `protobuf:"bytes,2,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
+	Pipelines     []*Pipeline            `protobuf:"bytes,3,rep,name=pipelines,proto3" json:"pipelines,omitempty"`
+	Anchor        string                 `protobuf:"bytes,4,opt,name=anchor,proto3" json:"anchor,omitempty"`
+	Total         int64                  `protobuf:"varint,5,opt,name=total,proto3" json:"total,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Pipelines) Reset() {
+	*x = Pipelines{}
+	mi := &file_header_proto_msgTypes[278]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Pipelines) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Pipelines) ProtoMessage() {}
+
+func (x *Pipelines) ProtoReflect() protoreflect.Message {
+	mi := &file_header_proto_msgTypes[278]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Pipelines.ProtoReflect.Descriptor instead.
+func (*Pipelines) Descriptor() ([]byte, []int) {
+	return file_header_proto_rawDescGZIP(), []int{278}
+}
+
+func (x *Pipelines) GetCtx() *common.Context {
+	if x != nil {
+		return x.Ctx
+	}
+	return nil
+}
+
+func (x *Pipelines) GetAccountId() string {
+	if x != nil {
+		return x.AccountId
+	}
+	return ""
+}
+
+func (x *Pipelines) GetPipelines() []*Pipeline {
+	if x != nil {
+		return x.Pipelines
+	}
+	return nil
+}
+
+func (x *Pipelines) GetAnchor() string {
+	if x != nil {
+		return x.Anchor
+	}
+	return ""
+}
+
+func (x *Pipelines) GetTotal() int64 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
+
+type Pipeline struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Ctx           *common.Context        `protobuf:"bytes,1,opt,name=ctx,proto3" json:"ctx,omitempty"`
+	AccountId     string                 `protobuf:"bytes,2,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
+	Id            string                 `protobuf:"bytes,3,opt,name=id,proto3" json:"id,omitempty"`
+	Name          string                 `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`
+	Stages        []*PipelineStage       `protobuf:"bytes,5,rep,name=stages,proto3" json:"stages,omitempty"`
+	Created       int64                  `protobuf:"varint,6,opt,name=created,proto3" json:"created,omitempty"`
+	CreatedBy     string                 `protobuf:"bytes,7,opt,name=created_by,json=createdBy,proto3" json:"created_by,omitempty"`
+	Updated       int64                  `protobuf:"varint,8,opt,name=updated,proto3" json:"updated,omitempty"`
+	UpdatedBy     string                 `protobuf:"bytes,9,opt,name=updated_by,json=updatedBy,proto3" json:"updated_by,omitempty"`
+	Preselected   int64                  `protobuf:"varint,10,opt,name=preselected,proto3" json:"preselected,omitempty"`
+	Archived      int64                  `protobuf:"varint,12,opt,name=archived,proto3" json:"archived,omitempty"`
+	ArchivedBy    string                 `protobuf:"bytes,13,opt,name=archived_by,json=archivedBy,proto3" json:"archived_by,omitempty"`
+	IsSystem      bool                   `protobuf:"varint,15,opt,name=is_system,json=isSystem,proto3" json:"is_system,omitempty"` // readonly
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Pipeline) Reset() {
+	*x = Pipeline{}
+	mi := &file_header_proto_msgTypes[279]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Pipeline) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Pipeline) ProtoMessage() {}
+
+func (x *Pipeline) ProtoReflect() protoreflect.Message {
+	mi := &file_header_proto_msgTypes[279]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Pipeline.ProtoReflect.Descriptor instead.
+func (*Pipeline) Descriptor() ([]byte, []int) {
+	return file_header_proto_rawDescGZIP(), []int{279}
+}
+
+func (x *Pipeline) GetCtx() *common.Context {
+	if x != nil {
+		return x.Ctx
+	}
+	return nil
+}
+
+func (x *Pipeline) GetAccountId() string {
+	if x != nil {
+		return x.AccountId
+	}
+	return ""
+}
+
+func (x *Pipeline) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *Pipeline) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *Pipeline) GetStages() []*PipelineStage {
+	if x != nil {
+		return x.Stages
+	}
+	return nil
+}
+
+func (x *Pipeline) GetCreated() int64 {
+	if x != nil {
+		return x.Created
+	}
+	return 0
+}
+
+func (x *Pipeline) GetCreatedBy() string {
+	if x != nil {
+		return x.CreatedBy
+	}
+	return ""
+}
+
+func (x *Pipeline) GetUpdated() int64 {
+	if x != nil {
+		return x.Updated
+	}
+	return 0
+}
+
+func (x *Pipeline) GetUpdatedBy() string {
+	if x != nil {
+		return x.UpdatedBy
+	}
+	return ""
+}
+
+func (x *Pipeline) GetPreselected() int64 {
+	if x != nil {
+		return x.Preselected
+	}
+	return 0
+}
+
+func (x *Pipeline) GetArchived() int64 {
+	if x != nil {
+		return x.Archived
+	}
+	return 0
+}
+
+func (x *Pipeline) GetArchivedBy() string {
+	if x != nil {
+		return x.ArchivedBy
+	}
+	return ""
+}
+
+func (x *Pipeline) GetIsSystem() bool {
+	if x != nil {
+		return x.IsSystem
+	}
+	return false
+}
+
 type PipelineStage struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
 	AccountId string                 `protobuf:"bytes,2,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
@@ -37482,7 +37815,7 @@ type PipelineStage struct {
 	UpdatedBy    string `protobuf:"bytes,15,opt,name=updated_by,json=updatedBy,proto3" json:"updated_by,omitempty"`
 	// auto-assign to agent
 	Routes           []*PipelineRule `protobuf:"bytes,17,rep,name=routes,proto3" json:"routes,omitempty"`
-	Tasks            []*Task         `protobuf:"bytes,18,rep,name=tasks,proto3" json:"tasks,omitempty"`
+	Tasks            []*Record       `protobuf:"bytes,18,rep,name=tasks,proto3" json:"tasks,omitempty"`
 	AutoConfirmOrder int64           `protobuf:"varint,19,opt,name=auto_confirm_order,json=autoConfirmOrder,proto3" json:"auto_confirm_order,omitempty"` // temporary
 	Deleted          int64           `protobuf:"varint,22,opt,name=deleted,proto3" json:"deleted,omitempty"`
 	Category         string          `protobuf:"bytes,21,opt,name=category,proto3" json:"category,omitempty"` // unstarted | open | completed | canceled
@@ -37492,7 +37825,7 @@ type PipelineStage struct {
 
 func (x *PipelineStage) Reset() {
 	*x = PipelineStage{}
-	mi := &file_header_proto_msgTypes[277]
+	mi := &file_header_proto_msgTypes[280]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -37504,7 +37837,7 @@ func (x *PipelineStage) String() string {
 func (*PipelineStage) ProtoMessage() {}
 
 func (x *PipelineStage) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[277]
+	mi := &file_header_proto_msgTypes[280]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -37517,7 +37850,7 @@ func (x *PipelineStage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PipelineStage.ProtoReflect.Descriptor instead.
 func (*PipelineStage) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{277}
+	return file_header_proto_rawDescGZIP(), []int{280}
 }
 
 func (x *PipelineStage) GetAccountId() string {
@@ -37618,7 +37951,7 @@ func (x *PipelineStage) GetRoutes() []*PipelineRule {
 	return nil
 }
 
-func (x *PipelineStage) GetTasks() []*Task {
+func (x *PipelineStage) GetTasks() []*Record {
 	if x != nil {
 		return x.Tasks
 	}
@@ -37642,331 +37975,6 @@ func (x *PipelineStage) GetDeleted() int64 {
 func (x *PipelineStage) GetCategory() string {
 	if x != nil {
 		return x.Category
-	}
-	return ""
-}
-
-type PipelineRule struct {
-	state      protoimpl.MessageState `protogen:"open.v1"`
-	Ctx        *common.Context        `protobuf:"bytes,1,opt,name=ctx,proto3" json:"ctx,omitempty"`
-	AccountId  string                 `protobuf:"bytes,2,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
-	Id         string                 `protobuf:"bytes,3,opt,name=id,proto3" json:"id,omitempty"`
-	Priority   int32                  `protobuf:"varint,4,opt,name=priority,proto3" json:"priority,omitempty"`
-	AssignType string                 `protobuf:"bytes,5,opt,name=assign_type,json=assignType,proto3" json:"assign_type,omitempty"`
-	AssignTos  []string               `protobuf:"bytes,6,rep,name=assign_tos,json=assignTos,proto3" json:"assign_tos,omitempty"`
-	Enabled    bool                   `protobuf:"varint,8,opt,name=enabled,proto3" json:"enabled,omitempty"`
-	Updated    int64                  `protobuf:"varint,9,opt,name=updated,proto3" json:"updated,omitempty"`
-	UpdatedBy  string                 `protobuf:"bytes,10,opt,name=updated_by,json=updatedBy,proto3" json:"updated_by,omitempty"`
-	// and
-	Conditions    []*BotCondition `protobuf:"bytes,11,rep,name=conditions,proto3" json:"conditions,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *PipelineRule) Reset() {
-	*x = PipelineRule{}
-	mi := &file_header_proto_msgTypes[278]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *PipelineRule) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*PipelineRule) ProtoMessage() {}
-
-func (x *PipelineRule) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[278]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use PipelineRule.ProtoReflect.Descriptor instead.
-func (*PipelineRule) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{278}
-}
-
-func (x *PipelineRule) GetCtx() *common.Context {
-	if x != nil {
-		return x.Ctx
-	}
-	return nil
-}
-
-func (x *PipelineRule) GetAccountId() string {
-	if x != nil {
-		return x.AccountId
-	}
-	return ""
-}
-
-func (x *PipelineRule) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *PipelineRule) GetPriority() int32 {
-	if x != nil {
-		return x.Priority
-	}
-	return 0
-}
-
-func (x *PipelineRule) GetAssignType() string {
-	if x != nil {
-		return x.AssignType
-	}
-	return ""
-}
-
-func (x *PipelineRule) GetAssignTos() []string {
-	if x != nil {
-		return x.AssignTos
-	}
-	return nil
-}
-
-func (x *PipelineRule) GetEnabled() bool {
-	if x != nil {
-		return x.Enabled
-	}
-	return false
-}
-
-func (x *PipelineRule) GetUpdated() int64 {
-	if x != nil {
-		return x.Updated
-	}
-	return 0
-}
-
-func (x *PipelineRule) GetUpdatedBy() string {
-	if x != nil {
-		return x.UpdatedBy
-	}
-	return ""
-}
-
-func (x *PipelineRule) GetConditions() []*BotCondition {
-	if x != nil {
-		return x.Conditions
-	}
-	return nil
-}
-
-type Pipelines struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Ctx           *common.Context        `protobuf:"bytes,1,opt,name=ctx,proto3" json:"ctx,omitempty"`
-	AccountId     string                 `protobuf:"bytes,2,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
-	Pipelines     []*Pipeline            `protobuf:"bytes,3,rep,name=pipelines,proto3" json:"pipelines,omitempty"`
-	Anchor        string                 `protobuf:"bytes,4,opt,name=anchor,proto3" json:"anchor,omitempty"`
-	Total         int64                  `protobuf:"varint,5,opt,name=total,proto3" json:"total,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *Pipelines) Reset() {
-	*x = Pipelines{}
-	mi := &file_header_proto_msgTypes[279]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *Pipelines) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*Pipelines) ProtoMessage() {}
-
-func (x *Pipelines) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[279]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use Pipelines.ProtoReflect.Descriptor instead.
-func (*Pipelines) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{279}
-}
-
-func (x *Pipelines) GetCtx() *common.Context {
-	if x != nil {
-		return x.Ctx
-	}
-	return nil
-}
-
-func (x *Pipelines) GetAccountId() string {
-	if x != nil {
-		return x.AccountId
-	}
-	return ""
-}
-
-func (x *Pipelines) GetPipelines() []*Pipeline {
-	if x != nil {
-		return x.Pipelines
-	}
-	return nil
-}
-
-func (x *Pipelines) GetAnchor() string {
-	if x != nil {
-		return x.Anchor
-	}
-	return ""
-}
-
-func (x *Pipelines) GetTotal() int64 {
-	if x != nil {
-		return x.Total
-	}
-	return 0
-}
-
-type Pipeline struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Ctx           *common.Context        `protobuf:"bytes,1,opt,name=ctx,proto3" json:"ctx,omitempty"`
-	AccountId     string                 `protobuf:"bytes,2,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
-	Id            string                 `protobuf:"bytes,3,opt,name=id,proto3" json:"id,omitempty"`
-	Name          string                 `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`
-	Stages        []*PipelineStage       `protobuf:"bytes,5,rep,name=stages,proto3" json:"stages,omitempty"`
-	Created       int64                  `protobuf:"varint,6,opt,name=created,proto3" json:"created,omitempty"`
-	CreatedBy     string                 `protobuf:"bytes,7,opt,name=created_by,json=createdBy,proto3" json:"created_by,omitempty"`
-	Updated       int64                  `protobuf:"varint,8,opt,name=updated,proto3" json:"updated,omitempty"`
-	UpdatedBy     string                 `protobuf:"bytes,9,opt,name=updated_by,json=updatedBy,proto3" json:"updated_by,omitempty"`
-	Preselected   int64                  `protobuf:"varint,10,opt,name=preselected,proto3" json:"preselected,omitempty"`
-	Archived      int64                  `protobuf:"varint,12,opt,name=archived,proto3" json:"archived,omitempty"`
-	ArchivedBy    string                 `protobuf:"bytes,13,opt,name=archived_by,json=archivedBy,proto3" json:"archived_by,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *Pipeline) Reset() {
-	*x = Pipeline{}
-	mi := &file_header_proto_msgTypes[280]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *Pipeline) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*Pipeline) ProtoMessage() {}
-
-func (x *Pipeline) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[280]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use Pipeline.ProtoReflect.Descriptor instead.
-func (*Pipeline) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{280}
-}
-
-func (x *Pipeline) GetCtx() *common.Context {
-	if x != nil {
-		return x.Ctx
-	}
-	return nil
-}
-
-func (x *Pipeline) GetAccountId() string {
-	if x != nil {
-		return x.AccountId
-	}
-	return ""
-}
-
-func (x *Pipeline) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *Pipeline) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *Pipeline) GetStages() []*PipelineStage {
-	if x != nil {
-		return x.Stages
-	}
-	return nil
-}
-
-func (x *Pipeline) GetCreated() int64 {
-	if x != nil {
-		return x.Created
-	}
-	return 0
-}
-
-func (x *Pipeline) GetCreatedBy() string {
-	if x != nil {
-		return x.CreatedBy
-	}
-	return ""
-}
-
-func (x *Pipeline) GetUpdated() int64 {
-	if x != nil {
-		return x.Updated
-	}
-	return 0
-}
-
-func (x *Pipeline) GetUpdatedBy() string {
-	if x != nil {
-		return x.UpdatedBy
-	}
-	return ""
-}
-
-func (x *Pipeline) GetPreselected() int64 {
-	if x != nil {
-		return x.Preselected
-	}
-	return 0
-}
-
-func (x *Pipeline) GetArchived() int64 {
-	if x != nil {
-		return x.Archived
-	}
-	return 0
-}
-
-func (x *Pipeline) GetArchivedBy() string {
-	if x != nil {
-		return x.ArchivedBy
 	}
 	return ""
 }
@@ -55110,6 +55118,7 @@ type RecordType struct {
 	AccountId string          `protobuf:"bytes,2,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
 	Id        string          `protobuf:"bytes,3,opt,name=id,proto3" json:"id,omitempty"`
 	// string prefix = 4; // max 3 character, lowercase: sbz, tec, ret
+	Kind          string                 `protobuf:"bytes,4,opt,name=kind,proto3" json:"kind,omitempty"`         // ticket | request | issue | task | deal
 	Category      string                 `protobuf:"bytes,5,opt,name=category,proto3" json:"category,omitempty"` // purchase_request | quote_request | booking_request | registration_request | service_request | subscription_request
 	Name          string                 `protobuf:"bytes,6,opt,name=name,proto3" json:"name,omitempty"`
 	Description   string                 `protobuf:"bytes,7,opt,name=description,proto3" json:"description,omitempty"`
@@ -55128,6 +55137,7 @@ type RecordType struct {
 	NumUnreads    int64                  `protobuf:"varint,25,opt,name=num_unreads,json=numUnreads,proto3" json:"num_unreads,omitempty"`
 	NumUpdates    int64                  `protobuf:"varint,26,opt,name=num_updates,json=numUpdates,proto3" json:"num_updates,omitempty"` // non-important
 	Error         *Error                 `protobuf:"bytes,20,opt,name=error,proto3" json:"error,omitempty"`
+	IsSystem      bool                   `protobuf:"varint,27,opt,name=is_system,json=isSystem,proto3" json:"is_system,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -55179,6 +55189,13 @@ func (x *RecordType) GetAccountId() string {
 func (x *RecordType) GetId() string {
 	if x != nil {
 		return x.Id
+	}
+	return ""
+}
+
+func (x *RecordType) GetKind() string {
+	if x != nil {
+		return x.Kind
 	}
 	return ""
 }
@@ -55309,6 +55326,13 @@ func (x *RecordType) GetError() *Error {
 	return nil
 }
 
+func (x *RecordType) GetIsSystem() bool {
+	if x != nil {
+		return x.IsSystem
+	}
+	return false
+}
+
 type RecordPipeline struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Ctx           *common.Context        `protobuf:"bytes,1,opt,name=ctx,proto3" json:"ctx,omitempty"`
@@ -55430,9 +55454,9 @@ type RecordAssociation struct {
 	Ctx           *common.Context        `protobuf:"bytes,1,opt,name=ctx,proto3" json:"ctx,omitempty"`
 	AccountId     string                 `protobuf:"bytes,2,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
 	RecordId      string                 `protobuf:"bytes,3,opt,name=record_id,json=recordId,proto3" json:"record_id,omitempty"`
-	Type          string                 `protobuf:"bytes,4,opt,name=type,proto3" json:"type,omitempty"`                 // user, ticket, conversation
+	Type          string                 `protobuf:"bytes,4,opt,name=type,proto3" json:"type,omitempty"`                 // user | ticket | conversation | record
 	ToId          string                 `protobuf:"bytes,5,opt,name=to_id,json=toId,proto3" json:"to_id,omitempty"`     // us 123
-	Relationship  string                 `protobuf:"bytes,6,opt,name=relationship,proto3" json:"relationship,omitempty"` // contact, parent, children, manager
+	Relationship  string                 `protobuf:"bytes,6,opt,name=relationship,proto3" json:"relationship,omitempty"` // contact, parent, children, manager, dupplicated_of
 	By            string                 `protobuf:"bytes,7,opt,name=by,proto3" json:"by,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -55524,21 +55548,19 @@ type Record struct {
 	Id                   string                 `protobuf:"bytes,3,opt,name=id,proto3" json:"id,omitempty"` // 56
 	Title                string                 `protobuf:"bytes,4,opt,name=title,proto3" json:"title,omitempty"`
 	Pipeline             string                 `protobuf:"bytes,5,opt,name=pipeline,proto3" json:"pipeline,omitempty"`
-	PipelineStage        string                 `protobuf:"bytes,6,opt,name=pipeline_stage,json=pipelineStage,proto3" json:"pipeline_stage,omitempty"`
-	TypeId               string                 `protobuf:"bytes,7,opt,name=type_id,json=typeId,proto3" json:"type_id,omitempty"`
+	Stage                string                 `protobuf:"bytes,6,opt,name=stage,proto3" json:"stage,omitempty"`
+	TypeId               string                 `protobuf:"bytes,7,opt,name=type_id,json=typeId,proto3" json:"type_id,omitempty"` // system: rttask | rtticket | rtdeal; request defaults: rt<category>; or a custom rt... id
 	IsDraft              bool                   `protobuf:"varint,8,opt,name=is_draft,json=isDraft,proto3" json:"is_draft,omitempty"`
 	Members              []*ConversationMember  `protobuf:"bytes,9,rep,name=members,proto3" json:"members,omitempty"`
 	Description          *Block                 `protobuf:"bytes,10,opt,name=description,proto3" json:"description,omitempty"`
 	Stages               []*RecordPipeline      `protobuf:"bytes,11,rep,name=stages,proto3" json:"stages,omitempty"`     // computed pipeline
 	Priority             string                 `protobuf:"bytes,12,opt,name=priority,proto3" json:"priority,omitempty"` // low, medium, high, urgent
 	Tags                 []*Tag                 `protobuf:"bytes,13,rep,name=tags,proto3" json:"tags,omitempty"`
-	Closed               int64                  `protobuf:"varint,14,opt,name=closed,proto3" json:"closed,omitempty"`
-	Status               string                 `protobuf:"bytes,15,opt,name=status,proto3" json:"status,omitempty"`   // unassigned, open, hold, closed
-	Outcome              string                 `protobuf:"bytes,16,opt,name=outcome,proto3" json:"outcome,omitempty"` // computed khi status=closed: won (stage completed) | lost (stage canceled), còn lại empty
+	Closed               int64                  `protobuf:"varint,14,opt,name=closed,proto3" json:"closed,omitempty"`  // computed: set when the record enters a completed/canceled stage, 0 otherwise
+	Outcome              string                 `protobuf:"bytes,16,opt,name=outcome,proto3" json:"outcome,omitempty"` // computed from the stage category when closed: completed | canceled; empty otherwise
 	AmountFpv            int64                  `protobuf:"varint,17,opt,name=amount_fpv,json=amountFpv,proto3" json:"amount_fpv,omitempty"`
 	Assignee             string                 `protobuf:"bytes,19,opt,name=assignee,proto3" json:"assignee,omitempty"`     // The id representing the admin assigned to the ticket.
 	Touchpoint           *Touchpoint            `protobuf:"bytes,21,opt,name=touchpoint,proto3" json:"touchpoint,omitempty"` // read-only copy from conversation touchpoint
-	DuplicateOf          string                 `protobuf:"bytes,26,opt,name=duplicate_of,json=duplicateOf,proto3" json:"duplicate_of,omitempty"`
 	Fields               []*KV                  `protobuf:"bytes,33,rep,name=fields,proto3" json:"fields,omitempty"`
 	Ratings              []*Rating              `protobuf:"bytes,35,rep,name=ratings,proto3" json:"ratings,omitempty"`
 	Source               string                 `protobuf:"bytes,36,opt,name=source,proto3" json:"source,omitempty"`                                 // indicate where does the conversation happended (url)
@@ -55557,8 +55579,8 @@ type Record struct {
 	Deleted              int64                  `protobuf:"varint,85,opt,name=deleted,proto3" json:"deleted,omitempty"`
 	Error                *Error                 `protobuf:"bytes,87,opt,name=error,proto3" json:"error,omitempty"`                          // access_deny, not_found
 	CreatedBy            string                 `protobuf:"bytes,91,opt,name=created_by,json=createdBy,proto3" json:"created_by,omitempty"` // can change
-	SourceId             string                 `protobuf:"bytes,94,opt,name=source_id,json=sourceId,proto3" json:"source_id,omitempty"`    // immutable, unique per (account_id, type_id); lookup id "<type_id>~<source_id>" (GetRecord, MatchRecords, UpdateRecord)
-	Products             []*Product             `protobuf:"bytes,113,rep,name=products,proto3" json:"products,omitempty"`
+	SourceId             string                 `protobuf:"bytes,94,opt,name=source_id,json=sourceId,proto3" json:"source_id,omitempty"`    // immutable, unique per account_id (client should namespace it, e.g. "shopify:123"); lookup id "source.<source_id>" (GetRecord, MatchRecords)
+	Items                []*OrderItem           `protobuf:"bytes,113,rep,name=items,proto3" json:"items,omitempty"`
 	Attachments          []*File                `protobuf:"bytes,116,rep,name=attachments,proto3" json:"attachments,omitempty"`
 	Associations         []*RecordAssociation   `protobuf:"bytes,121,rep,name=associations,proto3" json:"associations,omitempty"`
 	Modified             int64                  `protobuf:"varint,90,opt,name=modified,proto3" json:"modified,omitempty"`
@@ -55645,9 +55667,9 @@ func (x *Record) GetPipeline() string {
 	return ""
 }
 
-func (x *Record) GetPipelineStage() string {
+func (x *Record) GetStage() string {
 	if x != nil {
-		return x.PipelineStage
+		return x.Stage
 	}
 	return ""
 }
@@ -55708,13 +55730,6 @@ func (x *Record) GetClosed() int64 {
 	return 0
 }
 
-func (x *Record) GetStatus() string {
-	if x != nil {
-		return x.Status
-	}
-	return ""
-}
-
 func (x *Record) GetOutcome() string {
 	if x != nil {
 		return x.Outcome
@@ -55741,13 +55756,6 @@ func (x *Record) GetTouchpoint() *Touchpoint {
 		return x.Touchpoint
 	}
 	return nil
-}
-
-func (x *Record) GetDuplicateOf() string {
-	if x != nil {
-		return x.DuplicateOf
-	}
-	return ""
 }
 
 func (x *Record) GetFields() []*KV {
@@ -55883,9 +55891,9 @@ func (x *Record) GetSourceId() string {
 	return ""
 }
 
-func (x *Record) GetProducts() []*Product {
+func (x *Record) GetItems() []*OrderItem {
 	if x != nil {
-		return x.Products
+		return x.Items
 	}
 	return nil
 }
@@ -56014,7 +56022,7 @@ type Ticket struct {
 	Ctx                     *common.Context        `protobuf:"bytes,1,opt,name=ctx,proto3" json:"ctx,omitempty"`
 	AccountId               string                 `protobuf:"bytes,2,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
 	Id                      string                 `protobuf:"bytes,3,opt,name=id,proto3" json:"id,omitempty"`
-	Number                  string                 `protobuf:"bytes,27,opt,name=number,proto3" json:"number,omitempty"` //SUB-1,SUB-2,...
+	Number                  string                 `protobuf:"bytes,27,opt,name=number,proto3" json:"number,omitempty"` // SUB-1,SUB-2,...
 	Title                   string                 `protobuf:"bytes,4,opt,name=title,proto3" json:"title,omitempty"`
 	Category                string                 `protobuf:"bytes,5,opt,name=category,proto3" json:"category,omitempty"` // readonly from type: customer, back-office, tracker
 	TypeId                  string                 `protobuf:"bytes,6,opt,name=type_id,json=typeId,proto3" json:"type_id,omitempty"`
@@ -83915,31 +83923,7 @@ const file_header_proto_rawDesc = "" +
 	"\x12matched_substrings\x18\a \x03(\v2\x16.header.SubstringIndexR\x11matchedSubstrings\"@\n" +
 	"\x0eSubstringIndex\x12\x16\n" +
 	"\x06offset\x18\x03 \x01(\x05R\x06offset\x12\x16\n" +
-	"\x06length\x18\x04 \x01(\x05R\x06length\"\xcc\x04\n" +
-	"\rPipelineStage\x12\x1d\n" +
-	"\n" +
-	"account_id\x18\x02 \x01(\tR\taccountId\x12\x1a\n" +
-	"\bpipeline\x18\x14 \x01(\tR\bpipeline\x12\x0e\n" +
-	"\x02id\x18\x03 \x01(\tR\x02id\x12\x18\n" +
-	"\acreated\x18\x05 \x01(\x03R\acreated\x12\x1d\n" +
-	"\n" +
-	"created_by\x18\x06 \x01(\tR\tcreatedBy\x12\x12\n" +
-	"\x04name\x18\a \x01(\tR\x04name\x12/\n" +
-	"\vdescription\x18\f \x01(\v2\r.header.BlockR\vdescription\x12\x1b\n" +
-	"\tis_closed\x18\t \x01(\bR\bisClosed\x12 \n" +
-	"\vprobability\x18\n" +
-	" \x01(\x03R\vprobability\x12\x1f\n" +
-	"\vrotten_days\x18\v \x01(\x03R\n" +
-	"rottenDays\x12#\n" +
-	"\rautomation_id\x18\r \x01(\tR\fautomationId\x12\x18\n" +
-	"\aupdated\x18\x0e \x01(\x03R\aupdated\x12\x1d\n" +
-	"\n" +
-	"updated_by\x18\x0f \x01(\tR\tupdatedBy\x12,\n" +
-	"\x06routes\x18\x11 \x03(\v2\x14.header.PipelineRuleR\x06routes\x12\"\n" +
-	"\x05tasks\x18\x12 \x03(\v2\f.header.TaskR\x05tasks\x12,\n" +
-	"\x12auto_confirm_order\x18\x13 \x01(\x03R\x10autoConfirmOrder\x12\x18\n" +
-	"\adeleted\x18\x16 \x01(\x03R\adeleted\x12\x1a\n" +
-	"\bcategory\x18\x15 \x01(\tR\bcategory\"\xff\x02\n" +
+	"\x06length\x18\x04 \x01(\x05R\x06length\"\xff\x02\n" +
 	"\fPipelineRule\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
 	"\n" +
@@ -83972,7 +83956,7 @@ const file_header_proto_rawDesc = "" +
 	"account_id\x18\x02 \x01(\tR\taccountId\x12.\n" +
 	"\tpipelines\x18\x03 \x03(\v2\x10.header.PipelineR\tpipelines\x12\x16\n" +
 	"\x06anchor\x18\x04 \x01(\tR\x06anchor\x12\x14\n" +
-	"\x05total\x18\x05 \x01(\x03R\x05total\"\xf0\x02\n" +
+	"\x05total\x18\x05 \x01(\x03R\x05total\"\x8d\x03\n" +
 	"\bPipeline\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
 	"\n" +
@@ -83990,7 +83974,32 @@ const file_header_proto_rawDesc = "" +
 	" \x01(\x03R\vpreselected\x12\x1a\n" +
 	"\barchived\x18\f \x01(\x03R\barchived\x12\x1f\n" +
 	"\varchived_by\x18\r \x01(\tR\n" +
-	"archivedBy\"\x9b\x01\n" +
+	"archivedBy\x12\x1b\n" +
+	"\tis_system\x18\x0f \x01(\bR\bisSystem\"\xce\x04\n" +
+	"\rPipelineStage\x12\x1d\n" +
+	"\n" +
+	"account_id\x18\x02 \x01(\tR\taccountId\x12\x1a\n" +
+	"\bpipeline\x18\x14 \x01(\tR\bpipeline\x12\x0e\n" +
+	"\x02id\x18\x03 \x01(\tR\x02id\x12\x18\n" +
+	"\acreated\x18\x05 \x01(\x03R\acreated\x12\x1d\n" +
+	"\n" +
+	"created_by\x18\x06 \x01(\tR\tcreatedBy\x12\x12\n" +
+	"\x04name\x18\a \x01(\tR\x04name\x12/\n" +
+	"\vdescription\x18\f \x01(\v2\r.header.BlockR\vdescription\x12\x1b\n" +
+	"\tis_closed\x18\t \x01(\bR\bisClosed\x12 \n" +
+	"\vprobability\x18\n" +
+	" \x01(\x03R\vprobability\x12\x1f\n" +
+	"\vrotten_days\x18\v \x01(\x03R\n" +
+	"rottenDays\x12#\n" +
+	"\rautomation_id\x18\r \x01(\tR\fautomationId\x12\x18\n" +
+	"\aupdated\x18\x0e \x01(\x03R\aupdated\x12\x1d\n" +
+	"\n" +
+	"updated_by\x18\x0f \x01(\tR\tupdatedBy\x12,\n" +
+	"\x06routes\x18\x11 \x03(\v2\x14.header.PipelineRuleR\x06routes\x12$\n" +
+	"\x05tasks\x18\x12 \x03(\v2\x0e.header.RecordR\x05tasks\x12,\n" +
+	"\x12auto_confirm_order\x18\x13 \x01(\x03R\x10autoConfirmOrder\x12\x18\n" +
+	"\adeleted\x18\x16 \x01(\x03R\adeleted\x12\x1a\n" +
+	"\bcategory\x18\x15 \x01(\tR\bcategory\"\x9b\x01\n" +
 	"\x05Tasks\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
 	"\n" +
@@ -85980,13 +85989,14 @@ const file_header_proto_rawDesc = "" +
 	"\bassignee\x18\f \x01(\tR\bassignee\x12\x1f\n" +
 	"\x04tags\x18\r \x03(\v2\v.header.TagR\x04tags\x12'\n" +
 	"\x05attrs\x18\x0e \x03(\v2\x11.header.AttributeR\x05attrs\x12#\n" +
-	"\x05error\x18\x0f \x01(\v2\r.header.ErrorR\x05error\"\xa1\x05\n" +
+	"\x05error\x18\x0f \x01(\v2\r.header.ErrorR\x05error\"\xd2\x05\n" +
 	"\n" +
 	"RecordType\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
 	"\n" +
 	"account_id\x18\x02 \x01(\tR\taccountId\x12\x0e\n" +
-	"\x02id\x18\x03 \x01(\tR\x02id\x12\x1a\n" +
+	"\x02id\x18\x03 \x01(\tR\x02id\x12\x12\n" +
+	"\x04kind\x18\x04 \x01(\tR\x04kind\x12\x1a\n" +
 	"\bcategory\x18\x05 \x01(\tR\bcategory\x12\x12\n" +
 	"\x04name\x18\x06 \x01(\tR\x04name\x12 \n" +
 	"\vdescription\x18\a \x01(\tR\vdescription\x12\x14\n" +
@@ -86010,7 +86020,8 @@ const file_header_proto_rawDesc = "" +
 	"numUnreads\x12\x1f\n" +
 	"\vnum_updates\x18\x1a \x01(\x03R\n" +
 	"numUpdates\x12#\n" +
-	"\x05error\x18\x14 \x01(\v2\r.header.ErrorR\x05error\"\xc1\x02\n" +
+	"\x05error\x18\x14 \x01(\v2\r.header.ErrorR\x05error\x12\x1b\n" +
+	"\tis_system\x18\x1b \x01(\bR\bisSystem\"\xc1\x02\n" +
 	"\x0eRecordPipeline\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
 	"\n" +
@@ -86034,15 +86045,15 @@ const file_header_proto_rawDesc = "" +
 	"\x04type\x18\x04 \x01(\tR\x04type\x12\x13\n" +
 	"\x05to_id\x18\x05 \x01(\tR\x04toId\x12\"\n" +
 	"\frelationship\x18\x06 \x01(\tR\frelationship\x12\x0e\n" +
-	"\x02by\x18\a \x01(\tR\x02by\"\x95\x10\n" +
+	"\x02by\x18\a \x01(\tR\x02by\"\xcb\x0f\n" +
 	"\x06Record\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
 	"\n" +
 	"account_id\x18\x02 \x01(\tR\taccountId\x12\x0e\n" +
 	"\x02id\x18\x03 \x01(\tR\x02id\x12\x14\n" +
 	"\x05title\x18\x04 \x01(\tR\x05title\x12\x1a\n" +
-	"\bpipeline\x18\x05 \x01(\tR\bpipeline\x12%\n" +
-	"\x0epipeline_stage\x18\x06 \x01(\tR\rpipelineStage\x12\x17\n" +
+	"\bpipeline\x18\x05 \x01(\tR\bpipeline\x12\x14\n" +
+	"\x05stage\x18\x06 \x01(\tR\x05stage\x12\x17\n" +
 	"\atype_id\x18\a \x01(\tR\x06typeId\x12\x19\n" +
 	"\bis_draft\x18\b \x01(\bR\aisDraft\x124\n" +
 	"\amembers\x18\t \x03(\v2\x1a.header.ConversationMemberR\amembers\x12/\n" +
@@ -86051,16 +86062,14 @@ const file_header_proto_rawDesc = "" +
 	"\x06stages\x18\v \x03(\v2\x16.header.RecordPipelineR\x06stages\x12\x1a\n" +
 	"\bpriority\x18\f \x01(\tR\bpriority\x12\x1f\n" +
 	"\x04tags\x18\r \x03(\v2\v.header.TagR\x04tags\x12\x16\n" +
-	"\x06closed\x18\x0e \x01(\x03R\x06closed\x12\x16\n" +
-	"\x06status\x18\x0f \x01(\tR\x06status\x12\x18\n" +
+	"\x06closed\x18\x0e \x01(\x03R\x06closed\x12\x18\n" +
 	"\aoutcome\x18\x10 \x01(\tR\aoutcome\x12\x1d\n" +
 	"\n" +
 	"amount_fpv\x18\x11 \x01(\x03R\tamountFpv\x12\x1a\n" +
 	"\bassignee\x18\x13 \x01(\tR\bassignee\x122\n" +
 	"\n" +
 	"touchpoint\x18\x15 \x01(\v2\x12.header.TouchpointR\n" +
-	"touchpoint\x12!\n" +
-	"\fduplicate_of\x18\x1a \x01(\tR\vduplicateOf\x12\"\n" +
+	"touchpoint\x12\"\n" +
 	"\x06fields\x18! \x03(\v2\n" +
 	".header.KVR\x06fields\x12(\n" +
 	"\aratings\x18# \x03(\v2\x0e.header.RatingR\aratings\x12\x16\n" +
@@ -86084,8 +86093,8 @@ const file_header_proto_rawDesc = "" +
 	"\x05error\x18W \x01(\v2\r.header.ErrorR\x05error\x12\x1d\n" +
 	"\n" +
 	"created_by\x18[ \x01(\tR\tcreatedBy\x12\x1b\n" +
-	"\tsource_id\x18^ \x01(\tR\bsourceId\x12+\n" +
-	"\bproducts\x18q \x03(\v2\x0f.header.ProductR\bproducts\x12.\n" +
+	"\tsource_id\x18^ \x01(\tR\bsourceId\x12'\n" +
+	"\x05items\x18q \x03(\v2\x11.header.OrderItemR\x05items\x12.\n" +
 	"\vattachments\x18t \x03(\v2\f.header.FileR\vattachments\x12=\n" +
 	"\fassociations\x18y \x03(\v2\x19.header.RecordAssociationR\fassociations\x12\x1a\n" +
 	"\bmodified\x18Z \x01(\x03R\bmodified\x120\n" +
@@ -86106,7 +86115,7 @@ const file_header_proto_rawDesc = "" +
 	"\x13next_contact_due_at\x18\x88\x01 \x01(\x03R\x10nextContactDueAt\x12!\n" +
 	"\fstage_due_at\x18\x8a\x01 \x01(\x03R\n" +
 	"stageDueAt\x12)\n" +
-	"\x10sla_breach_count\x18\x8b\x01 \x01(\x03R\x0eslaBreachCount\"\xc0\x17\n" +
+	"\x10sla_breach_count\x18\x8b\x01 \x01(\x03R\x0eslaBreachCountJ\x04\b\x0f\x10\x10\"\xc0\x17\n" +
 	"\x06Ticket\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
 	"\n" +
@@ -89304,10 +89313,10 @@ var file_header_proto_goTypes = []any{
 	(*AddressAutocompleteResponses)(nil),              // 307: header.AddressAutocompleteResponses
 	(*AddressAutocompleteResponse)(nil),               // 308: header.AddressAutocompleteResponse
 	(*SubstringIndex)(nil),                            // 309: header.SubstringIndex
-	(*PipelineStage)(nil),                             // 310: header.PipelineStage
-	(*PipelineRule)(nil),                              // 311: header.PipelineRule
-	(*Pipelines)(nil),                                 // 312: header.Pipelines
-	(*Pipeline)(nil),                                  // 313: header.Pipeline
+	(*PipelineRule)(nil),                              // 310: header.PipelineRule
+	(*Pipelines)(nil),                                 // 311: header.Pipelines
+	(*Pipeline)(nil),                                  // 312: header.Pipeline
+	(*PipelineStage)(nil),                             // 313: header.PipelineStage
 	(*Tasks)(nil),                                     // 314: header.Tasks
 	(*ImportLeadRequest)(nil),                         // 315: header.ImportLeadRequest
 	(*ImportLeadResponse)(nil),                        // 316: header.ImportLeadResponse
@@ -89832,7 +89841,7 @@ var file_header_proto_depIdxs = []int32{
 	71,   // 104: header.Data.current:type_name -> header.Event
 	279,  // 105: header.Data.order_history_entry:type_name -> header.OrderHistoryEntry
 	249,  // 106: header.Data.user_order_confirmation:type_name -> header.UserOrderConfirmation
-	313,  // 107: header.Data.pipeline:type_name -> header.Pipeline
+	312,  // 107: header.Data.pipeline:type_name -> header.Pipeline
 	277,  // 108: header.Data.order_pipeline_updated:type_name -> header.OrderPipelineUpdated
 	319,  // 109: header.Data.task:type_name -> header.Task
 	321,  // 110: header.Data.task_history_entry:type_name -> header.TaskHistoryEntry
@@ -90394,15 +90403,15 @@ var file_header_proto_depIdxs = []int32{
 	308,  // 666: header.AddressAutocompleteResponses.responses:type_name -> header.AddressAutocompleteResponse
 	709,  // 667: header.AddressAutocompleteResponse.ctx:type_name -> common.Context
 	309,  // 668: header.AddressAutocompleteResponse.matched_substrings:type_name -> header.SubstringIndex
-	484,  // 669: header.PipelineStage.description:type_name -> header.Block
-	311,  // 670: header.PipelineStage.routes:type_name -> header.PipelineRule
-	319,  // 671: header.PipelineStage.tasks:type_name -> header.Task
-	709,  // 672: header.PipelineRule.ctx:type_name -> common.Context
-	131,  // 673: header.PipelineRule.conditions:type_name -> header.BotCondition
-	709,  // 674: header.Pipelines.ctx:type_name -> common.Context
-	313,  // 675: header.Pipelines.pipelines:type_name -> header.Pipeline
-	709,  // 676: header.Pipeline.ctx:type_name -> common.Context
-	310,  // 677: header.Pipeline.stages:type_name -> header.PipelineStage
+	709,  // 669: header.PipelineRule.ctx:type_name -> common.Context
+	131,  // 670: header.PipelineRule.conditions:type_name -> header.BotCondition
+	709,  // 671: header.Pipelines.ctx:type_name -> common.Context
+	312,  // 672: header.Pipelines.pipelines:type_name -> header.Pipeline
+	709,  // 673: header.Pipeline.ctx:type_name -> common.Context
+	313,  // 674: header.Pipeline.stages:type_name -> header.PipelineStage
+	484,  // 675: header.PipelineStage.description:type_name -> header.Block
+	310,  // 676: header.PipelineStage.routes:type_name -> header.PipelineRule
+	460,  // 677: header.PipelineStage.tasks:type_name -> header.Record
 	709,  // 678: header.Tasks.ctx:type_name -> common.Context
 	319,  // 679: header.Tasks.tasks:type_name -> header.Task
 	709,  // 680: header.ImportLeadRequest.ctx:type_name -> common.Context
@@ -90716,8 +90725,8 @@ var file_header_proto_depIdxs = []int32{
 	457,  // 988: header.Response.record_types:type_name -> header.RecordType
 	460,  // 989: header.Response.record:type_name -> header.Record
 	460,  // 990: header.Response.records:type_name -> header.Record
-	313,  // 991: header.Response.pipeline:type_name -> header.Pipeline
-	313,  // 992: header.Response.pipelines:type_name -> header.Pipeline
+	312,  // 991: header.Response.pipeline:type_name -> header.Pipeline
+	312,  // 992: header.Response.pipelines:type_name -> header.Pipeline
 	536,  // 993: header.Response.sen_agent:type_name -> header.SenAgent
 	536,  // 994: header.Response.sen_agents:type_name -> header.SenAgent
 	533,  // 995: header.Response.sen_session:type_name -> header.SenAgentSession
@@ -90874,7 +90883,7 @@ var file_header_proto_depIdxs = []int32{
 	71,   // 1146: header.Record.matched_event:type_name -> header.Event
 	71,   // 1147: header.Record.last_event:type_name -> header.Event
 	304,  // 1148: header.Record.error:type_name -> header.Error
-	285,  // 1149: header.Record.products:type_name -> header.Product
+	263,  // 1149: header.Record.items:type_name -> header.OrderItem
 	225,  // 1150: header.Record.attachments:type_name -> header.File
 	459,  // 1151: header.Record.associations:type_name -> header.RecordAssociation
 	71,   // 1152: header.Record.unread_event:type_name -> header.Event
