@@ -3,14 +3,12 @@ package header
 func ListDefaultDefs() []*AttributeDefinition {
 	return []*AttributeDefinition{
 		&AttributeDefinition{
-			Name:     "Google Analytics Client ID",
 			Label:    "Google Analytics Client ID",
 			Key:      "ga_client_id",
 			Type:     "text",
 			IsSystem: true,
 		},
 		&AttributeDefinition{
-			Name:      "Banned",
 			Label:     "Banned",
 			I18NLabel: &I18NString{Vi_VN: "Bị chặn", En_US: "Banned"},
 			Key:       "is_ban",
@@ -18,7 +16,6 @@ func ListDefaultDefs() []*AttributeDefinition {
 			IsSystem:  true,
 		},
 		&AttributeDefinition{
-			Name:        "Avatar",
 			Label:       "Ảnh đại diện",
 			Description: "Ảnh cá nhân của người dùng",
 			I18NLabel:   &I18NString{Vi_VN: "Ảnh đại diện", En_US: "Avatar"},
@@ -52,7 +49,6 @@ func ListDefaultDefs() []*AttributeDefinition {
 			IsSystem:  true,
 		},
 		&AttributeDefinition{
-			Name:        "Đã theo dõi",
 			Label:       "Đã theo dõi",
 			Description: "Người dùng đã theo dõi Zalo OA hoặc Instagram",
 			I18NLabel:   &I18NString{Vi_VN: "Đã theo dõi", En_US: "Is Followed"},
@@ -61,7 +57,6 @@ func ListDefaultDefs() []*AttributeDefinition {
 			IsSystem:    true,
 		},
 		&AttributeDefinition{
-			Name:        "Ẩn danh",
 			Label:       "Ẩn danh",
 			Description: "Người dùng ẩn danh trên Zalo",
 			I18NLabel:   &I18NString{Vi_VN: "Ẩn danh", En_US: "Anonymous"},
@@ -70,7 +65,6 @@ func ListDefaultDefs() []*AttributeDefinition {
 			IsSystem:    true,
 		},
 		&AttributeDefinition{
-			Name:      "Timezone",
 			Label:     "Timezone",
 			I18NLabel: &I18NString{Vi_VN: "Múi giờ", En_US: "Timezone"},
 			Key:       "timezone",
@@ -78,7 +72,6 @@ func ListDefaultDefs() []*AttributeDefinition {
 			IsSystem:  true,
 		},
 		&AttributeDefinition{
-			Name:      "Email",
 			Label:     "Email",
 			I18NLabel: &I18NString{Vi_VN: "Email", En_US: "Email"},
 			Key:       "emails",
@@ -86,7 +79,6 @@ func ListDefaultDefs() []*AttributeDefinition {
 			IsSystem:  true,
 		},
 		&AttributeDefinition{
-			Name:      "Related Email",
 			Label:     "Related Email",
 			I18NLabel: &I18NString{Vi_VN: "Email liên quan", En_US: "Related Email"},
 			Key:       "related_email",
@@ -94,7 +86,6 @@ func ListDefaultDefs() []*AttributeDefinition {
 			IsSystem:  true,
 		},
 		&AttributeDefinition{
-			Name:      "Job title",
 			Label:     "Job title",
 			Key:       "job_title",
 			I18NLabel: &I18NString{Vi_VN: "Chức danh", En_US: "Job title"},
@@ -102,7 +93,6 @@ func ListDefaultDefs() []*AttributeDefinition {
 			IsSystem:  true,
 		},
 		&AttributeDefinition{
-			Name:      "Owner",
 			Label:     "Lead owner",
 			Key:       "owner",
 			I18NLabel: &I18NString{Vi_VN: "Phụ trách", En_US: "Lead owner"},
@@ -110,7 +100,6 @@ func ListDefaultDefs() []*AttributeDefinition {
 			IsSystem:  true,
 		},
 		&AttributeDefinition{
-			Name:       "Thời điểm phân lead",
 			Label:      "Thời điểm phân lead",
 			Key:        "lead_assigned_at",
 			I18NLabel:  &I18NString{Vi_VN: "Thời điểm phân lead", En_US: "Lead assigned at"},
@@ -119,7 +108,6 @@ func ListDefaultDefs() []*AttributeDefinition {
 			IsReadonly: true,
 		},
 		&AttributeDefinition{
-			Name:      "Ngày sinh",
 			Label:     "Ngày sinh",
 			Key:       "birthdate",
 			I18NLabel: &I18NString{Vi_VN: "Ngày sinh", En_US: "Date of birth"},
@@ -127,14 +115,12 @@ func ListDefaultDefs() []*AttributeDefinition {
 			IsSystem:  true,
 		},
 		&AttributeDefinition{
-			Name:      "Status",
 			Label:     "Status",
 			I18NLabel: &I18NString{Vi_VN: "Trạng thái", En_US: "Status"},
 			Key:       "status",
 			Type:      "text",
 		},
 		&AttributeDefinition{
-			Name:        "Fullname",
 			Label:       "Họ tên",
 			Description: "Họ tên đầy đủ của người dùng",
 			I18NLabel:   &I18NString{Vi_VN: "Họ tên", En_US: "Fullname"},
@@ -143,7 +129,6 @@ func ListDefaultDefs() []*AttributeDefinition {
 			IsSystem:    true,
 		},
 		&AttributeDefinition{
-			Name:        "Display name",
 			Label:       "Tên hiển thị",
 			Description: "Tên hiển thị trên các nền tảng mạng xã hội",
 			I18NLabel:   &I18NString{Vi_VN: "Tên hiển thị", En_US: "Display name"},
@@ -152,7 +137,6 @@ func ListDefaultDefs() []*AttributeDefinition {
 			IsSystem:    true,
 		},
 		&AttributeDefinition{
-			Name:      "Address",
 			Label:     "Address",
 			I18NLabel: &I18NString{Vi_VN: "Địa chỉ", En_US: "Address"},
 			Key:       "address",
@@ -160,7 +144,6 @@ func ListDefaultDefs() []*AttributeDefinition {
 			IsSystem:  true,
 		},
 		&AttributeDefinition{
-			Name:      "City",
 			Label:     "City",
 			Key:       "city",
 			Type:      "text",
@@ -168,7 +151,6 @@ func ListDefaultDefs() []*AttributeDefinition {
 			IsSystem:  true,
 		},
 		&AttributeDefinition{
-			Name:      "District",
 			Label:     "District",
 			I18NLabel: &I18NString{Vi_VN: "Quận/huyện", En_US: "District"},
 			Key:       "district",
@@ -176,7 +158,6 @@ func ListDefaultDefs() []*AttributeDefinition {
 			IsSystem:  true,
 		},
 		&AttributeDefinition{
-			Name:      "Phone",
 			Label:     "Phone",
 			I18NLabel: &I18NString{Vi_VN: "SĐT", En_US: "Phone"},
 			Key:       "phones",
@@ -184,7 +165,6 @@ func ListDefaultDefs() []*AttributeDefinition {
 			IsSystem:  true,
 		},
 		&AttributeDefinition{
-			Name:      "Related Phone",
 			Label:     "Related Phone",
 			I18NLabel: &I18NString{Vi_VN: "SĐT liên quan", En_US: "Related Phone Number"},
 			Key:       "related_phone",
@@ -192,7 +172,6 @@ func ListDefaultDefs() []*AttributeDefinition {
 			IsSystem:  true,
 		},
 		&AttributeDefinition{
-			Name:      "Focused",
 			Label:     "Focused",
 			I18NLabel: &I18NString{Vi_VN: "Đang xem", En_US: "Is focusing"},
 			Key:       "focused",
@@ -200,7 +179,6 @@ func ListDefaultDefs() []*AttributeDefinition {
 			IsSystem:  true,
 		},
 		&AttributeDefinition{
-			Name:      "Gender",
 			Label:     "Gender",
 			I18NLabel: &I18NString{Vi_VN: "Giới tính", En_US: "Gender"},
 			Key:       "gender",
@@ -208,7 +186,6 @@ func ListDefaultDefs() []*AttributeDefinition {
 			IsSystem:  true,
 		},
 		&AttributeDefinition{
-			Name:       "Created",
 			Label:      "Created",
 			Key:        "created",
 			I18NLabel:  &I18NString{Vi_VN: "Tạo lúc", En_US: "Creation time"},
@@ -217,7 +194,6 @@ func ListDefaultDefs() []*AttributeDefinition {
 			IsReadonly: true,
 		},
 		&AttributeDefinition{
-			Name:       "Modified",
 			Label:      "Modified",
 			I18NLabel:  &I18NString{Vi_VN: "Cập nhật lúc", En_US: "Modified at"},
 			Key:        "modified",
@@ -226,7 +202,6 @@ func ListDefaultDefs() []*AttributeDefinition {
 			IsReadonly: true,
 		},
 		&AttributeDefinition{
-			Name:       "Seen",
 			Label:      "Hoạt động cuối",
 			I18NLabel:  &I18NString{Vi_VN: "Hoạt động cuối", En_US: "Last seen"},
 			Key:        "seen",
@@ -235,7 +210,6 @@ func ListDefaultDefs() []*AttributeDefinition {
 			IsReadonly: true,
 		},
 		&AttributeDefinition{
-			Name:       "Total conversations",
 			Label:      "Total conversations",
 			Key:        "total_conversations",
 			I18NLabel:  &I18NString{Vi_VN: "Tổng số hội thoại", En_US: "Total conversations"},
@@ -244,7 +218,6 @@ func ListDefaultDefs() []*AttributeDefinition {
 			IsReadonly: true,
 		},
 		&AttributeDefinition{
-			Name:  "Last message sent time",
 			Label: "Last message sent time",
 			I18NLabel: &I18NString{
 				Vi_VN: "Nhắn tin cuối lúc",
@@ -257,7 +230,6 @@ func ListDefaultDefs() []*AttributeDefinition {
 		},
 
 		&AttributeDefinition{
-			Name:  "Last order created at",
 			Label: "Last Order Created At",
 			I18NLabel: &I18NString{
 				Vi_VN: "Thời điểm đơn tạo gần nhất",
@@ -314,7 +286,6 @@ func ListDefaultDefs() []*AttributeDefinition {
 			IsSystem:  true,
 		},
 		&AttributeDefinition{
-			Name:       "Tổng số đơn",
 			Label:      "Tổng số đơn",
 			I18NLabel:  &I18NString{Vi_VN: "Tổng số đơn", En_US: "Number of orders"},
 			Key:        "num_orders",
@@ -331,7 +302,6 @@ func ListDefaultDefs() []*AttributeDefinition {
 			IsSystem:    true,
 		},
 		&AttributeDefinition{
-			Name:       "First Interact",
 			Label:      "First Interact",
 			Key:        "first_interact",
 			Type:       "text",
@@ -340,7 +310,6 @@ func ListDefaultDefs() []*AttributeDefinition {
 			IsReadonly: true,
 		},
 		&AttributeDefinition{
-			Name:      "Record ID",
 			Label:     "Mã khách hàng",
 			I18NLabel: &I18NString{Vi_VN: "Mã khách hàng", En_US: "Customer ID"},
 			Key:       "record_id",
@@ -348,7 +317,6 @@ func ListDefaultDefs() []*AttributeDefinition {
 			IsSystem:  true,
 		},
 		&AttributeDefinition{
-			Name:      "Unsubscribed marketing",
 			Label:     "Unsubscribed marketing",
 			I18NLabel: &I18NString{Vi_VN: "Không nhận tin marketing", En_US: "Unsubscribed"},
 			Key:       "is_unsubscribed",
@@ -356,7 +324,6 @@ func ListDefaultDefs() []*AttributeDefinition {
 			IsSystem:  true,
 		},
 		&AttributeDefinition{
-			Name:  "Latest payment made time",
 			Label: "Latest payment made time",
 			I18NLabel: &I18NString{
 				Vi_VN: "Thời thanh toán gần nhất",
