@@ -408,7 +408,7 @@ message AttributeDefinition {
 	common.Context ctx = 1;
 	string account_id = 2;
 
-	string name = 3; // will be removed
+	// string name = 3; // will be removed
 	string description = 4;
 
 	I18nString i18n_label = 16; //
@@ -8069,7 +8069,7 @@ message Record {
 	repeated Tag tags = 13;
 	int64 closed = 14;
 	string status = 15; // unassigned, open, hold, closed
-	string outcome = 16; // computed từ status won | lost, empty nếu chưa close
+	string outcome = 16; // computed khi status=closed: won (stage completed) | lost (stage canceled), còn lại empty
 	int64 amount_fpv = 17;
 
 	string assignee = 19; // The id representing the admin assigned to the ticket.
@@ -8108,7 +8108,7 @@ message Record {
 	Error error = 87; // access_deny, not_found
 	string created_by = 91; // can change
 
-	string source_id = 94; // zoho.203948.123098123
+	string source_id = 94; // immutable, unique per (account_id, type_id); lookup id "<type_id>~<source_id>" (GetRecord, MatchRecords, UpdateRecord)
 
 	repeated Product products = 113;
 	repeated File attachments = 116;
@@ -11161,7 +11161,7 @@ message RecordFilterCondition {
 	Touchpoint touchpoint = 35;
 	string pipeline_stage = 38;
 
-	repeated string source_ids = 39; // exact match on Record.source_id
+	repeated string source_ids = 39; // exact match on Record.source_id, requires a key=type condition
 	int64 due_from_ms = 40; // Record.due_at >= due_from_ms, 0 = no lower bound
 	int64 due_to_ms = 41; // Record.due_at <= due_to_ms, 0 = no upper bound
 }

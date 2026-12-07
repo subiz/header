@@ -16390,44 +16390,47 @@ var ConversationMgr_ServiceDesc = grpc.ServiceDesc{
 }
 
 const (
-	RecordMgr_CreateRecordType_FullMethodName       = "/header.RecordMgr/CreateRecordType"
-	RecordMgr_UpdateRecordType_FullMethodName       = "/header.RecordMgr/UpdateRecordType"
-	RecordMgr_ListRecordTypes_FullMethodName        = "/header.RecordMgr/ListRecordTypes"
-	RecordMgr_GetRecordType_FullMethodName          = "/header.RecordMgr/GetRecordType"
-	RecordMgr_DeleteRecordType_FullMethodName       = "/header.RecordMgr/DeleteRecordType"
-	RecordMgr_MatchRecordTypes_FullMethodName       = "/header.RecordMgr/MatchRecordTypes"
-	RecordMgr_CreateRecord_FullMethodName           = "/header.RecordMgr/CreateRecord"
-	RecordMgr_UpdateRecord_FullMethodName           = "/header.RecordMgr/UpdateRecord"
-	RecordMgr_DeleteRecord_FullMethodName           = "/header.RecordMgr/DeleteRecord"
-	RecordMgr_RecoverRecord_FullMethodName          = "/header.RecordMgr/RecoverRecord"
-	RecordMgr_GetRecord_FullMethodName              = "/header.RecordMgr/GetRecord"
-	RecordMgr_ListRecords_FullMethodName            = "/header.RecordMgr/ListRecords"
-	RecordMgr_MatchRecords_FullMethodName           = "/header.RecordMgr/MatchRecords"
-	RecordMgr_PongRecordEvent_FullMethodName        = "/header.RecordMgr/PongRecordEvent"
-	RecordMgr_TagRecord_FullMethodName              = "/header.RecordMgr/TagRecord"
-	RecordMgr_UntagRecord_FullMethodName            = "/header.RecordMgr/UntagRecord"
-	RecordMgr_JoinRecord_FullMethodName             = "/header.RecordMgr/JoinRecord"
-	RecordMgr_LeftRecord_FullMethodName             = "/header.RecordMgr/LeftRecord"
-	RecordMgr_MarkReadRecords_FullMethodName        = "/header.RecordMgr/MarkReadRecords"
-	RecordMgr_MarkUnreadRecords_FullMethodName      = "/header.RecordMgr/MarkUnreadRecords"
-	RecordMgr_SendRecordEvent_FullMethodName        = "/header.RecordMgr/SendRecordEvent"
-	RecordMgr_ListRecordEvents_FullMethodName       = "/header.RecordMgr/ListRecordEvents"
-	RecordMgr_UpdateRecordTypeMember_FullMethodName = "/header.RecordMgr/UpdateRecordTypeMember"
-	RecordMgr_RemoveRecordTypeMember_FullMethodName = "/header.RecordMgr/RemoveRecordTypeMember"
-	RecordMgr_AssociateRecord_FullMethodName        = "/header.RecordMgr/AssociateRecord"
-	RecordMgr_DissociationRecord_FullMethodName     = "/header.RecordMgr/DissociationRecord"
-	RecordMgr_ReadPipeline_FullMethodName           = "/header.RecordMgr/ReadPipeline"
-	RecordMgr_CreatePipeline_FullMethodName         = "/header.RecordMgr/CreatePipeline"
-	RecordMgr_UpdatePipeline_FullMethodName         = "/header.RecordMgr/UpdatePipeline"
-	RecordMgr_DeletePipeline_FullMethodName         = "/header.RecordMgr/DeletePipeline"
-	RecordMgr_MatchPipelines_FullMethodName         = "/header.RecordMgr/MatchPipelines"
-	RecordMgr_ListPipelines_FullMethodName          = "/header.RecordMgr/ListPipelines"
-	RecordMgr_ReadSLAPolicy_FullMethodName          = "/header.RecordMgr/ReadSLAPolicy"
-	RecordMgr_CreateSLAPolicy_FullMethodName        = "/header.RecordMgr/CreateSLAPolicy"
-	RecordMgr_UpdateSLAPolicy_FullMethodName        = "/header.RecordMgr/UpdateSLAPolicy"
-	RecordMgr_DeleteSLAPolicy_FullMethodName        = "/header.RecordMgr/DeleteSLAPolicy"
-	RecordMgr_MatchSLAPolicies_FullMethodName       = "/header.RecordMgr/MatchSLAPolicies"
-	RecordMgr_ListSLAPolicies_FullMethodName        = "/header.RecordMgr/ListSLAPolicies"
+	RecordMgr_CreateRecordType_FullMethodName           = "/header.RecordMgr/CreateRecordType"
+	RecordMgr_UpdateRecordType_FullMethodName           = "/header.RecordMgr/UpdateRecordType"
+	RecordMgr_ListRecordTypes_FullMethodName            = "/header.RecordMgr/ListRecordTypes"
+	RecordMgr_GetRecordType_FullMethodName              = "/header.RecordMgr/GetRecordType"
+	RecordMgr_DeleteRecordType_FullMethodName           = "/header.RecordMgr/DeleteRecordType"
+	RecordMgr_MatchRecordTypes_FullMethodName           = "/header.RecordMgr/MatchRecordTypes"
+	RecordMgr_CreateRecord_FullMethodName               = "/header.RecordMgr/CreateRecord"
+	RecordMgr_UpdateRecord_FullMethodName               = "/header.RecordMgr/UpdateRecord"
+	RecordMgr_DeleteRecord_FullMethodName               = "/header.RecordMgr/DeleteRecord"
+	RecordMgr_RecoverRecord_FullMethodName              = "/header.RecordMgr/RecoverRecord"
+	RecordMgr_GetRecord_FullMethodName                  = "/header.RecordMgr/GetRecord"
+	RecordMgr_ListRecords_FullMethodName                = "/header.RecordMgr/ListRecords"
+	RecordMgr_MatchRecords_FullMethodName               = "/header.RecordMgr/MatchRecords"
+	RecordMgr_PongRecordEvent_FullMethodName            = "/header.RecordMgr/PongRecordEvent"
+	RecordMgr_TagRecord_FullMethodName                  = "/header.RecordMgr/TagRecord"
+	RecordMgr_UntagRecord_FullMethodName                = "/header.RecordMgr/UntagRecord"
+	RecordMgr_JoinRecord_FullMethodName                 = "/header.RecordMgr/JoinRecord"
+	RecordMgr_LeftRecord_FullMethodName                 = "/header.RecordMgr/LeftRecord"
+	RecordMgr_MarkReadRecords_FullMethodName            = "/header.RecordMgr/MarkReadRecords"
+	RecordMgr_MarkUnreadRecords_FullMethodName          = "/header.RecordMgr/MarkUnreadRecords"
+	RecordMgr_SendRecordEvent_FullMethodName            = "/header.RecordMgr/SendRecordEvent"
+	RecordMgr_ListRecordEvents_FullMethodName           = "/header.RecordMgr/ListRecordEvents"
+	RecordMgr_UpdateRecordTypeMember_FullMethodName     = "/header.RecordMgr/UpdateRecordTypeMember"
+	RecordMgr_RemoveRecordTypeMember_FullMethodName     = "/header.RecordMgr/RemoveRecordTypeMember"
+	RecordMgr_AssociateRecord_FullMethodName            = "/header.RecordMgr/AssociateRecord"
+	RecordMgr_DissociationRecord_FullMethodName         = "/header.RecordMgr/DissociationRecord"
+	RecordMgr_ReadPipeline_FullMethodName               = "/header.RecordMgr/ReadPipeline"
+	RecordMgr_CreatePipeline_FullMethodName             = "/header.RecordMgr/CreatePipeline"
+	RecordMgr_UpdatePipeline_FullMethodName             = "/header.RecordMgr/UpdatePipeline"
+	RecordMgr_DeletePipeline_FullMethodName             = "/header.RecordMgr/DeletePipeline"
+	RecordMgr_MatchPipelines_FullMethodName             = "/header.RecordMgr/MatchPipelines"
+	RecordMgr_ListPipelines_FullMethodName              = "/header.RecordMgr/ListPipelines"
+	RecordMgr_ReadSLAPolicy_FullMethodName              = "/header.RecordMgr/ReadSLAPolicy"
+	RecordMgr_CreateSLAPolicy_FullMethodName            = "/header.RecordMgr/CreateSLAPolicy"
+	RecordMgr_UpdateSLAPolicy_FullMethodName            = "/header.RecordMgr/UpdateSLAPolicy"
+	RecordMgr_DeleteSLAPolicy_FullMethodName            = "/header.RecordMgr/DeleteSLAPolicy"
+	RecordMgr_MatchSLAPolicies_FullMethodName           = "/header.RecordMgr/MatchSLAPolicies"
+	RecordMgr_ListSLAPolicies_FullMethodName            = "/header.RecordMgr/ListSLAPolicies"
+	RecordMgr_ListRecordPropDefinitions_FullMethodName  = "/header.RecordMgr/ListRecordPropDefinitions"
+	RecordMgr_CreateRecordPropDefinition_FullMethodName = "/header.RecordMgr/CreateRecordPropDefinition"
+	RecordMgr_UpdateRecordPropDefinition_FullMethodName = "/header.RecordMgr/UpdateRecordPropDefinition"
 )
 
 // RecordMgrClient is the client API for RecordMgr service.
@@ -16472,6 +16475,9 @@ type RecordMgrClient interface {
 	DeleteSLAPolicy(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error)
 	MatchSLAPolicies(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*Response, error)
 	ListSLAPolicies(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*Response, error)
+	ListRecordPropDefinitions(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error)
+	CreateRecordPropDefinition(ctx context.Context, in *AttributeDefinition, opts ...grpc.CallOption) (*Response, error)
+	UpdateRecordPropDefinition(ctx context.Context, in *AttributeDefinition, opts ...grpc.CallOption) (*Response, error)
 }
 
 type recordMgrClient struct {
@@ -16862,6 +16868,36 @@ func (c *recordMgrClient) ListSLAPolicies(ctx context.Context, in *Ids, opts ...
 	return out, nil
 }
 
+func (c *recordMgrClient) ListRecordPropDefinitions(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Response)
+	err := c.cc.Invoke(ctx, RecordMgr_ListRecordPropDefinitions_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *recordMgrClient) CreateRecordPropDefinition(ctx context.Context, in *AttributeDefinition, opts ...grpc.CallOption) (*Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Response)
+	err := c.cc.Invoke(ctx, RecordMgr_CreateRecordPropDefinition_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *recordMgrClient) UpdateRecordPropDefinition(ctx context.Context, in *AttributeDefinition, opts ...grpc.CallOption) (*Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Response)
+	err := c.cc.Invoke(ctx, RecordMgr_UpdateRecordPropDefinition_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // RecordMgrServer is the server API for RecordMgr service.
 // All implementations must embed UnimplementedRecordMgrServer
 // for forward compatibility.
@@ -16904,6 +16940,9 @@ type RecordMgrServer interface {
 	DeleteSLAPolicy(context.Context, *Id) (*Empty, error)
 	MatchSLAPolicies(context.Context, *Ids) (*Response, error)
 	ListSLAPolicies(context.Context, *Ids) (*Response, error)
+	ListRecordPropDefinitions(context.Context, *Id) (*Response, error)
+	CreateRecordPropDefinition(context.Context, *AttributeDefinition) (*Response, error)
+	UpdateRecordPropDefinition(context.Context, *AttributeDefinition) (*Response, error)
 	mustEmbedUnimplementedRecordMgrServer()
 }
 
@@ -17027,6 +17066,15 @@ func (UnimplementedRecordMgrServer) MatchSLAPolicies(context.Context, *Ids) (*Re
 }
 func (UnimplementedRecordMgrServer) ListSLAPolicies(context.Context, *Ids) (*Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListSLAPolicies not implemented")
+}
+func (UnimplementedRecordMgrServer) ListRecordPropDefinitions(context.Context, *Id) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListRecordPropDefinitions not implemented")
+}
+func (UnimplementedRecordMgrServer) CreateRecordPropDefinition(context.Context, *AttributeDefinition) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateRecordPropDefinition not implemented")
+}
+func (UnimplementedRecordMgrServer) UpdateRecordPropDefinition(context.Context, *AttributeDefinition) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateRecordPropDefinition not implemented")
 }
 func (UnimplementedRecordMgrServer) mustEmbedUnimplementedRecordMgrServer() {}
 func (UnimplementedRecordMgrServer) testEmbeddedByValue()                   {}
@@ -17733,6 +17781,60 @@ func _RecordMgr_ListSLAPolicies_Handler(srv interface{}, ctx context.Context, de
 	return interceptor(ctx, in, info, handler)
 }
 
+func _RecordMgr_ListRecordPropDefinitions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Id)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RecordMgrServer).ListRecordPropDefinitions(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RecordMgr_ListRecordPropDefinitions_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RecordMgrServer).ListRecordPropDefinitions(ctx, req.(*Id))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _RecordMgr_CreateRecordPropDefinition_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AttributeDefinition)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RecordMgrServer).CreateRecordPropDefinition(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RecordMgr_CreateRecordPropDefinition_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RecordMgrServer).CreateRecordPropDefinition(ctx, req.(*AttributeDefinition))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _RecordMgr_UpdateRecordPropDefinition_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AttributeDefinition)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RecordMgrServer).UpdateRecordPropDefinition(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RecordMgr_UpdateRecordPropDefinition_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RecordMgrServer).UpdateRecordPropDefinition(ctx, req.(*AttributeDefinition))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // RecordMgr_ServiceDesc is the grpc.ServiceDesc for RecordMgr service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -17891,6 +17993,18 @@ var RecordMgr_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListSLAPolicies",
 			Handler:    _RecordMgr_ListSLAPolicies_Handler,
+		},
+		{
+			MethodName: "ListRecordPropDefinitions",
+			Handler:    _RecordMgr_ListRecordPropDefinitions_Handler,
+		},
+		{
+			MethodName: "CreateRecordPropDefinition",
+			Handler:    _RecordMgr_CreateRecordPropDefinition_Handler,
+		},
+		{
+			MethodName: "UpdateRecordPropDefinition",
+			Handler:    _RecordMgr_UpdateRecordPropDefinition_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

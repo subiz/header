@@ -4745,10 +4745,10 @@ func (x *AttributeDefinitionListItem) GetColor() string {
 }
 
 type AttributeDefinition struct {
-	state        protoimpl.MessageState         `protogen:"open.v1"`
-	Ctx          *common.Context                `protobuf:"bytes,1,opt,name=ctx,proto3" json:"ctx,omitempty"`
-	AccountId    string                         `protobuf:"bytes,2,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
-	Name         string                         `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"` // will be removed
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Ctx       *common.Context        `protobuf:"bytes,1,opt,name=ctx,proto3" json:"ctx,omitempty"`
+	AccountId string                 `protobuf:"bytes,2,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
+	// string name = 3; // will be removed
 	Description  string                         `protobuf:"bytes,4,opt,name=description,proto3" json:"description,omitempty"`
 	I18NLabel    *I18NString                    `protobuf:"bytes,16,opt,name=i18n_label,json=i18nLabel,proto3" json:"i18n_label,omitempty"` //
 	Label        string                         `protobuf:"bytes,21,opt,name=label,proto3" json:"label,omitempty"`
@@ -4820,13 +4820,6 @@ func (x *AttributeDefinition) GetCtx() *common.Context {
 func (x *AttributeDefinition) GetAccountId() string {
 	if x != nil {
 		return x.AccountId
-	}
-	return ""
-}
-
-func (x *AttributeDefinition) GetName() string {
-	if x != nil {
-		return x.Name
 	}
 	return ""
 }
@@ -55541,7 +55534,7 @@ type Record struct {
 	Tags                 []*Tag                 `protobuf:"bytes,13,rep,name=tags,proto3" json:"tags,omitempty"`
 	Closed               int64                  `protobuf:"varint,14,opt,name=closed,proto3" json:"closed,omitempty"`
 	Status               string                 `protobuf:"bytes,15,opt,name=status,proto3" json:"status,omitempty"`   // unassigned, open, hold, closed
-	Outcome              string                 `protobuf:"bytes,16,opt,name=outcome,proto3" json:"outcome,omitempty"` // computed từ status won | lost, empty nếu chưa close
+	Outcome              string                 `protobuf:"bytes,16,opt,name=outcome,proto3" json:"outcome,omitempty"` // computed khi status=closed: won (stage completed) | lost (stage canceled), còn lại empty
 	AmountFpv            int64                  `protobuf:"varint,17,opt,name=amount_fpv,json=amountFpv,proto3" json:"amount_fpv,omitempty"`
 	Assignee             string                 `protobuf:"bytes,19,opt,name=assignee,proto3" json:"assignee,omitempty"`     // The id representing the admin assigned to the ticket.
 	Touchpoint           *Touchpoint            `protobuf:"bytes,21,opt,name=touchpoint,proto3" json:"touchpoint,omitempty"` // read-only copy from conversation touchpoint
@@ -55564,7 +55557,7 @@ type Record struct {
 	Deleted              int64                  `protobuf:"varint,85,opt,name=deleted,proto3" json:"deleted,omitempty"`
 	Error                *Error                 `protobuf:"bytes,87,opt,name=error,proto3" json:"error,omitempty"`                          // access_deny, not_found
 	CreatedBy            string                 `protobuf:"bytes,91,opt,name=created_by,json=createdBy,proto3" json:"created_by,omitempty"` // can change
-	SourceId             string                 `protobuf:"bytes,94,opt,name=source_id,json=sourceId,proto3" json:"source_id,omitempty"`    // zoho.203948.123098123
+	SourceId             string                 `protobuf:"bytes,94,opt,name=source_id,json=sourceId,proto3" json:"source_id,omitempty"`    // immutable, unique per (account_id, type_id); lookup id "<type_id>~<source_id>" (GetRecord, MatchRecords, UpdateRecord)
 	Products             []*Product             `protobuf:"bytes,113,rep,name=products,proto3" json:"products,omitempty"`
 	Attachments          []*File                `protobuf:"bytes,116,rep,name=attachments,proto3" json:"attachments,omitempty"`
 	Associations         []*RecordAssociation   `protobuf:"bytes,121,rep,name=associations,proto3" json:"associations,omitempty"`
@@ -76413,7 +76406,7 @@ type RecordFilterCondition struct {
 	HeaderOnly        bool                   `protobuf:"varint,34,opt,name=header_only,json=headerOnly,proto3" json:"header_only,omitempty"`
 	Touchpoint        *Touchpoint            `protobuf:"bytes,35,opt,name=touchpoint,proto3" json:"touchpoint,omitempty"`
 	PipelineStage     string                 `protobuf:"bytes,38,opt,name=pipeline_stage,json=pipelineStage,proto3" json:"pipeline_stage,omitempty"`
-	SourceIds         []string               `protobuf:"bytes,39,rep,name=source_ids,json=sourceIds,proto3" json:"source_ids,omitempty"`    // exact match on Record.source_id
+	SourceIds         []string               `protobuf:"bytes,39,rep,name=source_ids,json=sourceIds,proto3" json:"source_ids,omitempty"`    // exact match on Record.source_id, requires a key=type condition
 	DueFromMs         int64                  `protobuf:"varint,40,opt,name=due_from_ms,json=dueFromMs,proto3" json:"due_from_ms,omitempty"` // Record.due_at >= due_from_ms, 0 = no lower bound
 	DueToMs           int64                  `protobuf:"varint,41,opt,name=due_to_ms,json=dueToMs,proto3" json:"due_to_ms,omitempty"`       // Record.due_at <= due_to_ms, 0 = no upper bound
 	unknownFields     protoimpl.UnknownFields
@@ -79853,12 +79846,11 @@ const file_header_proto_rawDesc = "" +
 	"\n" +
 	"i18n_label\x18\a \x01(\v2\x12.header.I18nStringR\ti18nLabel\x12\x14\n" +
 	"\x05label\x18\b \x01(\tR\x05label\x12\x14\n" +
-	"\x05color\x18\t \x01(\tR\x05color\"\x90\b\n" +
+	"\x05color\x18\t \x01(\tR\x05color\"\xfc\a\n" +
 	"\x13AttributeDefinition\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
 	"\n" +
-	"account_id\x18\x02 \x01(\tR\taccountId\x12\x12\n" +
-	"\x04name\x18\x03 \x01(\tR\x04name\x12 \n" +
+	"account_id\x18\x02 \x01(\tR\taccountId\x12 \n" +
 	"\vdescription\x18\x04 \x01(\tR\vdescription\x121\n" +
 	"\n" +
 	"i18n_label\x18\x10 \x01(\v2\x12.header.I18nStringR\ti18nLabel\x12\x14\n" +
