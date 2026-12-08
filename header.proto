@@ -11518,3 +11518,71 @@ message PersistRecordDescriptionRequest {
 	string account_id = 2;
 	BlockStepBatch batch = 4;
 }
+
+// Audit log: xem spec audit log. Lưu trong Cassandra audit.events (cột data)
+// và từng record trong file GCS subiz-audit/<account-id>/<YYMMDD>.dat.
+// Không bao giờ chứa mật khẩu, OTP, access token hay nội dung tin nhắn.
+// Tag 1 để trống, theo quy ước của header (tag 1 dành cho common.Context ctx).
+message AuditEvent {
+	string account_id = 2;  // "_none" khi không gắn được account
+	string id = 3;          // timeuuid, do service nguồn sinh; retry ghi đè cùng id
+	int64 created = 4;      // ms, GMT+0, thời điểm sự kiện xảy ra
+	int64 recorded = 5;     // ms, thời điểm ghi vào Cassandra (quyết định file ngày nào)
+
+	string category = 6;    // auth | session | access | admin | billing | data | alert
+	string action = 7;      // login_success, login_failed, apikey_created, read_messages, bill_created, ticket_deleted...
+	string severity = 8;    // info | warning | critical
+	string outcome = 9;     // success | failed | denied
+
+	// Ai làm
+	string actor_type = 10;   // agent | apikey | oauth | subiz_staff | internal_token | anonymous
+	string actor_id = 11;     // agent id, hoặc "email:<email>" khi chưa xác định được agent
+	string actor_email = 12;
+	string session_id = 13;   // id phiên / id API key, không bao giờ là token
+	string session_type = 14; // session | apikey | oauth | inspect | static_token
+	string client_id = 15;
+	string token_prefix = 16; // 7 ký tự đầu của API key, giống màn hình quản lý phiên
+	bool inspect = 17;        // phiên inspect / đăng nhập bằng mật khẩu quản trị
+	bool superagent = 18;     // nhân viên Subiz
+
+	// Từ đâu
+	common.Device device = 20; // ip, user_agent, referrer, type, platform
+
+	// Làm gì
+	string method = 25;     // GET | POST (chỉ với request HTTP)
+	string route = 26;      // route template, vd /4.0/conversations/{cid}/messages
+	string resource = 27;   // vd conversation:csxxx, user:usxxx, invoice:inxxx, apikey:<id>
+	int32 hits = 28;        // số lần gộp trong cửa sổ 10 phút (access), mặc định 1
+	int64 first_hit = 29;   // ms, lần đầu trong cửa sổ gộp
+	int32 http_status = 30;
+
+	// Chi tiết theo action, giá trị nhỏ, không bí mật. Ví dụ:
+	//   login_failed: reason=wrong_password, method=password
+	//   apikey_created: scopes=all, note=..., ttls=0
+	//   subscription_changed: plan=standard->premium, agents=10->20
+	//   password_bruteforce: failed_attempts=5, window_sec=900
+	map<string, string> details = 35;
+
+	// Billing/admin: trạng thái trước và sau, JSON đã rút gọn
+	string before = 36;
+	string after = 37;
+
+	string service = 40;    // account | api
+	string host = 41;
+}
+
+// Cuối mỗi file subiz-audit/<account-id>/<YYMMDD>.dat
+// Bố cục: [block zstd]... [AuditFileFooter][uint32 độ dài footer][magic "SBZA"]
+// Mỗi block giải nén ra chuỗi [uvarint độ dài][AuditEvent] lặp lại.
+message AuditFileFooter {
+	string account_id = 2;
+	int32 version = 3;       // 1
+	string day = 4;          // YYMMDD, GMT+0
+	int64 records = 5;
+	int64 min_created = 6;   // ms
+	int64 max_created = 7;   // ms
+	repeated int64 block_offsets = 8;
+	string sha256 = 9;       // hex, trên toàn bộ phần trước footer
+	int64 packed = 10;       // ms, lúc cronjob đóng file
+	string packer_host = 11;
+}
