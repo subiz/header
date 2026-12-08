@@ -281,6 +281,7 @@ const (
 	RealtimeType_convo_filter_matched             RealtimeType = 402
 	RealtimeType_convo_filter_unmatched           RealtimeType = 403 // convo_filter_unmatched.accid.acc5.unix_hour.key
 	RealtimeType_conversation_replied             RealtimeType = 404
+	RealtimeType_record_title_updated             RealtimeType = 496
 	RealtimeType_record_description_updated       RealtimeType = 497
 	RealtimeType_record_member_removed            RealtimeType = 498
 	RealtimeType_record_member_invited            RealtimeType = 499
@@ -296,7 +297,6 @@ const (
 	RealtimeType_record_comment_deleted           RealtimeType = 509 // data.message
 	RealtimeType_record_comment_updated           RealtimeType = 510 // data.message
 	RealtimeType_record_joined                    RealtimeType = 511 // event.data.conversation.memebers.0
-	RealtimeType_record_left                      RealtimeType = 512
 	RealtimeType_record_typing                    RealtimeType = 513
 	RealtimeType_record_unassigned                RealtimeType = 514
 	RealtimeType_record_assigned                  RealtimeType = 515
@@ -570,6 +570,7 @@ var (
 		402: "convo_filter_matched",
 		403: "convo_filter_unmatched",
 		404: "conversation_replied",
+		496: "record_title_updated",
 		497: "record_description_updated",
 		498: "record_member_removed",
 		499: "record_member_invited",
@@ -585,7 +586,6 @@ var (
 		509: "record_comment_deleted",
 		510: "record_comment_updated",
 		511: "record_joined",
-		512: "record_left",
 		513: "record_typing",
 		514: "record_unassigned",
 		515: "record_assigned",
@@ -856,6 +856,7 @@ var (
 		"convo_filter_matched":               402,
 		"convo_filter_unmatched":             403,
 		"conversation_replied":               404,
+		"record_title_updated":               496,
 		"record_description_updated":         497,
 		"record_member_removed":              498,
 		"record_member_invited":              499,
@@ -871,7 +872,6 @@ var (
 		"record_comment_deleted":             509,
 		"record_comment_updated":             510,
 		"record_joined":                      511,
-		"record_left":                        512,
 		"record_typing":                      513,
 		"record_unassigned":                  514,
 		"record_assigned":                    515,
@@ -1829,7 +1829,7 @@ const file_type_proto_rawDesc = "" +
 	"monthEqVar\x12\x1d\n" +
 	"\n" +
 	"weekday_eq\x18\x1f \x03(\x03R\tweekdayEq\x12$\n" +
-	"\x0eweekday_eq_var\x18  \x01(\tR\fweekdayEqVar*\x917\n" +
+	"\x0eweekday_eq_var\x18  \x01(\tR\fweekdayEqVar*\x9a7\n" +
 	"\fRealtimeType\x12\x05\n" +
 	"\x01a\x10\x00\x12\x13\n" +
 	"\x0faccount_updated\x10\v\x12\x17\n" +
@@ -2085,7 +2085,8 @@ const file_type_proto_rawDesc = "" +
 	"\x19ai_agent_testcase_deleted\x10\x91\x03\x12\x19\n" +
 	"\x14convo_filter_matched\x10\x92\x03\x12\x1b\n" +
 	"\x16convo_filter_unmatched\x10\x93\x03\x12\x19\n" +
-	"\x14conversation_replied\x10\x94\x03\x12\x1f\n" +
+	"\x14conversation_replied\x10\x94\x03\x12\x19\n" +
+	"\x14record_title_updated\x10\xf0\x03\x12\x1f\n" +
 	"\x1arecord_description_updated\x10\xf1\x03\x12\x1a\n" +
 	"\x15record_member_removed\x10\xf2\x03\x12\x1a\n" +
 	"\x15record_member_invited\x10\xf3\x03\x12\x13\n" +
@@ -2100,8 +2101,7 @@ const file_type_proto_rawDesc = "" +
 	"\x14record_comment_added\x10\xfc\x03\x12\x1b\n" +
 	"\x16record_comment_deleted\x10\xfd\x03\x12\x1b\n" +
 	"\x16record_comment_updated\x10\xfe\x03\x12\x12\n" +
-	"\rrecord_joined\x10\xff\x03\x12\x10\n" +
-	"\vrecord_left\x10\x80\x04\x12\x12\n" +
+	"\rrecord_joined\x10\xff\x03\x12\x12\n" +
 	"\rrecord_typing\x10\x81\x04\x12\x16\n" +
 	"\x11record_unassigned\x10\x82\x04\x12\x14\n" +
 	"\x0frecord_assigned\x10\x83\x04\x12\x16\n" +

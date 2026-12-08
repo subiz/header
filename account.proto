@@ -54,6 +54,7 @@ message DashboardAgent {
 
 	repeated ConvoFilter convo_filters = 52; //
 	repeated string pinned_convo_filters = 53;
+	repeated string pinned_record_types = 54;
 }
 
 message ConvoFilters {

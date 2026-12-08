@@ -421,6 +421,7 @@ type DashboardAgent struct {
 	DefaultZaloPersonalAccount     *string           `protobuf:"bytes,50,opt,name=default_zalo_personal_account,json=defaultZaloPersonalAccount" json:"default_zalo_personal_account,omitempty"`
 	ConvoFilters                   []*ConvoFilter    `protobuf:"bytes,52,rep,name=convo_filters,json=convoFilters" json:"convo_filters,omitempty"` //
 	PinnedConvoFilters             []string          `protobuf:"bytes,53,rep,name=pinned_convo_filters,json=pinnedConvoFilters" json:"pinned_convo_filters,omitempty"`
+	PinnedRecordTypes              []string          `protobuf:"bytes,54,rep,name=pinned_record_types,json=pinnedRecordTypes" json:"pinned_record_types,omitempty"`
 	unknownFields                  protoimpl.UnknownFields
 	sizeCache                      protoimpl.SizeCache
 }
@@ -696,6 +697,13 @@ func (x *DashboardAgent) GetConvoFilters() []*ConvoFilter {
 func (x *DashboardAgent) GetPinnedConvoFilters() []string {
 	if x != nil {
 		return x.PinnedConvoFilters
+	}
+	return nil
+}
+
+func (x *DashboardAgent) GetPinnedRecordTypes() []string {
+	if x != nil {
+		return x.PinnedRecordTypes
 	}
 	return nil
 }
@@ -5927,7 +5935,7 @@ var File_account_proto protoreflect.FileDescriptor
 
 const file_account_proto_rawDesc = "" +
 	"\n" +
-	"\raccount.proto\x12\aaccount\x1a\fcommon.proto\"\xdd\x10\n" +
+	"\raccount.proto\x12\aaccount\x1a\fcommon.proto\"\x8d\x11\n" +
 	"\x0eDashboardAgent\x12*\n" +
 	"\x11pinned_user_views\x18\r \x03(\tR\x0fpinnedUserViews\x127\n" +
 	"\x18user_view_display_fields\x18\x0e \x03(\tR\x15userViewDisplayFields\x12+\n" +
@@ -5965,7 +5973,8 @@ const file_account_proto_rawDesc = "" +
 	"\x1adefault_email_signature_id\x180 \x01(\tR\x17defaultEmailSignatureId\x12A\n" +
 	"\x1ddefault_zalo_personal_account\x182 \x01(\tR\x1adefaultZaloPersonalAccount\x129\n" +
 	"\rconvo_filters\x184 \x03(\v2\x14.account.ConvoFilterR\fconvoFilters\x120\n" +
-	"\x14pinned_convo_filters\x185 \x03(\tR\x12pinnedConvoFilters\x1aA\n" +
+	"\x14pinned_convo_filters\x185 \x03(\tR\x12pinnedConvoFilters\x12.\n" +
+	"\x13pinned_record_types\x186 \x03(\tR\x11pinnedRecordTypes\x1aA\n" +
 	"\x13SegmentOrderByEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1aG\n" +
