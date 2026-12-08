@@ -28792,11 +28792,15 @@ const (
 	NotiMgr_AddToken_FullMethodName                  = "/header.NotiMgr/AddToken"
 	NotiMgr_RemoveToken_FullMethodName               = "/header.NotiMgr/RemoveToken"
 	NotiMgr_CheckTokenExists_FullMethodName          = "/header.NotiMgr/CheckTokenExists"
-	NotiMgr_MarkReadNoti_FullMethodName              = "/header.NotiMgr/MarkReadNoti"
 	NotiMgr_ListNotifications_FullMethodName         = "/header.NotiMgr/ListNotifications"
-	NotiMgr_MarkUnreadNoti_FullMethodName            = "/header.NotiMgr/MarkUnreadNoti"
 	NotiMgr_MarkOpenNoti_FullMethodName              = "/header.NotiMgr/MarkOpenNoti"
+	NotiMgr_MarkReadNoti_FullMethodName              = "/header.NotiMgr/MarkReadNoti"
+	NotiMgr_MarkUnreadNoti_FullMethodName            = "/header.NotiMgr/MarkUnreadNoti"
+	NotiMgr_MarkReadNotiByObject_FullMethodName      = "/header.NotiMgr/MarkReadNotiByObject"
+	NotiMgr_MarkAllReadNoti_FullMethodName           = "/header.NotiMgr/MarkAllReadNoti"
+	NotiMgr_SnoozeNoti_FullMethodName                = "/header.NotiMgr/SnoozeNoti"
 	NotiMgr_DeleteNotification_FullMethodName        = "/header.NotiMgr/DeleteNotification"
+	NotiMgr_DeleteReadNotifications_FullMethodName   = "/header.NotiMgr/DeleteReadNotifications"
 )
 
 // NotiMgrClient is the client API for NotiMgr service.
@@ -28805,15 +28809,20 @@ const (
 type NotiMgrClient interface {
 	GetNotificationSetting(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error)
 	UpdateNotificationSetting(ctx context.Context, in *NotiSetting, opts ...grpc.CallOption) (*Response, error)
-	PushNoti(ctx context.Context, in *Noti, opts ...grpc.CallOption) (*Empty, error)
+	PushNoti(ctx context.Context, in *NotiEvent, opts ...grpc.CallOption) (*Empty, error)
 	AddToken(ctx context.Context, in *PushToken, opts ...grpc.CallOption) (*Empty, error)
 	RemoveToken(ctx context.Context, in *PushToken, opts ...grpc.CallOption) (*Empty, error)
 	CheckTokenExists(ctx context.Context, in *PushToken, opts ...grpc.CallOption) (*Empty, error)
-	MarkReadNoti(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error)
+	// inbox
 	ListNotifications(ctx context.Context, in *ListNotiRequest, opts ...grpc.CallOption) (*Response, error)
-	MarkUnreadNoti(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error)
 	MarkOpenNoti(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error)
+	MarkReadNoti(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error)
+	MarkUnreadNoti(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error)
+	MarkReadNotiByObject(ctx context.Context, in *NotiObject, opts ...grpc.CallOption) (*Empty, error)
+	MarkAllReadNoti(ctx context.Context, in *ListNotiRequest, opts ...grpc.CallOption) (*Empty, error)
+	SnoozeNoti(ctx context.Context, in *Noti, opts ...grpc.CallOption) (*Empty, error)
 	DeleteNotification(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error)
+	DeleteReadNotifications(ctx context.Context, in *ListNotiRequest, opts ...grpc.CallOption) (*Empty, error)
 }
 
 type notiMgrClient struct {
@@ -28844,7 +28853,7 @@ func (c *notiMgrClient) UpdateNotificationSetting(ctx context.Context, in *NotiS
 	return out, nil
 }
 
-func (c *notiMgrClient) PushNoti(ctx context.Context, in *Noti, opts ...grpc.CallOption) (*Empty, error) {
+func (c *notiMgrClient) PushNoti(ctx context.Context, in *NotiEvent, opts ...grpc.CallOption) (*Empty, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Empty)
 	err := c.cc.Invoke(ctx, NotiMgr_PushNoti_FullMethodName, in, out, cOpts...)
@@ -28884,30 +28893,10 @@ func (c *notiMgrClient) CheckTokenExists(ctx context.Context, in *PushToken, opt
 	return out, nil
 }
 
-func (c *notiMgrClient) MarkReadNoti(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Empty)
-	err := c.cc.Invoke(ctx, NotiMgr_MarkReadNoti_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *notiMgrClient) ListNotifications(ctx context.Context, in *ListNotiRequest, opts ...grpc.CallOption) (*Response, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Response)
 	err := c.cc.Invoke(ctx, NotiMgr_ListNotifications_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *notiMgrClient) MarkUnreadNoti(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Empty)
-	err := c.cc.Invoke(ctx, NotiMgr_MarkUnreadNoti_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -28924,10 +28913,70 @@ func (c *notiMgrClient) MarkOpenNoti(ctx context.Context, in *Id, opts ...grpc.C
 	return out, nil
 }
 
+func (c *notiMgrClient) MarkReadNoti(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Empty)
+	err := c.cc.Invoke(ctx, NotiMgr_MarkReadNoti_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *notiMgrClient) MarkUnreadNoti(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Empty)
+	err := c.cc.Invoke(ctx, NotiMgr_MarkUnreadNoti_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *notiMgrClient) MarkReadNotiByObject(ctx context.Context, in *NotiObject, opts ...grpc.CallOption) (*Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Empty)
+	err := c.cc.Invoke(ctx, NotiMgr_MarkReadNotiByObject_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *notiMgrClient) MarkAllReadNoti(ctx context.Context, in *ListNotiRequest, opts ...grpc.CallOption) (*Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Empty)
+	err := c.cc.Invoke(ctx, NotiMgr_MarkAllReadNoti_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *notiMgrClient) SnoozeNoti(ctx context.Context, in *Noti, opts ...grpc.CallOption) (*Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Empty)
+	err := c.cc.Invoke(ctx, NotiMgr_SnoozeNoti_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *notiMgrClient) DeleteNotification(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Empty)
 	err := c.cc.Invoke(ctx, NotiMgr_DeleteNotification_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *notiMgrClient) DeleteReadNotifications(ctx context.Context, in *ListNotiRequest, opts ...grpc.CallOption) (*Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Empty)
+	err := c.cc.Invoke(ctx, NotiMgr_DeleteReadNotifications_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -28940,15 +28989,20 @@ func (c *notiMgrClient) DeleteNotification(ctx context.Context, in *Id, opts ...
 type NotiMgrServer interface {
 	GetNotificationSetting(context.Context, *Id) (*Response, error)
 	UpdateNotificationSetting(context.Context, *NotiSetting) (*Response, error)
-	PushNoti(context.Context, *Noti) (*Empty, error)
+	PushNoti(context.Context, *NotiEvent) (*Empty, error)
 	AddToken(context.Context, *PushToken) (*Empty, error)
 	RemoveToken(context.Context, *PushToken) (*Empty, error)
 	CheckTokenExists(context.Context, *PushToken) (*Empty, error)
-	MarkReadNoti(context.Context, *Id) (*Empty, error)
+	// inbox
 	ListNotifications(context.Context, *ListNotiRequest) (*Response, error)
-	MarkUnreadNoti(context.Context, *Id) (*Empty, error)
 	MarkOpenNoti(context.Context, *Id) (*Empty, error)
+	MarkReadNoti(context.Context, *Id) (*Empty, error)
+	MarkUnreadNoti(context.Context, *Id) (*Empty, error)
+	MarkReadNotiByObject(context.Context, *NotiObject) (*Empty, error)
+	MarkAllReadNoti(context.Context, *ListNotiRequest) (*Empty, error)
+	SnoozeNoti(context.Context, *Noti) (*Empty, error)
 	DeleteNotification(context.Context, *Id) (*Empty, error)
+	DeleteReadNotifications(context.Context, *ListNotiRequest) (*Empty, error)
 	mustEmbedUnimplementedNotiMgrServer()
 }
 
@@ -28965,7 +29019,7 @@ func (UnimplementedNotiMgrServer) GetNotificationSetting(context.Context, *Id) (
 func (UnimplementedNotiMgrServer) UpdateNotificationSetting(context.Context, *NotiSetting) (*Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpdateNotificationSetting not implemented")
 }
-func (UnimplementedNotiMgrServer) PushNoti(context.Context, *Noti) (*Empty, error) {
+func (UnimplementedNotiMgrServer) PushNoti(context.Context, *NotiEvent) (*Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method PushNoti not implemented")
 }
 func (UnimplementedNotiMgrServer) AddToken(context.Context, *PushToken) (*Empty, error) {
@@ -28977,20 +29031,32 @@ func (UnimplementedNotiMgrServer) RemoveToken(context.Context, *PushToken) (*Emp
 func (UnimplementedNotiMgrServer) CheckTokenExists(context.Context, *PushToken) (*Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method CheckTokenExists not implemented")
 }
-func (UnimplementedNotiMgrServer) MarkReadNoti(context.Context, *Id) (*Empty, error) {
-	return nil, status.Error(codes.Unimplemented, "method MarkReadNoti not implemented")
-}
 func (UnimplementedNotiMgrServer) ListNotifications(context.Context, *ListNotiRequest) (*Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListNotifications not implemented")
-}
-func (UnimplementedNotiMgrServer) MarkUnreadNoti(context.Context, *Id) (*Empty, error) {
-	return nil, status.Error(codes.Unimplemented, "method MarkUnreadNoti not implemented")
 }
 func (UnimplementedNotiMgrServer) MarkOpenNoti(context.Context, *Id) (*Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method MarkOpenNoti not implemented")
 }
+func (UnimplementedNotiMgrServer) MarkReadNoti(context.Context, *Id) (*Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method MarkReadNoti not implemented")
+}
+func (UnimplementedNotiMgrServer) MarkUnreadNoti(context.Context, *Id) (*Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method MarkUnreadNoti not implemented")
+}
+func (UnimplementedNotiMgrServer) MarkReadNotiByObject(context.Context, *NotiObject) (*Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method MarkReadNotiByObject not implemented")
+}
+func (UnimplementedNotiMgrServer) MarkAllReadNoti(context.Context, *ListNotiRequest) (*Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method MarkAllReadNoti not implemented")
+}
+func (UnimplementedNotiMgrServer) SnoozeNoti(context.Context, *Noti) (*Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method SnoozeNoti not implemented")
+}
 func (UnimplementedNotiMgrServer) DeleteNotification(context.Context, *Id) (*Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method DeleteNotification not implemented")
+}
+func (UnimplementedNotiMgrServer) DeleteReadNotifications(context.Context, *ListNotiRequest) (*Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteReadNotifications not implemented")
 }
 func (UnimplementedNotiMgrServer) mustEmbedUnimplementedNotiMgrServer() {}
 func (UnimplementedNotiMgrServer) testEmbeddedByValue()                 {}
@@ -29050,7 +29116,7 @@ func _NotiMgr_UpdateNotificationSetting_Handler(srv interface{}, ctx context.Con
 }
 
 func _NotiMgr_PushNoti_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Noti)
+	in := new(NotiEvent)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
@@ -29062,7 +29128,7 @@ func _NotiMgr_PushNoti_Handler(srv interface{}, ctx context.Context, dec func(in
 		FullMethod: NotiMgr_PushNoti_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(NotiMgrServer).PushNoti(ctx, req.(*Noti))
+		return srv.(NotiMgrServer).PushNoti(ctx, req.(*NotiEvent))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -29121,24 +29187,6 @@ func _NotiMgr_CheckTokenExists_Handler(srv interface{}, ctx context.Context, dec
 	return interceptor(ctx, in, info, handler)
 }
 
-func _NotiMgr_MarkReadNoti_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Id)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(NotiMgrServer).MarkReadNoti(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: NotiMgr_MarkReadNoti_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(NotiMgrServer).MarkReadNoti(ctx, req.(*Id))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _NotiMgr_ListNotifications_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ListNotiRequest)
 	if err := dec(in); err != nil {
@@ -29153,24 +29201,6 @@ func _NotiMgr_ListNotifications_Handler(srv interface{}, ctx context.Context, de
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(NotiMgrServer).ListNotifications(ctx, req.(*ListNotiRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _NotiMgr_MarkUnreadNoti_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Id)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(NotiMgrServer).MarkUnreadNoti(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: NotiMgr_MarkUnreadNoti_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(NotiMgrServer).MarkUnreadNoti(ctx, req.(*Id))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -29193,6 +29223,96 @@ func _NotiMgr_MarkOpenNoti_Handler(srv interface{}, ctx context.Context, dec fun
 	return interceptor(ctx, in, info, handler)
 }
 
+func _NotiMgr_MarkReadNoti_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Id)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NotiMgrServer).MarkReadNoti(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: NotiMgr_MarkReadNoti_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NotiMgrServer).MarkReadNoti(ctx, req.(*Id))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _NotiMgr_MarkUnreadNoti_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Id)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NotiMgrServer).MarkUnreadNoti(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: NotiMgr_MarkUnreadNoti_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NotiMgrServer).MarkUnreadNoti(ctx, req.(*Id))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _NotiMgr_MarkReadNotiByObject_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(NotiObject)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NotiMgrServer).MarkReadNotiByObject(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: NotiMgr_MarkReadNotiByObject_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NotiMgrServer).MarkReadNotiByObject(ctx, req.(*NotiObject))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _NotiMgr_MarkAllReadNoti_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListNotiRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NotiMgrServer).MarkAllReadNoti(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: NotiMgr_MarkAllReadNoti_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NotiMgrServer).MarkAllReadNoti(ctx, req.(*ListNotiRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _NotiMgr_SnoozeNoti_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Noti)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NotiMgrServer).SnoozeNoti(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: NotiMgr_SnoozeNoti_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NotiMgrServer).SnoozeNoti(ctx, req.(*Noti))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _NotiMgr_DeleteNotification_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Id)
 	if err := dec(in); err != nil {
@@ -29207,6 +29327,24 @@ func _NotiMgr_DeleteNotification_Handler(srv interface{}, ctx context.Context, d
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(NotiMgrServer).DeleteNotification(ctx, req.(*Id))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _NotiMgr_DeleteReadNotifications_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListNotiRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NotiMgrServer).DeleteReadNotifications(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: NotiMgr_DeleteReadNotifications_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NotiMgrServer).DeleteReadNotifications(ctx, req.(*ListNotiRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -29243,24 +29381,40 @@ var NotiMgr_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _NotiMgr_CheckTokenExists_Handler,
 		},
 		{
-			MethodName: "MarkReadNoti",
-			Handler:    _NotiMgr_MarkReadNoti_Handler,
-		},
-		{
 			MethodName: "ListNotifications",
 			Handler:    _NotiMgr_ListNotifications_Handler,
-		},
-		{
-			MethodName: "MarkUnreadNoti",
-			Handler:    _NotiMgr_MarkUnreadNoti_Handler,
 		},
 		{
 			MethodName: "MarkOpenNoti",
 			Handler:    _NotiMgr_MarkOpenNoti_Handler,
 		},
 		{
+			MethodName: "MarkReadNoti",
+			Handler:    _NotiMgr_MarkReadNoti_Handler,
+		},
+		{
+			MethodName: "MarkUnreadNoti",
+			Handler:    _NotiMgr_MarkUnreadNoti_Handler,
+		},
+		{
+			MethodName: "MarkReadNotiByObject",
+			Handler:    _NotiMgr_MarkReadNotiByObject_Handler,
+		},
+		{
+			MethodName: "MarkAllReadNoti",
+			Handler:    _NotiMgr_MarkAllReadNoti_Handler,
+		},
+		{
+			MethodName: "SnoozeNoti",
+			Handler:    _NotiMgr_SnoozeNoti_Handler,
+		},
+		{
 			MethodName: "DeleteNotification",
 			Handler:    _NotiMgr_DeleteNotification_Handler,
+		},
+		{
+			MethodName: "DeleteReadNotifications",
+			Handler:    _NotiMgr_DeleteReadNotifications_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

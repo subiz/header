@@ -127,11 +127,19 @@ message PresencesRequest {
 message ListNotiRequest {
 	common.Context ctx = 1;
 	string account_id = 2;
-	string agent_id = 3;
+	string agent_id = 3; // ignored, recipient is taken from the credential
 	int32 limit = 4;
 	string anchor = 5;
-	string category = 6; // comma separated
-	string read = 7; // empty=all,  unread
+	string tab = 6; // priority, other, empty = all
+	bool unread_only = 7;
+	bool show_snoozed = 8;
+	repeated string actions = 9; // mentioned, status_updated, assigned...
+	repeated string object_types = 10; // ticket, task, deal, order...
+	repeated string object_type_ids = 11; // record type_id
+	repeated string priorities = 12; // record priority
+	repeated string stages = 13; // record stage
+	repeated string actor_ids = 14;
+	string query = 15; // match object title or number
 }
 
 message UserRequest {
