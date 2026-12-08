@@ -281,6 +281,10 @@ const (
 	RealtimeType_convo_filter_matched             RealtimeType = 402
 	RealtimeType_convo_filter_unmatched           RealtimeType = 403 // convo_filter_unmatched.accid.acc5.unix_hour.key
 	RealtimeType_conversation_replied             RealtimeType = 404
+	RealtimeType_record_association_added         RealtimeType = 492
+	RealtimeType_record_association_removed       RealtimeType = 493
+	RealtimeType_record_due_date_updated          RealtimeType = 494
+	RealtimeType_record_escalated                 RealtimeType = 495
 	RealtimeType_record_title_updated             RealtimeType = 496
 	RealtimeType_record_description_updated       RealtimeType = 497
 	RealtimeType_record_member_removed            RealtimeType = 498
@@ -570,6 +574,10 @@ var (
 		402: "convo_filter_matched",
 		403: "convo_filter_unmatched",
 		404: "conversation_replied",
+		492: "record_association_added",
+		493: "record_association_removed",
+		494: "record_due_date_updated",
+		495: "record_escalated",
 		496: "record_title_updated",
 		497: "record_description_updated",
 		498: "record_member_removed",
@@ -856,6 +864,10 @@ var (
 		"convo_filter_matched":               402,
 		"convo_filter_unmatched":             403,
 		"conversation_replied":               404,
+		"record_association_added":           492,
+		"record_association_removed":         493,
+		"record_due_date_updated":            494,
+		"record_escalated":                   495,
 		"record_title_updated":               496,
 		"record_description_updated":         497,
 		"record_member_removed":              498,
@@ -1829,7 +1841,7 @@ const file_type_proto_rawDesc = "" +
 	"monthEqVar\x12\x1d\n" +
 	"\n" +
 	"weekday_eq\x18\x1f \x03(\x03R\tweekdayEq\x12$\n" +
-	"\x0eweekday_eq_var\x18  \x01(\tR\fweekdayEqVar*\x9a7\n" +
+	"\x0eweekday_eq_var\x18  \x01(\tR\fweekdayEqVar*\x8f8\n" +
 	"\fRealtimeType\x12\x05\n" +
 	"\x01a\x10\x00\x12\x13\n" +
 	"\x0faccount_updated\x10\v\x12\x17\n" +
@@ -2085,7 +2097,11 @@ const file_type_proto_rawDesc = "" +
 	"\x19ai_agent_testcase_deleted\x10\x91\x03\x12\x19\n" +
 	"\x14convo_filter_matched\x10\x92\x03\x12\x1b\n" +
 	"\x16convo_filter_unmatched\x10\x93\x03\x12\x19\n" +
-	"\x14conversation_replied\x10\x94\x03\x12\x19\n" +
+	"\x14conversation_replied\x10\x94\x03\x12\x1d\n" +
+	"\x18record_association_added\x10\xec\x03\x12\x1f\n" +
+	"\x1arecord_association_removed\x10\xed\x03\x12\x1c\n" +
+	"\x17record_due_date_updated\x10\xee\x03\x12\x15\n" +
+	"\x10record_escalated\x10\xef\x03\x12\x19\n" +
 	"\x14record_title_updated\x10\xf0\x03\x12\x1f\n" +
 	"\x1arecord_description_updated\x10\xf1\x03\x12\x1a\n" +
 	"\x15record_member_removed\x10\xf2\x03\x12\x1a\n" +
