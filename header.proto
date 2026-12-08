@@ -768,6 +768,7 @@ message Data {
 
 	SLAPolicy conversation_sla_policy = 154;
 	ObjectUpdate object_update = 155;
+	BlockStepBatch block_step_batch = 156;
 }
 
 message ConversationMeta {
@@ -8080,7 +8081,7 @@ message Record {
 	// string is_public = 20; // Whether or not the record is shared with the customer.
 
 	Touchpoint touchpoint = 21; // read-only copy from conversation touchpoint
-
+	repeated MessagePong pongs = 22; // reaction for record
 	// string duplicate_of = 26;
 
 	// RouteResult assigned_to = 30;
@@ -8089,7 +8090,7 @@ message Record {
 	repeated KV fields = 33;
 	repeated Rating ratings = 35;
 
-	string source = 36; // indicate where does the conversation happended (url)
+	// string source = 36; // indicate where does the conversation happended (url)
 
 	Event matched_event = 45; // for search only
 	int64 first_replied_duration = 48;
@@ -8138,6 +8139,8 @@ message Record {
 	int64 stage_due_at = 138;
 
 	int64 sla_breach_count = 139; // read-only
+	string version = 140;
+	string description_version = 141;
 }
 
 message Ticket {
@@ -11136,7 +11139,7 @@ message RecordFilter {
 }
 
 message RecordFilterCondition {
-	string key = 3; // type, assignee, pipeline_stage, is_deleted, is_draft, user_id, source_id, due_at
+	string key = 3; // type, assignee, stage, is_deleted, is_draft, user_id, source_id, due_at
 	string op = 4; // contain_one (default), contain_all, not_contain_all
 	repeated string tags = 5;
 	string touchpoint_channel = 6;
@@ -11163,7 +11166,7 @@ message RecordFilterCondition {
 	bool header_only = 34;
 
 	Touchpoint touchpoint = 35;
-	string pipeline_stage = 38;
+	string stage = 38;
 
 	repeated string source_ids = 39; // exact match on Record.source_id, requires a key=type condition
 	int64 due_from_ms = 40; // Record.due_at >= due_from_ms, 0 = no lower bound
@@ -11457,15 +11460,18 @@ message ChromeExtensionCommand {
 // A partial update shared by conversation, ticket, record, user and other objects.
 // Fields not addressed by sets or unsets remain unchanged.
 message ObjectUpdate {
-	string object_type = 1;
+	string object_type = 1; // record
 	string object_id = 2;
 	repeated ObjectFieldSet sets = 3;
 	repeated string unsets = 4; // GJSON paths of fields to remove, relative to the object root.
+	repeated string fields = 5;
+	string base_revision = 6;
+	string revision = 7;
 }
 
 message ObjectFieldSet {
 	string path = 1; // GJSON path relative to the object root.
-	google.protobuf.Value value = 2; // An explicit JSON value, including zero, false and null.
+	string value = 2; // An explicit JSON value, including zero, false and null.
 }
 
 // Recipient preview for one channel. The keyword and offset affect rows only;
@@ -11505,4 +11511,10 @@ message UserCompany {
 	string role = 4;        // decision_maker | primary_contact | technical | other
 	bool is_primary = 5;
 	int64 created = 6;
+}
+
+message PersistRecordDescriptionRequest {
+	common.Context ctx = 1;
+	string account_id = 2;
+	BlockStepBatch batch = 4;
 }

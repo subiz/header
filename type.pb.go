@@ -281,6 +281,9 @@ const (
 	RealtimeType_convo_filter_matched             RealtimeType = 402
 	RealtimeType_convo_filter_unmatched           RealtimeType = 403 // convo_filter_unmatched.accid.acc5.unix_hour.key
 	RealtimeType_conversation_replied             RealtimeType = 404
+	RealtimeType_record_description_updated       RealtimeType = 497
+	RealtimeType_record_member_removed            RealtimeType = 498
+	RealtimeType_record_member_invited            RealtimeType = 499
 	RealtimeType_record_created                   RealtimeType = 500
 	RealtimeType_record_updated                   RealtimeType = 501
 	RealtimeType_record_deleted                   RealtimeType = 502
@@ -288,7 +291,7 @@ const (
 	RealtimeType_record_untagged                  RealtimeType = 504
 	RealtimeType_record_rated                     RealtimeType = 505
 	RealtimeType_record_priority_updated          RealtimeType = 506
-	RealtimeType_record_state_updated             RealtimeType = 507
+	RealtimeType_record_stage_updated             RealtimeType = 507
 	RealtimeType_record_comment_added             RealtimeType = 508 // data.message
 	RealtimeType_record_comment_deleted           RealtimeType = 509 // data.message
 	RealtimeType_record_comment_updated           RealtimeType = 510 // data.message
@@ -567,6 +570,9 @@ var (
 		402: "convo_filter_matched",
 		403: "convo_filter_unmatched",
 		404: "conversation_replied",
+		497: "record_description_updated",
+		498: "record_member_removed",
+		499: "record_member_invited",
 		500: "record_created",
 		501: "record_updated",
 		502: "record_deleted",
@@ -574,7 +580,7 @@ var (
 		504: "record_untagged",
 		505: "record_rated",
 		506: "record_priority_updated",
-		507: "record_state_updated",
+		507: "record_stage_updated",
 		508: "record_comment_added",
 		509: "record_comment_deleted",
 		510: "record_comment_updated",
@@ -850,6 +856,9 @@ var (
 		"convo_filter_matched":               402,
 		"convo_filter_unmatched":             403,
 		"conversation_replied":               404,
+		"record_description_updated":         497,
+		"record_member_removed":              498,
+		"record_member_invited":              499,
 		"record_created":                     500,
 		"record_updated":                     501,
 		"record_deleted":                     502,
@@ -857,7 +866,7 @@ var (
 		"record_untagged":                    504,
 		"record_rated":                       505,
 		"record_priority_updated":            506,
-		"record_state_updated":               507,
+		"record_stage_updated":               507,
 		"record_comment_added":               508,
 		"record_comment_deleted":             509,
 		"record_comment_updated":             510,
@@ -1820,7 +1829,7 @@ const file_type_proto_rawDesc = "" +
 	"monthEqVar\x12\x1d\n" +
 	"\n" +
 	"weekday_eq\x18\x1f \x03(\x03R\tweekdayEq\x12$\n" +
-	"\x0eweekday_eq_var\x18  \x01(\tR\fweekdayEqVar*\xb86\n" +
+	"\x0eweekday_eq_var\x18  \x01(\tR\fweekdayEqVar*\x917\n" +
 	"\fRealtimeType\x12\x05\n" +
 	"\x01a\x10\x00\x12\x13\n" +
 	"\x0faccount_updated\x10\v\x12\x17\n" +
@@ -2076,7 +2085,10 @@ const file_type_proto_rawDesc = "" +
 	"\x19ai_agent_testcase_deleted\x10\x91\x03\x12\x19\n" +
 	"\x14convo_filter_matched\x10\x92\x03\x12\x1b\n" +
 	"\x16convo_filter_unmatched\x10\x93\x03\x12\x19\n" +
-	"\x14conversation_replied\x10\x94\x03\x12\x13\n" +
+	"\x14conversation_replied\x10\x94\x03\x12\x1f\n" +
+	"\x1arecord_description_updated\x10\xf1\x03\x12\x1a\n" +
+	"\x15record_member_removed\x10\xf2\x03\x12\x1a\n" +
+	"\x15record_member_invited\x10\xf3\x03\x12\x13\n" +
 	"\x0erecord_created\x10\xf4\x03\x12\x13\n" +
 	"\x0erecord_updated\x10\xf5\x03\x12\x13\n" +
 	"\x0erecord_deleted\x10\xf6\x03\x12\x12\n" +
@@ -2084,7 +2096,7 @@ const file_type_proto_rawDesc = "" +
 	"\x0frecord_untagged\x10\xf8\x03\x12\x11\n" +
 	"\frecord_rated\x10\xf9\x03\x12\x1c\n" +
 	"\x17record_priority_updated\x10\xfa\x03\x12\x19\n" +
-	"\x14record_state_updated\x10\xfb\x03\x12\x19\n" +
+	"\x14record_stage_updated\x10\xfb\x03\x12\x19\n" +
 	"\x14record_comment_added\x10\xfc\x03\x12\x1b\n" +
 	"\x16record_comment_deleted\x10\xfd\x03\x12\x1b\n" +
 	"\x16record_comment_updated\x10\xfe\x03\x12\x12\n" +

@@ -16431,6 +16431,7 @@ const (
 	RecordMgr_ListRecordPropDefinitions_FullMethodName  = "/header.RecordMgr/ListRecordPropDefinitions"
 	RecordMgr_CreateRecordPropDefinition_FullMethodName = "/header.RecordMgr/CreateRecordPropDefinition"
 	RecordMgr_UpdateRecordPropDefinition_FullMethodName = "/header.RecordMgr/UpdateRecordPropDefinition"
+	RecordMgr_PersistRecordDescription_FullMethodName   = "/header.RecordMgr/PersistRecordDescription"
 )
 
 // RecordMgrClient is the client API for RecordMgr service.
@@ -16478,6 +16479,7 @@ type RecordMgrClient interface {
 	ListRecordPropDefinitions(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error)
 	CreateRecordPropDefinition(ctx context.Context, in *AttributeDefinition, opts ...grpc.CallOption) (*Response, error)
 	UpdateRecordPropDefinition(ctx context.Context, in *AttributeDefinition, opts ...grpc.CallOption) (*Response, error)
+	PersistRecordDescription(ctx context.Context, in *PersistRecordDescriptionRequest, opts ...grpc.CallOption) (*Response, error)
 }
 
 type recordMgrClient struct {
@@ -16898,6 +16900,16 @@ func (c *recordMgrClient) UpdateRecordPropDefinition(ctx context.Context, in *At
 	return out, nil
 }
 
+func (c *recordMgrClient) PersistRecordDescription(ctx context.Context, in *PersistRecordDescriptionRequest, opts ...grpc.CallOption) (*Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Response)
+	err := c.cc.Invoke(ctx, RecordMgr_PersistRecordDescription_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // RecordMgrServer is the server API for RecordMgr service.
 // All implementations must embed UnimplementedRecordMgrServer
 // for forward compatibility.
@@ -16943,6 +16955,7 @@ type RecordMgrServer interface {
 	ListRecordPropDefinitions(context.Context, *Id) (*Response, error)
 	CreateRecordPropDefinition(context.Context, *AttributeDefinition) (*Response, error)
 	UpdateRecordPropDefinition(context.Context, *AttributeDefinition) (*Response, error)
+	PersistRecordDescription(context.Context, *PersistRecordDescriptionRequest) (*Response, error)
 	mustEmbedUnimplementedRecordMgrServer()
 }
 
@@ -17075,6 +17088,9 @@ func (UnimplementedRecordMgrServer) CreateRecordPropDefinition(context.Context, 
 }
 func (UnimplementedRecordMgrServer) UpdateRecordPropDefinition(context.Context, *AttributeDefinition) (*Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpdateRecordPropDefinition not implemented")
+}
+func (UnimplementedRecordMgrServer) PersistRecordDescription(context.Context, *PersistRecordDescriptionRequest) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method PersistRecordDescription not implemented")
 }
 func (UnimplementedRecordMgrServer) mustEmbedUnimplementedRecordMgrServer() {}
 func (UnimplementedRecordMgrServer) testEmbeddedByValue()                   {}
@@ -17835,6 +17851,24 @@ func _RecordMgr_UpdateRecordPropDefinition_Handler(srv interface{}, ctx context.
 	return interceptor(ctx, in, info, handler)
 }
 
+func _RecordMgr_PersistRecordDescription_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PersistRecordDescriptionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RecordMgrServer).PersistRecordDescription(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RecordMgr_PersistRecordDescription_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RecordMgrServer).PersistRecordDescription(ctx, req.(*PersistRecordDescriptionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // RecordMgr_ServiceDesc is the grpc.ServiceDesc for RecordMgr service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -18005,6 +18039,10 @@ var RecordMgr_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UpdateRecordPropDefinition",
 			Handler:    _RecordMgr_UpdateRecordPropDefinition_Handler,
+		},
+		{
+			MethodName: "PersistRecordDescription",
+			Handler:    _RecordMgr_PersistRecordDescription_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

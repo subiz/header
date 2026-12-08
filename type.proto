@@ -365,6 +365,9 @@ enum RealtimeType {
 	convo_filter_unmatched = 403; // convo_filter_unmatched.accid.acc5.unix_hour.key
 	conversation_replied = 404;
 
+	record_description_updated = 497;
+	record_member_removed = 498;
+	record_member_invited = 499;
 	record_created = 500;
 	record_updated = 501;
 	record_deleted = 502;
@@ -372,7 +375,7 @@ enum RealtimeType {
 	record_untagged = 504;
 	record_rated = 505;
 	record_priority_updated = 506;
-	record_state_updated = 507;
+	record_stage_updated = 507;
 
 	record_comment_added = 508; // data.message
 	record_comment_deleted = 509; // data.message
