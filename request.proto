@@ -127,11 +127,15 @@ message PresencesRequest {
 message ListNotiRequest {
 	common.Context ctx = 1;
 	string account_id = 2;
-	string agent_id = 3; // ignored, recipient is taken from the credential
+	string agent_id = 3;
 	int32 limit = 4;
 	string anchor = 5;
-	string tab = 6; // priority, other, empty = all
-	bool unread_only = 7;
+	string category = 6; // old flow: comma separated
+	string read = 7; // old flow: empty=all, unread
+
+	// inbox (NotiMgr.ListInbox...), recipient is taken from the credential
+	string tab = 16; // priority, other, empty = all
+	bool unread_only = 17;
 	bool show_snoozed = 8;
 	repeated string actions = 9; // mentioned, status_updated, assigned...
 	repeated string object_types = 10; // ticket, task, deal, order...

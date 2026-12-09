@@ -91,9 +91,9 @@ message NotiEvent {
 	bool is_priority = 12; // force into the Priority tab
 }
 
-// Noti is one row in an agent's inbox, after grouping.
+// InboxNoti is one row in an agent's inbox, after grouping.
 // Display: line 1 = object (number + title), line 2 = latest actor + action + preview.
-message Noti {
+message InboxNoti {
 	common.Context ctx = 1;
 	string account_id = 2;
 	string agent_id = 3; // recipient
@@ -112,6 +112,67 @@ message Noti {
 	int64 read_at = 16; // 0 = unread
 	string read_by = 17; // click, object_viewed, read_all
 	int64 snoozed_until = 18; // hidden while > now
+}
+
+message NotiData {
+	// for campaign
+	// int64 campaign_progress = 5; // 5012 -> 50.12%
+	string campaign_id = 6;
+	string campaign_type = 7; // zns, email
+	string campaign_name = 8;
+	int64 campaign_total_customers = 9;
+	int64 campaign_start_at = 10;
+	int64 campaign_state_updated_at = 11;
+	int64 campaign_num_errors = 12;
+	int64 campaign_num_acks = 15;
+	int64 campaign_num_success = 16;
+	string campaign_cancelled_by = 17;
+	string campaign_status = 18; //	active, pause, completed
+}
+
+// push noti
+// update noti
+message Noti {
+	common.Context ctx = 1;
+	string account_id = 2;
+	string agent_id = 3;
+	string id = 4; // same as topic
+	string action = 7; // use only when send ('', 'update')
+
+	NotiData meta = 9;
+	string topic = 10; // for grouping
+	string type = 5; // type
+	int64 created = 6; // ms
+	int64 read_at = 19;
+
+	// extra info
+	string request_id = 21;
+	string caller_number = 22;
+	string caller_name = 23;
+	string caller_avatar_url = 24;
+
+	string subtitle = 26;
+	string task_id = 27;
+	string sound_name = 28;
+	string ticket_id = 29;
+	string record_id = 25;
+
+	bool is_first_user_message = 30;
+
+	string user_id = 31; // to user
+	string device_id = 32; // to device id
+
+	string platform = 33; // mobile, desktop, ios_voip
+	string title = 34;
+	string body = 35;
+	string conversation_id = 36;
+	string sender_id = 37; // caller id
+	string sender_type = 38;
+	string icon_url = 39;
+	string is_private = 40; // conversation is private
+
+	repeated By tos = 41;
+	repeated string ios_badges = 42; // empty, 0, 1
 }
 
 message Attribute {
@@ -772,6 +833,7 @@ message Data {
 	SLAPolicy conversation_sla_policy = 154;
 	ObjectUpdate object_update = 155;
 	BlockStepBatch block_step_batch = 156;
+	InboxNoti inbox_noti = 157; // inbox_noti_updated, inbox_noti_read, inbox_noti_deleted
 }
 
 message ConversationMeta {
@@ -7197,6 +7259,7 @@ message Response {
 
 	Company company = 337;
 	repeated Company companies = 338;
+	repeated InboxNoti inbox_notis = 339; // NotiMgr.ListInbox
 }
 
 message ReportCount {
