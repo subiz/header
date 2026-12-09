@@ -605,6 +605,9 @@ service RecordMgr {
 	// Sidebar numbers of the calling agent: Response.record_counts, one per record type it can read. Changes are
 	// pushed afterwards as record_counts_updated (at most every 5 seconds); call again after reconnecting.
 	rpc CountRecords(Id) returns (Response);
+	// Stat cards of one record type (a key=type condition): Response.record_stats. Not pushed: call again when the page
+	// opens and after record_updated events of the type.
+	rpc GetRecordStats(RecordFilter) returns (Response);
 
 	rpc PongRecordEvent(header.Event) returns (header.Event);
 
