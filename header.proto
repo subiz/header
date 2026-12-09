@@ -7260,6 +7260,7 @@ message Response {
 	Company company = 337;
 	repeated Company companies = 338;
 	repeated InboxNoti inbox_notis = 339; // NotiMgr.ListNotifications
+	repeated RecordFilterGroup record_groups = 340; // ListRecords with RecordFilter.group_by
 }
 
 message ReportCount {
@@ -8204,8 +8205,8 @@ message Record {
 	int64 stage_due_at = 138;
 
 	int64 sla_breach_count = 139; // read-only
-	string version = 140;
-	string description_version = 141;
+	string version = 140; // read-only: increasing integer as a string, +1 on every change except the description
+	string description_version = 141; // read-only: increasing integer as a string, +1 on every committed description batch
 }
 
 message Ticket {
@@ -11190,7 +11191,10 @@ message RecordFilter {
 	common.Context ctx = 1;
 	string account_id = 2;
 	string key = 3; // for realtime use
-	string order_by = 4; // -created, +created, +actived, -actived, +unreplied_at, -unread
+	// -created, +created, +actived, -actived, +unreplied_at, -unread
+	// records: -updated (default), +updated, -created, +created, +due_at, -due_at, -priority, +priority, +status,
+	// -status. Records without the value (no due date, no priority) come last in both directions; ties by -id.
+	string order_by = 4;
 	repeated RecordFilterCondition conditions = 5;
 	string anchor = 6;
 	// int64 limit = 7; use anchor, stop when you want
@@ -11201,11 +11205,29 @@ message RecordFilter {
 	int64 num_unreads = 12;
 
 	bool count_only = 13; // only for requesting
+
+	// Also count the matching records per value of this field (Response.record_groups), over the whole filter
+	// result, not only the returned page. Works with count_only (groups only) and with query.
+	// stage, priority, assignee, created_by, tags (a record counts once per tag; no tag = ""), parent_type, due_bucket
+	string group_by = 14;
+	// IANA time zone (e.g. Asia/Ho_Chi_Minh) of the requester: where "today" starts for due_bucket conditions and
+	// group_by=due_bucket. Default: the account's time zone.
+	string timezone = 15;
 }
 
+// One group of RecordFilter.group_by: the field value and how many records of the filter result have it.
+message RecordFilterGroup {
+	string key = 2; // the value; "" = records without one (no priority, no assignee, no parent, no tag...)
+	int64 total = 3;
+	int64 total_amount_fpv = 4;
+}
+
+// Conditions with the same key are OR-ed, different keys are AND-ed.
 message RecordFilterCondition {
-	string key = 3; // type, assignee, stage, is_deleted, is_draft, user_id, source_id, due_at
-	string op = 4; // contain_one (default), contain_all, not_contain_all
+	// type, assignee, stage, is_deleted, is_draft, user_id, source_id, due_at, state, created, tags, is_unread, query,
+	// priority, created_by, parent_type, due_bucket
+	string key = 3;
+	string op = 4; // contain_one (default), contain_all, not_contain_all, contain_none, is_empty (key=tags: no tag)
 	repeated string tags = 5;
 	string touchpoint_channel = 6;
 	repeated string touchpoint_sources = 7;
@@ -11228,7 +11250,7 @@ message RecordFilterCondition {
 	string assignee = 23; //
 
 	string query = 33;
-	bool header_only = 34;
+	bool header_only = 34; // deprecated for records: ListRecords always returns summaries (no description)
 
 	Touchpoint touchpoint = 35;
 	string stage = 38;
@@ -11236,6 +11258,15 @@ message RecordFilterCondition {
 	repeated string source_ids = 39; // exact match on Record.source_id, requires a key=type condition
 	int64 due_from_ms = 40; // Record.due_at >= due_from_ms, 0 = no lower bound
 	int64 due_to_ms = 41; // Record.due_at <= due_to_ms, 0 = no upper bound
+
+	string priority = 42; // key=priority: exact Record.priority (urgent, high, medium, low); "" = no priority
+	string created_by = 43; // key=created_by: exact Record.created_by; "" = no creator
+	// key=parent_type: type_id of the record's parent (association relationship=parent); "" = no parent
+	string parent_type = 44;
+	// key=due_bucket, days counted in RecordFilter.timezone:
+	//   overdue (open, due before today) | today (open, due today) | next_7_days (open, due in 1..7 days)
+	//   later (open, due after 7 days) | none (open, no due date) | closed (state closed, whatever the due date)
+	string due_bucket = 45;
 }
 
 message RuleAICondition {

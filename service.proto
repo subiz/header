@@ -599,9 +599,9 @@ service RecordMgr {
 	rpc UpdateRecord(Record) returns (Response);
 	rpc DeleteRecord(Id) returns (Empty);
 	rpc RecoverRecord(Id) returns (Empty);
-	rpc GetRecord(Id) returns (Response);
-	rpc ListRecords(RecordFilter) returns (Response);
-	rpc MatchRecords(Ids) returns (Response);
+	rpc GetRecord(Id) returns (Response); // full record, with description
+	rpc ListRecords(RecordFilter) returns (Response); // summaries: no description
+	rpc MatchRecords(Ids) returns (Response); // summaries: no description; at most 100 ids
 
 	rpc PongRecordEvent(header.Event) returns (header.Event);
 
