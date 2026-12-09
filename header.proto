@@ -7263,6 +7263,7 @@ message Response {
 	repeated InboxNoti inbox_notis = 339; // NotiMgr.ListNotifications
 	repeated RecordFilterGroup record_groups = 340; // ListRecords with RecordFilter.group_by
 	repeated RecordCount record_counts = 341; // RecordMgr.CountRecords
+	RecordStats record_stats = 342; // RecordMgr.GetRecordStats
 }
 
 message ReportCount {
@@ -8095,6 +8096,8 @@ message RecordType {
 	Error error = 20;
 
 	bool is_system = 27;
+
+	repeated Form forms = 30;
 }
 
 message RecordPipeline {
@@ -11226,6 +11229,26 @@ message RecordFilterGroup {
 
 // The sidebar numbers of one record type for one agent (RecordMgr.CountRecords, event record_counts_updated).
 // Unread counts closed records too.
+// RecordStats are the stat cards of a record type page (RecordMgr.GetRecordStats). "Today" starts at 0h in
+// RecordFilter.timezone; the 7-day windows are [now-7d, now) and the previous [now-14d, now-7d).
+message RecordStats {
+	string type_id = 2;
+	int64 num_open = 3;               // "Đang xử lý": open records
+	int64 num_open_created_today = 4; // of those, the ones created today ("+N hôm nay")
+	int64 num_sla_overdue = 5;        // open records past their SLA deadline (filter key=sla, sla=overdue)
+	int64 num_sla_approaching = 6;    // open records with an SLA deadline within 24h (sla=approaching)
+	// "Hoàn thành (7 ngày)": records closed as completed in the last 7 days (key=closed + key=outcome, completed)
+	int64 num_completed_7d = 7;
+	int64 num_completed_prev_7d = 8; // the same for the 7 days before
+	// "Đạt SLA (7 ngày)" = num_sla_met_7d / num_sla_total_7d: of the records with an SLA closed in the last 7 days
+	// (completed or canceled), the ones never breached (sla=met). 0/0 when none.
+	int64 num_sla_met_7d = 9;
+	int64 num_sla_total_7d = 10;
+	int64 num_sla_met_prev_7d = 11;
+	int64 num_sla_total_prev_7d = 12;
+	int64 computed_at = 13; // Unix ms
+}
+
 message RecordCount {
 	string type_id = 2;
 	int64 num_unreads = 3;          // records of the type the agent has not read: the red badge on the type row
@@ -11236,7 +11259,7 @@ message RecordCount {
 // Conditions with the same key are OR-ed, different keys are AND-ed.
 message RecordFilterCondition {
 	// type, assignee, stage, is_deleted, is_draft, user_id, source_id, due_at, state, created, tags, is_unread, query,
-	// priority, created_by, parent_type, due_bucket
+	// priority, created_by, parent_type, due_bucket, sla, closed, outcome
 	string key = 3;
 	string op = 4; // contain_one (default), contain_all, not_contain_all, contain_none, is_empty (key=tags: no tag)
 	repeated string tags = 5;
@@ -11278,6 +11301,13 @@ message RecordFilterCondition {
 	//   overdue (open, due before today) | today (open, due today) | next_7_days (open, due in 1..7 days)
 	//   later (open, due after 7 days) | none (open, no due date) | closed (state closed, whatever the due date)
 	string due_bucket = 45;
+	// key=sla, SLA state of the record (records without an SLA never match):
+	//   overdue (open, sla_due_at passed) | approaching (open, sla_due_at within 24h) | safe (open, sla_due_at later)
+	//   met (closed, never breached) | breached (closed, breached at least once)
+	string sla = 46;
+	int64 closed_from_ms = 47; // key=closed: Record.closed >= closed_from_ms, 0 = no lower bound
+	int64 closed_to_ms = 48; // key=closed: Record.closed < closed_to_ms, 0 = no upper bound
+	string outcome = 49; // key=outcome: exact Record.outcome (completed, canceled); "" = open records
 }
 
 message RuleAICondition {
