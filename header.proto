@@ -7259,7 +7259,7 @@ message Response {
 
 	Company company = 337;
 	repeated Company companies = 338;
-	repeated InboxNoti inbox_notis = 339; // NotiMgr.ListInbox
+	repeated InboxNoti inbox_notis = 339; // NotiMgr.ListNotifications
 }
 
 message ReportCount {

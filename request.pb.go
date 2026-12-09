@@ -1144,25 +1144,22 @@ func (x *PresencesRequest) GetAccountId() string {
 }
 
 type ListNotiRequest struct {
-	state     protoimpl.MessageState `protogen:"open.v1"`
-	Ctx       *common.Context        `protobuf:"bytes,1,opt,name=ctx,proto3" json:"ctx,omitempty"`
-	AccountId string                 `protobuf:"bytes,2,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
-	AgentId   string                 `protobuf:"bytes,3,opt,name=agent_id,json=agentId,proto3" json:"agent_id,omitempty"`
-	Limit     int32                  `protobuf:"varint,4,opt,name=limit,proto3" json:"limit,omitempty"`
-	Anchor    string                 `protobuf:"bytes,5,opt,name=anchor,proto3" json:"anchor,omitempty"`
-	Category  string                 `protobuf:"bytes,6,opt,name=category,proto3" json:"category,omitempty"` // old flow: comma separated
-	Read      string                 `protobuf:"bytes,7,opt,name=read,proto3" json:"read,omitempty"`         // old flow: empty=all, unread
-	// inbox (NotiMgr.ListInbox...), recipient is taken from the credential
-	Tab           string   `protobuf:"bytes,16,opt,name=tab,proto3" json:"tab,omitempty"` // priority, other, empty = all
-	UnreadOnly    bool     `protobuf:"varint,17,opt,name=unread_only,json=unreadOnly,proto3" json:"unread_only,omitempty"`
-	ShowSnoozed   bool     `protobuf:"varint,8,opt,name=show_snoozed,json=showSnoozed,proto3" json:"show_snoozed,omitempty"`
-	Actions       []string `protobuf:"bytes,9,rep,name=actions,proto3" json:"actions,omitempty"`                                     // mentioned, status_updated, assigned...
-	ObjectTypes   []string `protobuf:"bytes,10,rep,name=object_types,json=objectTypes,proto3" json:"object_types,omitempty"`         // ticket, task, deal, order...
-	ObjectTypeIds []string `protobuf:"bytes,11,rep,name=object_type_ids,json=objectTypeIds,proto3" json:"object_type_ids,omitempty"` // record type_id
-	Priorities    []string `protobuf:"bytes,12,rep,name=priorities,proto3" json:"priorities,omitempty"`                              // record priority
-	Stages        []string `protobuf:"bytes,13,rep,name=stages,proto3" json:"stages,omitempty"`                                      // record stage
-	ActorIds      []string `protobuf:"bytes,14,rep,name=actor_ids,json=actorIds,proto3" json:"actor_ids,omitempty"`
-	Query         string   `protobuf:"bytes,15,opt,name=query,proto3" json:"query,omitempty"` // match object title or number
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Ctx           *common.Context        `protobuf:"bytes,1,opt,name=ctx,proto3" json:"ctx,omitempty"`
+	AccountId     string                 `protobuf:"bytes,2,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
+	AgentId       string                 `protobuf:"bytes,3,opt,name=agent_id,json=agentId,proto3" json:"agent_id,omitempty"` // ignored, recipient is taken from the credential
+	Limit         int32                  `protobuf:"varint,4,opt,name=limit,proto3" json:"limit,omitempty"`
+	Anchor        string                 `protobuf:"bytes,5,opt,name=anchor,proto3" json:"anchor,omitempty"`
+	Tab           string                 `protobuf:"bytes,6,opt,name=tab,proto3" json:"tab,omitempty"` // priority, other, empty = all
+	UnreadOnly    bool                   `protobuf:"varint,7,opt,name=unread_only,json=unreadOnly,proto3" json:"unread_only,omitempty"`
+	ShowSnoozed   bool                   `protobuf:"varint,8,opt,name=show_snoozed,json=showSnoozed,proto3" json:"show_snoozed,omitempty"`
+	Actions       []string               `protobuf:"bytes,9,rep,name=actions,proto3" json:"actions,omitempty"`                                     // mentioned, status_updated, assigned...
+	ObjectTypes   []string               `protobuf:"bytes,10,rep,name=object_types,json=objectTypes,proto3" json:"object_types,omitempty"`         // ticket, task, deal, order...
+	ObjectTypeIds []string               `protobuf:"bytes,11,rep,name=object_type_ids,json=objectTypeIds,proto3" json:"object_type_ids,omitempty"` // record type_id
+	Priorities    []string               `protobuf:"bytes,12,rep,name=priorities,proto3" json:"priorities,omitempty"`                              // record priority
+	Stages        []string               `protobuf:"bytes,13,rep,name=stages,proto3" json:"stages,omitempty"`                                      // record stage
+	ActorIds      []string               `protobuf:"bytes,14,rep,name=actor_ids,json=actorIds,proto3" json:"actor_ids,omitempty"`
+	Query         string                 `protobuf:"bytes,15,opt,name=query,proto3" json:"query,omitempty"` // match object title or number
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1228,20 +1225,6 @@ func (x *ListNotiRequest) GetLimit() int32 {
 func (x *ListNotiRequest) GetAnchor() string {
 	if x != nil {
 		return x.Anchor
-	}
-	return ""
-}
-
-func (x *ListNotiRequest) GetCategory() string {
-	if x != nil {
-		return x.Category
-	}
-	return ""
-}
-
-func (x *ListNotiRequest) GetRead() string {
-	if x != nil {
-		return x.Read
 	}
 	return ""
 }
@@ -10377,18 +10360,16 @@ const file_request_proto_rawDesc = "" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x19\n" +
 	"\buser_ids\x18\x02 \x03(\tR\auserIds\x12\x1d\n" +
 	"\n" +
-	"account_id\x18\x03 \x01(\tR\taccountId\"\xf2\x03\n" +
+	"account_id\x18\x03 \x01(\tR\taccountId\"\xc2\x03\n" +
 	"\x0fListNotiRequest\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
 	"\n" +
 	"account_id\x18\x02 \x01(\tR\taccountId\x12\x19\n" +
 	"\bagent_id\x18\x03 \x01(\tR\aagentId\x12\x14\n" +
 	"\x05limit\x18\x04 \x01(\x05R\x05limit\x12\x16\n" +
-	"\x06anchor\x18\x05 \x01(\tR\x06anchor\x12\x1a\n" +
-	"\bcategory\x18\x06 \x01(\tR\bcategory\x12\x12\n" +
-	"\x04read\x18\a \x01(\tR\x04read\x12\x10\n" +
-	"\x03tab\x18\x10 \x01(\tR\x03tab\x12\x1f\n" +
-	"\vunread_only\x18\x11 \x01(\bR\n" +
+	"\x06anchor\x18\x05 \x01(\tR\x06anchor\x12\x10\n" +
+	"\x03tab\x18\x06 \x01(\tR\x03tab\x12\x1f\n" +
+	"\vunread_only\x18\a \x01(\bR\n" +
 	"unreadOnly\x12!\n" +
 	"\fshow_snoozed\x18\b \x01(\bR\vshowSnoozed\x12\x18\n" +
 	"\aactions\x18\t \x03(\tR\aactions\x12!\n" +

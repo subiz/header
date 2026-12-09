@@ -48321,7 +48321,7 @@ type Response struct {
 	NextPollAt             int64                   `protobuf:"varint,336,opt,name=next_poll_at,json=nextPollAt,proto3" json:"next_poll_at,omitempty"` // Unix ms. Idle polls back off from 30 to 45 to 60 seconds.
 	Company                *Company                `protobuf:"bytes,337,opt,name=company,proto3" json:"company,omitempty"`
 	Companies              []*Company              `protobuf:"bytes,338,rep,name=companies,proto3" json:"companies,omitempty"`
-	InboxNotis             []*InboxNoti            `protobuf:"bytes,339,rep,name=inbox_notis,json=inboxNotis,proto3" json:"inbox_notis,omitempty"` // NotiMgr.ListInbox
+	InboxNotis             []*InboxNoti            `protobuf:"bytes,339,rep,name=inbox_notis,json=inboxNotis,proto3" json:"inbox_notis,omitempty"` // NotiMgr.ListNotifications
 	unknownFields          protoimpl.UnknownFields
 	sizeCache              protoimpl.SizeCache
 }

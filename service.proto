@@ -1032,30 +1032,24 @@ service NotiMgr {
 	rpc GetNotificationSetting(Id) returns (header.Response);
 	rpc UpdateNotificationSetting(NotiSetting) returns (header.Response);
 
+	// push to desktop, mobile and iOS VoIP (incoming calls). Not stored.
 	rpc PushNoti(header.Noti) returns (Empty);
 
 	rpc AddToken(PushToken) returns (Empty);
 	rpc RemoveToken(PushToken) returns (Empty);
 	rpc CheckTokenExists(PushToken) returns (Empty);
 
-	// old flow
-	rpc MarkReadNoti(Id) returns (Empty);
-	rpc ListNotifications (header.ListNotiRequest) returns (header.Response);
-	rpc MarkUnreadNoti(Id) returns (Empty);
-	rpc MarkOpenNoti(Id) returns (Empty);
-	rpc DeleteNotification(Id) returns (Empty);
-
-	// inbox (new flow), see NotiEvent and InboxNoti
+	// inbox, see NotiEvent and InboxNoti
 	rpc PushNotiEvent(header.NotiEvent) returns (Empty);
-	rpc ListInbox(header.ListNotiRequest) returns (header.Response); // inbox_notis, anchor, num_unseen_notifications
-	rpc MarkOpenInbox(Id) returns (Empty); // inbox opened: reset the badge, notis stay unread
-	rpc MarkReadInbox(Id) returns (Empty);
-	rpc MarkUnreadInbox(Id) returns (Empty);
-	rpc MarkReadInboxByObject(header.NotiObject) returns (Empty); // agent viewed the record: read all its notis
-	rpc MarkAllReadInbox(header.ListNotiRequest) returns (Empty); // read all notis matching the filter
-	rpc SnoozeInbox(header.InboxNoti) returns (Empty); // id + snoozed_until
-	rpc DeleteInbox(Id) returns (Empty);
-	rpc DeleteReadInbox(header.ListNotiRequest) returns (Empty); // delete read notis matching the filter
+	rpc ListNotifications(header.ListNotiRequest) returns (header.Response); // inbox_notis, next_anchor, num_unseen_notifications
+	rpc MarkOpenNoti(Id) returns (Empty); // inbox opened: reset the badge, notis stay unread
+	rpc MarkReadNoti(Id) returns (Empty);
+	rpc MarkUnreadNoti(Id) returns (Empty);
+	rpc MarkReadNotiByObject(header.NotiObject) returns (Empty); // agent viewed the record: read all its notis
+	rpc MarkAllReadNoti(header.ListNotiRequest) returns (Empty); // read all notis matching the filter
+	rpc SnoozeNoti(header.InboxNoti) returns (Empty); // id + snoozed_until
+	rpc DeleteNotification(Id) returns (Empty);
+	rpc DeleteReadNotifications(header.ListNotiRequest) returns (Empty); // delete read notis matching the filter
 }
 
 service Proder {
