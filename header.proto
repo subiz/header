@@ -3273,6 +3273,12 @@ message FormSubmission {
 
 	string auth_token = 15;
 	string user_name = 16; // server-owned customer name snapshot when the submission is first saved
+
+	// Record form: campaign of the visit, sent by the client (e.g. from the widget session); when empty the server
+	// takes the widget session's, then the utm_* query params of page_url. Each value at most 200 bytes.
+	// Record form size limits (checked by api before publishing to Kafka, again by record): body 32 KiB, 1-100
+	// values, value 4096 bytes, page_url 500 bytes.
+	common.SessionCampaign utm = 17;
 }
 
 message Form {
@@ -3285,6 +3291,9 @@ message Form {
 	// repeated FormField fields = 5; // convert to form group
 	string service_id = 5;
 	string service_type = 6;
+	// Record form (RecordMgr *RecordForm): each submission creates one record of this type, no submission is stored.
+	// An input whose key is a prop def key of the type fills Record.fields; other inputs go to the description.
+	string record_type_id = 7;
 
 	// for widget
 	bool group_required = 12;
@@ -3341,6 +3350,11 @@ message Form {
 	int64 total_submissions = 54;
 	int64 last_submitted = 55; // ms
 	int64 total_impressions = 56;
+
+	// Record form only: defaults of the created record. Used: title, stage, assignee, priority, tags.
+	// title is a template, {key} = the answer of input key (e.g. "{fullname} - {phone}"); empty or blank after
+	// filling = "<form title> - <customer name>".
+	Record record_template = 57;
 }
 
 message OldForm {
@@ -7264,6 +7278,7 @@ message Response {
 	repeated RecordFilterGroup record_groups = 340; // ListRecords with RecordFilter.group_by
 	repeated RecordCount record_counts = 341; // RecordMgr.CountRecords
 	RecordStats record_stats = 342; // RecordMgr.GetRecordStats
+	RecordReport record_report = 343; // RecordMgr.ReportRecords
 }
 
 message ReportCount {
@@ -8097,7 +8112,7 @@ message RecordType {
 
 	bool is_system = 27;
 
-	repeated Form forms = 30;
+	// repeated Form forms = 30;
 }
 
 message RecordPipeline {
@@ -8212,6 +8227,16 @@ message Record {
 	int64 sla_breach_count = 139; // read-only
 	string version = 140; // read-only: increasing integer as a string, +1 on every change except the description
 	string description_version = 141; // read-only: increasing integer as a string, +1 on every committed description batch
+	string form_id = 142; // read-only: the record form whose submission created this record (filter key=form_id)
+	// read-only: when an SLA first started on this record. Kept when the SLA is completed, canceled (closing the
+	// record) or cleared, like sla_breach_count: a closed record with it and no breach met its SLA.
+	int64 sla_started_at = 143;
+	// Where the record came from, set only on create (form submission, public API), never changed afterwards.
+	// page_url: absolute http(s) URL without credentials, at most 500 bytes, dropped when invalid; indexed as
+	// page_domain (lowercase host without "www.").
+	string page_url = 144;
+	// utm: indexed as utm_source, utm_medium, utm_campaign (not term/content). Each value at most 200 bytes.
+	common.SessionCampaign utm = 145;
 }
 
 message Ticket {
@@ -11213,7 +11238,8 @@ message RecordFilter {
 
 	// Also count the matching records per value of this field (Response.record_groups), over the whole filter
 	// result, not only the returned page. Works with count_only (groups only) and with query.
-	// stage, priority, assignee, created_by, tags (a record counts once per tag; no tag = ""), parent_type, due_bucket
+	// stage, priority, assignee, created_by, tags (a record counts once per tag; no tag = ""), parent_type, due_bucket,
+	// form_id, page_domain, utm_source, utm_medium, utm_campaign
 	string group_by = 14;
 	// IANA time zone (e.g. Asia/Ho_Chi_Minh) of the requester: where "today" starts for due_bucket conditions and
 	// group_by=due_bucket. Default: the account's time zone.
@@ -11249,6 +11275,53 @@ message RecordStats {
 	int64 computed_at = 13; // Unix ms
 }
 
+// RecordMgr.ReportRecords: count records over time, like FormReportRequest but on the record index.
+// A record is counted when its time_field falls in [from, to); deleted and draft records are skipped.
+message RecordReportRequest {
+	common.Context ctx = 1;
+	string account_id = 2;
+	// AND-ed with the time range, same semantics as RecordFilter.conditions; requires a key=type condition the
+	// caller can read. key=created / key=closed conditions are rejected: use time_field, from, to.
+	repeated RecordFilterCondition conditions = 3;
+	// Optional dimension, same values as RecordFilter.group_by: stage, priority, assignee, created_by, tags,
+	// parent_type, form_id, page_domain, utm_source, utm_medium, utm_campaign. Empty = only count.
+	string key = 4;
+	// created (default): when the record was created. closed: when it last entered a completed/canceled stage
+	// (Record.closed); a reopened record is no longer counted.
+	string time_field = 5;
+	int64 from = 6; // Unix ms, inclusive
+	int64 to = 7; // Unix ms, exclusive; required, greater than from
+	string timezone = 8; // IANA timezone; default the account's
+	string interval = 9; // day (default), week (Monday start), month; at most 1000 buckets
+}
+
+message RecordReport {
+	int64 total = 1; // records in the whole range
+	int64 total_amount_fpv = 2;
+	repeated RecordReportValueCount values = 3; // whole-range distribution of key
+	// Sorted calendar buckets in the request timezone, clipped to [from, to); empty buckets included.
+	repeated RecordReportBucket buckets = 4;
+	int64 computed_at = 5; // Unix ms
+}
+
+message RecordReportBucket {
+	int64 from = 1; // Unix ms, inclusive
+	int64 to = 2; // Unix ms, exclusive
+	int64 total = 3;
+	int64 total_amount_fpv = 4;
+	repeated RecordReportValueCount values = 5; // counts of key in this bucket; absent value = 0
+}
+
+// Shared by the whole-range distribution and the buckets. Sorted by value; positive counts only.
+message RecordReportValueCount {
+	// Raw value of key: stage id, agent id, tag id, form id, domain; "" = records without one. utm_* values are
+	// normalized (trimmed, lowercase, inner spaces collapsed). key=tags: a record counts once per tag, so counts
+	// may sum above total.
+	string value = 1;
+	int64 count = 2;
+	int64 amount_fpv = 3;
+}
+
 message RecordCount {
 	string type_id = 2;
 	int64 num_unreads = 3;          // records of the type the agent has not read: the red badge on the type row
@@ -11259,7 +11332,8 @@ message RecordCount {
 // Conditions with the same key are OR-ed, different keys are AND-ed.
 message RecordFilterCondition {
 	// type, assignee, stage, is_deleted, is_draft, user_id, source_id, due_at, state, created, tags, is_unread, query,
-	// priority, created_by, parent_type, due_bucket, sla, closed, outcome
+	// priority, created_by, parent_type, due_bucket, sla, closed, outcome, form_id, page_domain, utm_source,
+	// utm_medium, utm_campaign
 	string key = 3;
 	string op = 4; // contain_one (default), contain_all, not_contain_all, contain_none, is_empty (key=tags: no tag)
 	repeated string tags = 5;
@@ -11308,6 +11382,13 @@ message RecordFilterCondition {
 	int64 closed_from_ms = 47; // key=closed: Record.closed >= closed_from_ms, 0 = no lower bound
 	int64 closed_to_ms = 48; // key=closed: Record.closed < closed_to_ms, 0 = no upper bound
 	string outcome = 49; // key=outcome: exact Record.outcome (completed, canceled); "" = open records
+	repeated string form_ids = 50; // key=form_id: exact Record.form_id; "" = records not created by a form
+	repeated string page_domains = 51; // key=page_domain: domain of Record.page_url (lowercase, no "www."); "" = none
+	// key=utm_*: Record.utm.source / medium / name; both sides normalized (trimmed, lowercase, inner spaces
+	// collapsed), so the match ignores case; "" = none
+	repeated string utm_sources = 52;
+	repeated string utm_mediums = 53;
+	repeated string utm_campaigns = 54;
 }
 
 message RuleAICondition {

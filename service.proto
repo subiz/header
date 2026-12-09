@@ -608,6 +608,9 @@ service RecordMgr {
 	// Stat cards of one record type (a key=type condition): Response.record_stats. Not pushed: call again when the page
 	// opens and after record_updated events of the type.
 	rpc GetRecordStats(RecordFilter) returns (Response);
+	// Records over time (Response.record_report): per day/week/month of created or closed, split by an optional key
+	// (e.g. utm_campaign). Computed on the record index on every call, not pushed.
+	rpc ReportRecords(RecordReportRequest) returns (Response);
 
 	rpc PongRecordEvent(header.Event) returns (header.Event);
 
@@ -648,6 +651,20 @@ service RecordMgr {
 	rpc UpdateRecordPropDefinition(header.AttributeDefinition) returns (Response);
 
 	rpc PersistRecordDescription(PersistRecordDescriptionRequest) returns (Response);
+
+	// Record forms (Form.record_type_id). A submission is a record (Record.form_id): list submissions with
+	// ListRecords key=form_id. Reports count the current values of those records, not the submitted answers.
+	rpc ListRecordForms(Id) returns (Response); // Id.id = record type id, "" = every type; Response.forms
+	rpc GetRecordForm(Id) returns (Response); // Response.form; a visitor reads a public form, displayed inputs only
+	rpc MatchRecordForms(Ids) returns (Response);
+	rpc CreateRecordForm(Form) returns (Response);
+	rpc UpdateRecordForm(Form) returns (Response);
+	rpc DeleteRecordForm(Id) returns (Empty);
+	rpc ReportRecordForm(FormReportRequest) returns (Response); // submitted_at = Record.created
+	rpc SuggestRecordFormAnswerChoices(SuggestFormAnswerChoicesRequest) returns (Response);
+	// Synchronous submit, same processing as the Kafka worker (mainly for tests); clients publish to Kafka instead.
+	// Response.record = the created record; a replay with the same FormSubmission.id returns the same record.
+	rpc SubmitRecordForm(FormSubmission) returns (Response);
 }
 
 service TicketMgr {

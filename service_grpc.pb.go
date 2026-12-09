@@ -16390,50 +16390,60 @@ var ConversationMgr_ServiceDesc = grpc.ServiceDesc{
 }
 
 const (
-	RecordMgr_CreateRecordType_FullMethodName           = "/header.RecordMgr/CreateRecordType"
-	RecordMgr_UpdateRecordType_FullMethodName           = "/header.RecordMgr/UpdateRecordType"
-	RecordMgr_ListRecordTypes_FullMethodName            = "/header.RecordMgr/ListRecordTypes"
-	RecordMgr_GetRecordType_FullMethodName              = "/header.RecordMgr/GetRecordType"
-	RecordMgr_DeleteRecordType_FullMethodName           = "/header.RecordMgr/DeleteRecordType"
-	RecordMgr_MatchRecordTypes_FullMethodName           = "/header.RecordMgr/MatchRecordTypes"
-	RecordMgr_CreateRecord_FullMethodName               = "/header.RecordMgr/CreateRecord"
-	RecordMgr_UpdateRecord_FullMethodName               = "/header.RecordMgr/UpdateRecord"
-	RecordMgr_DeleteRecord_FullMethodName               = "/header.RecordMgr/DeleteRecord"
-	RecordMgr_RecoverRecord_FullMethodName              = "/header.RecordMgr/RecoverRecord"
-	RecordMgr_GetRecord_FullMethodName                  = "/header.RecordMgr/GetRecord"
-	RecordMgr_ListRecords_FullMethodName                = "/header.RecordMgr/ListRecords"
-	RecordMgr_MatchRecords_FullMethodName               = "/header.RecordMgr/MatchRecords"
-	RecordMgr_CountRecords_FullMethodName               = "/header.RecordMgr/CountRecords"
-	RecordMgr_GetRecordStats_FullMethodName             = "/header.RecordMgr/GetRecordStats"
-	RecordMgr_PongRecordEvent_FullMethodName            = "/header.RecordMgr/PongRecordEvent"
-	RecordMgr_TagRecord_FullMethodName                  = "/header.RecordMgr/TagRecord"
-	RecordMgr_UntagRecord_FullMethodName                = "/header.RecordMgr/UntagRecord"
-	RecordMgr_JoinRecord_FullMethodName                 = "/header.RecordMgr/JoinRecord"
-	RecordMgr_LeftRecord_FullMethodName                 = "/header.RecordMgr/LeftRecord"
-	RecordMgr_MarkReadRecords_FullMethodName            = "/header.RecordMgr/MarkReadRecords"
-	RecordMgr_MarkUnreadRecords_FullMethodName          = "/header.RecordMgr/MarkUnreadRecords"
-	RecordMgr_SendRecordEvent_FullMethodName            = "/header.RecordMgr/SendRecordEvent"
-	RecordMgr_ListRecordEvents_FullMethodName           = "/header.RecordMgr/ListRecordEvents"
-	RecordMgr_UpdateRecordTypeMember_FullMethodName     = "/header.RecordMgr/UpdateRecordTypeMember"
-	RecordMgr_RemoveRecordTypeMember_FullMethodName     = "/header.RecordMgr/RemoveRecordTypeMember"
-	RecordMgr_AssociateRecord_FullMethodName            = "/header.RecordMgr/AssociateRecord"
-	RecordMgr_DissociationRecord_FullMethodName         = "/header.RecordMgr/DissociationRecord"
-	RecordMgr_ReadPipeline_FullMethodName               = "/header.RecordMgr/ReadPipeline"
-	RecordMgr_CreatePipeline_FullMethodName             = "/header.RecordMgr/CreatePipeline"
-	RecordMgr_UpdatePipeline_FullMethodName             = "/header.RecordMgr/UpdatePipeline"
-	RecordMgr_DeletePipeline_FullMethodName             = "/header.RecordMgr/DeletePipeline"
-	RecordMgr_MatchPipelines_FullMethodName             = "/header.RecordMgr/MatchPipelines"
-	RecordMgr_ListPipelines_FullMethodName              = "/header.RecordMgr/ListPipelines"
-	RecordMgr_ReadSLAPolicy_FullMethodName              = "/header.RecordMgr/ReadSLAPolicy"
-	RecordMgr_CreateSLAPolicy_FullMethodName            = "/header.RecordMgr/CreateSLAPolicy"
-	RecordMgr_UpdateSLAPolicy_FullMethodName            = "/header.RecordMgr/UpdateSLAPolicy"
-	RecordMgr_DeleteSLAPolicy_FullMethodName            = "/header.RecordMgr/DeleteSLAPolicy"
-	RecordMgr_MatchSLAPolicies_FullMethodName           = "/header.RecordMgr/MatchSLAPolicies"
-	RecordMgr_ListSLAPolicies_FullMethodName            = "/header.RecordMgr/ListSLAPolicies"
-	RecordMgr_ListRecordPropDefinitions_FullMethodName  = "/header.RecordMgr/ListRecordPropDefinitions"
-	RecordMgr_CreateRecordPropDefinition_FullMethodName = "/header.RecordMgr/CreateRecordPropDefinition"
-	RecordMgr_UpdateRecordPropDefinition_FullMethodName = "/header.RecordMgr/UpdateRecordPropDefinition"
-	RecordMgr_PersistRecordDescription_FullMethodName   = "/header.RecordMgr/PersistRecordDescription"
+	RecordMgr_CreateRecordType_FullMethodName               = "/header.RecordMgr/CreateRecordType"
+	RecordMgr_UpdateRecordType_FullMethodName               = "/header.RecordMgr/UpdateRecordType"
+	RecordMgr_ListRecordTypes_FullMethodName                = "/header.RecordMgr/ListRecordTypes"
+	RecordMgr_GetRecordType_FullMethodName                  = "/header.RecordMgr/GetRecordType"
+	RecordMgr_DeleteRecordType_FullMethodName               = "/header.RecordMgr/DeleteRecordType"
+	RecordMgr_MatchRecordTypes_FullMethodName               = "/header.RecordMgr/MatchRecordTypes"
+	RecordMgr_CreateRecord_FullMethodName                   = "/header.RecordMgr/CreateRecord"
+	RecordMgr_UpdateRecord_FullMethodName                   = "/header.RecordMgr/UpdateRecord"
+	RecordMgr_DeleteRecord_FullMethodName                   = "/header.RecordMgr/DeleteRecord"
+	RecordMgr_RecoverRecord_FullMethodName                  = "/header.RecordMgr/RecoverRecord"
+	RecordMgr_GetRecord_FullMethodName                      = "/header.RecordMgr/GetRecord"
+	RecordMgr_ListRecords_FullMethodName                    = "/header.RecordMgr/ListRecords"
+	RecordMgr_MatchRecords_FullMethodName                   = "/header.RecordMgr/MatchRecords"
+	RecordMgr_CountRecords_FullMethodName                   = "/header.RecordMgr/CountRecords"
+	RecordMgr_GetRecordStats_FullMethodName                 = "/header.RecordMgr/GetRecordStats"
+	RecordMgr_ReportRecords_FullMethodName                  = "/header.RecordMgr/ReportRecords"
+	RecordMgr_PongRecordEvent_FullMethodName                = "/header.RecordMgr/PongRecordEvent"
+	RecordMgr_TagRecord_FullMethodName                      = "/header.RecordMgr/TagRecord"
+	RecordMgr_UntagRecord_FullMethodName                    = "/header.RecordMgr/UntagRecord"
+	RecordMgr_JoinRecord_FullMethodName                     = "/header.RecordMgr/JoinRecord"
+	RecordMgr_LeftRecord_FullMethodName                     = "/header.RecordMgr/LeftRecord"
+	RecordMgr_MarkReadRecords_FullMethodName                = "/header.RecordMgr/MarkReadRecords"
+	RecordMgr_MarkUnreadRecords_FullMethodName              = "/header.RecordMgr/MarkUnreadRecords"
+	RecordMgr_SendRecordEvent_FullMethodName                = "/header.RecordMgr/SendRecordEvent"
+	RecordMgr_ListRecordEvents_FullMethodName               = "/header.RecordMgr/ListRecordEvents"
+	RecordMgr_UpdateRecordTypeMember_FullMethodName         = "/header.RecordMgr/UpdateRecordTypeMember"
+	RecordMgr_RemoveRecordTypeMember_FullMethodName         = "/header.RecordMgr/RemoveRecordTypeMember"
+	RecordMgr_AssociateRecord_FullMethodName                = "/header.RecordMgr/AssociateRecord"
+	RecordMgr_DissociationRecord_FullMethodName             = "/header.RecordMgr/DissociationRecord"
+	RecordMgr_ReadPipeline_FullMethodName                   = "/header.RecordMgr/ReadPipeline"
+	RecordMgr_CreatePipeline_FullMethodName                 = "/header.RecordMgr/CreatePipeline"
+	RecordMgr_UpdatePipeline_FullMethodName                 = "/header.RecordMgr/UpdatePipeline"
+	RecordMgr_DeletePipeline_FullMethodName                 = "/header.RecordMgr/DeletePipeline"
+	RecordMgr_MatchPipelines_FullMethodName                 = "/header.RecordMgr/MatchPipelines"
+	RecordMgr_ListPipelines_FullMethodName                  = "/header.RecordMgr/ListPipelines"
+	RecordMgr_ReadSLAPolicy_FullMethodName                  = "/header.RecordMgr/ReadSLAPolicy"
+	RecordMgr_CreateSLAPolicy_FullMethodName                = "/header.RecordMgr/CreateSLAPolicy"
+	RecordMgr_UpdateSLAPolicy_FullMethodName                = "/header.RecordMgr/UpdateSLAPolicy"
+	RecordMgr_DeleteSLAPolicy_FullMethodName                = "/header.RecordMgr/DeleteSLAPolicy"
+	RecordMgr_MatchSLAPolicies_FullMethodName               = "/header.RecordMgr/MatchSLAPolicies"
+	RecordMgr_ListSLAPolicies_FullMethodName                = "/header.RecordMgr/ListSLAPolicies"
+	RecordMgr_ListRecordPropDefinitions_FullMethodName      = "/header.RecordMgr/ListRecordPropDefinitions"
+	RecordMgr_CreateRecordPropDefinition_FullMethodName     = "/header.RecordMgr/CreateRecordPropDefinition"
+	RecordMgr_UpdateRecordPropDefinition_FullMethodName     = "/header.RecordMgr/UpdateRecordPropDefinition"
+	RecordMgr_PersistRecordDescription_FullMethodName       = "/header.RecordMgr/PersistRecordDescription"
+	RecordMgr_ListRecordForms_FullMethodName                = "/header.RecordMgr/ListRecordForms"
+	RecordMgr_GetRecordForm_FullMethodName                  = "/header.RecordMgr/GetRecordForm"
+	RecordMgr_MatchRecordForms_FullMethodName               = "/header.RecordMgr/MatchRecordForms"
+	RecordMgr_CreateRecordForm_FullMethodName               = "/header.RecordMgr/CreateRecordForm"
+	RecordMgr_UpdateRecordForm_FullMethodName               = "/header.RecordMgr/UpdateRecordForm"
+	RecordMgr_DeleteRecordForm_FullMethodName               = "/header.RecordMgr/DeleteRecordForm"
+	RecordMgr_ReportRecordForm_FullMethodName               = "/header.RecordMgr/ReportRecordForm"
+	RecordMgr_SuggestRecordFormAnswerChoices_FullMethodName = "/header.RecordMgr/SuggestRecordFormAnswerChoices"
+	RecordMgr_SubmitRecordForm_FullMethodName               = "/header.RecordMgr/SubmitRecordForm"
 )
 
 // RecordMgrClient is the client API for RecordMgr service.
@@ -16459,6 +16469,9 @@ type RecordMgrClient interface {
 	// Stat cards of one record type (a key=type condition): Response.record_stats. Not pushed: call again when the page
 	// opens and after record_updated events of the type.
 	GetRecordStats(ctx context.Context, in *RecordFilter, opts ...grpc.CallOption) (*Response, error)
+	// Records over time (Response.record_report): per day/week/month of created or closed, split by an optional key
+	// (e.g. utm_campaign). Computed on the record index on every call, not pushed.
+	ReportRecords(ctx context.Context, in *RecordReportRequest, opts ...grpc.CallOption) (*Response, error)
 	PongRecordEvent(ctx context.Context, in *Event, opts ...grpc.CallOption) (*Event, error)
 	TagRecord(ctx context.Context, in *TagRequest, opts ...grpc.CallOption) (*Empty, error)
 	UntagRecord(ctx context.Context, in *TagRequest, opts ...grpc.CallOption) (*Empty, error)
@@ -16488,6 +16501,19 @@ type RecordMgrClient interface {
 	CreateRecordPropDefinition(ctx context.Context, in *AttributeDefinition, opts ...grpc.CallOption) (*Response, error)
 	UpdateRecordPropDefinition(ctx context.Context, in *AttributeDefinition, opts ...grpc.CallOption) (*Response, error)
 	PersistRecordDescription(ctx context.Context, in *PersistRecordDescriptionRequest, opts ...grpc.CallOption) (*Response, error)
+	// Record forms (Form.record_type_id). A submission is a record (Record.form_id): list submissions with
+	// ListRecords key=form_id. Reports count the current values of those records, not the submitted answers.
+	ListRecordForms(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error)
+	GetRecordForm(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error)
+	MatchRecordForms(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*Response, error)
+	CreateRecordForm(ctx context.Context, in *Form, opts ...grpc.CallOption) (*Response, error)
+	UpdateRecordForm(ctx context.Context, in *Form, opts ...grpc.CallOption) (*Response, error)
+	DeleteRecordForm(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error)
+	ReportRecordForm(ctx context.Context, in *FormReportRequest, opts ...grpc.CallOption) (*Response, error)
+	SuggestRecordFormAnswerChoices(ctx context.Context, in *SuggestFormAnswerChoicesRequest, opts ...grpc.CallOption) (*Response, error)
+	// Synchronous submit, same processing as the Kafka worker (mainly for tests); clients publish to Kafka instead.
+	// Response.record = the created record; a replay with the same FormSubmission.id returns the same record.
+	SubmitRecordForm(ctx context.Context, in *FormSubmission, opts ...grpc.CallOption) (*Response, error)
 }
 
 type recordMgrClient struct {
@@ -16642,6 +16668,16 @@ func (c *recordMgrClient) GetRecordStats(ctx context.Context, in *RecordFilter, 
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Response)
 	err := c.cc.Invoke(ctx, RecordMgr_GetRecordStats_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *recordMgrClient) ReportRecords(ctx context.Context, in *RecordReportRequest, opts ...grpc.CallOption) (*Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Response)
+	err := c.cc.Invoke(ctx, RecordMgr_ReportRecords_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -16938,6 +16974,96 @@ func (c *recordMgrClient) PersistRecordDescription(ctx context.Context, in *Pers
 	return out, nil
 }
 
+func (c *recordMgrClient) ListRecordForms(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Response)
+	err := c.cc.Invoke(ctx, RecordMgr_ListRecordForms_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *recordMgrClient) GetRecordForm(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Response)
+	err := c.cc.Invoke(ctx, RecordMgr_GetRecordForm_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *recordMgrClient) MatchRecordForms(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Response)
+	err := c.cc.Invoke(ctx, RecordMgr_MatchRecordForms_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *recordMgrClient) CreateRecordForm(ctx context.Context, in *Form, opts ...grpc.CallOption) (*Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Response)
+	err := c.cc.Invoke(ctx, RecordMgr_CreateRecordForm_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *recordMgrClient) UpdateRecordForm(ctx context.Context, in *Form, opts ...grpc.CallOption) (*Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Response)
+	err := c.cc.Invoke(ctx, RecordMgr_UpdateRecordForm_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *recordMgrClient) DeleteRecordForm(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Empty)
+	err := c.cc.Invoke(ctx, RecordMgr_DeleteRecordForm_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *recordMgrClient) ReportRecordForm(ctx context.Context, in *FormReportRequest, opts ...grpc.CallOption) (*Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Response)
+	err := c.cc.Invoke(ctx, RecordMgr_ReportRecordForm_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *recordMgrClient) SuggestRecordFormAnswerChoices(ctx context.Context, in *SuggestFormAnswerChoicesRequest, opts ...grpc.CallOption) (*Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Response)
+	err := c.cc.Invoke(ctx, RecordMgr_SuggestRecordFormAnswerChoices_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *recordMgrClient) SubmitRecordForm(ctx context.Context, in *FormSubmission, opts ...grpc.CallOption) (*Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Response)
+	err := c.cc.Invoke(ctx, RecordMgr_SubmitRecordForm_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // RecordMgrServer is the server API for RecordMgr service.
 // All implementations must embed UnimplementedRecordMgrServer
 // for forward compatibility.
@@ -16961,6 +17087,9 @@ type RecordMgrServer interface {
 	// Stat cards of one record type (a key=type condition): Response.record_stats. Not pushed: call again when the page
 	// opens and after record_updated events of the type.
 	GetRecordStats(context.Context, *RecordFilter) (*Response, error)
+	// Records over time (Response.record_report): per day/week/month of created or closed, split by an optional key
+	// (e.g. utm_campaign). Computed on the record index on every call, not pushed.
+	ReportRecords(context.Context, *RecordReportRequest) (*Response, error)
 	PongRecordEvent(context.Context, *Event) (*Event, error)
 	TagRecord(context.Context, *TagRequest) (*Empty, error)
 	UntagRecord(context.Context, *TagRequest) (*Empty, error)
@@ -16990,6 +17119,19 @@ type RecordMgrServer interface {
 	CreateRecordPropDefinition(context.Context, *AttributeDefinition) (*Response, error)
 	UpdateRecordPropDefinition(context.Context, *AttributeDefinition) (*Response, error)
 	PersistRecordDescription(context.Context, *PersistRecordDescriptionRequest) (*Response, error)
+	// Record forms (Form.record_type_id). A submission is a record (Record.form_id): list submissions with
+	// ListRecords key=form_id. Reports count the current values of those records, not the submitted answers.
+	ListRecordForms(context.Context, *Id) (*Response, error)
+	GetRecordForm(context.Context, *Id) (*Response, error)
+	MatchRecordForms(context.Context, *Ids) (*Response, error)
+	CreateRecordForm(context.Context, *Form) (*Response, error)
+	UpdateRecordForm(context.Context, *Form) (*Response, error)
+	DeleteRecordForm(context.Context, *Id) (*Empty, error)
+	ReportRecordForm(context.Context, *FormReportRequest) (*Response, error)
+	SuggestRecordFormAnswerChoices(context.Context, *SuggestFormAnswerChoicesRequest) (*Response, error)
+	// Synchronous submit, same processing as the Kafka worker (mainly for tests); clients publish to Kafka instead.
+	// Response.record = the created record; a replay with the same FormSubmission.id returns the same record.
+	SubmitRecordForm(context.Context, *FormSubmission) (*Response, error)
 	mustEmbedUnimplementedRecordMgrServer()
 }
 
@@ -17044,6 +17186,9 @@ func (UnimplementedRecordMgrServer) CountRecords(context.Context, *Id) (*Respons
 }
 func (UnimplementedRecordMgrServer) GetRecordStats(context.Context, *RecordFilter) (*Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetRecordStats not implemented")
+}
+func (UnimplementedRecordMgrServer) ReportRecords(context.Context, *RecordReportRequest) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method ReportRecords not implemented")
 }
 func (UnimplementedRecordMgrServer) PongRecordEvent(context.Context, *Event) (*Event, error) {
 	return nil, status.Error(codes.Unimplemented, "method PongRecordEvent not implemented")
@@ -17131,6 +17276,33 @@ func (UnimplementedRecordMgrServer) UpdateRecordPropDefinition(context.Context, 
 }
 func (UnimplementedRecordMgrServer) PersistRecordDescription(context.Context, *PersistRecordDescriptionRequest) (*Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method PersistRecordDescription not implemented")
+}
+func (UnimplementedRecordMgrServer) ListRecordForms(context.Context, *Id) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListRecordForms not implemented")
+}
+func (UnimplementedRecordMgrServer) GetRecordForm(context.Context, *Id) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetRecordForm not implemented")
+}
+func (UnimplementedRecordMgrServer) MatchRecordForms(context.Context, *Ids) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method MatchRecordForms not implemented")
+}
+func (UnimplementedRecordMgrServer) CreateRecordForm(context.Context, *Form) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateRecordForm not implemented")
+}
+func (UnimplementedRecordMgrServer) UpdateRecordForm(context.Context, *Form) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateRecordForm not implemented")
+}
+func (UnimplementedRecordMgrServer) DeleteRecordForm(context.Context, *Id) (*Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteRecordForm not implemented")
+}
+func (UnimplementedRecordMgrServer) ReportRecordForm(context.Context, *FormReportRequest) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method ReportRecordForm not implemented")
+}
+func (UnimplementedRecordMgrServer) SuggestRecordFormAnswerChoices(context.Context, *SuggestFormAnswerChoicesRequest) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method SuggestRecordFormAnswerChoices not implemented")
+}
+func (UnimplementedRecordMgrServer) SubmitRecordForm(context.Context, *FormSubmission) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method SubmitRecordForm not implemented")
 }
 func (UnimplementedRecordMgrServer) mustEmbedUnimplementedRecordMgrServer() {}
 func (UnimplementedRecordMgrServer) testEmbeddedByValue()                   {}
@@ -17419,6 +17591,24 @@ func _RecordMgr_GetRecordStats_Handler(srv interface{}, ctx context.Context, dec
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(RecordMgrServer).GetRecordStats(ctx, req.(*RecordFilter))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _RecordMgr_ReportRecords_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RecordReportRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RecordMgrServer).ReportRecords(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RecordMgr_ReportRecords_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RecordMgrServer).ReportRecords(ctx, req.(*RecordReportRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -17945,6 +18135,168 @@ func _RecordMgr_PersistRecordDescription_Handler(srv interface{}, ctx context.Co
 	return interceptor(ctx, in, info, handler)
 }
 
+func _RecordMgr_ListRecordForms_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Id)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RecordMgrServer).ListRecordForms(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RecordMgr_ListRecordForms_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RecordMgrServer).ListRecordForms(ctx, req.(*Id))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _RecordMgr_GetRecordForm_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Id)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RecordMgrServer).GetRecordForm(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RecordMgr_GetRecordForm_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RecordMgrServer).GetRecordForm(ctx, req.(*Id))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _RecordMgr_MatchRecordForms_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Ids)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RecordMgrServer).MatchRecordForms(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RecordMgr_MatchRecordForms_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RecordMgrServer).MatchRecordForms(ctx, req.(*Ids))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _RecordMgr_CreateRecordForm_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Form)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RecordMgrServer).CreateRecordForm(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RecordMgr_CreateRecordForm_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RecordMgrServer).CreateRecordForm(ctx, req.(*Form))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _RecordMgr_UpdateRecordForm_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Form)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RecordMgrServer).UpdateRecordForm(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RecordMgr_UpdateRecordForm_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RecordMgrServer).UpdateRecordForm(ctx, req.(*Form))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _RecordMgr_DeleteRecordForm_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Id)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RecordMgrServer).DeleteRecordForm(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RecordMgr_DeleteRecordForm_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RecordMgrServer).DeleteRecordForm(ctx, req.(*Id))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _RecordMgr_ReportRecordForm_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(FormReportRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RecordMgrServer).ReportRecordForm(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RecordMgr_ReportRecordForm_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RecordMgrServer).ReportRecordForm(ctx, req.(*FormReportRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _RecordMgr_SuggestRecordFormAnswerChoices_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SuggestFormAnswerChoicesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RecordMgrServer).SuggestRecordFormAnswerChoices(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RecordMgr_SuggestRecordFormAnswerChoices_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RecordMgrServer).SuggestRecordFormAnswerChoices(ctx, req.(*SuggestFormAnswerChoicesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _RecordMgr_SubmitRecordForm_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(FormSubmission)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RecordMgrServer).SubmitRecordForm(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RecordMgr_SubmitRecordForm_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RecordMgrServer).SubmitRecordForm(ctx, req.(*FormSubmission))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // RecordMgr_ServiceDesc is the grpc.ServiceDesc for RecordMgr service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -18011,6 +18363,10 @@ var RecordMgr_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetRecordStats",
 			Handler:    _RecordMgr_GetRecordStats_Handler,
+		},
+		{
+			MethodName: "ReportRecords",
+			Handler:    _RecordMgr_ReportRecords_Handler,
 		},
 		{
 			MethodName: "PongRecordEvent",
@@ -18127,6 +18483,42 @@ var RecordMgr_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "PersistRecordDescription",
 			Handler:    _RecordMgr_PersistRecordDescription_Handler,
+		},
+		{
+			MethodName: "ListRecordForms",
+			Handler:    _RecordMgr_ListRecordForms_Handler,
+		},
+		{
+			MethodName: "GetRecordForm",
+			Handler:    _RecordMgr_GetRecordForm_Handler,
+		},
+		{
+			MethodName: "MatchRecordForms",
+			Handler:    _RecordMgr_MatchRecordForms_Handler,
+		},
+		{
+			MethodName: "CreateRecordForm",
+			Handler:    _RecordMgr_CreateRecordForm_Handler,
+		},
+		{
+			MethodName: "UpdateRecordForm",
+			Handler:    _RecordMgr_UpdateRecordForm_Handler,
+		},
+		{
+			MethodName: "DeleteRecordForm",
+			Handler:    _RecordMgr_DeleteRecordForm_Handler,
+		},
+		{
+			MethodName: "ReportRecordForm",
+			Handler:    _RecordMgr_ReportRecordForm_Handler,
+		},
+		{
+			MethodName: "SuggestRecordFormAnswerChoices",
+			Handler:    _RecordMgr_SuggestRecordFormAnswerChoices_Handler,
+		},
+		{
+			MethodName: "SubmitRecordForm",
+			Handler:    _RecordMgr_SubmitRecordForm_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
