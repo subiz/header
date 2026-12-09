@@ -28792,6 +28792,7 @@ const (
 	NotiMgr_AddToken_FullMethodName                  = "/header.NotiMgr/AddToken"
 	NotiMgr_RemoveToken_FullMethodName               = "/header.NotiMgr/RemoveToken"
 	NotiMgr_CheckTokenExists_FullMethodName          = "/header.NotiMgr/CheckTokenExists"
+	NotiMgr_PushNotiEvent_FullMethodName             = "/header.NotiMgr/PushNotiEvent"
 	NotiMgr_ListNotifications_FullMethodName         = "/header.NotiMgr/ListNotifications"
 	NotiMgr_MarkOpenNoti_FullMethodName              = "/header.NotiMgr/MarkOpenNoti"
 	NotiMgr_MarkReadNoti_FullMethodName              = "/header.NotiMgr/MarkReadNoti"
@@ -28809,18 +28810,20 @@ const (
 type NotiMgrClient interface {
 	GetNotificationSetting(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error)
 	UpdateNotificationSetting(ctx context.Context, in *NotiSetting, opts ...grpc.CallOption) (*Response, error)
-	PushNoti(ctx context.Context, in *NotiEvent, opts ...grpc.CallOption) (*Empty, error)
+	// push to desktop, mobile and iOS VoIP (incoming calls). Not stored.
+	PushNoti(ctx context.Context, in *Noti, opts ...grpc.CallOption) (*Empty, error)
 	AddToken(ctx context.Context, in *PushToken, opts ...grpc.CallOption) (*Empty, error)
 	RemoveToken(ctx context.Context, in *PushToken, opts ...grpc.CallOption) (*Empty, error)
 	CheckTokenExists(ctx context.Context, in *PushToken, opts ...grpc.CallOption) (*Empty, error)
-	// inbox
+	// inbox, see NotiEvent and InboxNoti
+	PushNotiEvent(ctx context.Context, in *NotiEvent, opts ...grpc.CallOption) (*Empty, error)
 	ListNotifications(ctx context.Context, in *ListNotiRequest, opts ...grpc.CallOption) (*Response, error)
 	MarkOpenNoti(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error)
 	MarkReadNoti(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error)
 	MarkUnreadNoti(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error)
 	MarkReadNotiByObject(ctx context.Context, in *NotiObject, opts ...grpc.CallOption) (*Empty, error)
 	MarkAllReadNoti(ctx context.Context, in *ListNotiRequest, opts ...grpc.CallOption) (*Empty, error)
-	SnoozeNoti(ctx context.Context, in *Noti, opts ...grpc.CallOption) (*Empty, error)
+	SnoozeNoti(ctx context.Context, in *InboxNoti, opts ...grpc.CallOption) (*Empty, error)
 	DeleteNotification(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error)
 	DeleteReadNotifications(ctx context.Context, in *ListNotiRequest, opts ...grpc.CallOption) (*Empty, error)
 }
@@ -28853,7 +28856,7 @@ func (c *notiMgrClient) UpdateNotificationSetting(ctx context.Context, in *NotiS
 	return out, nil
 }
 
-func (c *notiMgrClient) PushNoti(ctx context.Context, in *NotiEvent, opts ...grpc.CallOption) (*Empty, error) {
+func (c *notiMgrClient) PushNoti(ctx context.Context, in *Noti, opts ...grpc.CallOption) (*Empty, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Empty)
 	err := c.cc.Invoke(ctx, NotiMgr_PushNoti_FullMethodName, in, out, cOpts...)
@@ -28887,6 +28890,16 @@ func (c *notiMgrClient) CheckTokenExists(ctx context.Context, in *PushToken, opt
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Empty)
 	err := c.cc.Invoke(ctx, NotiMgr_CheckTokenExists_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *notiMgrClient) PushNotiEvent(ctx context.Context, in *NotiEvent, opts ...grpc.CallOption) (*Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Empty)
+	err := c.cc.Invoke(ctx, NotiMgr_PushNotiEvent_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -28953,7 +28966,7 @@ func (c *notiMgrClient) MarkAllReadNoti(ctx context.Context, in *ListNotiRequest
 	return out, nil
 }
 
-func (c *notiMgrClient) SnoozeNoti(ctx context.Context, in *Noti, opts ...grpc.CallOption) (*Empty, error) {
+func (c *notiMgrClient) SnoozeNoti(ctx context.Context, in *InboxNoti, opts ...grpc.CallOption) (*Empty, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Empty)
 	err := c.cc.Invoke(ctx, NotiMgr_SnoozeNoti_FullMethodName, in, out, cOpts...)
@@ -28989,18 +29002,20 @@ func (c *notiMgrClient) DeleteReadNotifications(ctx context.Context, in *ListNot
 type NotiMgrServer interface {
 	GetNotificationSetting(context.Context, *Id) (*Response, error)
 	UpdateNotificationSetting(context.Context, *NotiSetting) (*Response, error)
-	PushNoti(context.Context, *NotiEvent) (*Empty, error)
+	// push to desktop, mobile and iOS VoIP (incoming calls). Not stored.
+	PushNoti(context.Context, *Noti) (*Empty, error)
 	AddToken(context.Context, *PushToken) (*Empty, error)
 	RemoveToken(context.Context, *PushToken) (*Empty, error)
 	CheckTokenExists(context.Context, *PushToken) (*Empty, error)
-	// inbox
+	// inbox, see NotiEvent and InboxNoti
+	PushNotiEvent(context.Context, *NotiEvent) (*Empty, error)
 	ListNotifications(context.Context, *ListNotiRequest) (*Response, error)
 	MarkOpenNoti(context.Context, *Id) (*Empty, error)
 	MarkReadNoti(context.Context, *Id) (*Empty, error)
 	MarkUnreadNoti(context.Context, *Id) (*Empty, error)
 	MarkReadNotiByObject(context.Context, *NotiObject) (*Empty, error)
 	MarkAllReadNoti(context.Context, *ListNotiRequest) (*Empty, error)
-	SnoozeNoti(context.Context, *Noti) (*Empty, error)
+	SnoozeNoti(context.Context, *InboxNoti) (*Empty, error)
 	DeleteNotification(context.Context, *Id) (*Empty, error)
 	DeleteReadNotifications(context.Context, *ListNotiRequest) (*Empty, error)
 	mustEmbedUnimplementedNotiMgrServer()
@@ -29019,7 +29034,7 @@ func (UnimplementedNotiMgrServer) GetNotificationSetting(context.Context, *Id) (
 func (UnimplementedNotiMgrServer) UpdateNotificationSetting(context.Context, *NotiSetting) (*Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpdateNotificationSetting not implemented")
 }
-func (UnimplementedNotiMgrServer) PushNoti(context.Context, *NotiEvent) (*Empty, error) {
+func (UnimplementedNotiMgrServer) PushNoti(context.Context, *Noti) (*Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method PushNoti not implemented")
 }
 func (UnimplementedNotiMgrServer) AddToken(context.Context, *PushToken) (*Empty, error) {
@@ -29030,6 +29045,9 @@ func (UnimplementedNotiMgrServer) RemoveToken(context.Context, *PushToken) (*Emp
 }
 func (UnimplementedNotiMgrServer) CheckTokenExists(context.Context, *PushToken) (*Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method CheckTokenExists not implemented")
+}
+func (UnimplementedNotiMgrServer) PushNotiEvent(context.Context, *NotiEvent) (*Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method PushNotiEvent not implemented")
 }
 func (UnimplementedNotiMgrServer) ListNotifications(context.Context, *ListNotiRequest) (*Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListNotifications not implemented")
@@ -29049,7 +29067,7 @@ func (UnimplementedNotiMgrServer) MarkReadNotiByObject(context.Context, *NotiObj
 func (UnimplementedNotiMgrServer) MarkAllReadNoti(context.Context, *ListNotiRequest) (*Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method MarkAllReadNoti not implemented")
 }
-func (UnimplementedNotiMgrServer) SnoozeNoti(context.Context, *Noti) (*Empty, error) {
+func (UnimplementedNotiMgrServer) SnoozeNoti(context.Context, *InboxNoti) (*Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method SnoozeNoti not implemented")
 }
 func (UnimplementedNotiMgrServer) DeleteNotification(context.Context, *Id) (*Empty, error) {
@@ -29116,7 +29134,7 @@ func _NotiMgr_UpdateNotificationSetting_Handler(srv interface{}, ctx context.Con
 }
 
 func _NotiMgr_PushNoti_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(NotiEvent)
+	in := new(Noti)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
@@ -29128,7 +29146,7 @@ func _NotiMgr_PushNoti_Handler(srv interface{}, ctx context.Context, dec func(in
 		FullMethod: NotiMgr_PushNoti_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(NotiMgrServer).PushNoti(ctx, req.(*NotiEvent))
+		return srv.(NotiMgrServer).PushNoti(ctx, req.(*Noti))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -29183,6 +29201,24 @@ func _NotiMgr_CheckTokenExists_Handler(srv interface{}, ctx context.Context, dec
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(NotiMgrServer).CheckTokenExists(ctx, req.(*PushToken))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _NotiMgr_PushNotiEvent_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(NotiEvent)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NotiMgrServer).PushNotiEvent(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: NotiMgr_PushNotiEvent_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NotiMgrServer).PushNotiEvent(ctx, req.(*NotiEvent))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -29296,7 +29332,7 @@ func _NotiMgr_MarkAllReadNoti_Handler(srv interface{}, ctx context.Context, dec 
 }
 
 func _NotiMgr_SnoozeNoti_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Noti)
+	in := new(InboxNoti)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
@@ -29308,7 +29344,7 @@ func _NotiMgr_SnoozeNoti_Handler(srv interface{}, ctx context.Context, dec func(
 		FullMethod: NotiMgr_SnoozeNoti_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(NotiMgrServer).SnoozeNoti(ctx, req.(*Noti))
+		return srv.(NotiMgrServer).SnoozeNoti(ctx, req.(*InboxNoti))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -29379,6 +29415,10 @@ var NotiMgr_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CheckTokenExists",
 			Handler:    _NotiMgr_CheckTokenExists_Handler,
+		},
+		{
+			MethodName: "PushNotiEvent",
+			Handler:    _NotiMgr_PushNotiEvent_Handler,
 		},
 		{
 			MethodName: "ListNotifications",

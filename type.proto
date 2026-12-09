@@ -405,6 +405,10 @@ enum RealtimeType {
 	sla_cleared = 531;   // SLA từng bị breach và điều kiện vi phạm đã được xử lý
 	sla_cancelled = 532; // SLA ngừng áp dụng trước khi hoàn tất
 	sla_started = 533;   // SLA bắt đầu được áp dụng và tính thời gian
+
+	inbox_noti_updated = 534; // data.inbox_noti, topic inbox_noti_updated.account.<accid>.agent.<agid>
+	inbox_noti_read = 535; // data.inbox_noti
+	inbox_noti_deleted = 536; // data.inbox_noti
 }
 
 message TextTransform {
