@@ -16403,6 +16403,7 @@ const (
 	RecordMgr_GetRecord_FullMethodName                  = "/header.RecordMgr/GetRecord"
 	RecordMgr_ListRecords_FullMethodName                = "/header.RecordMgr/ListRecords"
 	RecordMgr_MatchRecords_FullMethodName               = "/header.RecordMgr/MatchRecords"
+	RecordMgr_CountRecords_FullMethodName               = "/header.RecordMgr/CountRecords"
 	RecordMgr_PongRecordEvent_FullMethodName            = "/header.RecordMgr/PongRecordEvent"
 	RecordMgr_TagRecord_FullMethodName                  = "/header.RecordMgr/TagRecord"
 	RecordMgr_UntagRecord_FullMethodName                = "/header.RecordMgr/UntagRecord"
@@ -16451,6 +16452,9 @@ type RecordMgrClient interface {
 	GetRecord(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error)
 	ListRecords(ctx context.Context, in *RecordFilter, opts ...grpc.CallOption) (*Response, error)
 	MatchRecords(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*Response, error)
+	// Sidebar numbers of the calling agent: Response.record_counts, one per record type it can read. Changes are
+	// pushed afterwards as record_counts_updated (at most every 5 seconds); call again after reconnecting.
+	CountRecords(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error)
 	PongRecordEvent(ctx context.Context, in *Event, opts ...grpc.CallOption) (*Event, error)
 	TagRecord(ctx context.Context, in *TagRequest, opts ...grpc.CallOption) (*Empty, error)
 	UntagRecord(ctx context.Context, in *TagRequest, opts ...grpc.CallOption) (*Empty, error)
@@ -16614,6 +16618,16 @@ func (c *recordMgrClient) MatchRecords(ctx context.Context, in *Ids, opts ...grp
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Response)
 	err := c.cc.Invoke(ctx, RecordMgr_MatchRecords_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *recordMgrClient) CountRecords(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Response)
+	err := c.cc.Invoke(ctx, RecordMgr_CountRecords_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -16927,6 +16941,9 @@ type RecordMgrServer interface {
 	GetRecord(context.Context, *Id) (*Response, error)
 	ListRecords(context.Context, *RecordFilter) (*Response, error)
 	MatchRecords(context.Context, *Ids) (*Response, error)
+	// Sidebar numbers of the calling agent: Response.record_counts, one per record type it can read. Changes are
+	// pushed afterwards as record_counts_updated (at most every 5 seconds); call again after reconnecting.
+	CountRecords(context.Context, *Id) (*Response, error)
 	PongRecordEvent(context.Context, *Event) (*Event, error)
 	TagRecord(context.Context, *TagRequest) (*Empty, error)
 	UntagRecord(context.Context, *TagRequest) (*Empty, error)
@@ -17004,6 +17021,9 @@ func (UnimplementedRecordMgrServer) ListRecords(context.Context, *RecordFilter) 
 }
 func (UnimplementedRecordMgrServer) MatchRecords(context.Context, *Ids) (*Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method MatchRecords not implemented")
+}
+func (UnimplementedRecordMgrServer) CountRecords(context.Context, *Id) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method CountRecords not implemented")
 }
 func (UnimplementedRecordMgrServer) PongRecordEvent(context.Context, *Event) (*Event, error) {
 	return nil, status.Error(codes.Unimplemented, "method PongRecordEvent not implemented")
@@ -17343,6 +17363,24 @@ func _RecordMgr_MatchRecords_Handler(srv interface{}, ctx context.Context, dec f
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(RecordMgrServer).MatchRecords(ctx, req.(*Ids))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _RecordMgr_CountRecords_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Id)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RecordMgrServer).CountRecords(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RecordMgr_CountRecords_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RecordMgrServer).CountRecords(ctx, req.(*Id))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -17927,6 +17965,10 @@ var RecordMgr_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "MatchRecords",
 			Handler:    _RecordMgr_MatchRecords_Handler,
+		},
+		{
+			MethodName: "CountRecords",
+			Handler:    _RecordMgr_CountRecords_Handler,
 		},
 		{
 			MethodName: "PongRecordEvent",

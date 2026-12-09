@@ -319,6 +319,9 @@ const (
 	RealtimeType_inbox_noti_updated               RealtimeType = 534 // data.inbox_noti, topic inbox_noti_updated.account.<accid>.agent.<agid>
 	RealtimeType_inbox_noti_read                  RealtimeType = 535 // data.inbox_noti
 	RealtimeType_inbox_noti_deleted               RealtimeType = 536 // data.inbox_noti
+	// data.record_counts (only the types that changed), topic record_counts_updated.account.<accid>.agent.<agid>,
+	// at most every 5 seconds
+	RealtimeType_record_counts_updated RealtimeType = 537
 )
 
 // Enum value maps for RealtimeType.
@@ -615,6 +618,7 @@ var (
 		534: "inbox_noti_updated",
 		535: "inbox_noti_read",
 		536: "inbox_noti_deleted",
+		537: "record_counts_updated",
 	}
 	RealtimeType_value = map[string]int32{
 		"a":                                  0,
@@ -908,6 +912,7 @@ var (
 		"inbox_noti_updated":                 534,
 		"inbox_noti_read":                    535,
 		"inbox_noti_deleted":                 536,
+		"record_counts_updated":              537,
 	}
 )
 
@@ -1850,7 +1855,7 @@ const file_type_proto_rawDesc = "" +
 	"monthEqVar\x12\x1d\n" +
 	"\n" +
 	"weekday_eq\x18\x1f \x03(\x03R\tweekdayEq\x12$\n" +
-	"\x0eweekday_eq_var\x18  \x01(\tR\fweekdayEqVar*\xd78\n" +
+	"\x0eweekday_eq_var\x18  \x01(\tR\fweekdayEqVar*\xf38\n" +
 	"\fRealtimeType\x12\x05\n" +
 	"\x01a\x10\x00\x12\x13\n" +
 	"\x0faccount_updated\x10\v\x12\x17\n" +
@@ -2144,7 +2149,8 @@ const file_type_proto_rawDesc = "" +
 	"\vsla_started\x10\x95\x04\x12\x17\n" +
 	"\x12inbox_noti_updated\x10\x96\x04\x12\x14\n" +
 	"\x0finbox_noti_read\x10\x97\x04\x12\x17\n" +
-	"\x12inbox_noti_deleted\x10\x98\x04B\x19Z\x17github.com/subiz/headerb\x06proto3"
+	"\x12inbox_noti_deleted\x10\x98\x04\x12\x1a\n" +
+	"\x15record_counts_updated\x10\x99\x04B\x19Z\x17github.com/subiz/headerb\x06proto3"
 
 var (
 	file_type_proto_rawDescOnce sync.Once

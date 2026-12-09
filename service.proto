@@ -602,6 +602,9 @@ service RecordMgr {
 	rpc GetRecord(Id) returns (Response); // full record, with description
 	rpc ListRecords(RecordFilter) returns (Response); // summaries: no description
 	rpc MatchRecords(Ids) returns (Response); // summaries: no description; at most 100 ids
+	// Sidebar numbers of the calling agent: Response.record_counts, one per record type it can read. Changes are
+	// pushed afterwards as record_counts_updated (at most every 5 seconds); call again after reconnecting.
+	rpc CountRecords(Id) returns (Response);
 
 	rpc PongRecordEvent(header.Event) returns (header.Event);
 

@@ -834,6 +834,7 @@ message Data {
 	ObjectUpdate object_update = 155;
 	BlockStepBatch block_step_batch = 156;
 	InboxNoti inbox_noti = 157; // inbox_noti_updated, inbox_noti_read, inbox_noti_deleted
+	repeated RecordCount record_counts = 158; // record_counts_updated: only the record types whose numbers changed
 }
 
 message ConversationMeta {
@@ -7261,6 +7262,7 @@ message Response {
 	repeated Company companies = 338;
 	repeated InboxNoti inbox_notis = 339; // NotiMgr.ListNotifications
 	repeated RecordFilterGroup record_groups = 340; // ListRecords with RecordFilter.group_by
+	repeated RecordCount record_counts = 341; // RecordMgr.CountRecords
 }
 
 message ReportCount {
@@ -11220,6 +11222,15 @@ message RecordFilterGroup {
 	string key = 2; // the value; "" = records without one (no priority, no assignee, no parent, no tag...)
 	int64 total = 3;
 	int64 total_amount_fpv = 4;
+}
+
+// The sidebar numbers of one record type for one agent (RecordMgr.CountRecords, event record_counts_updated).
+// Unread counts closed records too.
+message RecordCount {
+	string type_id = 2;
+	int64 num_unreads = 3;          // records of the type the agent has not read: the red badge on the type row
+	int64 num_assigned_unreads = 4; // of those, the ones assigned to the agent ("Giao cho tôi")
+	int64 num_queue = 5;            // open records with no assignee ("Hàng chờ"); 0 unless the agent is in the type's permissions
 }
 
 // Conditions with the same key are OR-ed, different keys are AND-ed.
