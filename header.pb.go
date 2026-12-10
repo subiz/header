@@ -22812,6 +22812,7 @@ type FormSubmission struct {
 	// Record form size limits (checked by api before publishing to Kafka, again by record): body 32 KiB, 1-100
 	// values, value 4096 bytes, page_url 500 bytes.
 	Utm           *common.SessionCampaign `protobuf:"bytes,17,opt,name=utm,proto3" json:"utm,omitempty"`
+	RecordTypeId  string                  `protobuf:"bytes,18,opt,name=record_type_id,json=recordTypeId,proto3" json:"record_type_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -22965,6 +22966,13 @@ func (x *FormSubmission) GetUtm() *common.SessionCampaign {
 	return nil
 }
 
+func (x *FormSubmission) GetRecordTypeId() string {
+	if x != nil {
+		return x.RecordTypeId
+	}
+	return ""
+}
+
 type Form struct {
 	state       protoimpl.MessageState `protogen:"open.v1"`
 	Ctx         *common.Context        `protobuf:"bytes,1,opt,name=ctx,proto3" json:"ctx,omitempty"`
@@ -22979,41 +22987,41 @@ type Form struct {
 	// An input whose key is a prop def key of the type fills Record.fields; other inputs go to the description.
 	RecordTypeId string `protobuf:"bytes,7,opt,name=record_type_id,json=recordTypeId,proto3" json:"record_type_id,omitempty"`
 	// for widget
-	GroupRequired                    bool           `protobuf:"varint,12,opt,name=group_required,json=groupRequired,proto3" json:"group_required,omitempty"`
-	Groups                           []*WidgetGroup `protobuf:"bytes,13,rep,name=groups,proto3" json:"groups,omitempty"`
-	GroupLabel                       string         `protobuf:"bytes,14,opt,name=group_label,json=groupLabel,proto3" json:"group_label,omitempty"`
-	Title                            string         `protobuf:"bytes,15,opt,name=title,proto3" json:"title,omitempty"`
-	Enabled                          bool           `protobuf:"varint,16,opt,name=enabled,proto3" json:"enabled,omitempty"`
-	EndConversationAfterSubmit       bool           `protobuf:"varint,17,opt,name=end_conversation_after_submit,json=endConversationAfterSubmit,proto3" json:"end_conversation_after_submit,omitempty"`
-	EnableWhen                       string         `protobuf:"bytes,18,opt,name=enable_when,json=enableWhen,proto3" json:"enable_when,omitempty"`
-	QuestionRequired                 bool           `protobuf:"varint,20,opt,name=question_required,json=questionRequired,proto3" json:"question_required,omitempty"`
-	QuestionLabel                    string         `protobuf:"bytes,21,opt,name=question_label,json=questionLabel,proto3" json:"question_label,omitempty"`
-	I18NGroupLabel                   *I18NString    `protobuf:"bytes,22,opt,name=i18n_group_label,json=i18nGroupLabel,proto3" json:"i18n_group_label,omitempty"`
-	I18NTitle                        *I18NString    `protobuf:"bytes,23,opt,name=i18n_title,json=i18nTitle,proto3" json:"i18n_title,omitempty"`
-	I18NQuestionLabel                *I18NString    `protobuf:"bytes,24,opt,name=i18n_question_label,json=i18nQuestionLabel,proto3" json:"i18n_question_label,omitempty"`
-	Created                          int64          `protobuf:"varint,30,opt,name=created,proto3" json:"created,omitempty"`
-	CreatedBy                        string         `protobuf:"bytes,31,opt,name=created_by,json=createdBy,proto3" json:"created_by,omitempty"`
-	Updated                          int64          `protobuf:"varint,32,opt,name=updated,proto3" json:"updated,omitempty"`
-	UpdatedBy                        string         `protobuf:"bytes,33,opt,name=updated_by,json=updatedBy,proto3" json:"updated_by,omitempty"`
-	Type                             string         `protobuf:"bytes,26,opt,name=type,proto3" json:"type,omitempty"` // campaign, form, popup
-	Components                       []*Block       `protobuf:"bytes,27,rep,name=components,proto3" json:"components,omitempty"`
-	Logo                             *File          `protobuf:"bytes,35,opt,name=logo,proto3" json:"logo,omitempty"`
-	BrandUrl                         string         `protobuf:"bytes,36,opt,name=brand_url,json=brandUrl,proto3" json:"brand_url,omitempty"`
-	SuccessUrl                       string         `protobuf:"bytes,37,opt,name=success_url,json=successUrl,proto3" json:"success_url,omitempty"`
-	SuccessTitle                     string         `protobuf:"bytes,38,opt,name=success_title,json=successTitle,proto3" json:"success_title,omitempty"`
-	SuccessSubtext                   string         `protobuf:"bytes,39,opt,name=success_subtext,json=successSubtext,proto3" json:"success_subtext,omitempty"`
-	PrimaryColor                     string         `protobuf:"bytes,40,opt,name=primary_color,json=primaryColor,proto3" json:"primary_color,omitempty"`
-	BackgroundColor                  string         `protobuf:"bytes,41,opt,name=background_color,json=backgroundColor,proto3" json:"background_color,omitempty"`
-	CoverImage                       *File          `protobuf:"bytes,42,opt,name=cover_image,json=coverImage,proto3" json:"cover_image,omitempty"`
-	HeaderStyle                      *Style         `protobuf:"bytes,43,opt,name=header_style,json=headerStyle,proto3" json:"header_style,omitempty"`
-	TextStyle                        *Style         `protobuf:"bytes,44,opt,name=text_style,json=textStyle,proto3" json:"text_style,omitempty"`
-	InputStyle                       *Style         `protobuf:"bytes,45,opt,name=input_style,json=inputStyle,proto3" json:"input_style,omitempty"`
-	TicketTypeId                     string         `protobuf:"bytes,46,opt,name=ticket_type_id,json=ticketTypeId,proto3" json:"ticket_type_id,omitempty"`
-	TicketDueAt                      string         `protobuf:"bytes,47,opt,name=ticket_due_at,json=ticketDueAt,proto3" json:"ticket_due_at,omitempty"`
-	ConversationFeedbackRatingField  string         `protobuf:"bytes,50,opt,name=conversation_feedback_rating_field,json=conversationFeedbackRatingField,proto3" json:"conversation_feedback_rating_field,omitempty"`    // string
-	ConversationFeedbackCommentField string         `protobuf:"bytes,51,opt,name=conversation_feedback_comment_field,json=conversationFeedbackCommentField,proto3" json:"conversation_feedback_comment_field,omitempty"` // string
-	ConversationFeedbackReasonsField string         `protobuf:"bytes,52,opt,name=conversation_feedback_reasons_field,json=conversationFeedbackReasonsField,proto3" json:"conversation_feedback_reasons_field,omitempty"` // checkbox, multiple values
-	Access                           string         `protobuf:"bytes,53,opt,name=access,proto3" json:"access,omitempty"`                                                                                                 // ""=="private", "public" anyone with the public link (form id) can view and submit
+	GroupRequired bool           `protobuf:"varint,12,opt,name=group_required,json=groupRequired,proto3" json:"group_required,omitempty"`
+	Groups        []*WidgetGroup `protobuf:"bytes,13,rep,name=groups,proto3" json:"groups,omitempty"`
+	GroupLabel    string         `protobuf:"bytes,14,opt,name=group_label,json=groupLabel,proto3" json:"group_label,omitempty"`
+	Title         string         `protobuf:"bytes,15,opt,name=title,proto3" json:"title,omitempty"`
+	// bool enabled = 16;
+	EndConversationAfterSubmit       bool        `protobuf:"varint,17,opt,name=end_conversation_after_submit,json=endConversationAfterSubmit,proto3" json:"end_conversation_after_submit,omitempty"`
+	EnableWhen                       string      `protobuf:"bytes,18,opt,name=enable_when,json=enableWhen,proto3" json:"enable_when,omitempty"`
+	QuestionRequired                 bool        `protobuf:"varint,20,opt,name=question_required,json=questionRequired,proto3" json:"question_required,omitempty"`
+	QuestionLabel                    string      `protobuf:"bytes,21,opt,name=question_label,json=questionLabel,proto3" json:"question_label,omitempty"`
+	I18NGroupLabel                   *I18NString `protobuf:"bytes,22,opt,name=i18n_group_label,json=i18nGroupLabel,proto3" json:"i18n_group_label,omitempty"`
+	I18NTitle                        *I18NString `protobuf:"bytes,23,opt,name=i18n_title,json=i18nTitle,proto3" json:"i18n_title,omitempty"`
+	I18NQuestionLabel                *I18NString `protobuf:"bytes,24,opt,name=i18n_question_label,json=i18nQuestionLabel,proto3" json:"i18n_question_label,omitempty"`
+	Created                          int64       `protobuf:"varint,30,opt,name=created,proto3" json:"created,omitempty"`
+	CreatedBy                        string      `protobuf:"bytes,31,opt,name=created_by,json=createdBy,proto3" json:"created_by,omitempty"`
+	Updated                          int64       `protobuf:"varint,32,opt,name=updated,proto3" json:"updated,omitempty"`
+	UpdatedBy                        string      `protobuf:"bytes,33,opt,name=updated_by,json=updatedBy,proto3" json:"updated_by,omitempty"`
+	Type                             string      `protobuf:"bytes,26,opt,name=type,proto3" json:"type,omitempty"` // campaign, form, popup
+	Components                       []*Block    `protobuf:"bytes,27,rep,name=components,proto3" json:"components,omitempty"`
+	Logo                             *File       `protobuf:"bytes,35,opt,name=logo,proto3" json:"logo,omitempty"`
+	BrandUrl                         string      `protobuf:"bytes,36,opt,name=brand_url,json=brandUrl,proto3" json:"brand_url,omitempty"`
+	SuccessUrl                       string      `protobuf:"bytes,37,opt,name=success_url,json=successUrl,proto3" json:"success_url,omitempty"`
+	SuccessTitle                     string      `protobuf:"bytes,38,opt,name=success_title,json=successTitle,proto3" json:"success_title,omitempty"`
+	SuccessSubtext                   string      `protobuf:"bytes,39,opt,name=success_subtext,json=successSubtext,proto3" json:"success_subtext,omitempty"`
+	PrimaryColor                     string      `protobuf:"bytes,40,opt,name=primary_color,json=primaryColor,proto3" json:"primary_color,omitempty"`
+	BackgroundColor                  string      `protobuf:"bytes,41,opt,name=background_color,json=backgroundColor,proto3" json:"background_color,omitempty"`
+	CoverImage                       *File       `protobuf:"bytes,42,opt,name=cover_image,json=coverImage,proto3" json:"cover_image,omitempty"`
+	HeaderStyle                      *Style      `protobuf:"bytes,43,opt,name=header_style,json=headerStyle,proto3" json:"header_style,omitempty"`
+	TextStyle                        *Style      `protobuf:"bytes,44,opt,name=text_style,json=textStyle,proto3" json:"text_style,omitempty"`
+	InputStyle                       *Style      `protobuf:"bytes,45,opt,name=input_style,json=inputStyle,proto3" json:"input_style,omitempty"`
+	TicketTypeId                     string      `protobuf:"bytes,46,opt,name=ticket_type_id,json=ticketTypeId,proto3" json:"ticket_type_id,omitempty"`
+	TicketDueAt                      string      `protobuf:"bytes,47,opt,name=ticket_due_at,json=ticketDueAt,proto3" json:"ticket_due_at,omitempty"`
+	ConversationFeedbackRatingField  string      `protobuf:"bytes,50,opt,name=conversation_feedback_rating_field,json=conversationFeedbackRatingField,proto3" json:"conversation_feedback_rating_field,omitempty"`    // string
+	ConversationFeedbackCommentField string      `protobuf:"bytes,51,opt,name=conversation_feedback_comment_field,json=conversationFeedbackCommentField,proto3" json:"conversation_feedback_comment_field,omitempty"` // string
+	ConversationFeedbackReasonsField string      `protobuf:"bytes,52,opt,name=conversation_feedback_reasons_field,json=conversationFeedbackReasonsField,proto3" json:"conversation_feedback_reasons_field,omitempty"` // checkbox, multiple values
+	Access                           string      `protobuf:"bytes,53,opt,name=access,proto3" json:"access,omitempty"`                                                                                                 // ""=="private", "locked"(no more submission) , "public" anyone with the public link (form id) can view and submit
 	// some statistic
 	TotalSubmissions int64 `protobuf:"varint,54,opt,name=total_submissions,json=totalSubmissions,proto3" json:"total_submissions,omitempty"`
 	LastSubmitted    int64 `protobuf:"varint,55,opt,name=last_submitted,json=lastSubmitted,proto3" json:"last_submitted,omitempty"` // ms
@@ -23131,13 +23139,6 @@ func (x *Form) GetTitle() string {
 		return x.Title
 	}
 	return ""
-}
-
-func (x *Form) GetEnabled() bool {
-	if x != nil {
-		return x.Enabled
-	}
-	return false
 }
 
 func (x *Form) GetEndConversationAfterSubmit() bool {
@@ -55712,28 +55713,29 @@ type RecordType struct {
 	AccountId string          `protobuf:"bytes,2,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
 	Id        string          `protobuf:"bytes,3,opt,name=id,proto3" json:"id,omitempty"`
 	// string prefix = 4; // max 3 character, lowercase: sbz, tec, ret
-	Kind          string                 `protobuf:"bytes,4,opt,name=kind,proto3" json:"kind,omitempty"`         // ticket | request | issue | task | deal
-	Category      string                 `protobuf:"bytes,5,opt,name=category,proto3" json:"category,omitempty"` // purchase_request | quote_request | booking_request | registration_request | service_request | subscription_request
-	Name          string                 `protobuf:"bytes,6,opt,name=name,proto3" json:"name,omitempty"`
-	Description   string                 `protobuf:"bytes,7,opt,name=description,proto3" json:"description,omitempty"`
-	Color         string                 `protobuf:"bytes,8,opt,name=color,proto3" json:"color,omitempty"` // #ffaaff
-	Icon          string                 `protobuf:"bytes,9,opt,name=icon,proto3" json:"icon,omitempty"`   // emoji
-	Defs          []*AttributeDefinition `protobuf:"bytes,10,rep,name=defs,proto3" json:"defs,omitempty"`
-	Archived      int64                  `protobuf:"varint,11,opt,name=archived,proto3" json:"archived,omitempty"` // make the record type read-only
-	CreatedBy     string                 `protobuf:"bytes,12,opt,name=created_by,json=createdBy,proto3" json:"created_by,omitempty"`
-	Created       int64                  `protobuf:"varint,13,opt,name=created,proto3" json:"created,omitempty"`
-	UpdatedBy     string                 `protobuf:"bytes,14,opt,name=updated_by,json=updatedBy,proto3" json:"updated_by,omitempty"`
-	Updated       int64                  `protobuf:"varint,15,opt,name=updated,proto3" json:"updated,omitempty"`
-	Pipeline      string                 `protobuf:"bytes,22,opt,name=pipeline,proto3" json:"pipeline,omitempty"`
-	Permissions   []*ResourceGroupMember `protobuf:"bytes,16,rep,name=permissions,proto3" json:"permissions,omitempty"`
-	TemplateId    string                 `protobuf:"bytes,18,opt,name=template_id,json=templateId,proto3" json:"template_id,omitempty"`
-	TotalRecords  int64                  `protobuf:"varint,24,opt,name=total_records,json=totalRecords,proto3" json:"total_records,omitempty"`
-	NumUnreads    int64                  `protobuf:"varint,25,opt,name=num_unreads,json=numUnreads,proto3" json:"num_unreads,omitempty"`
-	NumUpdates    int64                  `protobuf:"varint,26,opt,name=num_updates,json=numUpdates,proto3" json:"num_updates,omitempty"` // non-important
-	Error         *Error                 `protobuf:"bytes,20,opt,name=error,proto3" json:"error,omitempty"`
-	IsSystem      bool                   `protobuf:"varint,27,opt,name=is_system,json=isSystem,proto3" json:"is_system,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Kind                    string                 `protobuf:"bytes,4,opt,name=kind,proto3" json:"kind,omitempty"`         // ticket | request | issue | task | deal
+	Category                string                 `protobuf:"bytes,5,opt,name=category,proto3" json:"category,omitempty"` // purchase_request | quote_request | booking_request | registration_request | service_request | subscription_request
+	Name                    string                 `protobuf:"bytes,6,opt,name=name,proto3" json:"name,omitempty"`
+	Description             string                 `protobuf:"bytes,7,opt,name=description,proto3" json:"description,omitempty"`
+	Color                   string                 `protobuf:"bytes,8,opt,name=color,proto3" json:"color,omitempty"` // #ffaaff
+	Icon                    string                 `protobuf:"bytes,9,opt,name=icon,proto3" json:"icon,omitempty"`   // emoji
+	Defs                    []*AttributeDefinition `protobuf:"bytes,10,rep,name=defs,proto3" json:"defs,omitempty"`
+	Archived                int64                  `protobuf:"varint,11,opt,name=archived,proto3" json:"archived,omitempty"` // make the record type read-only
+	CreatedBy               string                 `protobuf:"bytes,12,opt,name=created_by,json=createdBy,proto3" json:"created_by,omitempty"`
+	Created                 int64                  `protobuf:"varint,13,opt,name=created,proto3" json:"created,omitempty"`
+	UpdatedBy               string                 `protobuf:"bytes,14,opt,name=updated_by,json=updatedBy,proto3" json:"updated_by,omitempty"`
+	Updated                 int64                  `protobuf:"varint,15,opt,name=updated,proto3" json:"updated,omitempty"`
+	Pipeline                string                 `protobuf:"bytes,22,opt,name=pipeline,proto3" json:"pipeline,omitempty"`
+	Permissions             []*ResourceGroupMember `protobuf:"bytes,16,rep,name=permissions,proto3" json:"permissions,omitempty"`
+	TemplateId              string                 `protobuf:"bytes,18,opt,name=template_id,json=templateId,proto3" json:"template_id,omitempty"`
+	TotalRecords            int64                  `protobuf:"varint,24,opt,name=total_records,json=totalRecords,proto3" json:"total_records,omitempty"`
+	NumUnreads              int64                  `protobuf:"varint,25,opt,name=num_unreads,json=numUnreads,proto3" json:"num_unreads,omitempty"`
+	NumUpdates              int64                  `protobuf:"varint,26,opt,name=num_updates,json=numUpdates,proto3" json:"num_updates,omitempty"` // non-important
+	Error                   *Error                 `protobuf:"bytes,20,opt,name=error,proto3" json:"error,omitempty"`
+	IsSystem                bool                   `protobuf:"varint,27,opt,name=is_system,json=isSystem,proto3" json:"is_system,omitempty"`
+	PublicSubmissionEnabled int64                  `protobuf:"varint,28,opt,name=public_submission_enabled,json=publicSubmissionEnabled,proto3" json:"public_submission_enabled,omitempty"` // allow user to submit record without form
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
 }
 
 func (x *RecordType) Reset() {
@@ -55925,6 +55927,13 @@ func (x *RecordType) GetIsSystem() bool {
 		return x.IsSystem
 	}
 	return false
+}
+
+func (x *RecordType) GetPublicSubmissionEnabled() int64 {
+	if x != nil {
+		return x.PublicSubmissionEnabled
+	}
+	return 0
 }
 
 type RecordPipeline struct {
@@ -84029,7 +84038,7 @@ const file_header_proto_rawDesc = "" +
 	"\x05label\x18\x02 \x01(\tR\x05label\x121\n" +
 	"\n" +
 	"i18n_label\x18\x04 \x01(\v2\x12.header.I18nStringR\ti18nLabel\x12\x14\n" +
-	"\x05value\x18\x03 \x01(\tR\x05value\"\xf5\x04\n" +
+	"\x05value\x18\x03 \x01(\tR\x05value\"\x9b\x05\n" +
 	"\x0eFormSubmission\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
 	"\n" +
@@ -84050,7 +84059,8 @@ const file_header_proto_rawDesc = "" +
 	"\n" +
 	"auth_token\x18\x0f \x01(\tR\tauthToken\x12\x1b\n" +
 	"\tuser_name\x18\x10 \x01(\tR\buserName\x12)\n" +
-	"\x03utm\x18\x11 \x01(\v2\x17.common.SessionCampaignR\x03utm\"\xa8\x0f\n" +
+	"\x03utm\x18\x11 \x01(\v2\x17.common.SessionCampaignR\x03utm\x12$\n" +
+	"\x0erecord_type_id\x18\x12 \x01(\tR\frecordTypeId\"\x8e\x0f\n" +
 	"\x04Form\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
 	"\n" +
@@ -84065,8 +84075,7 @@ const file_header_proto_rawDesc = "" +
 	"\x06groups\x18\r \x03(\v2\x13.header.WidgetGroupR\x06groups\x12\x1f\n" +
 	"\vgroup_label\x18\x0e \x01(\tR\n" +
 	"groupLabel\x12\x14\n" +
-	"\x05title\x18\x0f \x01(\tR\x05title\x12\x18\n" +
-	"\aenabled\x18\x10 \x01(\bR\aenabled\x12A\n" +
+	"\x05title\x18\x0f \x01(\tR\x05title\x12A\n" +
 	"\x1dend_conversation_after_submit\x18\x11 \x01(\bR\x1aendConversationAfterSubmit\x12\x1f\n" +
 	"\venable_when\x18\x12 \x01(\tR\n" +
 	"enableWhen\x12+\n" +
@@ -87944,7 +87953,7 @@ const file_header_proto_rawDesc = "" +
 	"\bassignee\x18\f \x01(\tR\bassignee\x12\x1f\n" +
 	"\x04tags\x18\r \x03(\v2\v.header.TagR\x04tags\x12'\n" +
 	"\x05attrs\x18\x0e \x03(\v2\x11.header.AttributeR\x05attrs\x12#\n" +
-	"\x05error\x18\x0f \x01(\v2\r.header.ErrorR\x05error\"\xd2\x05\n" +
+	"\x05error\x18\x0f \x01(\v2\r.header.ErrorR\x05error\"\x8e\x06\n" +
 	"\n" +
 	"RecordType\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
@@ -87976,7 +87985,8 @@ const file_header_proto_rawDesc = "" +
 	"\vnum_updates\x18\x1a \x01(\x03R\n" +
 	"numUpdates\x12#\n" +
 	"\x05error\x18\x14 \x01(\v2\r.header.ErrorR\x05error\x12\x1b\n" +
-	"\tis_system\x18\x1b \x01(\bR\bisSystem\"\xc1\x02\n" +
+	"\tis_system\x18\x1b \x01(\bR\bisSystem\x12:\n" +
+	"\x19public_submission_enabled\x18\x1c \x01(\x03R\x17publicSubmissionEnabled\"\xc1\x02\n" +
 	"\x0eRecordPipeline\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
 	"\n" +
