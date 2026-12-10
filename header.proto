@@ -1235,7 +1235,7 @@ message ConversationMember {
 	string invite_reason = 34;
 	int64 total_messages = 35;
 	int64 last_action_at = 37;
-	string is_subscribed = 38; // "", off, on // for ticketonly
+	string is_subscribed = 38; // "", off, on // for ticketonly | record type: all , new_and_related, related, muted
 
 	string workflow_session_id = 40;
 	int64 bot_version = 41;
@@ -8104,6 +8104,7 @@ message RecordType {
 	int64 updated = 15;
 	string pipeline = 22;
 
+	repeated ConversationMember members = 17;
 	repeated ResourceGroupMember permissions = 16;
 	string template_id = 18;
 
@@ -8114,7 +8115,7 @@ message RecordType {
 
 	bool is_system = 27;
 	int64 public_submission_enabled = 28; // allow user to submit record without form
-	// Which records a member (record_type_member, not manager/owner) sees: "" = all records of the type;
+	// Which records a member (record_type_member only, not manager/owner) sees: "" = all records of the type;
 	// "restricted" = records the member is a member of (creator, assignee, commenter, invited) and records assigned
 	// to nobody. Managers, owners and account owners/admins always see every record.
 	string visibility = 29;
@@ -8499,16 +8500,16 @@ message ResourceGroupMember {
 	string account_id = 2;
 	string member_id = 3;
 	string resource_group_id = 4; // segment id or integration
-	string member_type = 5; // group?
+	string member_type = 5; // agent group all
 
-	int64 invited = 7;
-	int64 accepted = 8;
+	// int64 invited = 7;
+	// int64 accepted = 8;
 	int64 joined = 9;
 
 	// string role = 6; // reviewer, member, manager, admin, ...
-	// Record types: exactly one of record_type_owner, record_type_manager, record_type_member. member_id is an
-	// agent id, a group id (gr...) or "*" (every agent). An agent's role is the strongest of every row matching it
-	// (owner > manager > member): a row of its own never lowers what a group or "*" gives.
+	// Record types: one role per row: owner (scope "owner"), manager ("account_setting") or member
+	// ("record_type_member"). member_id is an agent id, a group id (gr...) or "*" (every agent). An agent's
+	// permissions are the union of every row matching it: a row of its own never lowers what a group or "*" gives.
 	repeated string scopes = 10;
 	string is_subscribed = 11;
 
