@@ -8111,8 +8111,6 @@ message RecordType {
 	Error error = 20;
 
 	bool is_system = 27;
-
-	// repeated Form forms = 30;
 }
 
 message RecordPipeline {

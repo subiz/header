@@ -16504,6 +16504,8 @@ type RecordMgrClient interface {
 	// Record forms (Form.record_type_id). A submission is a record (Record.form_id): list submissions with
 	// ListRecords key=form_id. Reports count the current values of those records, not the submitted answers.
 	ListRecordForms(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error)
+	// Response.form. A caller who cannot read the record type (a visitor) gets only the rendering fields (title,
+	// components, styles, success page) of a public form of an active type; no record_type_id or record_template.
 	GetRecordForm(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error)
 	MatchRecordForms(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*Response, error)
 	CreateRecordForm(ctx context.Context, in *Form, opts ...grpc.CallOption) (*Response, error)
@@ -17122,6 +17124,8 @@ type RecordMgrServer interface {
 	// Record forms (Form.record_type_id). A submission is a record (Record.form_id): list submissions with
 	// ListRecords key=form_id. Reports count the current values of those records, not the submitted answers.
 	ListRecordForms(context.Context, *Id) (*Response, error)
+	// Response.form. A caller who cannot read the record type (a visitor) gets only the rendering fields (title,
+	// components, styles, success page) of a public form of an active type; no record_type_id or record_template.
 	GetRecordForm(context.Context, *Id) (*Response, error)
 	MatchRecordForms(context.Context, *Ids) (*Response, error)
 	CreateRecordForm(context.Context, *Form) (*Response, error)

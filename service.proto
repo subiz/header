@@ -655,7 +655,9 @@ service RecordMgr {
 	// Record forms (Form.record_type_id). A submission is a record (Record.form_id): list submissions with
 	// ListRecords key=form_id. Reports count the current values of those records, not the submitted answers.
 	rpc ListRecordForms(Id) returns (Response); // Id.id = record type id, "" = every type; Response.forms
-	rpc GetRecordForm(Id) returns (Response); // Response.form; a visitor reads a public form, displayed inputs only
+	// Response.form. A caller who cannot read the record type (a visitor) gets only the rendering fields (title,
+	// components, styles, success page) of a public form of an active type; no record_type_id or record_template.
+	rpc GetRecordForm(Id) returns (Response);
 	rpc MatchRecordForms(Ids) returns (Response);
 	rpc CreateRecordForm(Form) returns (Response);
 	rpc UpdateRecordForm(Form) returns (Response);

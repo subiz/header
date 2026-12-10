@@ -108,7 +108,11 @@ func WithShardRedirect() grpc.DialOption {
 			pkey = getAccountId(ctx, req)
 		}
 
-		if len(addrs) == 0 && pkey != "" && IsStagging(pkey) && !isNormalService(cc.Target()) {
+		// Staging accounts always go straight to the -stg-0 pod, even after the
+		// production shard addresses are learned: a production pod running an
+		// older build rejects a new method (Unimplemented) before its shard
+		// interceptor can forward the call to staging.
+		if pkey != "" && IsStagging(pkey) && !isNormalService(cc.Target()) {
 			host := staggingTarget(cc.Target())
 			co, ok := conn[host]
 			if !ok {
