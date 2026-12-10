@@ -55734,6 +55734,7 @@ type RecordType struct {
 	Error                   *Error                 `protobuf:"bytes,20,opt,name=error,proto3" json:"error,omitempty"`
 	IsSystem                bool                   `protobuf:"varint,27,opt,name=is_system,json=isSystem,proto3" json:"is_system,omitempty"`
 	PublicSubmissionEnabled int64                  `protobuf:"varint,28,opt,name=public_submission_enabled,json=publicSubmissionEnabled,proto3" json:"public_submission_enabled,omitempty"` // allow user to submit record without form
+	Visibility              string                 `protobuf:"bytes,29,opt,name=visibility,proto3" json:"visibility,omitempty"`                                                             // "all" → xem mọi record, "restricted"  → chỉ record giao cho mình hoặc chưa giao cho ai.
 	unknownFields           protoimpl.UnknownFields
 	sizeCache               protoimpl.SizeCache
 }
@@ -55934,6 +55935,13 @@ func (x *RecordType) GetPublicSubmissionEnabled() int64 {
 		return x.PublicSubmissionEnabled
 	}
 	return 0
+}
+
+func (x *RecordType) GetVisibility() string {
+	if x != nil {
+		return x.Visibility
+	}
+	return ""
 }
 
 type RecordPipeline struct {
@@ -58431,7 +58439,7 @@ type ResourceGroupMember struct {
 	Accepted        int64                  `protobuf:"varint,8,opt,name=accepted,proto3" json:"accepted,omitempty"`
 	Joined          int64                  `protobuf:"varint,9,opt,name=joined,proto3" json:"joined,omitempty"`
 	// string role = 6; // reviewer, member, manager, admin, ...
-	Scopes        []string `protobuf:"bytes,10,rep,name=scopes,proto3" json:"scopes,omitempty"`
+	Scopes        []string `protobuf:"bytes,10,rep,name=scopes,proto3" json:"scopes,omitempty"` // owner, member, manager
 	IsSubscribed  string   `protobuf:"bytes,11,opt,name=is_subscribed,json=isSubscribed,proto3" json:"is_subscribed,omitempty"`
 	Updated       int64    `protobuf:"varint,12,opt,name=updated,proto3" json:"updated,omitempty"`
 	UpdatedBy     int64    `protobuf:"varint,13,opt,name=updated_by,json=updatedBy,proto3" json:"updated_by,omitempty"`
@@ -87953,7 +87961,7 @@ const file_header_proto_rawDesc = "" +
 	"\bassignee\x18\f \x01(\tR\bassignee\x12\x1f\n" +
 	"\x04tags\x18\r \x03(\v2\v.header.TagR\x04tags\x12'\n" +
 	"\x05attrs\x18\x0e \x03(\v2\x11.header.AttributeR\x05attrs\x12#\n" +
-	"\x05error\x18\x0f \x01(\v2\r.header.ErrorR\x05error\"\x8e\x06\n" +
+	"\x05error\x18\x0f \x01(\v2\r.header.ErrorR\x05error\"\xae\x06\n" +
 	"\n" +
 	"RecordType\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
@@ -87986,7 +87994,10 @@ const file_header_proto_rawDesc = "" +
 	"numUpdates\x12#\n" +
 	"\x05error\x18\x14 \x01(\v2\r.header.ErrorR\x05error\x12\x1b\n" +
 	"\tis_system\x18\x1b \x01(\bR\bisSystem\x12:\n" +
-	"\x19public_submission_enabled\x18\x1c \x01(\x03R\x17publicSubmissionEnabled\"\xc1\x02\n" +
+	"\x19public_submission_enabled\x18\x1c \x01(\x03R\x17publicSubmissionEnabled\x12\x1e\n" +
+	"\n" +
+	"visibility\x18\x1d \x01(\tR\n" +
+	"visibility\"\xc1\x02\n" +
 	"\x0eRecordPipeline\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
 	"\n" +
