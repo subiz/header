@@ -3301,7 +3301,7 @@ message Form {
 	string group_label = 14;
 
 	string title = 15;
-	bool enabled = 16;
+	// bool enabled = 16;
 	bool end_conversation_after_submit = 17;
 	string enable_when = 18;
 	enum When {
@@ -3344,7 +3344,7 @@ message Form {
 	string conversation_feedback_comment_field = 51; // string
 	string conversation_feedback_reasons_field = 52; // checkbox, multiple values
 
-	string access = 53; // ""=="private", "public" anyone with the public link (form id) can view and submit
+	string access = 53; // ""=="private", "locked"(no more submission) , "public" anyone with the public link (form id) can view and submit
 
 	// some statistic
 	int64 total_submissions = 54;
@@ -8111,6 +8111,7 @@ message RecordType {
 	Error error = 20;
 
 	bool is_system = 27;
+	int64 public_submission_enabled = 28; // allow user to submit record without form
 }
 
 message RecordPipeline {
@@ -8235,6 +8236,7 @@ message Record {
 	string page_url = 144;
 	// utm: indexed as utm_source, utm_medium, utm_campaign (not term/content). Each value at most 200 bytes.
 	common.SessionCampaign utm = 145;
+
 }
 
 message Ticket {
