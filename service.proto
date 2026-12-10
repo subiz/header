@@ -611,6 +611,8 @@ service RecordMgr {
 	// Records over time (Response.record_report): per day/week/month of created or closed, split by an optional key
 	// (e.g. utm_campaign). Computed on the record index on every call, not pushed.
 	rpc ReportRecords(RecordReportRequest) returns (Response);
+	// History tab of a record type (see ListRecordTypeActivitiesRequest): Response.events, Response.next_anchor.
+	rpc ListRecordTypeActivities(ListRecordTypeActivitiesRequest) returns (Response);
 
 	rpc PongRecordEvent(header.Event) returns (header.Event);
 

@@ -140,17 +140,13 @@
   },
   "record_type_member": {
     "perm": {
-      "record": "create read update invite"
+      "record": "create read update delete invite",
+      "record_type": "read"
     }
   },
   "ticket_type_manager": {
     "scope": "ticket_type_member",
     "perm": { "ticket_type": "update" }
-  },
-
-  "record_type_manager": {
-    "scope": "record_type_member",
-    "perm": { "record_type": "update" }
   },
   "segment_member": {
     "perm": { "user": "read update invite" }

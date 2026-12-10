@@ -835,6 +835,7 @@ message Data {
 	BlockStepBatch block_step_batch = 156;
 	InboxNoti inbox_noti = 157; // inbox_noti_updated, inbox_noti_read, inbox_noti_deleted
 	repeated RecordCount record_counts = 158; // record_counts_updated: only the record types whose numbers changed
+	ResourceGroupMember resource_group_member = 159; // record_type_member_added/updated/removed
 }
 
 message ConversationMeta {
@@ -8081,7 +8082,6 @@ message TicketTemplate {
 }
 
 message RecordType {
-	// new done
 	common.Context ctx = 1;
 	string account_id = 2;
 	string id = 3;
@@ -8114,7 +8114,10 @@ message RecordType {
 
 	bool is_system = 27;
 	int64 public_submission_enabled = 28; // allow user to submit record without form
-	string visibility = 29; // "all" → xem mọi record, "restricted"  → chỉ record giao cho mình hoặc chưa giao cho ai.
+	// Which records a member (record_type_member, not manager/owner) sees: "" = all records of the type;
+	// "restricted" = records the member is a member of (creator, assignee, commenter, invited) and records assigned
+	// to nobody. Managers, owners and account owners/admins always see every record.
+	string visibility = 29;
 }
 
 message RecordPipeline {
@@ -8503,7 +8506,10 @@ message ResourceGroupMember {
 	int64 joined = 9;
 
 	// string role = 6; // reviewer, member, manager, admin, ...
-	repeated string scopes = 10; // owner, member, manager
+	// Record types: exactly one of record_type_owner, record_type_manager, record_type_member. member_id is an
+	// agent id, a group id (gr...) or "*" (every agent). An agent's role is the strongest of every row matching it
+	// (owner > manager > member): a row of its own never lowers what a group or "*" gives.
+	repeated string scopes = 10;
 	string is_subscribed = 11;
 
 	int64 updated = 12;
@@ -11276,6 +11282,27 @@ message RecordStats {
 	int64 num_sla_met_prev_7d = 11;
 	int64 num_sla_total_prev_7d = 12;
 	int64 computed_at = 13; // Unix ms
+}
+
+// RecordMgr.ListRecordTypeActivities: the history tab of a record type, newest first, in Response.events with
+// Response.next_anchor. Only owners and managers of the type (and account owners/admins) can list it. Kept 2 years,
+// from when the feature shipped: nothing older is backfilled.
+//
+// Each event is the short form of what happened, with Event.by the actor:
+//   - record events (Event.data.record is a short record: id, title, stage): record_created, record_deleted,
+//     record_recovered, record_title_updated, record_stage_updated, record_priority_updated, record_assigned,
+//     record_unassigned, record_reassigned, record_tagged, record_untagged, record_comment_added,
+//     record_comment_updated, record_comment_deleted. A comment carries its text cut to 300 characters; the full
+//     event stays in ListRecordEvents.
+//   - record type member events (Event.data.resource_group_member is the member after the change, Event.old's the
+//     one before): record_type_member_added, record_type_member_updated (scopes changed),
+//     record_type_member_removed.
+message ListRecordTypeActivitiesRequest {
+	common.Context ctx = 1;
+	string account_id = 2;
+	string record_type_id = 3; // required
+	string by = 4; // agent id: only what this agent did; "" = everyone
+	string anchor = 5; // Response.next_anchor of the previous page; "" = newest. The server picks the page size.
 }
 
 // RecordMgr.ReportRecords: count records over time, like FormReportRequest but on the record index.

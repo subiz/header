@@ -646,7 +646,7 @@ const file_service_proto_rawDesc = "" +
 	"\bClearSLA\x12\n" +
 	".header.Id\x1a\x10.header.Response\x12(\n" +
 	"\bApplySLA\x12\n" +
-	".header.Id\x1a\x10.header.Response2\xc1\x17\n" +
+	".header.Id\x1a\x10.header.Response2\x98\x18\n" +
 	"\tRecordMgr\x128\n" +
 	"\x10CreateRecordType\x12\x12.header.RecordType\x1a\x10.header.Response\x128\n" +
 	"\x10UpdateRecordType\x12\x12.header.RecordType\x1a\x10.header.Response\x12/\n" +
@@ -670,7 +670,8 @@ const file_service_proto_rawDesc = "" +
 	"\fCountRecords\x12\n" +
 	".header.Id\x1a\x10.header.Response\x128\n" +
 	"\x0eGetRecordStats\x12\x14.header.RecordFilter\x1a\x10.header.Response\x12>\n" +
-	"\rReportRecords\x12\x1b.header.RecordReportRequest\x1a\x10.header.Response\x12/\n" +
+	"\rReportRecords\x12\x1b.header.RecordReportRequest\x1a\x10.header.Response\x12U\n" +
+	"\x18ListRecordTypeActivities\x12'.header.ListRecordTypeActivitiesRequest\x1a\x10.header.Response\x12/\n" +
 	"\x0fPongRecordEvent\x12\r.header.Event\x1a\r.header.Event\x12.\n" +
 	"\tTagRecord\x12\x12.header.TagRequest\x1a\r.header.Empty\x120\n" +
 	"\vUntagRecord\x12\x12.header.TagRequest\x1a\r.header.Empty\x127\n" +
@@ -1513,234 +1514,235 @@ var file_service_proto_goTypes = []any{
 	(*Record)(nil),                              // 141: header.Record
 	(*RecordFilter)(nil),                        // 142: header.RecordFilter
 	(*RecordReportRequest)(nil),                 // 143: header.RecordReportRequest
-	(*RecordAssociation)(nil),                   // 144: header.RecordAssociation
-	(*Pipeline)(nil),                            // 145: header.Pipeline
-	(*PersistRecordDescriptionRequest)(nil),     // 146: header.PersistRecordDescriptionRequest
-	(*Form)(nil),                                // 147: header.Form
-	(*FormReportRequest)(nil),                   // 148: header.FormReportRequest
-	(*SuggestFormAnswerChoicesRequest)(nil),     // 149: header.SuggestFormAnswerChoicesRequest
-	(*FormSubmission)(nil),                      // 150: header.FormSubmission
-	(*TicketType)(nil),                          // 151: header.TicketType
-	(*Ticket)(nil),                              // 152: header.Ticket
-	(*ListTicketRequest)(nil),                   // 153: header.ListTicketRequest
-	(*TicketView)(nil),                          // 154: header.TicketView
-	(*TicketTemplate)(nil),                      // 155: header.TicketTemplate
-	(*Rating)(nil),                              // 156: header.Rating
-	(*Template)(nil),                            // 157: header.Template
-	(*SearchTemplate)(nil),                      // 158: header.SearchTemplate
-	(*ConversationModal)(nil),                   // 159: header.ConversationModal
-	(*ConversationModalPickRequest)(nil),        // 160: header.ConversationModalPickRequest
-	(*Tag)(nil),                                 // 161: header.Tag
-	(*account.SearchSubRequest)(nil),            // 162: account.SearchSubRequest
-	(*account.Subscription)(nil),                // 163: account.Subscription
-	(*account.UpdateSubscriptionRequest)(nil),   // 164: account.UpdateSubscriptionRequest
-	(*PayRequest)(nil),                          // 165: header.PayRequest
-	(*account.ListInvoiceRequest)(nil),          // 166: account.ListInvoiceRequest
-	(*account.Comment)(nil),                     // 167: account.Comment
-	(*ExchangeRate)(nil),                        // 168: header.ExchangeRate
-	(*PsMessage)(nil),                           // 169: header.PsMessage
-	(*RealtimeSubscription)(nil),                // 170: header.RealtimeSubscription
-	(*TiktokVideoRequest)(nil),                  // 171: header.TiktokVideoRequest
-	(*whatsapp.NumberRequest)(nil),              // 172: whatsapp.NumberRequest
-	(*whatsapp.BusinessProfileRequest)(nil),     // 173: whatsapp.BusinessProfileRequest
-	(*whatsapp.TemplateRequest)(nil),            // 174: whatsapp.TemplateRequest
-	(*whatsapp.SendTemplateRequest)(nil),        // 175: whatsapp.SendTemplateRequest
-	(*FacebookPostRequest)(nil),                 // 176: header.FacebookPostRequest
-	(*FacebookLabel)(nil),                       // 177: header.FacebookLabel
-	(*FacebookAdsFlow)(nil),                     // 178: header.FacebookAdsFlow
-	(*MetaCustomAudience)(nil),                  // 179: header.MetaCustomAudience
-	(*CustomAudienceBatchRequest)(nil),          // 180: header.CustomAudienceBatchRequest
-	(*ListPageSettingRequest)(nil),              // 181: header.ListPageSettingRequest
-	(*FacebookCallRequest)(nil),                 // 182: header.FacebookCallRequest
-	(*FacebookCallSession)(nil),                 // 183: header.FacebookCallSession
-	(*SetMessengerCallRoutingRequest)(nil),      // 184: header.SetMessengerCallRoutingRequest
-	(*LookupMetaConversationIdRequest)(nil),     // 185: header.LookupMetaConversationIdRequest
-	(*ZaloUserRequest)(nil),                     // 186: header.ZaloUserRequest
-	(*ZnsRequest)(nil),                          // 187: header.ZnsRequest
-	(*ZNSTemplate)(nil),                         // 188: header.ZNSTemplate
-	(*ListZNSTemplateRequest)(nil),              // 189: header.ListZNSTemplateRequest
-	(*ZNSMedia)(nil),                            // 190: header.ZNSMedia
-	(*ZaloPersonalCallSignalRequest)(nil),       // 191: header.ZaloPersonalCallSignalRequest
-	(*ZaloFriendRequest)(nil),                   // 192: header.ZaloFriendRequest
-	(*ZaloPhoneLookupRequest)(nil),              // 193: header.ZaloPhoneLookupRequest
-	(*ZaloGroup)(nil),                           // 194: header.ZaloGroup
-	(*ZaloLoginStatus)(nil),                     // 195: header.ZaloLoginStatus
-	(*BusinessEmailAddress)(nil),                // 196: header.BusinessEmailAddress
-	(*LinkData)(nil),                            // 197: header.LinkData
-	(*BouncedEmail)(nil),                        // 198: header.BouncedEmail
-	(*ListEmailSignatureRequest)(nil),           // 199: header.ListEmailSignatureRequest
-	(*EmailSignature)(nil),                      // 200: header.EmailSignature
-	(*BlockedEmail)(nil),                        // 201: header.BlockedEmail
-	(*WidgetSettingRequest)(nil),                // 202: header.WidgetSettingRequest
-	(*Impression)(nil),                          // 203: header.Impression
-	(*PopupConversion)(nil),                     // 204: header.PopupConversion
-	(*UserCampaignStatus)(nil),                  // 205: header.UserCampaignStatus
-	(*ReportCampaignRequest)(nil),               // 206: header.ReportCampaignRequest
-	(*ConversionRequest)(nil),                   // 207: header.ConversionRequest
-	(*UploadedImage)(nil),                       // 208: header.UploadedImage
-	(*WebPlugin)(nil),                           // 209: header.WebPlugin
-	(*ReportWebPluginRequest)(nil),              // 210: header.ReportWebPluginRequest
-	(*BotsRequest)(nil),                         // 211: header.BotsRequest
-	(*BotRunRequest)(nil),                       // 212: header.BotRunRequest
-	(*BotrunMetricsRequest)(nil),                // 213: header.BotrunMetricsRequest
-	(*ActionrunMetricsRequest)(nil),             // 214: header.ActionrunMetricsRequest
-	(*ListObjectsRequest)(nil),                  // 215: header.ListObjectsRequest
-	(*Webhook)(nil),                             // 216: header.Webhook
-	(*RecentIndexDeliveryRequest)(nil),          // 217: header.RecentIndexDeliveryRequest
-	(*DeliveryRequest)(nil),                     // 218: header.DeliveryRequest
-	(*EventDestination)(nil),                    // 219: header.EventDestination
-	(*NotiSetting)(nil),                         // 220: header.NotiSetting
-	(*Noti)(nil),                                // 221: header.Noti
-	(*PushToken)(nil),                           // 222: header.PushToken
-	(*NotiEvent)(nil),                           // 223: header.NotiEvent
-	(*ListNotiRequest)(nil),                     // 224: header.ListNotiRequest
-	(*NotiObject)(nil),                          // 225: header.NotiObject
-	(*InboxNoti)(nil),                           // 226: header.InboxNoti
-	(*ProductsRequest)(nil),                     // 227: header.ProductsRequest
-	(*ImportProductRequest)(nil),                // 228: header.ImportProductRequest
-	(*ProductCollection)(nil),                   // 229: header.ProductCollection
-	(*ProductOffer)(nil),                        // 230: header.ProductOffer
-	(*ConvertProductRequest)(nil),               // 231: header.ConvertProductRequest
-	(*ListDiscountRequest)(nil),                 // 232: header.ListDiscountRequest
-	(*Discount)(nil),                            // 233: header.Discount
-	(*ListAvaiableDiscountsRequest)(nil),        // 234: header.ListAvaiableDiscountsRequest
-	(*ProductFeed)(nil),                         // 235: header.ProductFeed
-	(*ProductFeedRun)(nil),                      // 236: header.ProductFeedRun
-	(*ProductSearchRequest)(nil),                // 237: header.ProductSearchRequest
-	(*Order)(nil),                               // 238: header.Order
-	(*OrdersRequest)(nil),                       // 239: header.OrdersRequest
-	(*ListProductBuyerIdsRequest)(nil),          // 240: header.ListProductBuyerIdsRequest
-	(*ListBuyerIdsByOrderValueRequest)(nil),     // 241: header.ListBuyerIdsByOrderValueRequest
-	(*CountOrdersRequest)(nil),                  // 242: header.CountOrdersRequest
-	(*Orders)(nil),                              // 243: header.Orders
-	(*Bill)(nil),                                // 244: header.Bill
-	(*Key)(nil),                                 // 245: header.Key
-	(*BillsRequest)(nil),                        // 246: header.BillsRequest
-	(*DownloadOrderRequest)(nil),                // 247: header.DownloadOrderRequest
-	(*AuthorizeShopeeRequest)(nil),              // 248: header.AuthorizeShopeeRequest
-	(*ShopeeSyncProductRequest)(nil),            // 249: header.ShopeeSyncProductRequest
-	(*ShippingInfo)(nil),                        // 250: header.ShippingInfo
-	(*PipelineStage)(nil),                       // 251: header.PipelineStage
-	(*OrderMetricsRequest)(nil),                 // 252: header.OrderMetricsRequest
-	(*TasksRequest)(nil),                        // 253: header.TasksRequest
-	(*TTSVoiceSelection)(nil),                   // 254: header.TTSVoiceSelection
-	(*Campaign)(nil),                            // 255: header.Campaign
-	(*CampaignSendLogRequest)(nil),              // 256: header.CampaignSendLogRequest
-	(*BroadcastCampaignTimeseriesRequest)(nil),  // 257: header.BroadcastCampaignTimeseriesRequest
-	(*PollChromeExtensionCommandRequest)(nil),   // 258: header.PollChromeExtensionCommandRequest
-	(*ReportChromeExtensionCommandRequest)(nil), // 259: header.ReportChromeExtensionCommandRequest
-	(*TestMessageRequest)(nil),                  // 260: header.TestMessageRequest
-	(*CreditSpendEntry)(nil),                    // 261: header.CreditSpendEntry
-	(*CreditSpendReportRequest)(nil),            // 262: header.CreditSpendReportRequest
-	(*CreditSpendLogRequest)(nil),               // 263: header.CreditSpendLogRequest
-	(*ListFormSubmissionRequest)(nil),           // 264: header.ListFormSubmissionRequest
-	(*GenerateFormTokenRequest)(nil),            // 265: header.GenerateFormTokenRequest
-	(*SchedulerTask)(nil),                       // 266: header.SchedulerTask
-	(*KnowledgeBase)(nil),                       // 267: header.KnowledgeBase
-	(*ListKnowledgeBaseEventRequest)(nil),       // 268: header.ListKnowledgeBaseEventRequest
-	(*Article)(nil),                             // 269: header.Article
-	(*ListArticleRequest)(nil),                  // 270: header.ListArticleRequest
-	(*SearchArticleRequest)(nil),                // 271: header.SearchArticleRequest
-	(*ArticleTopicRequest)(nil),                 // 272: header.ArticleTopicRequest
-	(*ReportCountRequest)(nil),                  // 273: header.ReportCountRequest
-	(*ArticleTopic)(nil),                        // 274: header.ArticleTopic
-	(*ArticleCategory)(nil),                     // 275: header.ArticleCategory
-	(*ArticleNode)(nil),                         // 276: header.ArticleNode
-	(*CounterReportRequest)(nil),                // 277: header.CounterReportRequest
-	(*CrawlUrlRequest)(nil),                     // 278: header.CrawlUrlRequest
-	(*DocumentTagsRequest)(nil),                 // 279: header.DocumentTagsRequest
-	(*DocumentChunksRequest)(nil),               // 280: header.DocumentChunksRequest
-	(*Response)(nil),                            // 281: header.Response
-	(*ConversationMetrics)(nil),                 // 282: header.ConversationMetrics
-	(*ConvoReportResponse)(nil),                 // 283: header.ConvoReportResponse
-	(*Conversations)(nil),                       // 284: header.Conversations
-	(*CallMetrics)(nil),                         // 285: header.CallMetrics
-	(*AgentMetrics)(nil),                        // 286: header.AgentMetrics
-	(*AddressAutocompleteResponses)(nil),        // 287: header.AddressAutocompleteResponses
-	(*Addresses)(nil),                           // 288: header.Addresses
-	(*account.ReferrerPayoutBills)(nil),         // 289: account.ReferrerPayoutBills
-	(*account.ReferredCustomers)(nil),           // 290: account.ReferredCustomers
-	(*account.ReferredBills)(nil),               // 291: account.ReferredBills
-	(*account.ReferrerAgents)(nil),              // 292: account.ReferrerAgents
-	(*InvitationLink)(nil),                      // 293: header.InvitationLink
-	(*account.BusinessHours)(nil),               // 294: account.BusinessHours
-	(*Lang)(nil),                                // 295: header.Lang
-	(*Currency)(nil),                            // 296: header.Currency
-	(*CancellationCodes)(nil),                   // 297: header.CancellationCodes
-	(*account.Presences)(nil),                   // 298: account.Presences
-	(*ReportResponse)(nil),                      // 299: header.ReportResponse
-	(*account.Bills)(nil),                       // 300: account.Bills
-	(*PromotionCodeUsage)(nil),                  // 301: header.PromotionCodeUsage
-	(*ApproveOAuthAuthorizationResponse)(nil),   // 302: header.ApproveOAuthAuthorizationResponse
-	(*TryUpdateUserResult)(nil),                 // 303: header.TryUpdateUserResult
-	(*CountRecipientsResponse)(nil),             // 304: header.CountRecipientsResponse
-	(*UserViews)(nil),                           // 305: header.UserViews
-	(*Segments)(nil),                            // 306: header.Segments
-	(*Labels)(nil),                              // 307: header.Labels
-	(*ShippingAddresses)(nil),                   // 308: header.ShippingAddresses
-	(*SuggestLeadFieldResponse)(nil),            // 309: header.SuggestLeadFieldResponse
-	(*ImportLeadResponse)(nil),                  // 310: header.ImportLeadResponse
-	(*DocSearchResponse)(nil),                   // 311: header.DocSearchResponse
-	(*UserReportResponse)(nil),                  // 312: header.UserReportResponse
-	(*PresencesResponse)(nil),                   // 313: header.PresencesResponse
-	(*Notes)(nil),                               // 314: header.Notes
-	(*AIAgentReportResponse)(nil),               // 315: header.AIAgentReportResponse
-	(*RouteResult)(nil),                         // 316: header.RouteResult
-	(*CallSettings)(nil),                        // 317: header.CallSettings
-	(*RecentCallRecords)(nil),                   // 318: header.RecentCallRecords
-	(*ConversationModals)(nil),                  // 319: header.ConversationModals
-	(*ConversationModalPicked)(nil),             // 320: header.ConversationModalPicked
-	(*AccSubs)(nil),                             // 321: header.AccSubs
-	(*AccSub)(nil),                              // 322: header.AccSub
-	(*account.Bill)(nil),                        // 323: account.Bill
-	(*account.Invoices)(nil),                    // 324: account.Invoices
-	(*account.Comments)(nil),                    // 325: account.Comments
-	(*account.String)(nil),                      // 326: account.String
-	(*account.Logs)(nil),                        // 327: account.Logs
-	(*PollResult)(nil),                          // 328: header.PollResult
-	(*whatsapp.Templates)(nil),                  // 329: whatsapp.Templates
-	(*whatsapp.Window)(nil),                     // 330: whatsapp.Window
-	(*CustomAudienceBatchResponse)(nil),         // 331: header.CustomAudienceBatchResponse
-	(*ZaloPersonalCallSignalResponse)(nil),      // 332: header.ZaloPersonalCallSignalResponse
-	(*EmailSenderVerificationResult)(nil),       // 333: header.EmailSenderVerificationResult
-	(*BusinessEmailAddresses)(nil),              // 334: header.BusinessEmailAddresses
-	(*AccountWeb)(nil),                          // 335: header.AccountWeb
-	(*ReportCampaignResponse)(nil),              // 336: header.ReportCampaignResponse
-	(*Conversions)(nil),                         // 337: header.Conversions
-	(*ConversionsExported)(nil),                 // 338: header.ConversionsExported
-	(*UploadedImages)(nil),                      // 339: header.UploadedImages
-	(*ReportWebPluginResponse)(nil),             // 340: header.ReportWebPluginResponse
-	(*NotifProfiles)(nil),                       // 341: header.NotifProfiles
-	(*Urls)(nil),                                // 342: header.Urls
-	(*Bots)(nil),                                // 343: header.Bots
-	(*BotrunMetrics)(nil),                       // 344: header.BotrunMetrics
-	(*ActionrunMetrics)(nil),                    // 345: header.ActionrunMetrics
-	(*ListObjectsResponse)(nil),                 // 346: header.ListObjectsResponse
-	(*WebhookTestResult)(nil),                   // 347: header.WebhookTestResult
-	(*WebhookDeliveries)(nil),                   // 348: header.WebhookDeliveries
-	(*WebhookDelivery)(nil),                     // 349: header.WebhookDelivery
-	(*ImportProductResponse)(nil),               // 350: header.ImportProductResponse
-	(*ProductCategories)(nil),                   // 351: header.ProductCategories
-	(*ProductStoreResult)(nil),                  // 352: header.ProductStoreResult
-	(*CountOrdersResponse)(nil),                 // 353: header.CountOrdersResponse
-	(*OrderHistoryEntries)(nil),                 // 354: header.OrderHistoryEntries
-	(*File)(nil),                                // 355: header.File
-	(*ShopeeShop)(nil),                          // 356: header.ShopeeShop
-	(*ShopeeSyncProductResponse)(nil),           // 357: header.ShopeeSyncProductResponse
-	(*Pipelines)(nil),                           // 358: header.Pipelines
-	(*Tasks)(nil),                               // 359: header.Tasks
-	(*TaskHistoryEntries)(nil),                  // 360: header.TaskHistoryEntries
-	(*CampaignSendLog)(nil),                     // 361: header.CampaignSendLog
-	(*BroadcastCampaignMetrics)(nil),            // 362: header.BroadcastCampaignMetrics
-	(*BroadcastCampaignTimeseries)(nil),         // 363: header.BroadcastCampaignTimeseries
-	(*TrySpendCreditResponse)(nil),              // 364: header.TrySpendCreditResponse
-	(*CreditSpendReportResponse)(nil),           // 365: header.CreditSpendReportResponse
-	(*CreditSpendEntries)(nil),                  // 366: header.CreditSpendEntries
-	(*ArticleSearchResponse)(nil),               // 367: header.ArticleSearchResponse
-	(*ArticleTopics)(nil),                       // 368: header.ArticleTopics
-	(*CounterReportResponse)(nil),               // 369: header.CounterReportResponse
-	(*CounterDataPoints)(nil),                   // 370: header.CounterDataPoints
-	(*CrawlResponse)(nil),                       // 371: header.CrawlResponse
+	(*ListRecordTypeActivitiesRequest)(nil),     // 144: header.ListRecordTypeActivitiesRequest
+	(*RecordAssociation)(nil),                   // 145: header.RecordAssociation
+	(*Pipeline)(nil),                            // 146: header.Pipeline
+	(*PersistRecordDescriptionRequest)(nil),     // 147: header.PersistRecordDescriptionRequest
+	(*Form)(nil),                                // 148: header.Form
+	(*FormReportRequest)(nil),                   // 149: header.FormReportRequest
+	(*SuggestFormAnswerChoicesRequest)(nil),     // 150: header.SuggestFormAnswerChoicesRequest
+	(*FormSubmission)(nil),                      // 151: header.FormSubmission
+	(*TicketType)(nil),                          // 152: header.TicketType
+	(*Ticket)(nil),                              // 153: header.Ticket
+	(*ListTicketRequest)(nil),                   // 154: header.ListTicketRequest
+	(*TicketView)(nil),                          // 155: header.TicketView
+	(*TicketTemplate)(nil),                      // 156: header.TicketTemplate
+	(*Rating)(nil),                              // 157: header.Rating
+	(*Template)(nil),                            // 158: header.Template
+	(*SearchTemplate)(nil),                      // 159: header.SearchTemplate
+	(*ConversationModal)(nil),                   // 160: header.ConversationModal
+	(*ConversationModalPickRequest)(nil),        // 161: header.ConversationModalPickRequest
+	(*Tag)(nil),                                 // 162: header.Tag
+	(*account.SearchSubRequest)(nil),            // 163: account.SearchSubRequest
+	(*account.Subscription)(nil),                // 164: account.Subscription
+	(*account.UpdateSubscriptionRequest)(nil),   // 165: account.UpdateSubscriptionRequest
+	(*PayRequest)(nil),                          // 166: header.PayRequest
+	(*account.ListInvoiceRequest)(nil),          // 167: account.ListInvoiceRequest
+	(*account.Comment)(nil),                     // 168: account.Comment
+	(*ExchangeRate)(nil),                        // 169: header.ExchangeRate
+	(*PsMessage)(nil),                           // 170: header.PsMessage
+	(*RealtimeSubscription)(nil),                // 171: header.RealtimeSubscription
+	(*TiktokVideoRequest)(nil),                  // 172: header.TiktokVideoRequest
+	(*whatsapp.NumberRequest)(nil),              // 173: whatsapp.NumberRequest
+	(*whatsapp.BusinessProfileRequest)(nil),     // 174: whatsapp.BusinessProfileRequest
+	(*whatsapp.TemplateRequest)(nil),            // 175: whatsapp.TemplateRequest
+	(*whatsapp.SendTemplateRequest)(nil),        // 176: whatsapp.SendTemplateRequest
+	(*FacebookPostRequest)(nil),                 // 177: header.FacebookPostRequest
+	(*FacebookLabel)(nil),                       // 178: header.FacebookLabel
+	(*FacebookAdsFlow)(nil),                     // 179: header.FacebookAdsFlow
+	(*MetaCustomAudience)(nil),                  // 180: header.MetaCustomAudience
+	(*CustomAudienceBatchRequest)(nil),          // 181: header.CustomAudienceBatchRequest
+	(*ListPageSettingRequest)(nil),              // 182: header.ListPageSettingRequest
+	(*FacebookCallRequest)(nil),                 // 183: header.FacebookCallRequest
+	(*FacebookCallSession)(nil),                 // 184: header.FacebookCallSession
+	(*SetMessengerCallRoutingRequest)(nil),      // 185: header.SetMessengerCallRoutingRequest
+	(*LookupMetaConversationIdRequest)(nil),     // 186: header.LookupMetaConversationIdRequest
+	(*ZaloUserRequest)(nil),                     // 187: header.ZaloUserRequest
+	(*ZnsRequest)(nil),                          // 188: header.ZnsRequest
+	(*ZNSTemplate)(nil),                         // 189: header.ZNSTemplate
+	(*ListZNSTemplateRequest)(nil),              // 190: header.ListZNSTemplateRequest
+	(*ZNSMedia)(nil),                            // 191: header.ZNSMedia
+	(*ZaloPersonalCallSignalRequest)(nil),       // 192: header.ZaloPersonalCallSignalRequest
+	(*ZaloFriendRequest)(nil),                   // 193: header.ZaloFriendRequest
+	(*ZaloPhoneLookupRequest)(nil),              // 194: header.ZaloPhoneLookupRequest
+	(*ZaloGroup)(nil),                           // 195: header.ZaloGroup
+	(*ZaloLoginStatus)(nil),                     // 196: header.ZaloLoginStatus
+	(*BusinessEmailAddress)(nil),                // 197: header.BusinessEmailAddress
+	(*LinkData)(nil),                            // 198: header.LinkData
+	(*BouncedEmail)(nil),                        // 199: header.BouncedEmail
+	(*ListEmailSignatureRequest)(nil),           // 200: header.ListEmailSignatureRequest
+	(*EmailSignature)(nil),                      // 201: header.EmailSignature
+	(*BlockedEmail)(nil),                        // 202: header.BlockedEmail
+	(*WidgetSettingRequest)(nil),                // 203: header.WidgetSettingRequest
+	(*Impression)(nil),                          // 204: header.Impression
+	(*PopupConversion)(nil),                     // 205: header.PopupConversion
+	(*UserCampaignStatus)(nil),                  // 206: header.UserCampaignStatus
+	(*ReportCampaignRequest)(nil),               // 207: header.ReportCampaignRequest
+	(*ConversionRequest)(nil),                   // 208: header.ConversionRequest
+	(*UploadedImage)(nil),                       // 209: header.UploadedImage
+	(*WebPlugin)(nil),                           // 210: header.WebPlugin
+	(*ReportWebPluginRequest)(nil),              // 211: header.ReportWebPluginRequest
+	(*BotsRequest)(nil),                         // 212: header.BotsRequest
+	(*BotRunRequest)(nil),                       // 213: header.BotRunRequest
+	(*BotrunMetricsRequest)(nil),                // 214: header.BotrunMetricsRequest
+	(*ActionrunMetricsRequest)(nil),             // 215: header.ActionrunMetricsRequest
+	(*ListObjectsRequest)(nil),                  // 216: header.ListObjectsRequest
+	(*Webhook)(nil),                             // 217: header.Webhook
+	(*RecentIndexDeliveryRequest)(nil),          // 218: header.RecentIndexDeliveryRequest
+	(*DeliveryRequest)(nil),                     // 219: header.DeliveryRequest
+	(*EventDestination)(nil),                    // 220: header.EventDestination
+	(*NotiSetting)(nil),                         // 221: header.NotiSetting
+	(*Noti)(nil),                                // 222: header.Noti
+	(*PushToken)(nil),                           // 223: header.PushToken
+	(*NotiEvent)(nil),                           // 224: header.NotiEvent
+	(*ListNotiRequest)(nil),                     // 225: header.ListNotiRequest
+	(*NotiObject)(nil),                          // 226: header.NotiObject
+	(*InboxNoti)(nil),                           // 227: header.InboxNoti
+	(*ProductsRequest)(nil),                     // 228: header.ProductsRequest
+	(*ImportProductRequest)(nil),                // 229: header.ImportProductRequest
+	(*ProductCollection)(nil),                   // 230: header.ProductCollection
+	(*ProductOffer)(nil),                        // 231: header.ProductOffer
+	(*ConvertProductRequest)(nil),               // 232: header.ConvertProductRequest
+	(*ListDiscountRequest)(nil),                 // 233: header.ListDiscountRequest
+	(*Discount)(nil),                            // 234: header.Discount
+	(*ListAvaiableDiscountsRequest)(nil),        // 235: header.ListAvaiableDiscountsRequest
+	(*ProductFeed)(nil),                         // 236: header.ProductFeed
+	(*ProductFeedRun)(nil),                      // 237: header.ProductFeedRun
+	(*ProductSearchRequest)(nil),                // 238: header.ProductSearchRequest
+	(*Order)(nil),                               // 239: header.Order
+	(*OrdersRequest)(nil),                       // 240: header.OrdersRequest
+	(*ListProductBuyerIdsRequest)(nil),          // 241: header.ListProductBuyerIdsRequest
+	(*ListBuyerIdsByOrderValueRequest)(nil),     // 242: header.ListBuyerIdsByOrderValueRequest
+	(*CountOrdersRequest)(nil),                  // 243: header.CountOrdersRequest
+	(*Orders)(nil),                              // 244: header.Orders
+	(*Bill)(nil),                                // 245: header.Bill
+	(*Key)(nil),                                 // 246: header.Key
+	(*BillsRequest)(nil),                        // 247: header.BillsRequest
+	(*DownloadOrderRequest)(nil),                // 248: header.DownloadOrderRequest
+	(*AuthorizeShopeeRequest)(nil),              // 249: header.AuthorizeShopeeRequest
+	(*ShopeeSyncProductRequest)(nil),            // 250: header.ShopeeSyncProductRequest
+	(*ShippingInfo)(nil),                        // 251: header.ShippingInfo
+	(*PipelineStage)(nil),                       // 252: header.PipelineStage
+	(*OrderMetricsRequest)(nil),                 // 253: header.OrderMetricsRequest
+	(*TasksRequest)(nil),                        // 254: header.TasksRequest
+	(*TTSVoiceSelection)(nil),                   // 255: header.TTSVoiceSelection
+	(*Campaign)(nil),                            // 256: header.Campaign
+	(*CampaignSendLogRequest)(nil),              // 257: header.CampaignSendLogRequest
+	(*BroadcastCampaignTimeseriesRequest)(nil),  // 258: header.BroadcastCampaignTimeseriesRequest
+	(*PollChromeExtensionCommandRequest)(nil),   // 259: header.PollChromeExtensionCommandRequest
+	(*ReportChromeExtensionCommandRequest)(nil), // 260: header.ReportChromeExtensionCommandRequest
+	(*TestMessageRequest)(nil),                  // 261: header.TestMessageRequest
+	(*CreditSpendEntry)(nil),                    // 262: header.CreditSpendEntry
+	(*CreditSpendReportRequest)(nil),            // 263: header.CreditSpendReportRequest
+	(*CreditSpendLogRequest)(nil),               // 264: header.CreditSpendLogRequest
+	(*ListFormSubmissionRequest)(nil),           // 265: header.ListFormSubmissionRequest
+	(*GenerateFormTokenRequest)(nil),            // 266: header.GenerateFormTokenRequest
+	(*SchedulerTask)(nil),                       // 267: header.SchedulerTask
+	(*KnowledgeBase)(nil),                       // 268: header.KnowledgeBase
+	(*ListKnowledgeBaseEventRequest)(nil),       // 269: header.ListKnowledgeBaseEventRequest
+	(*Article)(nil),                             // 270: header.Article
+	(*ListArticleRequest)(nil),                  // 271: header.ListArticleRequest
+	(*SearchArticleRequest)(nil),                // 272: header.SearchArticleRequest
+	(*ArticleTopicRequest)(nil),                 // 273: header.ArticleTopicRequest
+	(*ReportCountRequest)(nil),                  // 274: header.ReportCountRequest
+	(*ArticleTopic)(nil),                        // 275: header.ArticleTopic
+	(*ArticleCategory)(nil),                     // 276: header.ArticleCategory
+	(*ArticleNode)(nil),                         // 277: header.ArticleNode
+	(*CounterReportRequest)(nil),                // 278: header.CounterReportRequest
+	(*CrawlUrlRequest)(nil),                     // 279: header.CrawlUrlRequest
+	(*DocumentTagsRequest)(nil),                 // 280: header.DocumentTagsRequest
+	(*DocumentChunksRequest)(nil),               // 281: header.DocumentChunksRequest
+	(*Response)(nil),                            // 282: header.Response
+	(*ConversationMetrics)(nil),                 // 283: header.ConversationMetrics
+	(*ConvoReportResponse)(nil),                 // 284: header.ConvoReportResponse
+	(*Conversations)(nil),                       // 285: header.Conversations
+	(*CallMetrics)(nil),                         // 286: header.CallMetrics
+	(*AgentMetrics)(nil),                        // 287: header.AgentMetrics
+	(*AddressAutocompleteResponses)(nil),        // 288: header.AddressAutocompleteResponses
+	(*Addresses)(nil),                           // 289: header.Addresses
+	(*account.ReferrerPayoutBills)(nil),         // 290: account.ReferrerPayoutBills
+	(*account.ReferredCustomers)(nil),           // 291: account.ReferredCustomers
+	(*account.ReferredBills)(nil),               // 292: account.ReferredBills
+	(*account.ReferrerAgents)(nil),              // 293: account.ReferrerAgents
+	(*InvitationLink)(nil),                      // 294: header.InvitationLink
+	(*account.BusinessHours)(nil),               // 295: account.BusinessHours
+	(*Lang)(nil),                                // 296: header.Lang
+	(*Currency)(nil),                            // 297: header.Currency
+	(*CancellationCodes)(nil),                   // 298: header.CancellationCodes
+	(*account.Presences)(nil),                   // 299: account.Presences
+	(*ReportResponse)(nil),                      // 300: header.ReportResponse
+	(*account.Bills)(nil),                       // 301: account.Bills
+	(*PromotionCodeUsage)(nil),                  // 302: header.PromotionCodeUsage
+	(*ApproveOAuthAuthorizationResponse)(nil),   // 303: header.ApproveOAuthAuthorizationResponse
+	(*TryUpdateUserResult)(nil),                 // 304: header.TryUpdateUserResult
+	(*CountRecipientsResponse)(nil),             // 305: header.CountRecipientsResponse
+	(*UserViews)(nil),                           // 306: header.UserViews
+	(*Segments)(nil),                            // 307: header.Segments
+	(*Labels)(nil),                              // 308: header.Labels
+	(*ShippingAddresses)(nil),                   // 309: header.ShippingAddresses
+	(*SuggestLeadFieldResponse)(nil),            // 310: header.SuggestLeadFieldResponse
+	(*ImportLeadResponse)(nil),                  // 311: header.ImportLeadResponse
+	(*DocSearchResponse)(nil),                   // 312: header.DocSearchResponse
+	(*UserReportResponse)(nil),                  // 313: header.UserReportResponse
+	(*PresencesResponse)(nil),                   // 314: header.PresencesResponse
+	(*Notes)(nil),                               // 315: header.Notes
+	(*AIAgentReportResponse)(nil),               // 316: header.AIAgentReportResponse
+	(*RouteResult)(nil),                         // 317: header.RouteResult
+	(*CallSettings)(nil),                        // 318: header.CallSettings
+	(*RecentCallRecords)(nil),                   // 319: header.RecentCallRecords
+	(*ConversationModals)(nil),                  // 320: header.ConversationModals
+	(*ConversationModalPicked)(nil),             // 321: header.ConversationModalPicked
+	(*AccSubs)(nil),                             // 322: header.AccSubs
+	(*AccSub)(nil),                              // 323: header.AccSub
+	(*account.Bill)(nil),                        // 324: account.Bill
+	(*account.Invoices)(nil),                    // 325: account.Invoices
+	(*account.Comments)(nil),                    // 326: account.Comments
+	(*account.String)(nil),                      // 327: account.String
+	(*account.Logs)(nil),                        // 328: account.Logs
+	(*PollResult)(nil),                          // 329: header.PollResult
+	(*whatsapp.Templates)(nil),                  // 330: whatsapp.Templates
+	(*whatsapp.Window)(nil),                     // 331: whatsapp.Window
+	(*CustomAudienceBatchResponse)(nil),         // 332: header.CustomAudienceBatchResponse
+	(*ZaloPersonalCallSignalResponse)(nil),      // 333: header.ZaloPersonalCallSignalResponse
+	(*EmailSenderVerificationResult)(nil),       // 334: header.EmailSenderVerificationResult
+	(*BusinessEmailAddresses)(nil),              // 335: header.BusinessEmailAddresses
+	(*AccountWeb)(nil),                          // 336: header.AccountWeb
+	(*ReportCampaignResponse)(nil),              // 337: header.ReportCampaignResponse
+	(*Conversions)(nil),                         // 338: header.Conversions
+	(*ConversionsExported)(nil),                 // 339: header.ConversionsExported
+	(*UploadedImages)(nil),                      // 340: header.UploadedImages
+	(*ReportWebPluginResponse)(nil),             // 341: header.ReportWebPluginResponse
+	(*NotifProfiles)(nil),                       // 342: header.NotifProfiles
+	(*Urls)(nil),                                // 343: header.Urls
+	(*Bots)(nil),                                // 344: header.Bots
+	(*BotrunMetrics)(nil),                       // 345: header.BotrunMetrics
+	(*ActionrunMetrics)(nil),                    // 346: header.ActionrunMetrics
+	(*ListObjectsResponse)(nil),                 // 347: header.ListObjectsResponse
+	(*WebhookTestResult)(nil),                   // 348: header.WebhookTestResult
+	(*WebhookDeliveries)(nil),                   // 349: header.WebhookDeliveries
+	(*WebhookDelivery)(nil),                     // 350: header.WebhookDelivery
+	(*ImportProductResponse)(nil),               // 351: header.ImportProductResponse
+	(*ProductCategories)(nil),                   // 352: header.ProductCategories
+	(*ProductStoreResult)(nil),                  // 353: header.ProductStoreResult
+	(*CountOrdersResponse)(nil),                 // 354: header.CountOrdersResponse
+	(*OrderHistoryEntries)(nil),                 // 355: header.OrderHistoryEntries
+	(*File)(nil),                                // 356: header.File
+	(*ShopeeShop)(nil),                          // 357: header.ShopeeShop
+	(*ShopeeSyncProductResponse)(nil),           // 358: header.ShopeeSyncProductResponse
+	(*Pipelines)(nil),                           // 359: header.Pipelines
+	(*Tasks)(nil),                               // 360: header.Tasks
+	(*TaskHistoryEntries)(nil),                  // 361: header.TaskHistoryEntries
+	(*CampaignSendLog)(nil),                     // 362: header.CampaignSendLog
+	(*BroadcastCampaignMetrics)(nil),            // 363: header.BroadcastCampaignMetrics
+	(*BroadcastCampaignTimeseries)(nil),         // 364: header.BroadcastCampaignTimeseries
+	(*TrySpendCreditResponse)(nil),              // 365: header.TrySpendCreditResponse
+	(*CreditSpendReportResponse)(nil),           // 366: header.CreditSpendReportResponse
+	(*CreditSpendEntries)(nil),                  // 367: header.CreditSpendEntries
+	(*ArticleSearchResponse)(nil),               // 368: header.ArticleSearchResponse
+	(*ArticleTopics)(nil),                       // 369: header.ArticleTopics
+	(*CounterReportResponse)(nil),               // 370: header.CounterReportResponse
+	(*CounterDataPoints)(nil),                   // 371: header.CounterDataPoints
+	(*CrawlResponse)(nil),                       // 372: header.CrawlResponse
 }
 var file_service_proto_depIdxs = []int32{
 	0,   // 0: header.GooglekonService.SendEventToGoogle:input_type -> header.Events
@@ -2160,1391 +2162,1393 @@ var file_service_proto_depIdxs = []int32{
 	3,   // 414: header.RecordMgr.CountRecords:input_type -> header.Id
 	142, // 415: header.RecordMgr.GetRecordStats:input_type -> header.RecordFilter
 	143, // 416: header.RecordMgr.ReportRecords:input_type -> header.RecordReportRequest
-	66,  // 417: header.RecordMgr.PongRecordEvent:input_type -> header.Event
-	121, // 418: header.RecordMgr.TagRecord:input_type -> header.TagRequest
-	121, // 419: header.RecordMgr.UntagRecord:input_type -> header.TagRequest
-	122, // 420: header.RecordMgr.JoinRecord:input_type -> header.ConversationMember
-	122, // 421: header.RecordMgr.LeftRecord:input_type -> header.ConversationMember
-	6,   // 422: header.RecordMgr.MarkReadRecords:input_type -> header.Ids
-	6,   // 423: header.RecordMgr.MarkUnreadRecords:input_type -> header.Ids
-	66,  // 424: header.RecordMgr.SendRecordEvent:input_type -> header.Event
-	127, // 425: header.RecordMgr.ListRecordEvents:input_type -> header.ListConversationEventsRequest
-	74,  // 426: header.RecordMgr.UpdateRecordTypeMember:input_type -> header.ResourceGroupMember
-	74,  // 427: header.RecordMgr.RemoveRecordTypeMember:input_type -> header.ResourceGroupMember
-	144, // 428: header.RecordMgr.AssociateRecord:input_type -> header.RecordAssociation
-	144, // 429: header.RecordMgr.DissociationRecord:input_type -> header.RecordAssociation
-	3,   // 430: header.RecordMgr.ReadPipeline:input_type -> header.Id
-	145, // 431: header.RecordMgr.CreatePipeline:input_type -> header.Pipeline
-	145, // 432: header.RecordMgr.UpdatePipeline:input_type -> header.Pipeline
-	3,   // 433: header.RecordMgr.DeletePipeline:input_type -> header.Id
-	6,   // 434: header.RecordMgr.MatchPipelines:input_type -> header.Ids
-	6,   // 435: header.RecordMgr.ListPipelines:input_type -> header.Ids
-	3,   // 436: header.RecordMgr.ReadSLAPolicy:input_type -> header.Id
-	139, // 437: header.RecordMgr.CreateSLAPolicy:input_type -> header.SLAPolicy
-	139, // 438: header.RecordMgr.UpdateSLAPolicy:input_type -> header.SLAPolicy
-	3,   // 439: header.RecordMgr.DeleteSLAPolicy:input_type -> header.Id
-	6,   // 440: header.RecordMgr.MatchSLAPolicies:input_type -> header.Ids
-	6,   // 441: header.RecordMgr.ListSLAPolicies:input_type -> header.Ids
-	3,   // 442: header.RecordMgr.ListRecordPropDefinitions:input_type -> header.Id
-	78,  // 443: header.RecordMgr.CreateRecordPropDefinition:input_type -> header.AttributeDefinition
-	78,  // 444: header.RecordMgr.UpdateRecordPropDefinition:input_type -> header.AttributeDefinition
-	146, // 445: header.RecordMgr.PersistRecordDescription:input_type -> header.PersistRecordDescriptionRequest
-	3,   // 446: header.RecordMgr.ListRecordForms:input_type -> header.Id
-	3,   // 447: header.RecordMgr.GetRecordForm:input_type -> header.Id
-	6,   // 448: header.RecordMgr.MatchRecordForms:input_type -> header.Ids
-	147, // 449: header.RecordMgr.CreateRecordForm:input_type -> header.Form
-	147, // 450: header.RecordMgr.UpdateRecordForm:input_type -> header.Form
-	3,   // 451: header.RecordMgr.DeleteRecordForm:input_type -> header.Id
-	148, // 452: header.RecordMgr.ReportRecordForm:input_type -> header.FormReportRequest
-	149, // 453: header.RecordMgr.SuggestRecordFormAnswerChoices:input_type -> header.SuggestFormAnswerChoicesRequest
-	150, // 454: header.RecordMgr.SubmitRecordForm:input_type -> header.FormSubmission
-	151, // 455: header.TicketMgr.CreateTicketType:input_type -> header.TicketType
-	151, // 456: header.TicketMgr.UpdateTicketType:input_type -> header.TicketType
-	3,   // 457: header.TicketMgr.ListTicketTypes:input_type -> header.Id
-	3,   // 458: header.TicketMgr.GetTicketType:input_type -> header.Id
-	3,   // 459: header.TicketMgr.DeleteTicketType:input_type -> header.Id
-	152, // 460: header.TicketMgr.CreateTicket:input_type -> header.Ticket
-	152, // 461: header.TicketMgr.UpdateTicket:input_type -> header.Ticket
-	3,   // 462: header.TicketMgr.DeleteTicket:input_type -> header.Id
-	3,   // 463: header.TicketMgr.RecoverTicket:input_type -> header.Id
-	3,   // 464: header.TicketMgr.GetTicket:input_type -> header.Id
-	153, // 465: header.TicketMgr.ListTickets:input_type -> header.ListTicketRequest
-	6,   // 466: header.TicketMgr.MatchTickets:input_type -> header.Ids
-	154, // 467: header.TicketMgr.CreateTicketView:input_type -> header.TicketView
-	154, // 468: header.TicketMgr.UpdateTicketView:input_type -> header.TicketView
-	3,   // 469: header.TicketMgr.DeleteTicketView:input_type -> header.Id
-	3,   // 470: header.TicketMgr.GetTicketView:input_type -> header.Id
-	3,   // 471: header.TicketMgr.ListTicketViews:input_type -> header.Id
-	155, // 472: header.TicketMgr.CreateTicketTemplate:input_type -> header.TicketTemplate
-	155, // 473: header.TicketMgr.UpdateTicketTemplate:input_type -> header.TicketTemplate
-	3,   // 474: header.TicketMgr.DeleteTicketTemplate:input_type -> header.Id
-	3,   // 475: header.TicketMgr.GetTicketTemplate:input_type -> header.Id
-	3,   // 476: header.TicketMgr.ListTicketTemplates:input_type -> header.Id
-	66,  // 477: header.TicketMgr.PongTicketEvent:input_type -> header.Event
-	121, // 478: header.TicketMgr.TagTicket:input_type -> header.TagRequest
-	121, // 479: header.TicketMgr.UntagTicket:input_type -> header.TagRequest
-	122, // 480: header.TicketMgr.JoinTicket:input_type -> header.ConversationMember
-	122, // 481: header.TicketMgr.LeftTicket:input_type -> header.ConversationMember
-	6,   // 482: header.TicketMgr.ReadTickets:input_type -> header.Ids
-	6,   // 483: header.TicketMgr.UnreadTickets:input_type -> header.Ids
-	6,   // 484: header.TicketMgr.SubscribedTickets:input_type -> header.Ids
-	6,   // 485: header.TicketMgr.UnSubscribedTickets:input_type -> header.Ids
-	66,  // 486: header.TicketMgr.SendTicketEvent:input_type -> header.Event
-	127, // 487: header.TicketMgr.ListTicketEvents:input_type -> header.ListConversationEventsRequest
-	3,   // 488: header.TicketMgr.ListImportantTicketEvents:input_type -> header.Id
-	74,  // 489: header.TicketMgr.UpdateTicketTypeMember:input_type -> header.ResourceGroupMember
-	74,  // 490: header.TicketMgr.RemoveTicketTypeMember:input_type -> header.ResourceGroupMember
-	139, // 491: header.TicketMgr.CreateSLAPolicy:input_type -> header.SLAPolicy
-	139, // 492: header.TicketMgr.UpdateSLAPolicy:input_type -> header.SLAPolicy
-	3,   // 493: header.TicketMgr.DeleteSLAPolicy:input_type -> header.Id
-	3,   // 494: header.TicketMgr.ListSLAPolicies:input_type -> header.Id
-	3,   // 495: header.TicketMgr.GetSLAPolicy:input_type -> header.Id
-	3,   // 496: header.TicketMgr.ListTicketSLAViolations:input_type -> header.Id
-	156, // 497: header.TicketMgr.RateTicket:input_type -> header.Rating
-	3,   // 498: header.TicketMgr.GetTicketRating:input_type -> header.Id
-	130, // 499: header.TicketMgr.UpdateTicketRule:input_type -> header.Rule
-	130, // 500: header.TicketMgr.CreateTicketRule:input_type -> header.Rule
-	3,   // 501: header.TicketMgr.DeleteTicketRule:input_type -> header.Id
-	3,   // 502: header.TicketMgr.ReadTicketRule:input_type -> header.Id
-	3,   // 503: header.TicketMgr.ListTicketRules:input_type -> header.Id
-	10,  // 504: header.TicketMgr.ReportTickets:input_type -> header.ConvoReportRequest
-	10,  // 505: header.TicketMgr.ReportSlaViolations:input_type -> header.ConvoReportRequest
-	10,  // 506: header.TicketMgr.ReportRatings:input_type -> header.ConvoReportRequest
-	10,  // 507: header.TicketMgr.ListRatings:input_type -> header.ConvoReportRequest
-	10,  // 508: header.TicketMgr.ListSlaViolations:input_type -> header.ConvoReportRequest
-	3,   // 509: header.TicketMgr.GetTicketIdsByConvoId:input_type -> header.Id
-	157, // 510: header.TemplateMgr.CreateTemplate:input_type -> header.Template
-	157, // 511: header.TemplateMgr.UpdateTemplate:input_type -> header.Template
-	3,   // 512: header.TemplateMgr.DeleteTemplate:input_type -> header.Id
-	3,   // 513: header.TemplateMgr.GetTemplate:input_type -> header.Id
-	158, // 514: header.TemplateMgr.ListTemplates:input_type -> header.SearchTemplate
-	6,   // 515: header.TemplateMgr.MatchTemplates:input_type -> header.Ids
-	3,   // 516: header.TemplateMgr.PickTemplate:input_type -> header.Id
-	159, // 517: header.TemplateMgr.CreateModal:input_type -> header.ConversationModal
-	159, // 518: header.TemplateMgr.UpdateModal:input_type -> header.ConversationModal
-	3,   // 519: header.TemplateMgr.DeleteModal:input_type -> header.Id
-	3,   // 520: header.TemplateMgr.GetModal:input_type -> header.Id
-	3,   // 521: header.TemplateMgr.ListModals:input_type -> header.Id
-	160, // 522: header.TemplateMgr.PickModal:input_type -> header.ConversationModalPickRequest
-	161, // 523: header.TagMgr.CreateTag:input_type -> header.Tag
-	161, // 524: header.TagMgr.UpdateTag:input_type -> header.Tag
-	3,   // 525: header.TagMgr.DeleteTag:input_type -> header.Id
-	3,   // 526: header.TagMgr.ListTags:input_type -> header.Id
-	3,   // 527: header.TagMgr.GetTag:input_type -> header.Id
-	6,   // 528: header.TagMgr.MatchTag:input_type -> header.Ids
-	3,   // 529: header.PaymentMgr.ListPlans:input_type -> header.Id
-	162, // 530: header.PaymentMgr.SearchSub:input_type -> account.SearchSubRequest
-	3,   // 531: header.PaymentMgr.GetSub:input_type -> header.Id
-	163, // 532: header.PaymentMgr.UpdateSubscription:input_type -> account.Subscription
-	164, // 533: header.PaymentMgr.UpdateSub:input_type -> account.UpdateSubscriptionRequest
-	3,   // 534: header.PaymentMgr.GetSubscriptionUsage:input_type -> header.Id
-	42,  // 535: header.PaymentMgr.GetInvoice:input_type -> account.Invoice
-	3,   // 536: header.PaymentMgr.GetSubscription:input_type -> header.Id
-	165, // 537: header.PaymentMgr.Pay:input_type -> header.PayRequest
-	42,  // 538: header.PaymentMgr.CreateInvoice:input_type -> account.Invoice
-	42,  // 539: header.PaymentMgr.UpdateInvoice:input_type -> account.Invoice
-	3,   // 540: header.PaymentMgr.DeleteInvoice:input_type -> header.Id
-	166, // 541: header.PaymentMgr.FilterInvoices:input_type -> account.ListInvoiceRequest
-	165, // 542: header.PaymentMgr.DoPaidSubscription:input_type -> header.PayRequest
-	3,   // 543: header.PaymentMgr.ListComments:input_type -> header.Id
-	167, // 544: header.PaymentMgr.AddComment:input_type -> account.Comment
-	3,   // 545: header.PaymentMgr.ExportInvoice:input_type -> header.Id
-	42,  // 546: header.PaymentMgr.ConvertInvoiceToHtml:input_type -> account.Invoice
-	168, // 547: header.PaymentMgr.GetExchangeRate:input_type -> header.ExchangeRate
-	165, // 548: header.PaymentMgr.TransferMoney:input_type -> header.PayRequest
-	3,   // 549: header.PaymentMgr.RecomputeCredit:input_type -> header.Id
-	3,   // 550: header.PaymentMgr.ListPaymentLogs:input_type -> header.Id
-	169, // 551: header.Pubsub.Fire:input_type -> header.PsMessage
-	169, // 552: header.Pubsub.IsSubscribed:input_type -> header.PsMessage
-	170, // 553: header.Pubsub.Poll:input_type -> header.RealtimeSubscription
-	170, // 554: header.Pubsub.Subscribe:input_type -> header.RealtimeSubscription
-	3,   // 555: header.Pubsub.CleanUp:input_type -> header.Id
-	170, // 556: header.RealtimePublisher.Subscribe:input_type -> header.RealtimeSubscription
-	171, // 557: header.TiktokService.ListTiktokVideos:input_type -> header.TiktokVideoRequest
-	6,   // 558: header.TiktokService.MatchTiktokVideos:input_type -> header.Ids
-	3,   // 559: header.TiktokService.ResyncTiktokVideos:input_type -> header.Id
-	1,   // 560: header.TiktokService.TestAIReply:input_type -> header.TestAIReplyRequest
-	3,   // 561: header.WhatsappService.ListWhatsappNumbers:input_type -> header.Id
-	172, // 562: header.WhatsappService.ActivateWhatsappNumber:input_type -> whatsapp.NumberRequest
-	172, // 563: header.WhatsappService.DisconnectWhatsappNumber:input_type -> whatsapp.NumberRequest
-	172, // 564: header.WhatsappService.SyncWhatsappNumber:input_type -> whatsapp.NumberRequest
-	173, // 565: header.WhatsappService.UpdateWhatsappBusinessProfile:input_type -> whatsapp.BusinessProfileRequest
-	174, // 566: header.WhatsappService.ListWhatsappTemplates:input_type -> whatsapp.TemplateRequest
-	172, // 567: header.WhatsappService.SyncWhatsappTemplates:input_type -> whatsapp.NumberRequest
-	175, // 568: header.WhatsappService.SendWhatsappTemplate:input_type -> whatsapp.SendTemplateRequest
-	172, // 569: header.WhatsappService.GetWhatsappWindow:input_type -> whatsapp.NumberRequest
-	172, // 570: header.WhatsappService.MakeSureWhatsappUser:input_type -> whatsapp.NumberRequest
-	172, // 571: header.WhatsappService.MarkWhatsappRead:input_type -> whatsapp.NumberRequest
-	0,   // 572: header.WhatsappService.SendEventToWhatsapp:input_type -> header.Events
-	1,   // 573: header.FabikonService.TestAIReply:input_type -> header.TestAIReplyRequest
-	176, // 574: header.FabikonService.ListFacebookPosts:input_type -> header.FacebookPostRequest
-	6,   // 575: header.FabikonService.MatchFacebookPosts:input_type -> header.Ids
-	3,   // 576: header.FabikonService.ResyncFacebookPost:input_type -> header.Id
-	176, // 577: header.FabikonService.ListInstagramPosts:input_type -> header.FacebookPostRequest
-	6,   // 578: header.FabikonService.MatchInstgramPosts:input_type -> header.Ids
-	3,   // 579: header.FabikonService.ResyncInstagramPost:input_type -> header.Id
-	53,  // 580: header.FabikonService.RemoveFbUserLabel:input_type -> header.User
-	53,  // 581: header.FabikonService.AddFbUserLabel:input_type -> header.User
-	177, // 582: header.FabikonService.EnsureFbPageLabel:input_type -> header.FacebookLabel
-	177, // 583: header.FabikonService.DeleteFbPageLabel:input_type -> header.FacebookLabel
-	3,   // 584: header.FabikonService.GenerateRefLink:input_type -> header.Id
-	178, // 585: header.FabikonService.SyncAdsFlow:input_type -> header.FacebookAdsFlow
-	179, // 586: header.FabikonService.GetAdsAudience:input_type -> header.MetaCustomAudience
-	179, // 587: header.FabikonService.CreateAdsAudience:input_type -> header.MetaCustomAudience
-	180, // 588: header.FabikonService.UploadAdsAudienceUsers:input_type -> header.CustomAudienceBatchRequest
-	180, // 589: header.FabikonService.DeleteAdsAudienceUsers:input_type -> header.CustomAudienceBatchRequest
-	3,   // 590: header.FabikonService.ListAdAccounts:input_type -> header.Id
-	181, // 591: header.FabikonService.ListFbFanpageSettings2:input_type -> header.ListPageSettingRequest
-	66,  // 592: header.FabikonService.SendMetaConversion:input_type -> header.Event
-	3,   // 593: header.FabikonService.ListFacebookDatasets:input_type -> header.Id
-	3,   // 594: header.FabikonService.ListFacebookBusinesses:input_type -> header.Id
-	182, // 595: header.FabikonService.TerminateCall:input_type -> header.FacebookCallRequest
-	183, // 596: header.FabikonService.AcceptCall:input_type -> header.FacebookCallSession
-	182, // 597: header.FabikonService.InitCall:input_type -> header.FacebookCallRequest
-	182, // 598: header.FabikonService.RequestCallPermission:input_type -> header.FacebookCallRequest
-	182, // 599: header.FabikonService.CheckCallPermission:input_type -> header.FacebookCallRequest
-	184, // 600: header.FabikonService.SetMessengerCallRouting:input_type -> header.SetMessengerCallRoutingRequest
-	185, // 601: header.FabikonService.LookupConversationId:input_type -> header.LookupMetaConversationIdRequest
-	3,   // 602: header.ChannelConnector.GetIntegration:input_type -> header.Id
-	186, // 603: header.ZalokonService.RequestZaloUserToMakeCall:input_type -> header.ZaloUserRequest
-	186, // 604: header.ZalokonService.MakeSureZaloUser:input_type -> header.ZaloUserRequest
-	186, // 605: header.ZalokonService.GetZaloUserCallConsent:input_type -> header.ZaloUserRequest
-	187, // 606: header.ZalokonService.SendZNS:input_type -> header.ZnsRequest
-	188, // 607: header.ZalokonService.CreateZNSTemplate:input_type -> header.ZNSTemplate
-	188, // 608: header.ZalokonService.UpdateZNSTemplate:input_type -> header.ZNSTemplate
-	189, // 609: header.ZalokonService.ListZNSTemplates:input_type -> header.ListZNSTemplateRequest
-	6,   // 610: header.ZalokonService.MatchZNSTemplates:input_type -> header.Ids
-	189, // 611: header.ZalokonService.ListZNSMedias:input_type -> header.ListZNSTemplateRequest
-	6,   // 612: header.ZalokonService.MatchZNSMedias:input_type -> header.Ids
-	190, // 613: header.ZalokonService.CreateZNSMedia:input_type -> header.ZNSMedia
-	3,   // 614: header.ZalokonService.DeleteZNSMedia:input_type -> header.Id
-	191, // 615: header.ZalopersonService.SignalCall:input_type -> header.ZaloPersonalCallSignalRequest
-	192, // 616: header.ZalopersonService.UndoFriendRequest:input_type -> header.ZaloFriendRequest
-	192, // 617: header.ZalopersonService.SendFriendRequest:input_type -> header.ZaloFriendRequest
-	3,   // 618: header.ZalopersonService.ListFriendRequests:input_type -> header.Id
-	3,   // 619: header.ZalopersonService.ListFriendRecommends:input_type -> header.Id
-	3,   // 620: header.ZalopersonService.ListZaloGroupChats:input_type -> header.Id
-	193, // 621: header.ZalopersonService.LookupZaloPhone:input_type -> header.ZaloPhoneLookupRequest
-	192, // 622: header.ZalopersonService.AcceptFriendRequest:input_type -> header.ZaloFriendRequest
-	192, // 623: header.ZalopersonService.RejectFriendRequest:input_type -> header.ZaloFriendRequest
-	194, // 624: header.ZalopersonService.CreateZaloGroup:input_type -> header.ZaloGroup
-	194, // 625: header.ZalopersonService.InviteUsersToGroup:input_type -> header.ZaloGroup
-	194, // 626: header.ZalopersonService.RemoveUsersFromGroup:input_type -> header.ZaloGroup
-	194, // 627: header.ZalopersonService.DisbandZaloGroup:input_type -> header.ZaloGroup
-	194, // 628: header.ZalopersonService.LeaveZaloGroup:input_type -> header.ZaloGroup
-	194, // 629: header.ZalopersonService.UpdateZaloGroup:input_type -> header.ZaloGroup
-	194, // 630: header.ZalopersonService.GetZaloGroupInvitedLink:input_type -> header.ZaloGroup
-	3,   // 631: header.ZalopersonService.GetZaloGroupByLink:input_type -> header.Id
-	3,   // 632: header.ZalopersonService.JoinZaloGroupByLink:input_type -> header.Id
-	195, // 633: header.ZalopersonService.TryZaloLogin:input_type -> header.ZaloLoginStatus
-	0,   // 634: header.MailkonService.SendEmail:input_type -> header.Events
-	129, // 635: header.MailkonService.CreateEmailIdentity:input_type -> header.Integration
-	129, // 636: header.MailkonService.DeleteEmailIdentity:input_type -> header.Integration
-	129, // 637: header.MailkonService.ResendSenderVerificationEmail:input_type -> header.Integration
-	129, // 638: header.MailkonService.VerifySenderDomain:input_type -> header.Integration
-	3,   // 639: header.MailkonService.ListBusinessEmailAddresses:input_type -> header.Id
-	196, // 640: header.MailkonService.UpsertBusinessEmailAddress:input_type -> header.BusinessEmailAddress
-	3,   // 641: header.MailkonService.DeleteBusinessEmailAddress:input_type -> header.Id
-	197, // 642: header.MailkonService.TrackLink:input_type -> header.LinkData
-	198, // 643: header.MailkonService.ListBouncedEmails:input_type -> header.BouncedEmail
-	198, // 644: header.MailkonService.UpsertBouncedEmail:input_type -> header.BouncedEmail
-	3,   // 645: header.MailkonService.DeleteBouncedEmail:input_type -> header.Id
-	199, // 646: header.MailkonService.ListEmailSignatures:input_type -> header.ListEmailSignatureRequest
-	6,   // 647: header.MailkonService.MatchEmailSignatures:input_type -> header.Ids
-	200, // 648: header.MailkonService.CreateEmailSignature:input_type -> header.EmailSignature
-	200, // 649: header.MailkonService.UpdateEmailSignature:input_type -> header.EmailSignature
-	3,   // 650: header.MailkonService.DeleteEmailSignature:input_type -> header.Id
-	201, // 651: header.MailkonService.ListBlockedEmails:input_type -> header.BlockedEmail
-	201, // 652: header.MailkonService.BlockEmail:input_type -> header.BlockedEmail
-	3,   // 653: header.MailkonService.UnblockEmail:input_type -> header.Id
-	202, // 654: header.WidgetService.ReadAccountSetting2:input_type -> header.WidgetSettingRequest
-	203, // 655: header.WidgetService.SubmitImpression:input_type -> header.Impression
-	204, // 656: header.WidgetService.SubmitConversion:input_type -> header.PopupConversion
-	205, // 657: header.WidgetService.SubmitUserCampaignStatus:input_type -> header.UserCampaignStatus
-	206, // 658: header.WidgetService.ReportCampaign:input_type -> header.ReportCampaignRequest
-	207, // 659: header.WidgetService.ListConversions:input_type -> header.ConversionRequest
-	207, // 660: header.WidgetService.ExportConversions:input_type -> header.ConversionRequest
-	208, // 661: header.WidgetService.UploadImage:input_type -> header.UploadedImage
-	3,   // 662: header.WidgetService.ListUploadedImage:input_type -> header.Id
-	208, // 663: header.WidgetService.DeleteUploadedImage:input_type -> header.UploadedImage
-	3,   // 664: header.WidgetService.ListWebPlugins:input_type -> header.Id
-	209, // 665: header.WidgetService.UpdateWebPlugin:input_type -> header.WebPlugin
-	209, // 666: header.WidgetService.UpdateWebPluginEnabled:input_type -> header.WebPlugin
-	209, // 667: header.WidgetService.CreateWebPlugin:input_type -> header.WebPlugin
-	3,   // 668: header.WidgetService.DeleteWebPlugin:input_type -> header.Id
-	209, // 669: header.WidgetService.UpdateWebPluginTemplate:input_type -> header.WebPlugin
-	3,   // 670: header.WidgetService.ListWebPluginTemplates:input_type -> header.Id
-	3,   // 671: header.WidgetService.DeleteWebPluginTemplate:input_type -> header.Id
-	210, // 672: header.WidgetService.ReportWebPlugin:input_type -> header.ReportWebPluginRequest
-	3,   // 673: header.WidgetService.SearchImages:input_type -> header.Id
-	3,   // 674: header.WidgetService.ListNotifProfiles:input_type -> header.Id
-	3,   // 675: header.WidgetService.ListNotifBackgrounds:input_type -> header.Id
-	211, // 676: header.Bizbot.ListBots:input_type -> header.BotsRequest
-	3,   // 677: header.Bizbot.GetBot:input_type -> header.Id
-	137, // 678: header.Bizbot.UpdateBotRunState:input_type -> header.Bot
-	137, // 679: header.Bizbot.CreateBot:input_type -> header.Bot
-	137, // 680: header.Bizbot.UpdateBot:input_type -> header.Bot
-	3,   // 681: header.Bizbot.DeleteBot:input_type -> header.Id
-	212, // 682: header.Bizbot.OnEvent:input_type -> header.BotRunRequest
-	212, // 683: header.Bizbot.StartBot:input_type -> header.BotRunRequest
-	212, // 684: header.Bizbot.StopBot:input_type -> header.BotRunRequest
-	212, // 685: header.Bizbot.TryAction:input_type -> header.BotRunRequest
-	213, // 686: header.Bizbot.ReportBot2:input_type -> header.BotrunMetricsRequest
-	214, // 687: header.Bizbot.ReportAction:input_type -> header.ActionrunMetricsRequest
-	215, // 688: header.Bizbot.ListObjects:input_type -> header.ListObjectsRequest
-	216, // 689: header.Sendback.CreateWebhook:input_type -> header.Webhook
-	3,   // 690: header.Sendback.PingWebhook:input_type -> header.Id
-	3,   // 691: header.Sendback.DeleteWebhook:input_type -> header.Id
-	3,   // 692: header.Sendback.ListWebhooks:input_type -> header.Id
-	6,   // 693: header.Sendback.MatchWebhook:input_type -> header.Ids
-	3,   // 694: header.Sendback.ReadWebhook:input_type -> header.Id
-	216, // 695: header.Sendback.UpdateWebhook:input_type -> header.Webhook
-	3,   // 696: header.Sendback.UpdateWebhookSecret:input_type -> header.Id
-	217, // 697: header.Sendback.ListRecentIndexDeliveries:input_type -> header.RecentIndexDeliveryRequest
-	218, // 698: header.Sendback.GetDelivery:input_type -> header.DeliveryRequest
-	66,  // 699: header.Sendback.SendWebhookEvent:input_type -> header.Event
-	219, // 700: header.Emitter.CreateEventDestination:input_type -> header.EventDestination
-	219, // 701: header.Emitter.UpdateEventDestination:input_type -> header.EventDestination
-	3,   // 702: header.Emitter.DeleteEventDestination:input_type -> header.Id
-	3,   // 703: header.Emitter.ListEventDestinations:input_type -> header.Id
-	3,   // 704: header.Emitter.GetEventDestination:input_type -> header.Id
-	66,  // 705: header.Emitter.EmitEvent:input_type -> header.Event
-	3,   // 706: header.NotiMgr.GetNotificationSetting:input_type -> header.Id
-	220, // 707: header.NotiMgr.UpdateNotificationSetting:input_type -> header.NotiSetting
-	221, // 708: header.NotiMgr.PushNoti:input_type -> header.Noti
-	222, // 709: header.NotiMgr.AddToken:input_type -> header.PushToken
-	222, // 710: header.NotiMgr.RemoveToken:input_type -> header.PushToken
-	222, // 711: header.NotiMgr.CheckTokenExists:input_type -> header.PushToken
-	223, // 712: header.NotiMgr.PushNotiEvent:input_type -> header.NotiEvent
-	224, // 713: header.NotiMgr.ListNotifications:input_type -> header.ListNotiRequest
-	3,   // 714: header.NotiMgr.MarkOpenNoti:input_type -> header.Id
-	3,   // 715: header.NotiMgr.MarkReadNoti:input_type -> header.Id
-	3,   // 716: header.NotiMgr.MarkUnreadNoti:input_type -> header.Id
-	225, // 717: header.NotiMgr.MarkReadNotiByObject:input_type -> header.NotiObject
-	224, // 718: header.NotiMgr.MarkAllReadNoti:input_type -> header.ListNotiRequest
-	226, // 719: header.NotiMgr.SnoozeNoti:input_type -> header.InboxNoti
-	3,   // 720: header.NotiMgr.DeleteNotification:input_type -> header.Id
-	224, // 721: header.NotiMgr.DeleteReadNotifications:input_type -> header.ListNotiRequest
-	64,  // 722: header.Proder.ReadProduct:input_type -> header.Product
-	64,  // 723: header.Proder.CreateProduct:input_type -> header.Product
-	3,   // 724: header.Proder.CrawlProduct:input_type -> header.Id
-	64,  // 725: header.Proder.UpdateProduct:input_type -> header.Product
-	3,   // 726: header.Proder.DeleteProduct:input_type -> header.Id
-	227, // 727: header.Proder.ListProducts2:input_type -> header.ProductsRequest
-	227, // 728: header.Proder.ListAllProductIds:input_type -> header.ProductsRequest
-	6,   // 729: header.Proder.MatchProducts:input_type -> header.Ids
-	228, // 730: header.Proder.ImportProduct:input_type -> header.ImportProductRequest
-	227, // 731: header.Proder.ListProductProps:input_type -> header.ProductsRequest
-	227, // 732: header.Proder.ListProductPropValues:input_type -> header.ProductsRequest
-	3,   // 733: header.Proder.ListProductCollections:input_type -> header.Id
-	229, // 734: header.Proder.CreateProductCollection:input_type -> header.ProductCollection
-	3,   // 735: header.Proder.GetProductCollection:input_type -> header.Id
-	229, // 736: header.Proder.UpdateProductCollection:input_type -> header.ProductCollection
-	3,   // 737: header.Proder.DeleteProductCollection:input_type -> header.Id
-	6,   // 738: header.Proder.MatchProductCollections:input_type -> header.Ids
-	3,   // 739: header.Proder.GetProductOffer:input_type -> header.Id
-	230, // 740: header.Proder.CreateProductOffer:input_type -> header.ProductOffer
-	230, // 741: header.Proder.UpdateProductOffer:input_type -> header.ProductOffer
-	3,   // 742: header.Proder.DeleteProductOffer:input_type -> header.Id
-	3,   // 743: header.Proder.ListProductOffers:input_type -> header.Id
-	231, // 744: header.Proder.CreateProductFromFile:input_type -> header.ConvertProductRequest
-	232, // 745: header.Proder.ListDiscounts:input_type -> header.ListDiscountRequest
-	233, // 746: header.Proder.CreateDiscount:input_type -> header.Discount
-	3,   // 747: header.Proder.GetDiscount:input_type -> header.Id
-	233, // 748: header.Proder.UpdateDiscount:input_type -> header.Discount
-	3,   // 749: header.Proder.DeleteDiscount:input_type -> header.Id
-	6,   // 750: header.Proder.MatchDiscounts:input_type -> header.Ids
-	234, // 751: header.Proder.ListAvaiableDiscounts:input_type -> header.ListAvaiableDiscountsRequest
-	3,   // 752: header.Proder.ListAllProductDiscountIds:input_type -> header.Id
-	3,   // 753: header.Proder.ListProductFeeds:input_type -> header.Id
-	235, // 754: header.Proder.CreateProductFeed:input_type -> header.ProductFeed
-	235, // 755: header.Proder.UpdateProductFeed:input_type -> header.ProductFeed
-	3,   // 756: header.Proder.DeleteProductFeed:input_type -> header.Id
-	6,   // 757: header.Proder.MatchProductFeeds:input_type -> header.Ids
-	3,   // 758: header.Proder.ListProductFeedRuns:input_type -> header.Id
-	235, // 759: header.Proder.RunProductFeed:input_type -> header.ProductFeed
-	236, // 760: header.Proder.ListProductFeedRunProducts:input_type -> header.ProductFeedRun
-	236, // 761: header.Proder.GetProductFeedRun:input_type -> header.ProductFeedRun
-	236, // 762: header.Proder.CancelProductFeedRun:input_type -> header.ProductFeedRun
-	235, // 763: header.Proder.SuggestProductFeedMapping:input_type -> header.ProductFeed
-	6,   // 764: header.Proder.ListProductCategories:input_type -> header.Ids
-	237, // 765: header.Proder.SearchProducts:input_type -> header.ProductSearchRequest
-	3,   // 766: header.Proder.ReadOrder:input_type -> header.Id
-	238, // 767: header.Proder.CreateOrder:input_type -> header.Order
-	238, // 768: header.Proder.UpdateOrder:input_type -> header.Order
-	3,   // 769: header.Proder.DeleteOrder:input_type -> header.Id
-	239, // 770: header.Proder.ListOrders:input_type -> header.OrdersRequest
-	240, // 771: header.Proder.ListProductBuyerIds:input_type -> header.ListProductBuyerIdsRequest
-	241, // 772: header.Proder.ListBuyerIdsByOrderValue:input_type -> header.ListBuyerIdsByOrderValueRequest
-	242, // 773: header.Proder.CountOrders2:input_type -> header.CountOrdersRequest
-	243, // 774: header.Proder.ImportOrders:input_type -> header.Orders
-	244, // 775: header.Proder.MakeOrderPayment:input_type -> header.Bill
-	244, // 776: header.Proder.UpdatePurchase:input_type -> header.Bill
-	244, // 777: header.Proder.CancelPurchase:input_type -> header.Bill
-	66,  // 778: header.Proder.AddOrderComment:input_type -> header.Event
-	66,  // 779: header.Proder.EditOrderComment:input_type -> header.Event
-	245, // 780: header.Proder.DeleteOrderComment:input_type -> header.Key
-	3,   // 781: header.Proder.ListOrderEvents:input_type -> header.Id
-	246, // 782: header.Proder.ListOrderBills:input_type -> header.BillsRequest
-	247, // 783: header.Proder.DownloadOrder:input_type -> header.DownloadOrderRequest
-	3,   // 784: header.Proder.GetShopeeAuthUrl:input_type -> header.Id
-	248, // 785: header.Proder.AuthorizeShopeeShop:input_type -> header.AuthorizeShopeeRequest
-	3,   // 786: header.Proder.DeauthorizeShopeeShop:input_type -> header.Id
-	249, // 787: header.Proder.SyncShopeeProducts:input_type -> header.ShopeeSyncProductRequest
-	250, // 788: header.Proder.ShippingFee:input_type -> header.ShippingInfo
-	3,   // 789: header.Proder.ShipOrder:input_type -> header.Id
-	238, // 790: header.Proder.UpdateShippingCode:input_type -> header.Order
-	3,   // 791: header.Proder.CancelShippingOrder:input_type -> header.Id
-	6,   // 792: header.Proder.PrintShippingOrders:input_type -> header.Ids
-	3,   // 793: header.Proder.SeenOrder:input_type -> header.Id
-	3,   // 794: header.Proder.FollowOrder:input_type -> header.Id
-	3,   // 795: header.Proder.UnfollowOrder:input_type -> header.Id
-	121, // 796: header.Proder.TagOrder:input_type -> header.TagRequest
-	121, // 797: header.Proder.UntagOrder:input_type -> header.TagRequest
-	3,   // 798: header.Proder.ReadPipeline:input_type -> header.Id
-	145, // 799: header.Proder.CreatePipeline:input_type -> header.Pipeline
-	145, // 800: header.Proder.UpdatePipeline:input_type -> header.Pipeline
-	3,   // 801: header.Proder.DeletePipeline:input_type -> header.Id
-	6,   // 802: header.Proder.ListPipelines:input_type -> header.Ids
-	251, // 803: header.Proder.DeletePipelineStage:input_type -> header.PipelineStage
-	3,   // 804: header.Proder.PreselectPipeline:input_type -> header.Id
-	252, // 805: header.Proder.ReportOrder:input_type -> header.OrderMetricsRequest
-	6,   // 806: header.Proder.MoveOrderToPrimary:input_type -> header.Ids
-	3,   // 807: header.TaskMgr.ReadTask:input_type -> header.Id
-	69,  // 808: header.TaskMgr.CreateTask:input_type -> header.Task
-	69,  // 809: header.TaskMgr.UpdateTask:input_type -> header.Task
-	3,   // 810: header.TaskMgr.DeleteTask:input_type -> header.Id
-	253, // 811: header.TaskMgr.ListTasks:input_type -> header.TasksRequest
-	3,   // 812: header.TaskMgr.SeenTask:input_type -> header.Id
-	3,   // 813: header.TaskMgr.CloseTaskReminder:input_type -> header.Id
-	3,   // 814: header.TaskMgr.MuteTask:input_type -> header.Id
-	3,   // 815: header.TaskMgr.UnmuteTask:input_type -> header.Id
-	66,  // 816: header.TaskMgr.AddTaskComment:input_type -> header.Event
-	66,  // 817: header.TaskMgr.EditTaskComment:input_type -> header.Event
-	245, // 818: header.TaskMgr.DeleteTaskComment:input_type -> header.Key
-	3,   // 819: header.TaskMgr.ListTaskComments:input_type -> header.Id
-	254, // 820: header.Speex.TextToSpeech:input_type -> header.TTSVoiceSelection
-	255, // 821: header.CampaignMgr.AutoMappingZBSCampaign:input_type -> header.Campaign
-	255, // 822: header.CampaignMgr.CheckCampaign:input_type -> header.Campaign
-	6,   // 823: header.CampaignMgr.ListCampaigns:input_type -> header.Ids
-	3,   // 824: header.CampaignMgr.ReadCampaign:input_type -> header.Id
-	255, // 825: header.CampaignMgr.CreateCampaign:input_type -> header.Campaign
-	255, // 826: header.CampaignMgr.UpdateCampaign:input_type -> header.Campaign
-	6,   // 827: header.CampaignMgr.MatchCampaigns:input_type -> header.Ids
-	3,   // 828: header.CampaignMgr.DeleteCampaign:input_type -> header.Id
-	66,  // 829: header.CampaignMgr.OnEvent:input_type -> header.Event
-	256, // 830: header.CampaignMgr.ListCampaignSendLog:input_type -> header.CampaignSendLogRequest
-	256, // 831: header.CampaignMgr.EstimateRetryCampaignSendMessages:input_type -> header.CampaignSendLogRequest
-	256, // 832: header.CampaignMgr.RetryCampaignSendMessages:input_type -> header.CampaignSendLogRequest
-	3,   // 833: header.CampaignMgr.ReportBroadcastCampaign:input_type -> header.Id
-	257, // 834: header.CampaignMgr.ReportBroadcastCampaignTimeseries:input_type -> header.BroadcastCampaignTimeseriesRequest
-	258, // 835: header.CampaignMgr.PollChromeExtensionCommand:input_type -> header.PollChromeExtensionCommandRequest
-	259, // 836: header.CampaignMgr.ReportChomeExtensionCommand:input_type -> header.ReportChromeExtensionCommandRequest
-	260, // 837: header.CampaignMgr.SendTestMessage:input_type -> header.TestMessageRequest
-	261, // 838: header.CreditMgr.TrySpendCredit:input_type -> header.CreditSpendEntry
-	262, // 839: header.CreditMgr.ReportCreditSpend:input_type -> header.CreditSpendReportRequest
-	263, // 840: header.CreditMgr.ListCreditSpendLog:input_type -> header.CreditSpendLogRequest
-	262, // 841: header.CreditMgr.GetTotalCreditSpend:input_type -> header.CreditSpendReportRequest
-	3,   // 842: header.FormMgr.ListForms:input_type -> header.Id
-	147, // 843: header.FormMgr.CreateForm:input_type -> header.Form
-	3,   // 844: header.FormMgr.GetForm:input_type -> header.Id
-	147, // 845: header.FormMgr.UpdateForm:input_type -> header.Form
-	6,   // 846: header.FormMgr.MatchForm:input_type -> header.Ids
-	3,   // 847: header.FormMgr.DeleteForm:input_type -> header.Id
-	148, // 848: header.FormMgr.ReportForm:input_type -> header.FormReportRequest
-	149, // 849: header.FormMgr.SuggestFormAnswerChoices:input_type -> header.SuggestFormAnswerChoicesRequest
-	264, // 850: header.FormMgr.ListFormSubmissions:input_type -> header.ListFormSubmissionRequest
-	150, // 851: header.FormMgr.SubmitForm:input_type -> header.FormSubmission
-	3,   // 852: header.FormMgr.CheckFormFromAuthToken:input_type -> header.Id
-	265, // 853: header.FormMgr.GenerateFormLink:input_type -> header.GenerateFormTokenRequest
-	266, // 854: header.Scheduler.RegisterTask:input_type -> header.SchedulerTask
-	266, // 855: header.Scheduler.UnregisterTask:input_type -> header.SchedulerTask
-	267, // 856: header.KB.CreateKnowledgeBase:input_type -> header.KnowledgeBase
-	267, // 857: header.KB.UpdateKnowledgeBase:input_type -> header.KnowledgeBase
-	3,   // 858: header.KB.DeleteKnowledgeBase:input_type -> header.Id
-	3,   // 859: header.KB.GetKnowledgeBase:input_type -> header.Id
-	3,   // 860: header.KB.ListKnowledgeBases:input_type -> header.Id
-	268, // 861: header.KB.ListKnowledgeBaseEvents:input_type -> header.ListKnowledgeBaseEventRequest
-	269, // 862: header.KB.CreateArticle:input_type -> header.Article
-	269, // 863: header.KB.UpdateArticle:input_type -> header.Article
-	3,   // 864: header.KB.DeleteArticle:input_type -> header.Id
-	269, // 865: header.KB.GetArticle:input_type -> header.Article
-	270, // 866: header.KB.ListArticles:input_type -> header.ListArticleRequest
-	94,  // 867: header.KB.ListArticleVersions:input_type -> header.ListVersions
-	271, // 868: header.KB.SearchArticles:input_type -> header.SearchArticleRequest
-	272, // 869: header.KB.AddTopicToArticle:input_type -> header.ArticleTopicRequest
-	272, // 870: header.KB.RemoveTopicFromArticle:input_type -> header.ArticleTopicRequest
-	156, // 871: header.KB.RateArticle:input_type -> header.Rating
-	3,   // 872: header.KB.ViewArticle:input_type -> header.Id
-	273, // 873: header.KB.ReportArticle:input_type -> header.ReportCountRequest
-	3,   // 874: header.KB.ListRelatedArticles:input_type -> header.Id
-	274, // 875: header.KB.CreateArticleTopic:input_type -> header.ArticleTopic
-	274, // 876: header.KB.UpdateArticleTopic:input_type -> header.ArticleTopic
-	3,   // 877: header.KB.DeleteArticleTopic:input_type -> header.Id
-	3,   // 878: header.KB.ListArticleTopics:input_type -> header.Id
-	3,   // 879: header.KB.GetArticleTopic:input_type -> header.Id
-	275, // 880: header.KB.CreateArticleCategory:input_type -> header.ArticleCategory
-	275, // 881: header.KB.UpdateArticleCategory:input_type -> header.ArticleCategory
-	3,   // 882: header.KB.DeleteArticleCategory:input_type -> header.Id
-	3,   // 883: header.KB.GetArticleCategory:input_type -> header.Id
-	3,   // 884: header.KB.ListArticleCategories:input_type -> header.Id
-	3,   // 885: header.KB.CheckKbHandle:input_type -> header.Id
-	276, // 886: header.KB.UpdateArticleTree:input_type -> header.ArticleNode
-	277, // 887: header.Counter.Report:input_type -> header.CounterReportRequest
-	277, // 888: header.Counter.ListLogs:input_type -> header.CounterReportRequest
-	278, // 889: header.Crawler.Crawl:input_type -> header.CrawlUrlRequest
-	278, // 890: header.Crawler.ScreenShoot:input_type -> header.CrawlUrlRequest
-	3,   // 891: header.VectorDB.CleanDocumentChunks:input_type -> header.Id
-	3,   // 892: header.VectorDB.ListDocumentsByTag:input_type -> header.Id
-	3,   // 893: header.VectorDB.ListDocumentChunks:input_type -> header.Id
-	8,   // 894: header.VectorDB.IndexDocumentChunk:input_type -> header.DocIndexRequest
-	279, // 895: header.VectorDB.UpsertDocumentTags:input_type -> header.DocumentTagsRequest
-	280, // 896: header.VectorDB.UpsertDocumentChunks:input_type -> header.DocumentChunksRequest
-	3,   // 897: header.VectorDB.RemoveTag:input_type -> header.Id
-	3,   // 898: header.VectorDB.RemoveDocument:input_type -> header.Id
-	7,   // 899: header.VectorDB.Search:input_type -> header.DocSearchRequest
-	51,  // 900: header.GooglekonService.SendEventToGoogle:output_type -> header.Empty
-	281, // 901: header.GooglekonService.TestAIReply:output_type -> header.Response
-	281, // 902: header.CdnMgr.CreateUpload:output_type -> header.Response
-	281, // 903: header.CdnMgr.FinishUpload:output_type -> header.Response
-	281, // 904: header.CdnMgr.GetFile:output_type -> header.Response
-	281, // 905: header.CdnMgr.ResizeImage:output_type -> header.Response
-	51,  // 906: header.YoutubikonService.SendEventToYoutube:output_type -> header.Empty
-	281, // 907: header.YoutubikonService.TestAIReply:output_type -> header.Response
-	281, // 908: header.YoutubikonService.ListYoutubeVideos:output_type -> header.Response
-	281, // 909: header.YoutubikonService.MatchYoutubeVideos:output_type -> header.Response
-	281, // 910: header.YoutubikonService.ResyncYoutubeVideos:output_type -> header.Response
-	281, // 911: header.Find.FindDocs:output_type -> header.Response
-	51,  // 912: header.Find.IndexDoc:output_type -> header.Empty
-	282, // 913: header.DocSearch.ReportConversation:output_type -> header.ConversationMetrics
-	283, // 914: header.DocSearch.Report:output_type -> header.ConvoReportResponse
-	284, // 915: header.DocSearch.ListIds:output_type -> header.Conversations
-	284, // 916: header.DocSearch.ListConversationIds:output_type -> header.Conversations
-	285, // 917: header.DocSearch.ReportCall:output_type -> header.CallMetrics
-	284, // 918: header.DocSearch.ListCallIds:output_type -> header.Conversations
-	286, // 919: header.DocSearch.ReportAgent:output_type -> header.AgentMetrics
-	14,  // 920: header.NumberRegistry.Compact:output_type -> header.Number
-	13,  // 921: header.NumberRegistry.Uncompact:output_type -> header.String
-	13,  // 922: header.NumberRegistry.ShortenPayment:output_type -> header.String
-	13,  // 923: header.NumberRegistry.LookupPayment:output_type -> header.String
-	13,  // 924: header.NumberRegistry.ShortenLink:output_type -> header.String
-	15,  // 925: header.NumberRegistry.LookupLink:output_type -> header.Link
-	3,   // 926: header.NumberRegistry.NewID2:output_type -> header.Id
-	3,   // 927: header.NumberRegistry.GetLastID:output_type -> header.Id
-	287, // 928: header.Map.Predict:output_type -> header.AddressAutocompleteResponses
-	33,  // 929: header.Map.LookupAddress:output_type -> header.Address
-	288, // 930: header.Map.PredictAddress:output_type -> header.Addresses
-	288, // 931: header.Map.ListDistricts:output_type -> header.Addresses
-	288, // 932: header.Map.ListProvinces:output_type -> header.Addresses
-	288, // 933: header.Map.ListWards:output_type -> header.Addresses
-	288, // 934: header.Map.ListStreets:output_type -> header.Addresses
-	288, // 935: header.Map.ListAddresses:output_type -> header.Addresses
-	33,  // 936: header.Map.ReadAddress:output_type -> header.Address
-	289, // 937: header.RefererMgr.ListReferrerPayouts:output_type -> account.ReferrerPayoutBills
-	17,  // 938: header.RefererMgr.PayReferrer:output_type -> account.ReferrerPayoutBill
-	290, // 939: header.RefererMgr.ListReferredCustomers:output_type -> account.ReferredCustomers
-	291, // 940: header.RefererMgr.ListReferredBills:output_type -> account.ReferredBills
-	18,  // 941: header.RefererMgr.GetReferrerAgent:output_type -> account.ReferrerAgent
-	292, // 942: header.RefererMgr.ListPayoutReferrerAgents:output_type -> account.ReferrerAgents
-	51,  // 943: header.RefererMgr.RefererAccount:output_type -> header.Empty
-	18,  // 944: header.RefererMgr.UpdateReferrerAgent:output_type -> account.ReferrerAgent
-	51,  // 945: header.AccountMgr.ReloadAgent:output_type -> header.Empty
-	51,  // 946: header.AccountMgr.InviteEmails:output_type -> header.Empty
-	3,   // 947: header.AccountMgr.GetInviteLink:output_type -> header.Id
-	3,   // 948: header.AccountMgr.RegenerateInviteLink:output_type -> header.Id
-	293, // 949: header.AccountMgr.CheckInviteLink:output_type -> header.InvitationLink
-	281, // 950: header.AccountMgr.JoinAccount:output_type -> header.Response
-	51,  // 951: header.AccountMgr.RequestOTP:output_type -> header.Empty
-	281, // 952: header.AccountMgr.LoginUsingOTP:output_type -> header.Response
-	281, // 953: header.AccountMgr.CheckEmailUsed:output_type -> header.Response
-	281, // 954: header.AccountMgr.UpdateAgentProfile:output_type -> header.Response
-	281, // 955: header.AccountMgr.GetAgentProfile:output_type -> header.Response
-	281, // 956: header.AccountMgr.ListAgentProfileAccounts:output_type -> header.Response
-	281, // 957: header.AccountMgr.Login:output_type -> header.Response
-	23,  // 958: header.AccountMgr.CreateGroup:output_type -> header.AgentGroup
-	23,  // 959: header.AccountMgr.UpdateGroup:output_type -> header.AgentGroup
-	23,  // 960: header.AccountMgr.GetGroup:output_type -> header.AgentGroup
-	25,  // 961: header.AccountMgr.UpdatePassword:output_type -> account.Agent
-	25,  // 962: header.AccountMgr.UpdateAgent:output_type -> account.Agent
-	25,  // 963: header.AccountMgr.DeleteAgent:output_type -> account.Agent
-	26,  // 964: header.AccountMgr.DeleteAccount:output_type -> account.Account
-	26,  // 965: header.AccountMgr.SubizUpdateAccount:output_type -> account.Account
-	25,  // 966: header.AccountMgr.CreateAgent:output_type -> account.Agent
-	25,  // 967: header.AccountMgr.GetAgent:output_type -> account.Agent
-	25,  // 968: header.AccountMgr.LookupAgentById:output_type -> account.Agent
-	26,  // 969: header.AccountMgr.GetAccount:output_type -> account.Account
-	26,  // 970: header.AccountMgr.UpdateAccount:output_type -> account.Account
-	26,  // 971: header.AccountMgr.CreateAccount:output_type -> account.Account
-	281, // 972: header.AccountMgr.ListAgents:output_type -> header.Response
-	281, // 973: header.AccountMgr.MatchAgent:output_type -> header.Response
-	51,  // 974: header.AccountMgr.DeleteGroup:output_type -> header.Empty
-	281, // 975: header.AccountMgr.ListGroups2:output_type -> header.Response
-	281, // 976: header.AccountMgr.MatchGroup:output_type -> header.Response
-	22,  // 977: header.AccountMgr.SbzChangeEmail:output_type -> header.AgentProfile
-	294, // 978: header.AccountMgr.SyncPublicHolidays:output_type -> account.BusinessHours
-	25,  // 979: header.AccountMgr.TransferOwner:output_type -> account.Agent
-	30,  // 980: header.AccountMgr.CheckLoginSession:output_type -> header.LoginSession
-	281, // 981: header.AccountMgr.ListLoginSessions:output_type -> header.Response
-	51,  // 982: header.AccountMgr.LogoutSession:output_type -> header.Empty
-	30,  // 983: header.AccountMgr.CreateApiKey:output_type -> header.LoginSession
-	295, // 984: header.AccountMgr.GetLanguage:output_type -> header.Lang
-	31,  // 985: header.AccountMgr.UpdateLanguage:output_type -> header.LangMessage
-	32,  // 986: header.AccountMgr.GetShopSetting:output_type -> header.ShopSetting
-	32,  // 987: header.AccountMgr.UpdateShopSetting:output_type -> header.ShopSetting
-	296, // 988: header.AccountMgr.ReadCurrency:output_type -> header.Currency
-	51,  // 989: header.AccountMgr.AutoSyncCurrency:output_type -> header.Empty
-	288, // 990: header.AccountMgr.ListShopAddresses:output_type -> header.Addresses
-	33,  // 991: header.AccountMgr.CreateShopAddress:output_type -> header.Address
-	33,  // 992: header.AccountMgr.UpdateShopAddress:output_type -> header.Address
-	51,  // 993: header.AccountMgr.DeleteShopAddress:output_type -> header.Empty
-	281, // 994: header.AccountMgr.ListTaxes:output_type -> header.Response
-	34,  // 995: header.AccountMgr.CreateTax:output_type -> header.Tax
-	34,  // 996: header.AccountMgr.UpdateTax:output_type -> header.Tax
-	51,  // 997: header.AccountMgr.DeleteTax:output_type -> header.Empty
-	35,  // 998: header.AccountMgr.CreateCancellationCode:output_type -> header.CancellationCode
-	297, // 999: header.AccountMgr.ListCancellationCodes:output_type -> header.CancellationCodes
-	35,  // 1000: header.AccountMgr.UpdateCancellationCode:output_type -> header.CancellationCode
-	51,  // 1001: header.AccountMgr.MakeDefaultTax:output_type -> header.Empty
-	281, // 1002: header.AccountMgr.ListPaymentMethods:output_type -> header.Response
-	36,  // 1003: header.AccountMgr.CreatePaymentMethod:output_type -> header.PaymentMethod
-	36,  // 1004: header.AccountMgr.UpdatePaymentMethod:output_type -> header.PaymentMethod
-	51,  // 1005: header.AccountMgr.DeletePaymentMethod:output_type -> header.Empty
-	51,  // 1006: header.AccountMgr.MakeDefaultPaymentMethod:output_type -> header.Empty
-	281, // 1007: header.AccountMgr.ListSubizPaymentMethods:output_type -> header.Response
-	281, // 1008: header.AccountMgr.UpdateSubizPaymentMethod:output_type -> header.Response
-	51,  // 1009: header.AccountMgr.DeleteSubizPaymentMethod:output_type -> header.Empty
-	51,  // 1010: header.AccountMgr.MakeDefaultSubizPaymentMethod:output_type -> header.Empty
-	38,  // 1011: header.AccountMgr.UpdateAgentPresence:output_type -> account.Presence
-	298, // 1012: header.AccountMgr.ListAgentOnlines:output_type -> account.Presences
-	299, // 1013: header.AccountMgr.ReportAvailibilities:output_type -> header.ReportResponse
-	3,   // 1014: header.AccountMgr.NewID:output_type -> header.Id
-	3,   // 1015: header.AccountMgr.LockLogin:output_type -> header.Id
-	3,   // 1016: header.AccountMgr.UnlockLogin:output_type -> header.Id
-	300, // 1017: header.AccountMgr.ListBills:output_type -> account.Bills
-	281, // 1018: header.AccountMgr.ListPromotionPrograms:output_type -> header.Response
-	281, // 1019: header.AccountMgr.ListPromotionCodesOfProgram:output_type -> header.Response
-	281, // 1020: header.AccountMgr.ListPromotionCodesOfAgent:output_type -> header.Response
-	281, // 1021: header.AccountMgr.UpsertPromotionCode:output_type -> header.Response
-	281, // 1022: header.AccountMgr.CheckPromotionCode:output_type -> header.Response
-	281, // 1023: header.AccountMgr.GetPromotionCode:output_type -> header.Response
-	281, // 1024: header.AccountMgr.DeletePromotionCode:output_type -> header.Response
-	281, // 1025: header.AccountMgr.RedeemPromotionCode:output_type -> header.Response
-	301, // 1026: header.AccountMgr.ListPromotionProgramInvoices:output_type -> header.PromotionCodeUsage
-	3,   // 1027: header.AccountMgr.CreateStripeCheckoutSession:output_type -> header.Id
-	51,  // 1028: header.AccountMgr.OnStripeEvent:output_type -> header.Empty
-	281, // 1029: header.AccountMgr.LookupStripePaymentMethod:output_type -> header.Response
-	281, // 1030: header.AccountMgr.AddBankAccount:output_type -> header.Response
-	281, // 1031: header.AccountMgr.UpdateBankAccount:output_type -> header.Response
-	281, // 1032: header.AccountMgr.DeleteBankAccount:output_type -> header.Response
-	281, // 1033: header.AccountMgr.ListBankAccounts:output_type -> header.Response
-	281, // 1034: header.AccountMgr.VerifyBankAccount:output_type -> header.Response
-	281, // 1035: header.AccountMgr.GenerateBankTransferRequest:output_type -> header.Response
-	47,  // 1036: header.AccountMgr.GetSetupFeatureStatus:output_type -> header.SetupFeatureStatus
-	47,  // 1037: header.AccountMgr.UpdateSetupFeatureStatus:output_type -> header.SetupFeatureStatus
-	281, // 1038: header.AccountMgr.ListActiveAccountIds:output_type -> header.Response
-	281, // 1039: header.AccountMgr.GetOAuthClient:output_type -> header.Response
-	281, // 1040: header.AccountMgr.ListOAuthClients:output_type -> header.Response
-	281, // 1041: header.AccountMgr.StartOAuthAuthorization:output_type -> header.Response
-	281, // 1042: header.AccountMgr.GetOAuthAuthorization:output_type -> header.Response
-	302, // 1043: header.AccountMgr.ApproveOAuthAuthorization:output_type -> header.ApproveOAuthAuthorizationResponse
-	281, // 1044: header.AccountMgr.ExchangeOAuthToken:output_type -> header.Response
-	281, // 1045: header.Crash.Crash:output_type -> header.Response
-	53,  // 1046: header.UserMgr.MergeUser:output_type -> header.User
-	51,  // 1047: header.UserMgr.DetachUser:output_type -> header.Empty
-	53,  // 1048: header.UserMgr.CreateUser2:output_type -> header.User
-	53,  // 1049: header.UserMgr.UpdateUser:output_type -> header.User
-	303, // 1050: header.UserMgr.TryUpdateUser:output_type -> header.TryUpdateUserResult
-	51,  // 1051: header.UserMgr.RemoveUser:output_type -> header.Empty
-	51,  // 1052: header.UserMgr.RestoreUser:output_type -> header.Empty
-	53,  // 1053: header.UserMgr.ReadUser:output_type -> header.User
-	53,  // 1054: header.UserMgr.ReadOrCreateUserByContactProfile:output_type -> header.User
-	281, // 1055: header.UserMgr.ListUsersByContactProfile:output_type -> header.Response
-	52,  // 1056: header.UserMgr.MatchUsers:output_type -> header.Users
-	304, // 1057: header.UserMgr.CountRecipients:output_type -> header.CountRecipientsResponse
-	281, // 1058: header.UserMgr.MatchUserContentViews:output_type -> header.Response
-	53,  // 1059: header.UserMgr.BanUser:output_type -> header.User
-	53,  // 1060: header.UserMgr.UnbanUser:output_type -> header.User
-	52,  // 1061: header.UserMgr.LookupByPhone:output_type -> header.Users
-	56,  // 1062: header.UserMgr.UpdateView:output_type -> header.UserView
-	56,  // 1063: header.UserMgr.CreateView:output_type -> header.UserView
-	51,  // 1064: header.UserMgr.DeleteView:output_type -> header.Empty
-	56,  // 1065: header.UserMgr.GetView:output_type -> header.UserView
-	305, // 1066: header.UserMgr.ListViews:output_type -> header.UserViews
-	57,  // 1067: header.UserMgr.UpdateSegment:output_type -> header.Segment
-	57,  // 1068: header.UserMgr.CreateSegment:output_type -> header.Segment
-	51,  // 1069: header.UserMgr.DeleteSegment:output_type -> header.Empty
-	57,  // 1070: header.UserMgr.GetSegment:output_type -> header.Segment
-	306, // 1071: header.UserMgr.ListSegments:output_type -> header.Segments
-	51,  // 1072: header.UserMgr.AddToSegment:output_type -> header.Empty
-	57,  // 1073: header.UserMgr.RebuildSegment:output_type -> header.Segment
-	51,  // 1074: header.UserMgr.RemoveFromSegment:output_type -> header.Empty
-	281, // 1075: header.UserMgr.ListSegmentSyncs:output_type -> header.Response
-	281, // 1076: header.UserMgr.UpdateSegmentSync:output_type -> header.Response
-	281, // 1077: header.UserMgr.GetSegmentSync:output_type -> header.Response
-	281, // 1078: header.UserMgr.CreateSegmentSync:output_type -> header.Response
-	281, // 1079: header.UserMgr.DeleteSegmentSync:output_type -> header.Response
-	281, // 1080: header.UserMgr.MatchSegmentSyncs:output_type -> header.Response
-	281, // 1081: header.UserMgr.CheckUserSegmentSyncStatus:output_type -> header.Response
-	61,  // 1082: header.UserMgr.UpsertLabel:output_type -> header.Label
-	51,  // 1083: header.UserMgr.DeleteLabel:output_type -> header.Empty
-	307, // 1084: header.UserMgr.ListLabels:output_type -> header.Labels
-	61,  // 1085: header.UserMgr.GetLabel:output_type -> header.Label
-	51,  // 1086: header.UserMgr.AddLeadOwner:output_type -> header.Empty
-	51,  // 1087: header.UserMgr.RemoveLeadOwner:output_type -> header.Empty
-	51,  // 1088: header.UserMgr.AddUserLabel:output_type -> header.Empty
-	51,  // 1089: header.UserMgr.RemoveUserLabel:output_type -> header.Empty
-	51,  // 1090: header.UserMgr.AddLeadConversionBy:output_type -> header.Empty
-	33,  // 1091: header.UserMgr.CreateShippingAddress:output_type -> header.Address
-	33,  // 1092: header.UserMgr.UpdateShippingAddress:output_type -> header.Address
-	51,  // 1093: header.UserMgr.RemoveShippingAddress:output_type -> header.Empty
-	308, // 1094: header.UserMgr.ListShippingAddress:output_type -> header.ShippingAddresses
-	51,  // 1095: header.UserMgr.MakeDefaultShippingAddress:output_type -> header.Empty
-	52,  // 1096: header.UserMgr.ListLeads:output_type -> header.Users
-	52,  // 1097: header.UserMgr.ListLeads2:output_type -> header.Users
-	309, // 1098: header.UserMgr.SuggestLeadField:output_type -> header.SuggestLeadFieldResponse
-	64,  // 1099: header.UserMgr.LinkProductUrl:output_type -> header.Product
-	0,   // 1100: header.UserMgr.ListUserEvents:output_type -> header.Events
-	66,  // 1101: header.UserMgr.CreateUserEvent:output_type -> header.Event
-	67,  // 1102: header.UserMgr.FillDevice:output_type -> common.Device
-	310, // 1103: header.UserMgr.ImportLead:output_type -> header.ImportLeadResponse
-	51,  // 1104: header.UserMgr.LinkTask:output_type -> header.Empty
-	6,   // 1105: header.UserMgr.ListUserIds:output_type -> header.Ids
-	311, // 1106: header.UserMgr.SearchUsers:output_type -> header.DocSearchResponse
-	312, // 1107: header.UserMgr.ReportUser:output_type -> header.UserReportResponse
-	72,  // 1108: header.UserMgr.FetchLiveUsers:output_type -> header.LiveUserView
-	51,  // 1109: header.UserMgr.StopLiveUsers:output_type -> header.Empty
-	309, // 1110: header.UserMgr.SuggestLiveFields:output_type -> header.SuggestLeadFieldResponse
-	313, // 1111: header.UserMgr.Presences:output_type -> header.PresencesResponse
-	74,  // 1112: header.UserMgr.UpdateSegmentMember:output_type -> header.ResourceGroupMember
-	51,  // 1113: header.UserMgr.RemoveSegmentMember:output_type -> header.Empty
-	51,  // 1114: header.UserMgr.TriggerSyncUserTag:output_type -> header.Empty
-	314, // 1115: header.NoteMgr.ListNotes:output_type -> header.Notes
-	76,  // 1116: header.NoteMgr.AddNote:output_type -> header.Note
-	76,  // 1117: header.NoteMgr.UpdateNote:output_type -> header.Note
-	51,  // 1118: header.NoteMgr.DeleteNote:output_type -> header.Empty
-	281, // 1119: header.AttributeMgr.ListAttributeDefinitions2:output_type -> header.Response
-	78,  // 1120: header.AttributeMgr.CreateAttributeDefinition:output_type -> header.AttributeDefinition
-	78,  // 1121: header.AttributeMgr.UpdateAttributeDefinition:output_type -> header.AttributeDefinition
-	281, // 1122: header.ChatbotMgr.ListAIAgents:output_type -> header.Response
-	281, // 1123: header.ChatbotMgr.CreateAIAgent:output_type -> header.Response
-	281, // 1124: header.ChatbotMgr.UpdateAIAgent:output_type -> header.Response
-	281, // 1125: header.ChatbotMgr.GetAIAgent:output_type -> header.Response
-	281, // 1126: header.ChatbotMgr.MatchAIAgent:output_type -> header.Response
-	281, // 1127: header.ChatbotMgr.DeleteAIAgent:output_type -> header.Response
-	51,  // 1128: header.ChatbotMgr.StartAiAgent:output_type -> header.Empty
-	51,  // 1129: header.ChatbotMgr.StopAIAgent:output_type -> header.Empty
-	281, // 1130: header.ChatbotMgr.DeleteAIAgentDataEntry:output_type -> header.Response
-	281, // 1131: header.ChatbotMgr.AddAIAgentDataEntry:output_type -> header.Response
-	281, // 1132: header.ChatbotMgr.ListAIDataFolders:output_type -> header.Response
-	281, // 1133: header.ChatbotMgr.CreateAIDataFolder:output_type -> header.Response
-	281, // 1134: header.ChatbotMgr.UpdateAIDataFolder:output_type -> header.Response
-	51,  // 1135: header.ChatbotMgr.DeleteAIDataFolder:output_type -> header.Empty
-	51,  // 1136: header.ChatbotMgr.RestoreAIDataFolder:output_type -> header.Empty
-	51,  // 1137: header.ChatbotMgr.PurgeAIDataFolder:output_type -> header.Empty
-	281, // 1138: header.ChatbotMgr.SuggestAIDataEntry:output_type -> header.Response
-	281, // 1139: header.ChatbotMgr.CreateAIDataEntry:output_type -> header.Response
-	281, // 1140: header.ChatbotMgr.ListAIDataEntry:output_type -> header.Response
-	281, // 1141: header.ChatbotMgr.GetAIDataEntry:output_type -> header.Response
-	281, // 1142: header.ChatbotMgr.UpdateAIDataEntry:output_type -> header.Response
-	261, // 1143: header.ChatbotMgr.EstimateTrainingCost:output_type -> header.CreditSpendEntry
-	281, // 1144: header.ChatbotMgr.ListAIDataEntryChunks:output_type -> header.Response
-	281, // 1145: header.ChatbotMgr.GetAIDataEntryDocument:output_type -> header.Response
-	281, // 1146: header.ChatbotMgr.PersistAIDataEntryDocument:output_type -> header.Response
-	281, // 1147: header.ChatbotMgr.RetrainAIDataEntry:output_type -> header.Response
-	51,  // 1148: header.ChatbotMgr.DeleteAIDataEntry:output_type -> header.Empty
-	51,  // 1149: header.ChatbotMgr.RestoreAIDataEntry:output_type -> header.Empty
-	51,  // 1150: header.ChatbotMgr.PurgeAIDataEntry:output_type -> header.Empty
-	281, // 1151: header.ChatbotMgr.MatchDataEntries:output_type -> header.Response
-	315, // 1152: header.ChatbotMgr.ReportAIAgent:output_type -> header.AIAgentReportResponse
-	281, // 1153: header.ChatbotMgr.ListAIAgentMessages:output_type -> header.Response
-	281, // 1154: header.ChatbotMgr.ListConvertedLeads:output_type -> header.Response
-	281, // 1155: header.ChatbotMgr.GetAIResponseTrace:output_type -> header.Response
-	281, // 1156: header.ChatbotMgr.RunAIAgentTest:output_type -> header.Response
-	281, // 1157: header.ChatbotMgr.ListAIAgentTestResults:output_type -> header.Response
-	281, // 1158: header.ChatbotMgr.GetAIAgentTestResult:output_type -> header.Response
-	281, // 1159: header.ChatbotMgr.CancelAIAgentTest:output_type -> header.Response
-	281, // 1160: header.ChatbotMgr.CreateAIAgentTestcase:output_type -> header.Response
-	281, // 1161: header.ChatbotMgr.UpdateAIAgentTestcase:output_type -> header.Response
-	281, // 1162: header.ChatbotMgr.DeleteAIAgentTestcase:output_type -> header.Response
-	281, // 1163: header.ChatbotMgr.ListAIAgentTestcases:output_type -> header.Response
-	281, // 1164: header.WorkflowMgr.ListWorkflows:output_type -> header.Response
-	281, // 1165: header.WorkflowMgr.UpdateWorkflow:output_type -> header.Response
-	281, // 1166: header.WorkflowMgr.CreateWorkflow:output_type -> header.Response
-	281, // 1167: header.WorkflowMgr.DeleteWorkflow:output_type -> header.Response
-	281, // 1168: header.WorkflowMgr.GetWorkflow:output_type -> header.Response
-	281, // 1169: header.WorkflowMgr.ListWorkflowVersions:output_type -> header.Response
-	281, // 1170: header.WorkflowMgr.StartWorkflowSession:output_type -> header.Response
-	281, // 1171: header.WorkflowMgr.MatchWorkflows:output_type -> header.Response
-	281, // 1172: header.WorkflowMgr.PumpWorkflowSession:output_type -> header.Response
-	281, // 1173: header.WorkflowMgr.GetWorkflowSession:output_type -> header.Response
-	281, // 1174: header.WorkflowMgr.UpdateWorkflowSession:output_type -> header.Response
-	281, // 1175: header.WorkflowMgr.ListWorkflowSessions:output_type -> header.Response
-	281, // 1176: header.WorkflowMgr.ListWorkflowLogs:output_type -> header.Response
-	281, // 1177: header.WorkflowMgr.ReportWorkflow:output_type -> header.Response
-	281, // 1178: header.WorkflowMgr.RunWorkflowAction:output_type -> header.Response
-	51,  // 1179: header.WorkflowMgr.TryWorkflowAction:output_type -> header.Empty
-	281, // 1180: header.SenAgentMgr.ListSenAgents:output_type -> header.Response
-	281, // 1181: header.SenAgentMgr.CreateSenAgent:output_type -> header.Response
-	281, // 1182: header.SenAgentMgr.UpdateSenAgent:output_type -> header.Response
-	281, // 1183: header.SenAgentMgr.GetSenAgent:output_type -> header.Response
-	281, // 1184: header.SenAgentMgr.MatchSenAgents:output_type -> header.Response
-	281, // 1185: header.SenAgentMgr.DeleteSenAgent:output_type -> header.Response
-	281, // 1186: header.SenAgentMgr.GetAgentSession:output_type -> header.Response
-	281, // 1187: header.SenAgentMgr.UpdateAgentSession:output_type -> header.Response
-	281, // 1188: header.SenAgentMgr.ListSenActions:output_type -> header.Response
-	281, // 1189: header.SenAgentMgr.CreateSenAction:output_type -> header.Response
-	281, // 1190: header.SenAgentMgr.UpdateSenAction:output_type -> header.Response
-	281, // 1191: header.SenAgentMgr.GetSenAction:output_type -> header.Response
-	281, // 1192: header.SenAgentMgr.DeleteSenAction:output_type -> header.Response
-	281, // 1193: header.SenAgentMgr.MatchSenActions:output_type -> header.Response
-	281, // 1194: header.SenAgentMgr.SuggestSenAgentSpec:output_type -> header.Response
-	281, // 1195: header.SenAgentMgr.CheckSenAgentFeasibility:output_type -> header.Response
-	281, // 1196: header.SenAgentMgr.TestSenAgent:output_type -> header.Response
-	281, // 1197: header.SenAgentMgr.ListSenMcpServers:output_type -> header.Response
-	281, // 1198: header.SenAgentMgr.CreateSenMcpServer:output_type -> header.Response
-	281, // 1199: header.SenAgentMgr.UpdateSenMcpServer:output_type -> header.Response
-	281, // 1200: header.SenAgentMgr.GetSenMcpServer:output_type -> header.Response
-	281, // 1201: header.SenAgentMgr.DeleteSenMcpServer:output_type -> header.Response
-	281, // 1202: header.SenAgentMgr.SyncSenMcpServer:output_type -> header.Response
-	281, // 1203: header.SenAgentMgr.ListPendingSenActions:output_type -> header.Response
-	281, // 1204: header.SenAgentMgr.GetSenSessionAction:output_type -> header.Response
-	281, // 1205: header.SenAgentMgr.ReviewSenAction:output_type -> header.Response
-	281, // 1206: header.SenAgentMgr.ListSenSessionRunActivities:output_type -> header.Response
-	281, // 1207: header.SenAgentMgr.ListSenSessionRuns:output_type -> header.Response
-	281, // 1208: header.SenAgentMgr.GetSenSessionRun:output_type -> header.Response
-	281, // 1209: header.SenAgentMgr.ListSenAgentSessions:output_type -> header.Response
-	281, // 1210: header.SenAgentMgr.CancelSenAgentRun:output_type -> header.Response
-	281, // 1211: header.SenAgentMgr.RetrySenAgentRun:output_type -> header.Response
-	281, // 1212: header.SenAgentMgr.EnrollUser:output_type -> header.Response
-	316, // 1213: header.ConversationMgr.AssignRule:output_type -> header.RouteResult
-	316, // 1214: header.ConversationMgr.ReassignConversation:output_type -> header.RouteResult
-	66,  // 1215: header.ConversationMgr.PongMessage:output_type -> header.Event
-	281, // 1216: header.ConversationMgr.IndexConvo:output_type -> header.Response
-	123, // 1217: header.ConversationMgr.StartConversation:output_type -> header.Conversation
-	281, // 1218: header.ConversationMgr.ListConversationLogs:output_type -> header.Response
-	123, // 1219: header.ConversationMgr.EndConversation:output_type -> header.Conversation
-	123, // 1220: header.ConversationMgr.GetConversation:output_type -> header.Conversation
-	281, // 1221: header.ConversationMgr.GetFullConversation:output_type -> header.Response
-	284, // 1222: header.ConversationMgr.ListConversations:output_type -> header.Conversations
-	281, // 1223: header.ConversationMgr.ListConversations2:output_type -> header.Response
-	281, // 1224: header.ConversationMgr.ListConversations3:output_type -> header.Response
-	281, // 1225: header.ConversationMgr.CountConvoFilters:output_type -> header.Response
-	51,  // 1226: header.ConversationMgr.RemoveConvoFilter:output_type -> header.Empty
-	284, // 1227: header.ConversationMgr.MatchConversations:output_type -> header.Conversations
-	51,  // 1228: header.ConversationMgr.TagConversation:output_type -> header.Empty
-	51,  // 1229: header.ConversationMgr.UntagConversation:output_type -> header.Empty
-	51,  // 1230: header.ConversationMgr.JoinConversation:output_type -> header.Empty
-	51,  // 1231: header.ConversationMgr.LeftConversation:output_type -> header.Empty
-	123, // 1232: header.ConversationMgr.UpdateConversationInfo:output_type -> header.Conversation
-	51,  // 1233: header.ConversationMgr.UpdateMuteConversation:output_type -> header.Empty
-	281, // 1234: header.ConversationMgr.UpdateConversationMember:output_type -> header.Response
-	66,  // 1235: header.ConversationMgr.UnsentMessage:output_type -> header.Event
-	51,  // 1236: header.ConversationMgr.DismissConversation:output_type -> header.Empty
-	51,  // 1237: header.ConversationMgr.ReconsiderConversation:output_type -> header.Empty
-	124, // 1238: header.ConversationMgr.UpdateEndchatSetting:output_type -> header.EndchatSetting
-	124, // 1239: header.ConversationMgr.GetEndchatSetting:output_type -> header.EndchatSetting
-	66,  // 1240: header.ConversationMgr.TerminateBot:output_type -> header.Event
-	66,  // 1241: header.ConversationMgr.SendMessage:output_type -> header.Event
-	66,  // 1242: header.ConversationMgr.SendOmniChannelMessage:output_type -> header.Event
-	66,  // 1243: header.ConversationMgr.UpdateMessage:output_type -> header.Event
-	0,   // 1244: header.ConversationMgr.ListEvents:output_type -> header.Events
-	281, // 1245: header.ConversationMgr.ReadConvoEvent:output_type -> header.Response
-	51,  // 1246: header.ConversationMgr.Deintegrate:output_type -> header.Empty
-	281, // 1247: header.ConversationMgr.ListIntegrations2:output_type -> header.Response
-	281, // 1248: header.ConversationMgr.MatchIntegration:output_type -> header.Response
-	129, // 1249: header.ConversationMgr.ActivateIntegration:output_type -> header.Integration
-	129, // 1250: header.ConversationMgr.UpsertIntegration:output_type -> header.Integration
-	129, // 1251: header.ConversationMgr.GetIntegration:output_type -> header.Integration
-	129, // 1252: header.ConversationMgr.UpdateIntegrationMembers:output_type -> header.Integration
-	130, // 1253: header.ConversationMgr.UpdateRule:output_type -> header.Rule
-	130, // 1254: header.ConversationMgr.CreateRule:output_type -> header.Rule
-	51,  // 1255: header.ConversationMgr.DeleteRule:output_type -> header.Empty
-	130, // 1256: header.ConversationMgr.ReadRule:output_type -> header.Rule
-	281, // 1257: header.ConversationMgr.MatchRule:output_type -> header.Response
-	281, // 1258: header.ConversationMgr.ListRules2:output_type -> header.Response
-	132, // 1259: header.ConversationMgr.GetRuleOrder:output_type -> header.RuleOrder
-	132, // 1260: header.ConversationMgr.UpdateRuleOrder:output_type -> header.RuleOrder
-	281, // 1261: header.ConversationMgr.ListPhoneDevices:output_type -> header.Response
-	133, // 1262: header.ConversationMgr.CreatePhoneDevice:output_type -> header.PhoneDevice
-	133, // 1263: header.ConversationMgr.UpdatePhoneDevice:output_type -> header.PhoneDevice
-	51,  // 1264: header.ConversationMgr.DeletePhoneDevice:output_type -> header.Empty
-	133, // 1265: header.ConversationMgr.ReadPhoneDevice:output_type -> header.PhoneDevice
-	129, // 1266: header.ConversationMgr.TestNumber:output_type -> header.Integration
-	129, // 1267: header.ConversationMgr.ActiveNumber:output_type -> header.Integration
-	317, // 1268: header.ConversationMgr.ListCallSettings:output_type -> header.CallSettings
-	134, // 1269: header.ConversationMgr.UpdateCallSetting:output_type -> header.CallSetting
-	135, // 1270: header.ConversationMgr.BlockNumber:output_type -> header.BlockedNumber
-	281, // 1271: header.ConversationMgr.ListBlockedNumbers:output_type -> header.Response
-	51,  // 1272: header.ConversationMgr.UnblockNumber:output_type -> header.Empty
-	281, // 1273: header.ConversationMgr.ListGreetingAudio:output_type -> header.Response
-	136, // 1274: header.ConversationMgr.CreateGreetingAudio:output_type -> header.GreetingAudio
-	281, // 1275: header.ConversationMgr.UpdateGreetingAudio:output_type -> header.Response
-	281, // 1276: header.ConversationMgr.DeleteGreetingAudio:output_type -> header.Response
-	123, // 1277: header.ConversationMgr.OriginateCall:output_type -> header.Conversation
-	318, // 1278: header.ConversationMgr.ListMyRecentCalls:output_type -> header.RecentCallRecords
-	66,  // 1279: header.ConversationMgr.SaveMessage:output_type -> header.Event
-	66,  // 1280: header.ConversationMgr.ApplyMessage:output_type -> header.Event
-	281, // 1281: header.ConversationMgr.CountAgentUnreadMessages:output_type -> header.Response
-	51,  // 1282: header.ConversationMgr.OnWebUserCreated:output_type -> header.Empty
-	281, // 1283: header.ConversationMgr.OnBotUpdated:output_type -> header.Response
-	281, // 1284: header.ConversationMgr.OnBotDeleted:output_type -> header.Response
-	281, // 1285: header.ConversationMgr.OnAIAgentUpdated:output_type -> header.Response
-	281, // 1286: header.ConversationMgr.NotifyHuman:output_type -> header.Response
-	281, // 1287: header.ConversationMgr.MarkAsHumanHandled:output_type -> header.Response
-	281, // 1288: header.ConversationMgr.ReportMessages:output_type -> header.Response
-	281, // 1289: header.ConversationMgr.VerifyWebsiteByVisit:output_type -> header.Response
-	281, // 1290: header.ConversationMgr.VerifyWebsiteByDNS:output_type -> header.Response
-	281, // 1291: header.ConversationMgr.ForceVerifyWebsite:output_type -> header.Response
-	281, // 1292: header.ConversationMgr.ListUserTags:output_type -> header.Response
-	281, // 1293: header.ConversationMgr.ReadSLAPolicy:output_type -> header.Response
-	281, // 1294: header.ConversationMgr.CreateSLAPolicy:output_type -> header.Response
-	281, // 1295: header.ConversationMgr.UpdateSLAPolicy:output_type -> header.Response
-	51,  // 1296: header.ConversationMgr.DeleteSLAPolicy:output_type -> header.Empty
-	281, // 1297: header.ConversationMgr.MatchSLAPolicies:output_type -> header.Response
-	281, // 1298: header.ConversationMgr.ListSLAPolicies:output_type -> header.Response
-	281, // 1299: header.ConversationMgr.ClearSLA:output_type -> header.Response
-	281, // 1300: header.ConversationMgr.ApplySLA:output_type -> header.Response
-	281, // 1301: header.RecordMgr.CreateRecordType:output_type -> header.Response
-	281, // 1302: header.RecordMgr.UpdateRecordType:output_type -> header.Response
-	281, // 1303: header.RecordMgr.ListRecordTypes:output_type -> header.Response
-	281, // 1304: header.RecordMgr.GetRecordType:output_type -> header.Response
-	51,  // 1305: header.RecordMgr.DeleteRecordType:output_type -> header.Empty
-	281, // 1306: header.RecordMgr.MatchRecordTypes:output_type -> header.Response
-	281, // 1307: header.RecordMgr.CreateRecord:output_type -> header.Response
-	281, // 1308: header.RecordMgr.UpdateRecord:output_type -> header.Response
-	51,  // 1309: header.RecordMgr.DeleteRecord:output_type -> header.Empty
-	51,  // 1310: header.RecordMgr.RecoverRecord:output_type -> header.Empty
-	281, // 1311: header.RecordMgr.GetRecord:output_type -> header.Response
-	281, // 1312: header.RecordMgr.ListRecords:output_type -> header.Response
-	281, // 1313: header.RecordMgr.MatchRecords:output_type -> header.Response
-	281, // 1314: header.RecordMgr.CountRecords:output_type -> header.Response
-	281, // 1315: header.RecordMgr.GetRecordStats:output_type -> header.Response
-	281, // 1316: header.RecordMgr.ReportRecords:output_type -> header.Response
-	66,  // 1317: header.RecordMgr.PongRecordEvent:output_type -> header.Event
-	51,  // 1318: header.RecordMgr.TagRecord:output_type -> header.Empty
-	51,  // 1319: header.RecordMgr.UntagRecord:output_type -> header.Empty
-	51,  // 1320: header.RecordMgr.JoinRecord:output_type -> header.Empty
-	51,  // 1321: header.RecordMgr.LeftRecord:output_type -> header.Empty
-	51,  // 1322: header.RecordMgr.MarkReadRecords:output_type -> header.Empty
-	51,  // 1323: header.RecordMgr.MarkUnreadRecords:output_type -> header.Empty
-	66,  // 1324: header.RecordMgr.SendRecordEvent:output_type -> header.Event
-	281, // 1325: header.RecordMgr.ListRecordEvents:output_type -> header.Response
-	74,  // 1326: header.RecordMgr.UpdateRecordTypeMember:output_type -> header.ResourceGroupMember
-	51,  // 1327: header.RecordMgr.RemoveRecordTypeMember:output_type -> header.Empty
-	281, // 1328: header.RecordMgr.AssociateRecord:output_type -> header.Response
-	281, // 1329: header.RecordMgr.DissociationRecord:output_type -> header.Response
-	281, // 1330: header.RecordMgr.ReadPipeline:output_type -> header.Response
-	281, // 1331: header.RecordMgr.CreatePipeline:output_type -> header.Response
-	281, // 1332: header.RecordMgr.UpdatePipeline:output_type -> header.Response
-	51,  // 1333: header.RecordMgr.DeletePipeline:output_type -> header.Empty
-	281, // 1334: header.RecordMgr.MatchPipelines:output_type -> header.Response
-	281, // 1335: header.RecordMgr.ListPipelines:output_type -> header.Response
-	281, // 1336: header.RecordMgr.ReadSLAPolicy:output_type -> header.Response
-	281, // 1337: header.RecordMgr.CreateSLAPolicy:output_type -> header.Response
-	281, // 1338: header.RecordMgr.UpdateSLAPolicy:output_type -> header.Response
-	51,  // 1339: header.RecordMgr.DeleteSLAPolicy:output_type -> header.Empty
-	281, // 1340: header.RecordMgr.MatchSLAPolicies:output_type -> header.Response
-	281, // 1341: header.RecordMgr.ListSLAPolicies:output_type -> header.Response
-	281, // 1342: header.RecordMgr.ListRecordPropDefinitions:output_type -> header.Response
-	281, // 1343: header.RecordMgr.CreateRecordPropDefinition:output_type -> header.Response
-	281, // 1344: header.RecordMgr.UpdateRecordPropDefinition:output_type -> header.Response
-	281, // 1345: header.RecordMgr.PersistRecordDescription:output_type -> header.Response
-	281, // 1346: header.RecordMgr.ListRecordForms:output_type -> header.Response
-	281, // 1347: header.RecordMgr.GetRecordForm:output_type -> header.Response
-	281, // 1348: header.RecordMgr.MatchRecordForms:output_type -> header.Response
-	281, // 1349: header.RecordMgr.CreateRecordForm:output_type -> header.Response
-	281, // 1350: header.RecordMgr.UpdateRecordForm:output_type -> header.Response
-	51,  // 1351: header.RecordMgr.DeleteRecordForm:output_type -> header.Empty
-	281, // 1352: header.RecordMgr.ReportRecordForm:output_type -> header.Response
-	281, // 1353: header.RecordMgr.SuggestRecordFormAnswerChoices:output_type -> header.Response
-	281, // 1354: header.RecordMgr.SubmitRecordForm:output_type -> header.Response
-	151, // 1355: header.TicketMgr.CreateTicketType:output_type -> header.TicketType
-	151, // 1356: header.TicketMgr.UpdateTicketType:output_type -> header.TicketType
-	281, // 1357: header.TicketMgr.ListTicketTypes:output_type -> header.Response
-	151, // 1358: header.TicketMgr.GetTicketType:output_type -> header.TicketType
-	51,  // 1359: header.TicketMgr.DeleteTicketType:output_type -> header.Empty
-	152, // 1360: header.TicketMgr.CreateTicket:output_type -> header.Ticket
-	152, // 1361: header.TicketMgr.UpdateTicket:output_type -> header.Ticket
-	51,  // 1362: header.TicketMgr.DeleteTicket:output_type -> header.Empty
-	51,  // 1363: header.TicketMgr.RecoverTicket:output_type -> header.Empty
-	152, // 1364: header.TicketMgr.GetTicket:output_type -> header.Ticket
-	281, // 1365: header.TicketMgr.ListTickets:output_type -> header.Response
-	281, // 1366: header.TicketMgr.MatchTickets:output_type -> header.Response
-	154, // 1367: header.TicketMgr.CreateTicketView:output_type -> header.TicketView
-	154, // 1368: header.TicketMgr.UpdateTicketView:output_type -> header.TicketView
-	51,  // 1369: header.TicketMgr.DeleteTicketView:output_type -> header.Empty
-	154, // 1370: header.TicketMgr.GetTicketView:output_type -> header.TicketView
-	281, // 1371: header.TicketMgr.ListTicketViews:output_type -> header.Response
-	155, // 1372: header.TicketMgr.CreateTicketTemplate:output_type -> header.TicketTemplate
-	155, // 1373: header.TicketMgr.UpdateTicketTemplate:output_type -> header.TicketTemplate
-	51,  // 1374: header.TicketMgr.DeleteTicketTemplate:output_type -> header.Empty
-	155, // 1375: header.TicketMgr.GetTicketTemplate:output_type -> header.TicketTemplate
-	281, // 1376: header.TicketMgr.ListTicketTemplates:output_type -> header.Response
-	66,  // 1377: header.TicketMgr.PongTicketEvent:output_type -> header.Event
-	51,  // 1378: header.TicketMgr.TagTicket:output_type -> header.Empty
-	51,  // 1379: header.TicketMgr.UntagTicket:output_type -> header.Empty
-	51,  // 1380: header.TicketMgr.JoinTicket:output_type -> header.Empty
-	51,  // 1381: header.TicketMgr.LeftTicket:output_type -> header.Empty
-	51,  // 1382: header.TicketMgr.ReadTickets:output_type -> header.Empty
-	51,  // 1383: header.TicketMgr.UnreadTickets:output_type -> header.Empty
-	51,  // 1384: header.TicketMgr.SubscribedTickets:output_type -> header.Empty
-	51,  // 1385: header.TicketMgr.UnSubscribedTickets:output_type -> header.Empty
-	66,  // 1386: header.TicketMgr.SendTicketEvent:output_type -> header.Event
-	0,   // 1387: header.TicketMgr.ListTicketEvents:output_type -> header.Events
-	0,   // 1388: header.TicketMgr.ListImportantTicketEvents:output_type -> header.Events
-	74,  // 1389: header.TicketMgr.UpdateTicketTypeMember:output_type -> header.ResourceGroupMember
-	51,  // 1390: header.TicketMgr.RemoveTicketTypeMember:output_type -> header.Empty
-	139, // 1391: header.TicketMgr.CreateSLAPolicy:output_type -> header.SLAPolicy
-	139, // 1392: header.TicketMgr.UpdateSLAPolicy:output_type -> header.SLAPolicy
-	51,  // 1393: header.TicketMgr.DeleteSLAPolicy:output_type -> header.Empty
-	281, // 1394: header.TicketMgr.ListSLAPolicies:output_type -> header.Response
-	139, // 1395: header.TicketMgr.GetSLAPolicy:output_type -> header.SLAPolicy
-	281, // 1396: header.TicketMgr.ListTicketSLAViolations:output_type -> header.Response
-	281, // 1397: header.TicketMgr.RateTicket:output_type -> header.Response
-	156, // 1398: header.TicketMgr.GetTicketRating:output_type -> header.Rating
-	281, // 1399: header.TicketMgr.UpdateTicketRule:output_type -> header.Response
-	281, // 1400: header.TicketMgr.CreateTicketRule:output_type -> header.Response
-	51,  // 1401: header.TicketMgr.DeleteTicketRule:output_type -> header.Empty
-	281, // 1402: header.TicketMgr.ReadTicketRule:output_type -> header.Response
-	281, // 1403: header.TicketMgr.ListTicketRules:output_type -> header.Response
-	283, // 1404: header.TicketMgr.ReportTickets:output_type -> header.ConvoReportResponse
-	283, // 1405: header.TicketMgr.ReportSlaViolations:output_type -> header.ConvoReportResponse
-	283, // 1406: header.TicketMgr.ReportRatings:output_type -> header.ConvoReportResponse
-	281, // 1407: header.TicketMgr.ListRatings:output_type -> header.Response
-	281, // 1408: header.TicketMgr.ListSlaViolations:output_type -> header.Response
-	6,   // 1409: header.TicketMgr.GetTicketIdsByConvoId:output_type -> header.Ids
-	157, // 1410: header.TemplateMgr.CreateTemplate:output_type -> header.Template
-	157, // 1411: header.TemplateMgr.UpdateTemplate:output_type -> header.Template
-	51,  // 1412: header.TemplateMgr.DeleteTemplate:output_type -> header.Empty
-	157, // 1413: header.TemplateMgr.GetTemplate:output_type -> header.Template
-	281, // 1414: header.TemplateMgr.ListTemplates:output_type -> header.Response
-	281, // 1415: header.TemplateMgr.MatchTemplates:output_type -> header.Response
-	51,  // 1416: header.TemplateMgr.PickTemplate:output_type -> header.Empty
-	159, // 1417: header.TemplateMgr.CreateModal:output_type -> header.ConversationModal
-	159, // 1418: header.TemplateMgr.UpdateModal:output_type -> header.ConversationModal
-	51,  // 1419: header.TemplateMgr.DeleteModal:output_type -> header.Empty
-	159, // 1420: header.TemplateMgr.GetModal:output_type -> header.ConversationModal
-	319, // 1421: header.TemplateMgr.ListModals:output_type -> header.ConversationModals
-	320, // 1422: header.TemplateMgr.PickModal:output_type -> header.ConversationModalPicked
-	161, // 1423: header.TagMgr.CreateTag:output_type -> header.Tag
-	161, // 1424: header.TagMgr.UpdateTag:output_type -> header.Tag
-	51,  // 1425: header.TagMgr.DeleteTag:output_type -> header.Empty
-	281, // 1426: header.TagMgr.ListTags:output_type -> header.Response
-	161, // 1427: header.TagMgr.GetTag:output_type -> header.Tag
-	281, // 1428: header.TagMgr.MatchTag:output_type -> header.Response
-	281, // 1429: header.PaymentMgr.ListPlans:output_type -> header.Response
-	321, // 1430: header.PaymentMgr.SearchSub:output_type -> header.AccSubs
-	322, // 1431: header.PaymentMgr.GetSub:output_type -> header.AccSub
-	163, // 1432: header.PaymentMgr.UpdateSubscription:output_type -> account.Subscription
-	42,  // 1433: header.PaymentMgr.UpdateSub:output_type -> account.Invoice
-	281, // 1434: header.PaymentMgr.GetSubscriptionUsage:output_type -> header.Response
-	42,  // 1435: header.PaymentMgr.GetInvoice:output_type -> account.Invoice
-	163, // 1436: header.PaymentMgr.GetSubscription:output_type -> account.Subscription
-	323, // 1437: header.PaymentMgr.Pay:output_type -> account.Bill
-	42,  // 1438: header.PaymentMgr.CreateInvoice:output_type -> account.Invoice
-	42,  // 1439: header.PaymentMgr.UpdateInvoice:output_type -> account.Invoice
-	51,  // 1440: header.PaymentMgr.DeleteInvoice:output_type -> header.Empty
-	324, // 1441: header.PaymentMgr.FilterInvoices:output_type -> account.Invoices
-	42,  // 1442: header.PaymentMgr.DoPaidSubscription:output_type -> account.Invoice
-	325, // 1443: header.PaymentMgr.ListComments:output_type -> account.Comments
-	167, // 1444: header.PaymentMgr.AddComment:output_type -> account.Comment
-	326, // 1445: header.PaymentMgr.ExportInvoice:output_type -> account.String
-	326, // 1446: header.PaymentMgr.ConvertInvoiceToHtml:output_type -> account.String
-	168, // 1447: header.PaymentMgr.GetExchangeRate:output_type -> header.ExchangeRate
-	323, // 1448: header.PaymentMgr.TransferMoney:output_type -> account.Bill
-	51,  // 1449: header.PaymentMgr.RecomputeCredit:output_type -> header.Empty
-	327, // 1450: header.PaymentMgr.ListPaymentLogs:output_type -> account.Logs
-	51,  // 1451: header.Pubsub.Fire:output_type -> header.Empty
-	3,   // 1452: header.Pubsub.IsSubscribed:output_type -> header.Id
-	328, // 1453: header.Pubsub.Poll:output_type -> header.PollResult
-	170, // 1454: header.Pubsub.Subscribe:output_type -> header.RealtimeSubscription
-	51,  // 1455: header.Pubsub.CleanUp:output_type -> header.Empty
-	51,  // 1456: header.RealtimePublisher.Subscribe:output_type -> header.Empty
-	281, // 1457: header.TiktokService.ListTiktokVideos:output_type -> header.Response
-	281, // 1458: header.TiktokService.MatchTiktokVideos:output_type -> header.Response
-	281, // 1459: header.TiktokService.ResyncTiktokVideos:output_type -> header.Response
-	281, // 1460: header.TiktokService.TestAIReply:output_type -> header.Response
-	281, // 1461: header.WhatsappService.ListWhatsappNumbers:output_type -> header.Response
-	281, // 1462: header.WhatsappService.ActivateWhatsappNumber:output_type -> header.Response
-	51,  // 1463: header.WhatsappService.DisconnectWhatsappNumber:output_type -> header.Empty
-	281, // 1464: header.WhatsappService.SyncWhatsappNumber:output_type -> header.Response
-	281, // 1465: header.WhatsappService.UpdateWhatsappBusinessProfile:output_type -> header.Response
-	329, // 1466: header.WhatsappService.ListWhatsappTemplates:output_type -> whatsapp.Templates
-	329, // 1467: header.WhatsappService.SyncWhatsappTemplates:output_type -> whatsapp.Templates
-	66,  // 1468: header.WhatsappService.SendWhatsappTemplate:output_type -> header.Event
-	330, // 1469: header.WhatsappService.GetWhatsappWindow:output_type -> whatsapp.Window
-	51,  // 1470: header.WhatsappService.MakeSureWhatsappUser:output_type -> header.Empty
-	51,  // 1471: header.WhatsappService.MarkWhatsappRead:output_type -> header.Empty
-	51,  // 1472: header.WhatsappService.SendEventToWhatsapp:output_type -> header.Empty
-	281, // 1473: header.FabikonService.TestAIReply:output_type -> header.Response
-	281, // 1474: header.FabikonService.ListFacebookPosts:output_type -> header.Response
-	281, // 1475: header.FabikonService.MatchFacebookPosts:output_type -> header.Response
-	281, // 1476: header.FabikonService.ResyncFacebookPost:output_type -> header.Response
-	281, // 1477: header.FabikonService.ListInstagramPosts:output_type -> header.Response
-	281, // 1478: header.FabikonService.MatchInstgramPosts:output_type -> header.Response
-	281, // 1479: header.FabikonService.ResyncInstagramPost:output_type -> header.Response
-	51,  // 1480: header.FabikonService.RemoveFbUserLabel:output_type -> header.Empty
-	51,  // 1481: header.FabikonService.AddFbUserLabel:output_type -> header.Empty
-	281, // 1482: header.FabikonService.EnsureFbPageLabel:output_type -> header.Response
-	51,  // 1483: header.FabikonService.DeleteFbPageLabel:output_type -> header.Empty
-	3,   // 1484: header.FabikonService.GenerateRefLink:output_type -> header.Id
-	3,   // 1485: header.FabikonService.SyncAdsFlow:output_type -> header.Id
-	179, // 1486: header.FabikonService.GetAdsAudience:output_type -> header.MetaCustomAudience
-	179, // 1487: header.FabikonService.CreateAdsAudience:output_type -> header.MetaCustomAudience
-	331, // 1488: header.FabikonService.UploadAdsAudienceUsers:output_type -> header.CustomAudienceBatchResponse
-	331, // 1489: header.FabikonService.DeleteAdsAudienceUsers:output_type -> header.CustomAudienceBatchResponse
-	281, // 1490: header.FabikonService.ListAdAccounts:output_type -> header.Response
-	281, // 1491: header.FabikonService.ListFbFanpageSettings2:output_type -> header.Response
-	281, // 1492: header.FabikonService.SendMetaConversion:output_type -> header.Response
-	281, // 1493: header.FabikonService.ListFacebookDatasets:output_type -> header.Response
-	281, // 1494: header.FabikonService.ListFacebookBusinesses:output_type -> header.Response
-	281, // 1495: header.FabikonService.TerminateCall:output_type -> header.Response
-	281, // 1496: header.FabikonService.AcceptCall:output_type -> header.Response
-	281, // 1497: header.FabikonService.InitCall:output_type -> header.Response
-	281, // 1498: header.FabikonService.RequestCallPermission:output_type -> header.Response
-	281, // 1499: header.FabikonService.CheckCallPermission:output_type -> header.Response
-	281, // 1500: header.FabikonService.SetMessengerCallRouting:output_type -> header.Response
-	281, // 1501: header.FabikonService.LookupConversationId:output_type -> header.Response
-	129, // 1502: header.ChannelConnector.GetIntegration:output_type -> header.Integration
-	51,  // 1503: header.ZalokonService.RequestZaloUserToMakeCall:output_type -> header.Empty
-	51,  // 1504: header.ZalokonService.MakeSureZaloUser:output_type -> header.Empty
-	281, // 1505: header.ZalokonService.GetZaloUserCallConsent:output_type -> header.Response
-	66,  // 1506: header.ZalokonService.SendZNS:output_type -> header.Event
-	281, // 1507: header.ZalokonService.CreateZNSTemplate:output_type -> header.Response
-	281, // 1508: header.ZalokonService.UpdateZNSTemplate:output_type -> header.Response
-	281, // 1509: header.ZalokonService.ListZNSTemplates:output_type -> header.Response
-	281, // 1510: header.ZalokonService.MatchZNSTemplates:output_type -> header.Response
-	281, // 1511: header.ZalokonService.ListZNSMedias:output_type -> header.Response
-	281, // 1512: header.ZalokonService.MatchZNSMedias:output_type -> header.Response
-	281, // 1513: header.ZalokonService.CreateZNSMedia:output_type -> header.Response
-	51,  // 1514: header.ZalokonService.DeleteZNSMedia:output_type -> header.Empty
-	332, // 1515: header.ZalopersonService.SignalCall:output_type -> header.ZaloPersonalCallSignalResponse
-	281, // 1516: header.ZalopersonService.UndoFriendRequest:output_type -> header.Response
-	281, // 1517: header.ZalopersonService.SendFriendRequest:output_type -> header.Response
-	281, // 1518: header.ZalopersonService.ListFriendRequests:output_type -> header.Response
-	281, // 1519: header.ZalopersonService.ListFriendRecommends:output_type -> header.Response
-	281, // 1520: header.ZalopersonService.ListZaloGroupChats:output_type -> header.Response
-	281, // 1521: header.ZalopersonService.LookupZaloPhone:output_type -> header.Response
-	281, // 1522: header.ZalopersonService.AcceptFriendRequest:output_type -> header.Response
-	281, // 1523: header.ZalopersonService.RejectFriendRequest:output_type -> header.Response
-	281, // 1524: header.ZalopersonService.CreateZaloGroup:output_type -> header.Response
-	281, // 1525: header.ZalopersonService.InviteUsersToGroup:output_type -> header.Response
-	281, // 1526: header.ZalopersonService.RemoveUsersFromGroup:output_type -> header.Response
-	281, // 1527: header.ZalopersonService.DisbandZaloGroup:output_type -> header.Response
-	281, // 1528: header.ZalopersonService.LeaveZaloGroup:output_type -> header.Response
-	281, // 1529: header.ZalopersonService.UpdateZaloGroup:output_type -> header.Response
-	281, // 1530: header.ZalopersonService.GetZaloGroupInvitedLink:output_type -> header.Response
-	281, // 1531: header.ZalopersonService.GetZaloGroupByLink:output_type -> header.Response
-	281, // 1532: header.ZalopersonService.JoinZaloGroupByLink:output_type -> header.Response
-	281, // 1533: header.ZalopersonService.TryZaloLogin:output_type -> header.Response
-	51,  // 1534: header.MailkonService.SendEmail:output_type -> header.Empty
-	129, // 1535: header.MailkonService.CreateEmailIdentity:output_type -> header.Integration
-	51,  // 1536: header.MailkonService.DeleteEmailIdentity:output_type -> header.Empty
-	51,  // 1537: header.MailkonService.ResendSenderVerificationEmail:output_type -> header.Empty
-	333, // 1538: header.MailkonService.VerifySenderDomain:output_type -> header.EmailSenderVerificationResult
-	334, // 1539: header.MailkonService.ListBusinessEmailAddresses:output_type -> header.BusinessEmailAddresses
-	196, // 1540: header.MailkonService.UpsertBusinessEmailAddress:output_type -> header.BusinessEmailAddress
-	51,  // 1541: header.MailkonService.DeleteBusinessEmailAddress:output_type -> header.Empty
-	281, // 1542: header.MailkonService.TrackLink:output_type -> header.Response
-	281, // 1543: header.MailkonService.ListBouncedEmails:output_type -> header.Response
-	198, // 1544: header.MailkonService.UpsertBouncedEmail:output_type -> header.BouncedEmail
-	281, // 1545: header.MailkonService.DeleteBouncedEmail:output_type -> header.Response
-	281, // 1546: header.MailkonService.ListEmailSignatures:output_type -> header.Response
-	281, // 1547: header.MailkonService.MatchEmailSignatures:output_type -> header.Response
-	281, // 1548: header.MailkonService.CreateEmailSignature:output_type -> header.Response
-	281, // 1549: header.MailkonService.UpdateEmailSignature:output_type -> header.Response
-	51,  // 1550: header.MailkonService.DeleteEmailSignature:output_type -> header.Empty
-	281, // 1551: header.MailkonService.ListBlockedEmails:output_type -> header.Response
-	281, // 1552: header.MailkonService.BlockEmail:output_type -> header.Response
-	281, // 1553: header.MailkonService.UnblockEmail:output_type -> header.Response
-	335, // 1554: header.WidgetService.ReadAccountSetting2:output_type -> header.AccountWeb
-	203, // 1555: header.WidgetService.SubmitImpression:output_type -> header.Impression
-	204, // 1556: header.WidgetService.SubmitConversion:output_type -> header.PopupConversion
-	205, // 1557: header.WidgetService.SubmitUserCampaignStatus:output_type -> header.UserCampaignStatus
-	336, // 1558: header.WidgetService.ReportCampaign:output_type -> header.ReportCampaignResponse
-	337, // 1559: header.WidgetService.ListConversions:output_type -> header.Conversions
-	338, // 1560: header.WidgetService.ExportConversions:output_type -> header.ConversionsExported
-	208, // 1561: header.WidgetService.UploadImage:output_type -> header.UploadedImage
-	339, // 1562: header.WidgetService.ListUploadedImage:output_type -> header.UploadedImages
-	51,  // 1563: header.WidgetService.DeleteUploadedImage:output_type -> header.Empty
-	281, // 1564: header.WidgetService.ListWebPlugins:output_type -> header.Response
-	209, // 1565: header.WidgetService.UpdateWebPlugin:output_type -> header.WebPlugin
-	209, // 1566: header.WidgetService.UpdateWebPluginEnabled:output_type -> header.WebPlugin
-	209, // 1567: header.WidgetService.CreateWebPlugin:output_type -> header.WebPlugin
-	51,  // 1568: header.WidgetService.DeleteWebPlugin:output_type -> header.Empty
-	209, // 1569: header.WidgetService.UpdateWebPluginTemplate:output_type -> header.WebPlugin
-	281, // 1570: header.WidgetService.ListWebPluginTemplates:output_type -> header.Response
-	51,  // 1571: header.WidgetService.DeleteWebPluginTemplate:output_type -> header.Empty
-	340, // 1572: header.WidgetService.ReportWebPlugin:output_type -> header.ReportWebPluginResponse
-	339, // 1573: header.WidgetService.SearchImages:output_type -> header.UploadedImages
-	341, // 1574: header.WidgetService.ListNotifProfiles:output_type -> header.NotifProfiles
-	342, // 1575: header.WidgetService.ListNotifBackgrounds:output_type -> header.Urls
-	343, // 1576: header.Bizbot.ListBots:output_type -> header.Bots
-	137, // 1577: header.Bizbot.GetBot:output_type -> header.Bot
-	137, // 1578: header.Bizbot.UpdateBotRunState:output_type -> header.Bot
-	137, // 1579: header.Bizbot.CreateBot:output_type -> header.Bot
-	137, // 1580: header.Bizbot.UpdateBot:output_type -> header.Bot
-	51,  // 1581: header.Bizbot.DeleteBot:output_type -> header.Empty
-	51,  // 1582: header.Bizbot.OnEvent:output_type -> header.Empty
-	51,  // 1583: header.Bizbot.StartBot:output_type -> header.Empty
-	51,  // 1584: header.Bizbot.StopBot:output_type -> header.Empty
-	51,  // 1585: header.Bizbot.TryAction:output_type -> header.Empty
-	344, // 1586: header.Bizbot.ReportBot2:output_type -> header.BotrunMetrics
-	345, // 1587: header.Bizbot.ReportAction:output_type -> header.ActionrunMetrics
-	346, // 1588: header.Bizbot.ListObjects:output_type -> header.ListObjectsResponse
-	216, // 1589: header.Sendback.CreateWebhook:output_type -> header.Webhook
-	347, // 1590: header.Sendback.PingWebhook:output_type -> header.WebhookTestResult
-	51,  // 1591: header.Sendback.DeleteWebhook:output_type -> header.Empty
-	281, // 1592: header.Sendback.ListWebhooks:output_type -> header.Response
-	281, // 1593: header.Sendback.MatchWebhook:output_type -> header.Response
-	216, // 1594: header.Sendback.ReadWebhook:output_type -> header.Webhook
-	216, // 1595: header.Sendback.UpdateWebhook:output_type -> header.Webhook
-	216, // 1596: header.Sendback.UpdateWebhookSecret:output_type -> header.Webhook
-	348, // 1597: header.Sendback.ListRecentIndexDeliveries:output_type -> header.WebhookDeliveries
-	349, // 1598: header.Sendback.GetDelivery:output_type -> header.WebhookDelivery
-	51,  // 1599: header.Sendback.SendWebhookEvent:output_type -> header.Empty
-	281, // 1600: header.Emitter.CreateEventDestination:output_type -> header.Response
-	281, // 1601: header.Emitter.UpdateEventDestination:output_type -> header.Response
-	281, // 1602: header.Emitter.DeleteEventDestination:output_type -> header.Response
-	281, // 1603: header.Emitter.ListEventDestinations:output_type -> header.Response
-	281, // 1604: header.Emitter.GetEventDestination:output_type -> header.Response
-	51,  // 1605: header.Emitter.EmitEvent:output_type -> header.Empty
-	281, // 1606: header.NotiMgr.GetNotificationSetting:output_type -> header.Response
-	281, // 1607: header.NotiMgr.UpdateNotificationSetting:output_type -> header.Response
-	51,  // 1608: header.NotiMgr.PushNoti:output_type -> header.Empty
-	51,  // 1609: header.NotiMgr.AddToken:output_type -> header.Empty
-	51,  // 1610: header.NotiMgr.RemoveToken:output_type -> header.Empty
-	51,  // 1611: header.NotiMgr.CheckTokenExists:output_type -> header.Empty
-	51,  // 1612: header.NotiMgr.PushNotiEvent:output_type -> header.Empty
-	281, // 1613: header.NotiMgr.ListNotifications:output_type -> header.Response
-	51,  // 1614: header.NotiMgr.MarkOpenNoti:output_type -> header.Empty
-	51,  // 1615: header.NotiMgr.MarkReadNoti:output_type -> header.Empty
-	51,  // 1616: header.NotiMgr.MarkUnreadNoti:output_type -> header.Empty
-	51,  // 1617: header.NotiMgr.MarkReadNotiByObject:output_type -> header.Empty
-	51,  // 1618: header.NotiMgr.MarkAllReadNoti:output_type -> header.Empty
-	51,  // 1619: header.NotiMgr.SnoozeNoti:output_type -> header.Empty
-	51,  // 1620: header.NotiMgr.DeleteNotification:output_type -> header.Empty
-	51,  // 1621: header.NotiMgr.DeleteReadNotifications:output_type -> header.Empty
-	64,  // 1622: header.Proder.ReadProduct:output_type -> header.Product
-	64,  // 1623: header.Proder.CreateProduct:output_type -> header.Product
-	281, // 1624: header.Proder.CrawlProduct:output_type -> header.Response
-	64,  // 1625: header.Proder.UpdateProduct:output_type -> header.Product
-	51,  // 1626: header.Proder.DeleteProduct:output_type -> header.Empty
-	281, // 1627: header.Proder.ListProducts2:output_type -> header.Response
-	6,   // 1628: header.Proder.ListAllProductIds:output_type -> header.Ids
-	281, // 1629: header.Proder.MatchProducts:output_type -> header.Response
-	350, // 1630: header.Proder.ImportProduct:output_type -> header.ImportProductResponse
-	281, // 1631: header.Proder.ListProductProps:output_type -> header.Response
-	281, // 1632: header.Proder.ListProductPropValues:output_type -> header.Response
-	281, // 1633: header.Proder.ListProductCollections:output_type -> header.Response
-	281, // 1634: header.Proder.CreateProductCollection:output_type -> header.Response
-	281, // 1635: header.Proder.GetProductCollection:output_type -> header.Response
-	281, // 1636: header.Proder.UpdateProductCollection:output_type -> header.Response
-	51,  // 1637: header.Proder.DeleteProductCollection:output_type -> header.Empty
-	281, // 1638: header.Proder.MatchProductCollections:output_type -> header.Response
-	281, // 1639: header.Proder.GetProductOffer:output_type -> header.Response
-	281, // 1640: header.Proder.CreateProductOffer:output_type -> header.Response
-	281, // 1641: header.Proder.UpdateProductOffer:output_type -> header.Response
-	51,  // 1642: header.Proder.DeleteProductOffer:output_type -> header.Empty
-	281, // 1643: header.Proder.ListProductOffers:output_type -> header.Response
-	281, // 1644: header.Proder.CreateProductFromFile:output_type -> header.Response
-	281, // 1645: header.Proder.ListDiscounts:output_type -> header.Response
-	281, // 1646: header.Proder.CreateDiscount:output_type -> header.Response
-	281, // 1647: header.Proder.GetDiscount:output_type -> header.Response
-	281, // 1648: header.Proder.UpdateDiscount:output_type -> header.Response
-	51,  // 1649: header.Proder.DeleteDiscount:output_type -> header.Empty
-	281, // 1650: header.Proder.MatchDiscounts:output_type -> header.Response
-	281, // 1651: header.Proder.ListAvaiableDiscounts:output_type -> header.Response
-	6,   // 1652: header.Proder.ListAllProductDiscountIds:output_type -> header.Ids
-	281, // 1653: header.Proder.ListProductFeeds:output_type -> header.Response
-	281, // 1654: header.Proder.CreateProductFeed:output_type -> header.Response
-	281, // 1655: header.Proder.UpdateProductFeed:output_type -> header.Response
-	51,  // 1656: header.Proder.DeleteProductFeed:output_type -> header.Empty
-	281, // 1657: header.Proder.MatchProductFeeds:output_type -> header.Response
-	281, // 1658: header.Proder.ListProductFeedRuns:output_type -> header.Response
-	281, // 1659: header.Proder.RunProductFeed:output_type -> header.Response
-	281, // 1660: header.Proder.ListProductFeedRunProducts:output_type -> header.Response
-	281, // 1661: header.Proder.GetProductFeedRun:output_type -> header.Response
-	281, // 1662: header.Proder.CancelProductFeedRun:output_type -> header.Response
-	281, // 1663: header.Proder.SuggestProductFeedMapping:output_type -> header.Response
-	351, // 1664: header.Proder.ListProductCategories:output_type -> header.ProductCategories
-	352, // 1665: header.Proder.SearchProducts:output_type -> header.ProductStoreResult
-	238, // 1666: header.Proder.ReadOrder:output_type -> header.Order
-	238, // 1667: header.Proder.CreateOrder:output_type -> header.Order
-	238, // 1668: header.Proder.UpdateOrder:output_type -> header.Order
-	51,  // 1669: header.Proder.DeleteOrder:output_type -> header.Empty
-	243, // 1670: header.Proder.ListOrders:output_type -> header.Orders
-	6,   // 1671: header.Proder.ListProductBuyerIds:output_type -> header.Ids
-	6,   // 1672: header.Proder.ListBuyerIdsByOrderValue:output_type -> header.Ids
-	353, // 1673: header.Proder.CountOrders2:output_type -> header.CountOrdersResponse
-	243, // 1674: header.Proder.ImportOrders:output_type -> header.Orders
-	281, // 1675: header.Proder.MakeOrderPayment:output_type -> header.Response
-	281, // 1676: header.Proder.UpdatePurchase:output_type -> header.Response
-	281, // 1677: header.Proder.CancelPurchase:output_type -> header.Response
-	66,  // 1678: header.Proder.AddOrderComment:output_type -> header.Event
-	66,  // 1679: header.Proder.EditOrderComment:output_type -> header.Event
-	66,  // 1680: header.Proder.DeleteOrderComment:output_type -> header.Event
-	354, // 1681: header.Proder.ListOrderEvents:output_type -> header.OrderHistoryEntries
-	281, // 1682: header.Proder.ListOrderBills:output_type -> header.Response
-	355, // 1683: header.Proder.DownloadOrder:output_type -> header.File
-	3,   // 1684: header.Proder.GetShopeeAuthUrl:output_type -> header.Id
-	356, // 1685: header.Proder.AuthorizeShopeeShop:output_type -> header.ShopeeShop
-	51,  // 1686: header.Proder.DeauthorizeShopeeShop:output_type -> header.Empty
-	357, // 1687: header.Proder.SyncShopeeProducts:output_type -> header.ShopeeSyncProductResponse
-	250, // 1688: header.Proder.ShippingFee:output_type -> header.ShippingInfo
-	238, // 1689: header.Proder.ShipOrder:output_type -> header.Order
-	238, // 1690: header.Proder.UpdateShippingCode:output_type -> header.Order
-	238, // 1691: header.Proder.CancelShippingOrder:output_type -> header.Order
-	355, // 1692: header.Proder.PrintShippingOrders:output_type -> header.File
-	51,  // 1693: header.Proder.SeenOrder:output_type -> header.Empty
-	51,  // 1694: header.Proder.FollowOrder:output_type -> header.Empty
-	51,  // 1695: header.Proder.UnfollowOrder:output_type -> header.Empty
-	51,  // 1696: header.Proder.TagOrder:output_type -> header.Empty
-	51,  // 1697: header.Proder.UntagOrder:output_type -> header.Empty
-	145, // 1698: header.Proder.ReadPipeline:output_type -> header.Pipeline
-	145, // 1699: header.Proder.CreatePipeline:output_type -> header.Pipeline
-	145, // 1700: header.Proder.UpdatePipeline:output_type -> header.Pipeline
-	51,  // 1701: header.Proder.DeletePipeline:output_type -> header.Empty
-	358, // 1702: header.Proder.ListPipelines:output_type -> header.Pipelines
-	51,  // 1703: header.Proder.DeletePipelineStage:output_type -> header.Empty
-	145, // 1704: header.Proder.PreselectPipeline:output_type -> header.Pipeline
-	243, // 1705: header.Proder.ReportOrder:output_type -> header.Orders
-	51,  // 1706: header.Proder.MoveOrderToPrimary:output_type -> header.Empty
-	69,  // 1707: header.TaskMgr.ReadTask:output_type -> header.Task
-	69,  // 1708: header.TaskMgr.CreateTask:output_type -> header.Task
-	69,  // 1709: header.TaskMgr.UpdateTask:output_type -> header.Task
-	51,  // 1710: header.TaskMgr.DeleteTask:output_type -> header.Empty
-	359, // 1711: header.TaskMgr.ListTasks:output_type -> header.Tasks
-	51,  // 1712: header.TaskMgr.SeenTask:output_type -> header.Empty
-	51,  // 1713: header.TaskMgr.CloseTaskReminder:output_type -> header.Empty
-	51,  // 1714: header.TaskMgr.MuteTask:output_type -> header.Empty
-	51,  // 1715: header.TaskMgr.UnmuteTask:output_type -> header.Empty
-	66,  // 1716: header.TaskMgr.AddTaskComment:output_type -> header.Event
-	66,  // 1717: header.TaskMgr.EditTaskComment:output_type -> header.Event
-	66,  // 1718: header.TaskMgr.DeleteTaskComment:output_type -> header.Event
-	360, // 1719: header.TaskMgr.ListTaskComments:output_type -> header.TaskHistoryEntries
-	254, // 1720: header.Speex.TextToSpeech:output_type -> header.TTSVoiceSelection
-	281, // 1721: header.CampaignMgr.AutoMappingZBSCampaign:output_type -> header.Response
-	281, // 1722: header.CampaignMgr.CheckCampaign:output_type -> header.Response
-	281, // 1723: header.CampaignMgr.ListCampaigns:output_type -> header.Response
-	281, // 1724: header.CampaignMgr.ReadCampaign:output_type -> header.Response
-	281, // 1725: header.CampaignMgr.CreateCampaign:output_type -> header.Response
-	281, // 1726: header.CampaignMgr.UpdateCampaign:output_type -> header.Response
-	281, // 1727: header.CampaignMgr.MatchCampaigns:output_type -> header.Response
-	51,  // 1728: header.CampaignMgr.DeleteCampaign:output_type -> header.Empty
-	51,  // 1729: header.CampaignMgr.OnEvent:output_type -> header.Empty
-	361, // 1730: header.CampaignMgr.ListCampaignSendLog:output_type -> header.CampaignSendLog
-	281, // 1731: header.CampaignMgr.EstimateRetryCampaignSendMessages:output_type -> header.Response
-	51,  // 1732: header.CampaignMgr.RetryCampaignSendMessages:output_type -> header.Empty
-	362, // 1733: header.CampaignMgr.ReportBroadcastCampaign:output_type -> header.BroadcastCampaignMetrics
-	363, // 1734: header.CampaignMgr.ReportBroadcastCampaignTimeseries:output_type -> header.BroadcastCampaignTimeseries
-	281, // 1735: header.CampaignMgr.PollChromeExtensionCommand:output_type -> header.Response
-	281, // 1736: header.CampaignMgr.ReportChomeExtensionCommand:output_type -> header.Response
-	281, // 1737: header.CampaignMgr.SendTestMessage:output_type -> header.Response
-	364, // 1738: header.CreditMgr.TrySpendCredit:output_type -> header.TrySpendCreditResponse
-	365, // 1739: header.CreditMgr.ReportCreditSpend:output_type -> header.CreditSpendReportResponse
-	366, // 1740: header.CreditMgr.ListCreditSpendLog:output_type -> header.CreditSpendEntries
-	281, // 1741: header.CreditMgr.GetTotalCreditSpend:output_type -> header.Response
-	281, // 1742: header.FormMgr.ListForms:output_type -> header.Response
-	281, // 1743: header.FormMgr.CreateForm:output_type -> header.Response
-	281, // 1744: header.FormMgr.GetForm:output_type -> header.Response
-	281, // 1745: header.FormMgr.UpdateForm:output_type -> header.Response
-	281, // 1746: header.FormMgr.MatchForm:output_type -> header.Response
-	51,  // 1747: header.FormMgr.DeleteForm:output_type -> header.Empty
-	281, // 1748: header.FormMgr.ReportForm:output_type -> header.Response
-	281, // 1749: header.FormMgr.SuggestFormAnswerChoices:output_type -> header.Response
-	281, // 1750: header.FormMgr.ListFormSubmissions:output_type -> header.Response
-	150, // 1751: header.FormMgr.SubmitForm:output_type -> header.FormSubmission
-	281, // 1752: header.FormMgr.CheckFormFromAuthToken:output_type -> header.Response
-	3,   // 1753: header.FormMgr.GenerateFormLink:output_type -> header.Id
-	266, // 1754: header.Scheduler.RegisterTask:output_type -> header.SchedulerTask
-	281, // 1755: header.Scheduler.UnregisterTask:output_type -> header.Response
-	281, // 1756: header.KB.CreateKnowledgeBase:output_type -> header.Response
-	281, // 1757: header.KB.UpdateKnowledgeBase:output_type -> header.Response
-	281, // 1758: header.KB.DeleteKnowledgeBase:output_type -> header.Response
-	281, // 1759: header.KB.GetKnowledgeBase:output_type -> header.Response
-	281, // 1760: header.KB.ListKnowledgeBases:output_type -> header.Response
-	0,   // 1761: header.KB.ListKnowledgeBaseEvents:output_type -> header.Events
-	281, // 1762: header.KB.CreateArticle:output_type -> header.Response
-	281, // 1763: header.KB.UpdateArticle:output_type -> header.Response
-	281, // 1764: header.KB.DeleteArticle:output_type -> header.Response
-	281, // 1765: header.KB.GetArticle:output_type -> header.Response
-	281, // 1766: header.KB.ListArticles:output_type -> header.Response
-	281, // 1767: header.KB.ListArticleVersions:output_type -> header.Response
-	367, // 1768: header.KB.SearchArticles:output_type -> header.ArticleSearchResponse
-	51,  // 1769: header.KB.AddTopicToArticle:output_type -> header.Empty
-	51,  // 1770: header.KB.RemoveTopicFromArticle:output_type -> header.Empty
-	281, // 1771: header.KB.RateArticle:output_type -> header.Response
-	281, // 1772: header.KB.ViewArticle:output_type -> header.Response
-	281, // 1773: header.KB.ReportArticle:output_type -> header.Response
-	281, // 1774: header.KB.ListRelatedArticles:output_type -> header.Response
-	274, // 1775: header.KB.CreateArticleTopic:output_type -> header.ArticleTopic
-	274, // 1776: header.KB.UpdateArticleTopic:output_type -> header.ArticleTopic
-	51,  // 1777: header.KB.DeleteArticleTopic:output_type -> header.Empty
-	368, // 1778: header.KB.ListArticleTopics:output_type -> header.ArticleTopics
-	274, // 1779: header.KB.GetArticleTopic:output_type -> header.ArticleTopic
-	281, // 1780: header.KB.CreateArticleCategory:output_type -> header.Response
-	281, // 1781: header.KB.UpdateArticleCategory:output_type -> header.Response
-	281, // 1782: header.KB.DeleteArticleCategory:output_type -> header.Response
-	281, // 1783: header.KB.GetArticleCategory:output_type -> header.Response
-	281, // 1784: header.KB.ListArticleCategories:output_type -> header.Response
-	281, // 1785: header.KB.CheckKbHandle:output_type -> header.Response
-	281, // 1786: header.KB.UpdateArticleTree:output_type -> header.Response
-	369, // 1787: header.Counter.Report:output_type -> header.CounterReportResponse
-	370, // 1788: header.Counter.ListLogs:output_type -> header.CounterDataPoints
-	371, // 1789: header.Crawler.Crawl:output_type -> header.CrawlResponse
-	371, // 1790: header.Crawler.ScreenShoot:output_type -> header.CrawlResponse
-	51,  // 1791: header.VectorDB.CleanDocumentChunks:output_type -> header.Empty
-	281, // 1792: header.VectorDB.ListDocumentsByTag:output_type -> header.Response
-	281, // 1793: header.VectorDB.ListDocumentChunks:output_type -> header.Response
-	51,  // 1794: header.VectorDB.IndexDocumentChunk:output_type -> header.Empty
-	51,  // 1795: header.VectorDB.UpsertDocumentTags:output_type -> header.Empty
-	51,  // 1796: header.VectorDB.UpsertDocumentChunks:output_type -> header.Empty
-	51,  // 1797: header.VectorDB.RemoveTag:output_type -> header.Empty
-	51,  // 1798: header.VectorDB.RemoveDocument:output_type -> header.Empty
-	311, // 1799: header.VectorDB.Search:output_type -> header.DocSearchResponse
-	900, // [900:1800] is the sub-list for method output_type
-	0,   // [0:900] is the sub-list for method input_type
+	144, // 417: header.RecordMgr.ListRecordTypeActivities:input_type -> header.ListRecordTypeActivitiesRequest
+	66,  // 418: header.RecordMgr.PongRecordEvent:input_type -> header.Event
+	121, // 419: header.RecordMgr.TagRecord:input_type -> header.TagRequest
+	121, // 420: header.RecordMgr.UntagRecord:input_type -> header.TagRequest
+	122, // 421: header.RecordMgr.JoinRecord:input_type -> header.ConversationMember
+	122, // 422: header.RecordMgr.LeftRecord:input_type -> header.ConversationMember
+	6,   // 423: header.RecordMgr.MarkReadRecords:input_type -> header.Ids
+	6,   // 424: header.RecordMgr.MarkUnreadRecords:input_type -> header.Ids
+	66,  // 425: header.RecordMgr.SendRecordEvent:input_type -> header.Event
+	127, // 426: header.RecordMgr.ListRecordEvents:input_type -> header.ListConversationEventsRequest
+	74,  // 427: header.RecordMgr.UpdateRecordTypeMember:input_type -> header.ResourceGroupMember
+	74,  // 428: header.RecordMgr.RemoveRecordTypeMember:input_type -> header.ResourceGroupMember
+	145, // 429: header.RecordMgr.AssociateRecord:input_type -> header.RecordAssociation
+	145, // 430: header.RecordMgr.DissociationRecord:input_type -> header.RecordAssociation
+	3,   // 431: header.RecordMgr.ReadPipeline:input_type -> header.Id
+	146, // 432: header.RecordMgr.CreatePipeline:input_type -> header.Pipeline
+	146, // 433: header.RecordMgr.UpdatePipeline:input_type -> header.Pipeline
+	3,   // 434: header.RecordMgr.DeletePipeline:input_type -> header.Id
+	6,   // 435: header.RecordMgr.MatchPipelines:input_type -> header.Ids
+	6,   // 436: header.RecordMgr.ListPipelines:input_type -> header.Ids
+	3,   // 437: header.RecordMgr.ReadSLAPolicy:input_type -> header.Id
+	139, // 438: header.RecordMgr.CreateSLAPolicy:input_type -> header.SLAPolicy
+	139, // 439: header.RecordMgr.UpdateSLAPolicy:input_type -> header.SLAPolicy
+	3,   // 440: header.RecordMgr.DeleteSLAPolicy:input_type -> header.Id
+	6,   // 441: header.RecordMgr.MatchSLAPolicies:input_type -> header.Ids
+	6,   // 442: header.RecordMgr.ListSLAPolicies:input_type -> header.Ids
+	3,   // 443: header.RecordMgr.ListRecordPropDefinitions:input_type -> header.Id
+	78,  // 444: header.RecordMgr.CreateRecordPropDefinition:input_type -> header.AttributeDefinition
+	78,  // 445: header.RecordMgr.UpdateRecordPropDefinition:input_type -> header.AttributeDefinition
+	147, // 446: header.RecordMgr.PersistRecordDescription:input_type -> header.PersistRecordDescriptionRequest
+	3,   // 447: header.RecordMgr.ListRecordForms:input_type -> header.Id
+	3,   // 448: header.RecordMgr.GetRecordForm:input_type -> header.Id
+	6,   // 449: header.RecordMgr.MatchRecordForms:input_type -> header.Ids
+	148, // 450: header.RecordMgr.CreateRecordForm:input_type -> header.Form
+	148, // 451: header.RecordMgr.UpdateRecordForm:input_type -> header.Form
+	3,   // 452: header.RecordMgr.DeleteRecordForm:input_type -> header.Id
+	149, // 453: header.RecordMgr.ReportRecordForm:input_type -> header.FormReportRequest
+	150, // 454: header.RecordMgr.SuggestRecordFormAnswerChoices:input_type -> header.SuggestFormAnswerChoicesRequest
+	151, // 455: header.RecordMgr.SubmitRecordForm:input_type -> header.FormSubmission
+	152, // 456: header.TicketMgr.CreateTicketType:input_type -> header.TicketType
+	152, // 457: header.TicketMgr.UpdateTicketType:input_type -> header.TicketType
+	3,   // 458: header.TicketMgr.ListTicketTypes:input_type -> header.Id
+	3,   // 459: header.TicketMgr.GetTicketType:input_type -> header.Id
+	3,   // 460: header.TicketMgr.DeleteTicketType:input_type -> header.Id
+	153, // 461: header.TicketMgr.CreateTicket:input_type -> header.Ticket
+	153, // 462: header.TicketMgr.UpdateTicket:input_type -> header.Ticket
+	3,   // 463: header.TicketMgr.DeleteTicket:input_type -> header.Id
+	3,   // 464: header.TicketMgr.RecoverTicket:input_type -> header.Id
+	3,   // 465: header.TicketMgr.GetTicket:input_type -> header.Id
+	154, // 466: header.TicketMgr.ListTickets:input_type -> header.ListTicketRequest
+	6,   // 467: header.TicketMgr.MatchTickets:input_type -> header.Ids
+	155, // 468: header.TicketMgr.CreateTicketView:input_type -> header.TicketView
+	155, // 469: header.TicketMgr.UpdateTicketView:input_type -> header.TicketView
+	3,   // 470: header.TicketMgr.DeleteTicketView:input_type -> header.Id
+	3,   // 471: header.TicketMgr.GetTicketView:input_type -> header.Id
+	3,   // 472: header.TicketMgr.ListTicketViews:input_type -> header.Id
+	156, // 473: header.TicketMgr.CreateTicketTemplate:input_type -> header.TicketTemplate
+	156, // 474: header.TicketMgr.UpdateTicketTemplate:input_type -> header.TicketTemplate
+	3,   // 475: header.TicketMgr.DeleteTicketTemplate:input_type -> header.Id
+	3,   // 476: header.TicketMgr.GetTicketTemplate:input_type -> header.Id
+	3,   // 477: header.TicketMgr.ListTicketTemplates:input_type -> header.Id
+	66,  // 478: header.TicketMgr.PongTicketEvent:input_type -> header.Event
+	121, // 479: header.TicketMgr.TagTicket:input_type -> header.TagRequest
+	121, // 480: header.TicketMgr.UntagTicket:input_type -> header.TagRequest
+	122, // 481: header.TicketMgr.JoinTicket:input_type -> header.ConversationMember
+	122, // 482: header.TicketMgr.LeftTicket:input_type -> header.ConversationMember
+	6,   // 483: header.TicketMgr.ReadTickets:input_type -> header.Ids
+	6,   // 484: header.TicketMgr.UnreadTickets:input_type -> header.Ids
+	6,   // 485: header.TicketMgr.SubscribedTickets:input_type -> header.Ids
+	6,   // 486: header.TicketMgr.UnSubscribedTickets:input_type -> header.Ids
+	66,  // 487: header.TicketMgr.SendTicketEvent:input_type -> header.Event
+	127, // 488: header.TicketMgr.ListTicketEvents:input_type -> header.ListConversationEventsRequest
+	3,   // 489: header.TicketMgr.ListImportantTicketEvents:input_type -> header.Id
+	74,  // 490: header.TicketMgr.UpdateTicketTypeMember:input_type -> header.ResourceGroupMember
+	74,  // 491: header.TicketMgr.RemoveTicketTypeMember:input_type -> header.ResourceGroupMember
+	139, // 492: header.TicketMgr.CreateSLAPolicy:input_type -> header.SLAPolicy
+	139, // 493: header.TicketMgr.UpdateSLAPolicy:input_type -> header.SLAPolicy
+	3,   // 494: header.TicketMgr.DeleteSLAPolicy:input_type -> header.Id
+	3,   // 495: header.TicketMgr.ListSLAPolicies:input_type -> header.Id
+	3,   // 496: header.TicketMgr.GetSLAPolicy:input_type -> header.Id
+	3,   // 497: header.TicketMgr.ListTicketSLAViolations:input_type -> header.Id
+	157, // 498: header.TicketMgr.RateTicket:input_type -> header.Rating
+	3,   // 499: header.TicketMgr.GetTicketRating:input_type -> header.Id
+	130, // 500: header.TicketMgr.UpdateTicketRule:input_type -> header.Rule
+	130, // 501: header.TicketMgr.CreateTicketRule:input_type -> header.Rule
+	3,   // 502: header.TicketMgr.DeleteTicketRule:input_type -> header.Id
+	3,   // 503: header.TicketMgr.ReadTicketRule:input_type -> header.Id
+	3,   // 504: header.TicketMgr.ListTicketRules:input_type -> header.Id
+	10,  // 505: header.TicketMgr.ReportTickets:input_type -> header.ConvoReportRequest
+	10,  // 506: header.TicketMgr.ReportSlaViolations:input_type -> header.ConvoReportRequest
+	10,  // 507: header.TicketMgr.ReportRatings:input_type -> header.ConvoReportRequest
+	10,  // 508: header.TicketMgr.ListRatings:input_type -> header.ConvoReportRequest
+	10,  // 509: header.TicketMgr.ListSlaViolations:input_type -> header.ConvoReportRequest
+	3,   // 510: header.TicketMgr.GetTicketIdsByConvoId:input_type -> header.Id
+	158, // 511: header.TemplateMgr.CreateTemplate:input_type -> header.Template
+	158, // 512: header.TemplateMgr.UpdateTemplate:input_type -> header.Template
+	3,   // 513: header.TemplateMgr.DeleteTemplate:input_type -> header.Id
+	3,   // 514: header.TemplateMgr.GetTemplate:input_type -> header.Id
+	159, // 515: header.TemplateMgr.ListTemplates:input_type -> header.SearchTemplate
+	6,   // 516: header.TemplateMgr.MatchTemplates:input_type -> header.Ids
+	3,   // 517: header.TemplateMgr.PickTemplate:input_type -> header.Id
+	160, // 518: header.TemplateMgr.CreateModal:input_type -> header.ConversationModal
+	160, // 519: header.TemplateMgr.UpdateModal:input_type -> header.ConversationModal
+	3,   // 520: header.TemplateMgr.DeleteModal:input_type -> header.Id
+	3,   // 521: header.TemplateMgr.GetModal:input_type -> header.Id
+	3,   // 522: header.TemplateMgr.ListModals:input_type -> header.Id
+	161, // 523: header.TemplateMgr.PickModal:input_type -> header.ConversationModalPickRequest
+	162, // 524: header.TagMgr.CreateTag:input_type -> header.Tag
+	162, // 525: header.TagMgr.UpdateTag:input_type -> header.Tag
+	3,   // 526: header.TagMgr.DeleteTag:input_type -> header.Id
+	3,   // 527: header.TagMgr.ListTags:input_type -> header.Id
+	3,   // 528: header.TagMgr.GetTag:input_type -> header.Id
+	6,   // 529: header.TagMgr.MatchTag:input_type -> header.Ids
+	3,   // 530: header.PaymentMgr.ListPlans:input_type -> header.Id
+	163, // 531: header.PaymentMgr.SearchSub:input_type -> account.SearchSubRequest
+	3,   // 532: header.PaymentMgr.GetSub:input_type -> header.Id
+	164, // 533: header.PaymentMgr.UpdateSubscription:input_type -> account.Subscription
+	165, // 534: header.PaymentMgr.UpdateSub:input_type -> account.UpdateSubscriptionRequest
+	3,   // 535: header.PaymentMgr.GetSubscriptionUsage:input_type -> header.Id
+	42,  // 536: header.PaymentMgr.GetInvoice:input_type -> account.Invoice
+	3,   // 537: header.PaymentMgr.GetSubscription:input_type -> header.Id
+	166, // 538: header.PaymentMgr.Pay:input_type -> header.PayRequest
+	42,  // 539: header.PaymentMgr.CreateInvoice:input_type -> account.Invoice
+	42,  // 540: header.PaymentMgr.UpdateInvoice:input_type -> account.Invoice
+	3,   // 541: header.PaymentMgr.DeleteInvoice:input_type -> header.Id
+	167, // 542: header.PaymentMgr.FilterInvoices:input_type -> account.ListInvoiceRequest
+	166, // 543: header.PaymentMgr.DoPaidSubscription:input_type -> header.PayRequest
+	3,   // 544: header.PaymentMgr.ListComments:input_type -> header.Id
+	168, // 545: header.PaymentMgr.AddComment:input_type -> account.Comment
+	3,   // 546: header.PaymentMgr.ExportInvoice:input_type -> header.Id
+	42,  // 547: header.PaymentMgr.ConvertInvoiceToHtml:input_type -> account.Invoice
+	169, // 548: header.PaymentMgr.GetExchangeRate:input_type -> header.ExchangeRate
+	166, // 549: header.PaymentMgr.TransferMoney:input_type -> header.PayRequest
+	3,   // 550: header.PaymentMgr.RecomputeCredit:input_type -> header.Id
+	3,   // 551: header.PaymentMgr.ListPaymentLogs:input_type -> header.Id
+	170, // 552: header.Pubsub.Fire:input_type -> header.PsMessage
+	170, // 553: header.Pubsub.IsSubscribed:input_type -> header.PsMessage
+	171, // 554: header.Pubsub.Poll:input_type -> header.RealtimeSubscription
+	171, // 555: header.Pubsub.Subscribe:input_type -> header.RealtimeSubscription
+	3,   // 556: header.Pubsub.CleanUp:input_type -> header.Id
+	171, // 557: header.RealtimePublisher.Subscribe:input_type -> header.RealtimeSubscription
+	172, // 558: header.TiktokService.ListTiktokVideos:input_type -> header.TiktokVideoRequest
+	6,   // 559: header.TiktokService.MatchTiktokVideos:input_type -> header.Ids
+	3,   // 560: header.TiktokService.ResyncTiktokVideos:input_type -> header.Id
+	1,   // 561: header.TiktokService.TestAIReply:input_type -> header.TestAIReplyRequest
+	3,   // 562: header.WhatsappService.ListWhatsappNumbers:input_type -> header.Id
+	173, // 563: header.WhatsappService.ActivateWhatsappNumber:input_type -> whatsapp.NumberRequest
+	173, // 564: header.WhatsappService.DisconnectWhatsappNumber:input_type -> whatsapp.NumberRequest
+	173, // 565: header.WhatsappService.SyncWhatsappNumber:input_type -> whatsapp.NumberRequest
+	174, // 566: header.WhatsappService.UpdateWhatsappBusinessProfile:input_type -> whatsapp.BusinessProfileRequest
+	175, // 567: header.WhatsappService.ListWhatsappTemplates:input_type -> whatsapp.TemplateRequest
+	173, // 568: header.WhatsappService.SyncWhatsappTemplates:input_type -> whatsapp.NumberRequest
+	176, // 569: header.WhatsappService.SendWhatsappTemplate:input_type -> whatsapp.SendTemplateRequest
+	173, // 570: header.WhatsappService.GetWhatsappWindow:input_type -> whatsapp.NumberRequest
+	173, // 571: header.WhatsappService.MakeSureWhatsappUser:input_type -> whatsapp.NumberRequest
+	173, // 572: header.WhatsappService.MarkWhatsappRead:input_type -> whatsapp.NumberRequest
+	0,   // 573: header.WhatsappService.SendEventToWhatsapp:input_type -> header.Events
+	1,   // 574: header.FabikonService.TestAIReply:input_type -> header.TestAIReplyRequest
+	177, // 575: header.FabikonService.ListFacebookPosts:input_type -> header.FacebookPostRequest
+	6,   // 576: header.FabikonService.MatchFacebookPosts:input_type -> header.Ids
+	3,   // 577: header.FabikonService.ResyncFacebookPost:input_type -> header.Id
+	177, // 578: header.FabikonService.ListInstagramPosts:input_type -> header.FacebookPostRequest
+	6,   // 579: header.FabikonService.MatchInstgramPosts:input_type -> header.Ids
+	3,   // 580: header.FabikonService.ResyncInstagramPost:input_type -> header.Id
+	53,  // 581: header.FabikonService.RemoveFbUserLabel:input_type -> header.User
+	53,  // 582: header.FabikonService.AddFbUserLabel:input_type -> header.User
+	178, // 583: header.FabikonService.EnsureFbPageLabel:input_type -> header.FacebookLabel
+	178, // 584: header.FabikonService.DeleteFbPageLabel:input_type -> header.FacebookLabel
+	3,   // 585: header.FabikonService.GenerateRefLink:input_type -> header.Id
+	179, // 586: header.FabikonService.SyncAdsFlow:input_type -> header.FacebookAdsFlow
+	180, // 587: header.FabikonService.GetAdsAudience:input_type -> header.MetaCustomAudience
+	180, // 588: header.FabikonService.CreateAdsAudience:input_type -> header.MetaCustomAudience
+	181, // 589: header.FabikonService.UploadAdsAudienceUsers:input_type -> header.CustomAudienceBatchRequest
+	181, // 590: header.FabikonService.DeleteAdsAudienceUsers:input_type -> header.CustomAudienceBatchRequest
+	3,   // 591: header.FabikonService.ListAdAccounts:input_type -> header.Id
+	182, // 592: header.FabikonService.ListFbFanpageSettings2:input_type -> header.ListPageSettingRequest
+	66,  // 593: header.FabikonService.SendMetaConversion:input_type -> header.Event
+	3,   // 594: header.FabikonService.ListFacebookDatasets:input_type -> header.Id
+	3,   // 595: header.FabikonService.ListFacebookBusinesses:input_type -> header.Id
+	183, // 596: header.FabikonService.TerminateCall:input_type -> header.FacebookCallRequest
+	184, // 597: header.FabikonService.AcceptCall:input_type -> header.FacebookCallSession
+	183, // 598: header.FabikonService.InitCall:input_type -> header.FacebookCallRequest
+	183, // 599: header.FabikonService.RequestCallPermission:input_type -> header.FacebookCallRequest
+	183, // 600: header.FabikonService.CheckCallPermission:input_type -> header.FacebookCallRequest
+	185, // 601: header.FabikonService.SetMessengerCallRouting:input_type -> header.SetMessengerCallRoutingRequest
+	186, // 602: header.FabikonService.LookupConversationId:input_type -> header.LookupMetaConversationIdRequest
+	3,   // 603: header.ChannelConnector.GetIntegration:input_type -> header.Id
+	187, // 604: header.ZalokonService.RequestZaloUserToMakeCall:input_type -> header.ZaloUserRequest
+	187, // 605: header.ZalokonService.MakeSureZaloUser:input_type -> header.ZaloUserRequest
+	187, // 606: header.ZalokonService.GetZaloUserCallConsent:input_type -> header.ZaloUserRequest
+	188, // 607: header.ZalokonService.SendZNS:input_type -> header.ZnsRequest
+	189, // 608: header.ZalokonService.CreateZNSTemplate:input_type -> header.ZNSTemplate
+	189, // 609: header.ZalokonService.UpdateZNSTemplate:input_type -> header.ZNSTemplate
+	190, // 610: header.ZalokonService.ListZNSTemplates:input_type -> header.ListZNSTemplateRequest
+	6,   // 611: header.ZalokonService.MatchZNSTemplates:input_type -> header.Ids
+	190, // 612: header.ZalokonService.ListZNSMedias:input_type -> header.ListZNSTemplateRequest
+	6,   // 613: header.ZalokonService.MatchZNSMedias:input_type -> header.Ids
+	191, // 614: header.ZalokonService.CreateZNSMedia:input_type -> header.ZNSMedia
+	3,   // 615: header.ZalokonService.DeleteZNSMedia:input_type -> header.Id
+	192, // 616: header.ZalopersonService.SignalCall:input_type -> header.ZaloPersonalCallSignalRequest
+	193, // 617: header.ZalopersonService.UndoFriendRequest:input_type -> header.ZaloFriendRequest
+	193, // 618: header.ZalopersonService.SendFriendRequest:input_type -> header.ZaloFriendRequest
+	3,   // 619: header.ZalopersonService.ListFriendRequests:input_type -> header.Id
+	3,   // 620: header.ZalopersonService.ListFriendRecommends:input_type -> header.Id
+	3,   // 621: header.ZalopersonService.ListZaloGroupChats:input_type -> header.Id
+	194, // 622: header.ZalopersonService.LookupZaloPhone:input_type -> header.ZaloPhoneLookupRequest
+	193, // 623: header.ZalopersonService.AcceptFriendRequest:input_type -> header.ZaloFriendRequest
+	193, // 624: header.ZalopersonService.RejectFriendRequest:input_type -> header.ZaloFriendRequest
+	195, // 625: header.ZalopersonService.CreateZaloGroup:input_type -> header.ZaloGroup
+	195, // 626: header.ZalopersonService.InviteUsersToGroup:input_type -> header.ZaloGroup
+	195, // 627: header.ZalopersonService.RemoveUsersFromGroup:input_type -> header.ZaloGroup
+	195, // 628: header.ZalopersonService.DisbandZaloGroup:input_type -> header.ZaloGroup
+	195, // 629: header.ZalopersonService.LeaveZaloGroup:input_type -> header.ZaloGroup
+	195, // 630: header.ZalopersonService.UpdateZaloGroup:input_type -> header.ZaloGroup
+	195, // 631: header.ZalopersonService.GetZaloGroupInvitedLink:input_type -> header.ZaloGroup
+	3,   // 632: header.ZalopersonService.GetZaloGroupByLink:input_type -> header.Id
+	3,   // 633: header.ZalopersonService.JoinZaloGroupByLink:input_type -> header.Id
+	196, // 634: header.ZalopersonService.TryZaloLogin:input_type -> header.ZaloLoginStatus
+	0,   // 635: header.MailkonService.SendEmail:input_type -> header.Events
+	129, // 636: header.MailkonService.CreateEmailIdentity:input_type -> header.Integration
+	129, // 637: header.MailkonService.DeleteEmailIdentity:input_type -> header.Integration
+	129, // 638: header.MailkonService.ResendSenderVerificationEmail:input_type -> header.Integration
+	129, // 639: header.MailkonService.VerifySenderDomain:input_type -> header.Integration
+	3,   // 640: header.MailkonService.ListBusinessEmailAddresses:input_type -> header.Id
+	197, // 641: header.MailkonService.UpsertBusinessEmailAddress:input_type -> header.BusinessEmailAddress
+	3,   // 642: header.MailkonService.DeleteBusinessEmailAddress:input_type -> header.Id
+	198, // 643: header.MailkonService.TrackLink:input_type -> header.LinkData
+	199, // 644: header.MailkonService.ListBouncedEmails:input_type -> header.BouncedEmail
+	199, // 645: header.MailkonService.UpsertBouncedEmail:input_type -> header.BouncedEmail
+	3,   // 646: header.MailkonService.DeleteBouncedEmail:input_type -> header.Id
+	200, // 647: header.MailkonService.ListEmailSignatures:input_type -> header.ListEmailSignatureRequest
+	6,   // 648: header.MailkonService.MatchEmailSignatures:input_type -> header.Ids
+	201, // 649: header.MailkonService.CreateEmailSignature:input_type -> header.EmailSignature
+	201, // 650: header.MailkonService.UpdateEmailSignature:input_type -> header.EmailSignature
+	3,   // 651: header.MailkonService.DeleteEmailSignature:input_type -> header.Id
+	202, // 652: header.MailkonService.ListBlockedEmails:input_type -> header.BlockedEmail
+	202, // 653: header.MailkonService.BlockEmail:input_type -> header.BlockedEmail
+	3,   // 654: header.MailkonService.UnblockEmail:input_type -> header.Id
+	203, // 655: header.WidgetService.ReadAccountSetting2:input_type -> header.WidgetSettingRequest
+	204, // 656: header.WidgetService.SubmitImpression:input_type -> header.Impression
+	205, // 657: header.WidgetService.SubmitConversion:input_type -> header.PopupConversion
+	206, // 658: header.WidgetService.SubmitUserCampaignStatus:input_type -> header.UserCampaignStatus
+	207, // 659: header.WidgetService.ReportCampaign:input_type -> header.ReportCampaignRequest
+	208, // 660: header.WidgetService.ListConversions:input_type -> header.ConversionRequest
+	208, // 661: header.WidgetService.ExportConversions:input_type -> header.ConversionRequest
+	209, // 662: header.WidgetService.UploadImage:input_type -> header.UploadedImage
+	3,   // 663: header.WidgetService.ListUploadedImage:input_type -> header.Id
+	209, // 664: header.WidgetService.DeleteUploadedImage:input_type -> header.UploadedImage
+	3,   // 665: header.WidgetService.ListWebPlugins:input_type -> header.Id
+	210, // 666: header.WidgetService.UpdateWebPlugin:input_type -> header.WebPlugin
+	210, // 667: header.WidgetService.UpdateWebPluginEnabled:input_type -> header.WebPlugin
+	210, // 668: header.WidgetService.CreateWebPlugin:input_type -> header.WebPlugin
+	3,   // 669: header.WidgetService.DeleteWebPlugin:input_type -> header.Id
+	210, // 670: header.WidgetService.UpdateWebPluginTemplate:input_type -> header.WebPlugin
+	3,   // 671: header.WidgetService.ListWebPluginTemplates:input_type -> header.Id
+	3,   // 672: header.WidgetService.DeleteWebPluginTemplate:input_type -> header.Id
+	211, // 673: header.WidgetService.ReportWebPlugin:input_type -> header.ReportWebPluginRequest
+	3,   // 674: header.WidgetService.SearchImages:input_type -> header.Id
+	3,   // 675: header.WidgetService.ListNotifProfiles:input_type -> header.Id
+	3,   // 676: header.WidgetService.ListNotifBackgrounds:input_type -> header.Id
+	212, // 677: header.Bizbot.ListBots:input_type -> header.BotsRequest
+	3,   // 678: header.Bizbot.GetBot:input_type -> header.Id
+	137, // 679: header.Bizbot.UpdateBotRunState:input_type -> header.Bot
+	137, // 680: header.Bizbot.CreateBot:input_type -> header.Bot
+	137, // 681: header.Bizbot.UpdateBot:input_type -> header.Bot
+	3,   // 682: header.Bizbot.DeleteBot:input_type -> header.Id
+	213, // 683: header.Bizbot.OnEvent:input_type -> header.BotRunRequest
+	213, // 684: header.Bizbot.StartBot:input_type -> header.BotRunRequest
+	213, // 685: header.Bizbot.StopBot:input_type -> header.BotRunRequest
+	213, // 686: header.Bizbot.TryAction:input_type -> header.BotRunRequest
+	214, // 687: header.Bizbot.ReportBot2:input_type -> header.BotrunMetricsRequest
+	215, // 688: header.Bizbot.ReportAction:input_type -> header.ActionrunMetricsRequest
+	216, // 689: header.Bizbot.ListObjects:input_type -> header.ListObjectsRequest
+	217, // 690: header.Sendback.CreateWebhook:input_type -> header.Webhook
+	3,   // 691: header.Sendback.PingWebhook:input_type -> header.Id
+	3,   // 692: header.Sendback.DeleteWebhook:input_type -> header.Id
+	3,   // 693: header.Sendback.ListWebhooks:input_type -> header.Id
+	6,   // 694: header.Sendback.MatchWebhook:input_type -> header.Ids
+	3,   // 695: header.Sendback.ReadWebhook:input_type -> header.Id
+	217, // 696: header.Sendback.UpdateWebhook:input_type -> header.Webhook
+	3,   // 697: header.Sendback.UpdateWebhookSecret:input_type -> header.Id
+	218, // 698: header.Sendback.ListRecentIndexDeliveries:input_type -> header.RecentIndexDeliveryRequest
+	219, // 699: header.Sendback.GetDelivery:input_type -> header.DeliveryRequest
+	66,  // 700: header.Sendback.SendWebhookEvent:input_type -> header.Event
+	220, // 701: header.Emitter.CreateEventDestination:input_type -> header.EventDestination
+	220, // 702: header.Emitter.UpdateEventDestination:input_type -> header.EventDestination
+	3,   // 703: header.Emitter.DeleteEventDestination:input_type -> header.Id
+	3,   // 704: header.Emitter.ListEventDestinations:input_type -> header.Id
+	3,   // 705: header.Emitter.GetEventDestination:input_type -> header.Id
+	66,  // 706: header.Emitter.EmitEvent:input_type -> header.Event
+	3,   // 707: header.NotiMgr.GetNotificationSetting:input_type -> header.Id
+	221, // 708: header.NotiMgr.UpdateNotificationSetting:input_type -> header.NotiSetting
+	222, // 709: header.NotiMgr.PushNoti:input_type -> header.Noti
+	223, // 710: header.NotiMgr.AddToken:input_type -> header.PushToken
+	223, // 711: header.NotiMgr.RemoveToken:input_type -> header.PushToken
+	223, // 712: header.NotiMgr.CheckTokenExists:input_type -> header.PushToken
+	224, // 713: header.NotiMgr.PushNotiEvent:input_type -> header.NotiEvent
+	225, // 714: header.NotiMgr.ListNotifications:input_type -> header.ListNotiRequest
+	3,   // 715: header.NotiMgr.MarkOpenNoti:input_type -> header.Id
+	3,   // 716: header.NotiMgr.MarkReadNoti:input_type -> header.Id
+	3,   // 717: header.NotiMgr.MarkUnreadNoti:input_type -> header.Id
+	226, // 718: header.NotiMgr.MarkReadNotiByObject:input_type -> header.NotiObject
+	225, // 719: header.NotiMgr.MarkAllReadNoti:input_type -> header.ListNotiRequest
+	227, // 720: header.NotiMgr.SnoozeNoti:input_type -> header.InboxNoti
+	3,   // 721: header.NotiMgr.DeleteNotification:input_type -> header.Id
+	225, // 722: header.NotiMgr.DeleteReadNotifications:input_type -> header.ListNotiRequest
+	64,  // 723: header.Proder.ReadProduct:input_type -> header.Product
+	64,  // 724: header.Proder.CreateProduct:input_type -> header.Product
+	3,   // 725: header.Proder.CrawlProduct:input_type -> header.Id
+	64,  // 726: header.Proder.UpdateProduct:input_type -> header.Product
+	3,   // 727: header.Proder.DeleteProduct:input_type -> header.Id
+	228, // 728: header.Proder.ListProducts2:input_type -> header.ProductsRequest
+	228, // 729: header.Proder.ListAllProductIds:input_type -> header.ProductsRequest
+	6,   // 730: header.Proder.MatchProducts:input_type -> header.Ids
+	229, // 731: header.Proder.ImportProduct:input_type -> header.ImportProductRequest
+	228, // 732: header.Proder.ListProductProps:input_type -> header.ProductsRequest
+	228, // 733: header.Proder.ListProductPropValues:input_type -> header.ProductsRequest
+	3,   // 734: header.Proder.ListProductCollections:input_type -> header.Id
+	230, // 735: header.Proder.CreateProductCollection:input_type -> header.ProductCollection
+	3,   // 736: header.Proder.GetProductCollection:input_type -> header.Id
+	230, // 737: header.Proder.UpdateProductCollection:input_type -> header.ProductCollection
+	3,   // 738: header.Proder.DeleteProductCollection:input_type -> header.Id
+	6,   // 739: header.Proder.MatchProductCollections:input_type -> header.Ids
+	3,   // 740: header.Proder.GetProductOffer:input_type -> header.Id
+	231, // 741: header.Proder.CreateProductOffer:input_type -> header.ProductOffer
+	231, // 742: header.Proder.UpdateProductOffer:input_type -> header.ProductOffer
+	3,   // 743: header.Proder.DeleteProductOffer:input_type -> header.Id
+	3,   // 744: header.Proder.ListProductOffers:input_type -> header.Id
+	232, // 745: header.Proder.CreateProductFromFile:input_type -> header.ConvertProductRequest
+	233, // 746: header.Proder.ListDiscounts:input_type -> header.ListDiscountRequest
+	234, // 747: header.Proder.CreateDiscount:input_type -> header.Discount
+	3,   // 748: header.Proder.GetDiscount:input_type -> header.Id
+	234, // 749: header.Proder.UpdateDiscount:input_type -> header.Discount
+	3,   // 750: header.Proder.DeleteDiscount:input_type -> header.Id
+	6,   // 751: header.Proder.MatchDiscounts:input_type -> header.Ids
+	235, // 752: header.Proder.ListAvaiableDiscounts:input_type -> header.ListAvaiableDiscountsRequest
+	3,   // 753: header.Proder.ListAllProductDiscountIds:input_type -> header.Id
+	3,   // 754: header.Proder.ListProductFeeds:input_type -> header.Id
+	236, // 755: header.Proder.CreateProductFeed:input_type -> header.ProductFeed
+	236, // 756: header.Proder.UpdateProductFeed:input_type -> header.ProductFeed
+	3,   // 757: header.Proder.DeleteProductFeed:input_type -> header.Id
+	6,   // 758: header.Proder.MatchProductFeeds:input_type -> header.Ids
+	3,   // 759: header.Proder.ListProductFeedRuns:input_type -> header.Id
+	236, // 760: header.Proder.RunProductFeed:input_type -> header.ProductFeed
+	237, // 761: header.Proder.ListProductFeedRunProducts:input_type -> header.ProductFeedRun
+	237, // 762: header.Proder.GetProductFeedRun:input_type -> header.ProductFeedRun
+	237, // 763: header.Proder.CancelProductFeedRun:input_type -> header.ProductFeedRun
+	236, // 764: header.Proder.SuggestProductFeedMapping:input_type -> header.ProductFeed
+	6,   // 765: header.Proder.ListProductCategories:input_type -> header.Ids
+	238, // 766: header.Proder.SearchProducts:input_type -> header.ProductSearchRequest
+	3,   // 767: header.Proder.ReadOrder:input_type -> header.Id
+	239, // 768: header.Proder.CreateOrder:input_type -> header.Order
+	239, // 769: header.Proder.UpdateOrder:input_type -> header.Order
+	3,   // 770: header.Proder.DeleteOrder:input_type -> header.Id
+	240, // 771: header.Proder.ListOrders:input_type -> header.OrdersRequest
+	241, // 772: header.Proder.ListProductBuyerIds:input_type -> header.ListProductBuyerIdsRequest
+	242, // 773: header.Proder.ListBuyerIdsByOrderValue:input_type -> header.ListBuyerIdsByOrderValueRequest
+	243, // 774: header.Proder.CountOrders2:input_type -> header.CountOrdersRequest
+	244, // 775: header.Proder.ImportOrders:input_type -> header.Orders
+	245, // 776: header.Proder.MakeOrderPayment:input_type -> header.Bill
+	245, // 777: header.Proder.UpdatePurchase:input_type -> header.Bill
+	245, // 778: header.Proder.CancelPurchase:input_type -> header.Bill
+	66,  // 779: header.Proder.AddOrderComment:input_type -> header.Event
+	66,  // 780: header.Proder.EditOrderComment:input_type -> header.Event
+	246, // 781: header.Proder.DeleteOrderComment:input_type -> header.Key
+	3,   // 782: header.Proder.ListOrderEvents:input_type -> header.Id
+	247, // 783: header.Proder.ListOrderBills:input_type -> header.BillsRequest
+	248, // 784: header.Proder.DownloadOrder:input_type -> header.DownloadOrderRequest
+	3,   // 785: header.Proder.GetShopeeAuthUrl:input_type -> header.Id
+	249, // 786: header.Proder.AuthorizeShopeeShop:input_type -> header.AuthorizeShopeeRequest
+	3,   // 787: header.Proder.DeauthorizeShopeeShop:input_type -> header.Id
+	250, // 788: header.Proder.SyncShopeeProducts:input_type -> header.ShopeeSyncProductRequest
+	251, // 789: header.Proder.ShippingFee:input_type -> header.ShippingInfo
+	3,   // 790: header.Proder.ShipOrder:input_type -> header.Id
+	239, // 791: header.Proder.UpdateShippingCode:input_type -> header.Order
+	3,   // 792: header.Proder.CancelShippingOrder:input_type -> header.Id
+	6,   // 793: header.Proder.PrintShippingOrders:input_type -> header.Ids
+	3,   // 794: header.Proder.SeenOrder:input_type -> header.Id
+	3,   // 795: header.Proder.FollowOrder:input_type -> header.Id
+	3,   // 796: header.Proder.UnfollowOrder:input_type -> header.Id
+	121, // 797: header.Proder.TagOrder:input_type -> header.TagRequest
+	121, // 798: header.Proder.UntagOrder:input_type -> header.TagRequest
+	3,   // 799: header.Proder.ReadPipeline:input_type -> header.Id
+	146, // 800: header.Proder.CreatePipeline:input_type -> header.Pipeline
+	146, // 801: header.Proder.UpdatePipeline:input_type -> header.Pipeline
+	3,   // 802: header.Proder.DeletePipeline:input_type -> header.Id
+	6,   // 803: header.Proder.ListPipelines:input_type -> header.Ids
+	252, // 804: header.Proder.DeletePipelineStage:input_type -> header.PipelineStage
+	3,   // 805: header.Proder.PreselectPipeline:input_type -> header.Id
+	253, // 806: header.Proder.ReportOrder:input_type -> header.OrderMetricsRequest
+	6,   // 807: header.Proder.MoveOrderToPrimary:input_type -> header.Ids
+	3,   // 808: header.TaskMgr.ReadTask:input_type -> header.Id
+	69,  // 809: header.TaskMgr.CreateTask:input_type -> header.Task
+	69,  // 810: header.TaskMgr.UpdateTask:input_type -> header.Task
+	3,   // 811: header.TaskMgr.DeleteTask:input_type -> header.Id
+	254, // 812: header.TaskMgr.ListTasks:input_type -> header.TasksRequest
+	3,   // 813: header.TaskMgr.SeenTask:input_type -> header.Id
+	3,   // 814: header.TaskMgr.CloseTaskReminder:input_type -> header.Id
+	3,   // 815: header.TaskMgr.MuteTask:input_type -> header.Id
+	3,   // 816: header.TaskMgr.UnmuteTask:input_type -> header.Id
+	66,  // 817: header.TaskMgr.AddTaskComment:input_type -> header.Event
+	66,  // 818: header.TaskMgr.EditTaskComment:input_type -> header.Event
+	246, // 819: header.TaskMgr.DeleteTaskComment:input_type -> header.Key
+	3,   // 820: header.TaskMgr.ListTaskComments:input_type -> header.Id
+	255, // 821: header.Speex.TextToSpeech:input_type -> header.TTSVoiceSelection
+	256, // 822: header.CampaignMgr.AutoMappingZBSCampaign:input_type -> header.Campaign
+	256, // 823: header.CampaignMgr.CheckCampaign:input_type -> header.Campaign
+	6,   // 824: header.CampaignMgr.ListCampaigns:input_type -> header.Ids
+	3,   // 825: header.CampaignMgr.ReadCampaign:input_type -> header.Id
+	256, // 826: header.CampaignMgr.CreateCampaign:input_type -> header.Campaign
+	256, // 827: header.CampaignMgr.UpdateCampaign:input_type -> header.Campaign
+	6,   // 828: header.CampaignMgr.MatchCampaigns:input_type -> header.Ids
+	3,   // 829: header.CampaignMgr.DeleteCampaign:input_type -> header.Id
+	66,  // 830: header.CampaignMgr.OnEvent:input_type -> header.Event
+	257, // 831: header.CampaignMgr.ListCampaignSendLog:input_type -> header.CampaignSendLogRequest
+	257, // 832: header.CampaignMgr.EstimateRetryCampaignSendMessages:input_type -> header.CampaignSendLogRequest
+	257, // 833: header.CampaignMgr.RetryCampaignSendMessages:input_type -> header.CampaignSendLogRequest
+	3,   // 834: header.CampaignMgr.ReportBroadcastCampaign:input_type -> header.Id
+	258, // 835: header.CampaignMgr.ReportBroadcastCampaignTimeseries:input_type -> header.BroadcastCampaignTimeseriesRequest
+	259, // 836: header.CampaignMgr.PollChromeExtensionCommand:input_type -> header.PollChromeExtensionCommandRequest
+	260, // 837: header.CampaignMgr.ReportChomeExtensionCommand:input_type -> header.ReportChromeExtensionCommandRequest
+	261, // 838: header.CampaignMgr.SendTestMessage:input_type -> header.TestMessageRequest
+	262, // 839: header.CreditMgr.TrySpendCredit:input_type -> header.CreditSpendEntry
+	263, // 840: header.CreditMgr.ReportCreditSpend:input_type -> header.CreditSpendReportRequest
+	264, // 841: header.CreditMgr.ListCreditSpendLog:input_type -> header.CreditSpendLogRequest
+	263, // 842: header.CreditMgr.GetTotalCreditSpend:input_type -> header.CreditSpendReportRequest
+	3,   // 843: header.FormMgr.ListForms:input_type -> header.Id
+	148, // 844: header.FormMgr.CreateForm:input_type -> header.Form
+	3,   // 845: header.FormMgr.GetForm:input_type -> header.Id
+	148, // 846: header.FormMgr.UpdateForm:input_type -> header.Form
+	6,   // 847: header.FormMgr.MatchForm:input_type -> header.Ids
+	3,   // 848: header.FormMgr.DeleteForm:input_type -> header.Id
+	149, // 849: header.FormMgr.ReportForm:input_type -> header.FormReportRequest
+	150, // 850: header.FormMgr.SuggestFormAnswerChoices:input_type -> header.SuggestFormAnswerChoicesRequest
+	265, // 851: header.FormMgr.ListFormSubmissions:input_type -> header.ListFormSubmissionRequest
+	151, // 852: header.FormMgr.SubmitForm:input_type -> header.FormSubmission
+	3,   // 853: header.FormMgr.CheckFormFromAuthToken:input_type -> header.Id
+	266, // 854: header.FormMgr.GenerateFormLink:input_type -> header.GenerateFormTokenRequest
+	267, // 855: header.Scheduler.RegisterTask:input_type -> header.SchedulerTask
+	267, // 856: header.Scheduler.UnregisterTask:input_type -> header.SchedulerTask
+	268, // 857: header.KB.CreateKnowledgeBase:input_type -> header.KnowledgeBase
+	268, // 858: header.KB.UpdateKnowledgeBase:input_type -> header.KnowledgeBase
+	3,   // 859: header.KB.DeleteKnowledgeBase:input_type -> header.Id
+	3,   // 860: header.KB.GetKnowledgeBase:input_type -> header.Id
+	3,   // 861: header.KB.ListKnowledgeBases:input_type -> header.Id
+	269, // 862: header.KB.ListKnowledgeBaseEvents:input_type -> header.ListKnowledgeBaseEventRequest
+	270, // 863: header.KB.CreateArticle:input_type -> header.Article
+	270, // 864: header.KB.UpdateArticle:input_type -> header.Article
+	3,   // 865: header.KB.DeleteArticle:input_type -> header.Id
+	270, // 866: header.KB.GetArticle:input_type -> header.Article
+	271, // 867: header.KB.ListArticles:input_type -> header.ListArticleRequest
+	94,  // 868: header.KB.ListArticleVersions:input_type -> header.ListVersions
+	272, // 869: header.KB.SearchArticles:input_type -> header.SearchArticleRequest
+	273, // 870: header.KB.AddTopicToArticle:input_type -> header.ArticleTopicRequest
+	273, // 871: header.KB.RemoveTopicFromArticle:input_type -> header.ArticleTopicRequest
+	157, // 872: header.KB.RateArticle:input_type -> header.Rating
+	3,   // 873: header.KB.ViewArticle:input_type -> header.Id
+	274, // 874: header.KB.ReportArticle:input_type -> header.ReportCountRequest
+	3,   // 875: header.KB.ListRelatedArticles:input_type -> header.Id
+	275, // 876: header.KB.CreateArticleTopic:input_type -> header.ArticleTopic
+	275, // 877: header.KB.UpdateArticleTopic:input_type -> header.ArticleTopic
+	3,   // 878: header.KB.DeleteArticleTopic:input_type -> header.Id
+	3,   // 879: header.KB.ListArticleTopics:input_type -> header.Id
+	3,   // 880: header.KB.GetArticleTopic:input_type -> header.Id
+	276, // 881: header.KB.CreateArticleCategory:input_type -> header.ArticleCategory
+	276, // 882: header.KB.UpdateArticleCategory:input_type -> header.ArticleCategory
+	3,   // 883: header.KB.DeleteArticleCategory:input_type -> header.Id
+	3,   // 884: header.KB.GetArticleCategory:input_type -> header.Id
+	3,   // 885: header.KB.ListArticleCategories:input_type -> header.Id
+	3,   // 886: header.KB.CheckKbHandle:input_type -> header.Id
+	277, // 887: header.KB.UpdateArticleTree:input_type -> header.ArticleNode
+	278, // 888: header.Counter.Report:input_type -> header.CounterReportRequest
+	278, // 889: header.Counter.ListLogs:input_type -> header.CounterReportRequest
+	279, // 890: header.Crawler.Crawl:input_type -> header.CrawlUrlRequest
+	279, // 891: header.Crawler.ScreenShoot:input_type -> header.CrawlUrlRequest
+	3,   // 892: header.VectorDB.CleanDocumentChunks:input_type -> header.Id
+	3,   // 893: header.VectorDB.ListDocumentsByTag:input_type -> header.Id
+	3,   // 894: header.VectorDB.ListDocumentChunks:input_type -> header.Id
+	8,   // 895: header.VectorDB.IndexDocumentChunk:input_type -> header.DocIndexRequest
+	280, // 896: header.VectorDB.UpsertDocumentTags:input_type -> header.DocumentTagsRequest
+	281, // 897: header.VectorDB.UpsertDocumentChunks:input_type -> header.DocumentChunksRequest
+	3,   // 898: header.VectorDB.RemoveTag:input_type -> header.Id
+	3,   // 899: header.VectorDB.RemoveDocument:input_type -> header.Id
+	7,   // 900: header.VectorDB.Search:input_type -> header.DocSearchRequest
+	51,  // 901: header.GooglekonService.SendEventToGoogle:output_type -> header.Empty
+	282, // 902: header.GooglekonService.TestAIReply:output_type -> header.Response
+	282, // 903: header.CdnMgr.CreateUpload:output_type -> header.Response
+	282, // 904: header.CdnMgr.FinishUpload:output_type -> header.Response
+	282, // 905: header.CdnMgr.GetFile:output_type -> header.Response
+	282, // 906: header.CdnMgr.ResizeImage:output_type -> header.Response
+	51,  // 907: header.YoutubikonService.SendEventToYoutube:output_type -> header.Empty
+	282, // 908: header.YoutubikonService.TestAIReply:output_type -> header.Response
+	282, // 909: header.YoutubikonService.ListYoutubeVideos:output_type -> header.Response
+	282, // 910: header.YoutubikonService.MatchYoutubeVideos:output_type -> header.Response
+	282, // 911: header.YoutubikonService.ResyncYoutubeVideos:output_type -> header.Response
+	282, // 912: header.Find.FindDocs:output_type -> header.Response
+	51,  // 913: header.Find.IndexDoc:output_type -> header.Empty
+	283, // 914: header.DocSearch.ReportConversation:output_type -> header.ConversationMetrics
+	284, // 915: header.DocSearch.Report:output_type -> header.ConvoReportResponse
+	285, // 916: header.DocSearch.ListIds:output_type -> header.Conversations
+	285, // 917: header.DocSearch.ListConversationIds:output_type -> header.Conversations
+	286, // 918: header.DocSearch.ReportCall:output_type -> header.CallMetrics
+	285, // 919: header.DocSearch.ListCallIds:output_type -> header.Conversations
+	287, // 920: header.DocSearch.ReportAgent:output_type -> header.AgentMetrics
+	14,  // 921: header.NumberRegistry.Compact:output_type -> header.Number
+	13,  // 922: header.NumberRegistry.Uncompact:output_type -> header.String
+	13,  // 923: header.NumberRegistry.ShortenPayment:output_type -> header.String
+	13,  // 924: header.NumberRegistry.LookupPayment:output_type -> header.String
+	13,  // 925: header.NumberRegistry.ShortenLink:output_type -> header.String
+	15,  // 926: header.NumberRegistry.LookupLink:output_type -> header.Link
+	3,   // 927: header.NumberRegistry.NewID2:output_type -> header.Id
+	3,   // 928: header.NumberRegistry.GetLastID:output_type -> header.Id
+	288, // 929: header.Map.Predict:output_type -> header.AddressAutocompleteResponses
+	33,  // 930: header.Map.LookupAddress:output_type -> header.Address
+	289, // 931: header.Map.PredictAddress:output_type -> header.Addresses
+	289, // 932: header.Map.ListDistricts:output_type -> header.Addresses
+	289, // 933: header.Map.ListProvinces:output_type -> header.Addresses
+	289, // 934: header.Map.ListWards:output_type -> header.Addresses
+	289, // 935: header.Map.ListStreets:output_type -> header.Addresses
+	289, // 936: header.Map.ListAddresses:output_type -> header.Addresses
+	33,  // 937: header.Map.ReadAddress:output_type -> header.Address
+	290, // 938: header.RefererMgr.ListReferrerPayouts:output_type -> account.ReferrerPayoutBills
+	17,  // 939: header.RefererMgr.PayReferrer:output_type -> account.ReferrerPayoutBill
+	291, // 940: header.RefererMgr.ListReferredCustomers:output_type -> account.ReferredCustomers
+	292, // 941: header.RefererMgr.ListReferredBills:output_type -> account.ReferredBills
+	18,  // 942: header.RefererMgr.GetReferrerAgent:output_type -> account.ReferrerAgent
+	293, // 943: header.RefererMgr.ListPayoutReferrerAgents:output_type -> account.ReferrerAgents
+	51,  // 944: header.RefererMgr.RefererAccount:output_type -> header.Empty
+	18,  // 945: header.RefererMgr.UpdateReferrerAgent:output_type -> account.ReferrerAgent
+	51,  // 946: header.AccountMgr.ReloadAgent:output_type -> header.Empty
+	51,  // 947: header.AccountMgr.InviteEmails:output_type -> header.Empty
+	3,   // 948: header.AccountMgr.GetInviteLink:output_type -> header.Id
+	3,   // 949: header.AccountMgr.RegenerateInviteLink:output_type -> header.Id
+	294, // 950: header.AccountMgr.CheckInviteLink:output_type -> header.InvitationLink
+	282, // 951: header.AccountMgr.JoinAccount:output_type -> header.Response
+	51,  // 952: header.AccountMgr.RequestOTP:output_type -> header.Empty
+	282, // 953: header.AccountMgr.LoginUsingOTP:output_type -> header.Response
+	282, // 954: header.AccountMgr.CheckEmailUsed:output_type -> header.Response
+	282, // 955: header.AccountMgr.UpdateAgentProfile:output_type -> header.Response
+	282, // 956: header.AccountMgr.GetAgentProfile:output_type -> header.Response
+	282, // 957: header.AccountMgr.ListAgentProfileAccounts:output_type -> header.Response
+	282, // 958: header.AccountMgr.Login:output_type -> header.Response
+	23,  // 959: header.AccountMgr.CreateGroup:output_type -> header.AgentGroup
+	23,  // 960: header.AccountMgr.UpdateGroup:output_type -> header.AgentGroup
+	23,  // 961: header.AccountMgr.GetGroup:output_type -> header.AgentGroup
+	25,  // 962: header.AccountMgr.UpdatePassword:output_type -> account.Agent
+	25,  // 963: header.AccountMgr.UpdateAgent:output_type -> account.Agent
+	25,  // 964: header.AccountMgr.DeleteAgent:output_type -> account.Agent
+	26,  // 965: header.AccountMgr.DeleteAccount:output_type -> account.Account
+	26,  // 966: header.AccountMgr.SubizUpdateAccount:output_type -> account.Account
+	25,  // 967: header.AccountMgr.CreateAgent:output_type -> account.Agent
+	25,  // 968: header.AccountMgr.GetAgent:output_type -> account.Agent
+	25,  // 969: header.AccountMgr.LookupAgentById:output_type -> account.Agent
+	26,  // 970: header.AccountMgr.GetAccount:output_type -> account.Account
+	26,  // 971: header.AccountMgr.UpdateAccount:output_type -> account.Account
+	26,  // 972: header.AccountMgr.CreateAccount:output_type -> account.Account
+	282, // 973: header.AccountMgr.ListAgents:output_type -> header.Response
+	282, // 974: header.AccountMgr.MatchAgent:output_type -> header.Response
+	51,  // 975: header.AccountMgr.DeleteGroup:output_type -> header.Empty
+	282, // 976: header.AccountMgr.ListGroups2:output_type -> header.Response
+	282, // 977: header.AccountMgr.MatchGroup:output_type -> header.Response
+	22,  // 978: header.AccountMgr.SbzChangeEmail:output_type -> header.AgentProfile
+	295, // 979: header.AccountMgr.SyncPublicHolidays:output_type -> account.BusinessHours
+	25,  // 980: header.AccountMgr.TransferOwner:output_type -> account.Agent
+	30,  // 981: header.AccountMgr.CheckLoginSession:output_type -> header.LoginSession
+	282, // 982: header.AccountMgr.ListLoginSessions:output_type -> header.Response
+	51,  // 983: header.AccountMgr.LogoutSession:output_type -> header.Empty
+	30,  // 984: header.AccountMgr.CreateApiKey:output_type -> header.LoginSession
+	296, // 985: header.AccountMgr.GetLanguage:output_type -> header.Lang
+	31,  // 986: header.AccountMgr.UpdateLanguage:output_type -> header.LangMessage
+	32,  // 987: header.AccountMgr.GetShopSetting:output_type -> header.ShopSetting
+	32,  // 988: header.AccountMgr.UpdateShopSetting:output_type -> header.ShopSetting
+	297, // 989: header.AccountMgr.ReadCurrency:output_type -> header.Currency
+	51,  // 990: header.AccountMgr.AutoSyncCurrency:output_type -> header.Empty
+	289, // 991: header.AccountMgr.ListShopAddresses:output_type -> header.Addresses
+	33,  // 992: header.AccountMgr.CreateShopAddress:output_type -> header.Address
+	33,  // 993: header.AccountMgr.UpdateShopAddress:output_type -> header.Address
+	51,  // 994: header.AccountMgr.DeleteShopAddress:output_type -> header.Empty
+	282, // 995: header.AccountMgr.ListTaxes:output_type -> header.Response
+	34,  // 996: header.AccountMgr.CreateTax:output_type -> header.Tax
+	34,  // 997: header.AccountMgr.UpdateTax:output_type -> header.Tax
+	51,  // 998: header.AccountMgr.DeleteTax:output_type -> header.Empty
+	35,  // 999: header.AccountMgr.CreateCancellationCode:output_type -> header.CancellationCode
+	298, // 1000: header.AccountMgr.ListCancellationCodes:output_type -> header.CancellationCodes
+	35,  // 1001: header.AccountMgr.UpdateCancellationCode:output_type -> header.CancellationCode
+	51,  // 1002: header.AccountMgr.MakeDefaultTax:output_type -> header.Empty
+	282, // 1003: header.AccountMgr.ListPaymentMethods:output_type -> header.Response
+	36,  // 1004: header.AccountMgr.CreatePaymentMethod:output_type -> header.PaymentMethod
+	36,  // 1005: header.AccountMgr.UpdatePaymentMethod:output_type -> header.PaymentMethod
+	51,  // 1006: header.AccountMgr.DeletePaymentMethod:output_type -> header.Empty
+	51,  // 1007: header.AccountMgr.MakeDefaultPaymentMethod:output_type -> header.Empty
+	282, // 1008: header.AccountMgr.ListSubizPaymentMethods:output_type -> header.Response
+	282, // 1009: header.AccountMgr.UpdateSubizPaymentMethod:output_type -> header.Response
+	51,  // 1010: header.AccountMgr.DeleteSubizPaymentMethod:output_type -> header.Empty
+	51,  // 1011: header.AccountMgr.MakeDefaultSubizPaymentMethod:output_type -> header.Empty
+	38,  // 1012: header.AccountMgr.UpdateAgentPresence:output_type -> account.Presence
+	299, // 1013: header.AccountMgr.ListAgentOnlines:output_type -> account.Presences
+	300, // 1014: header.AccountMgr.ReportAvailibilities:output_type -> header.ReportResponse
+	3,   // 1015: header.AccountMgr.NewID:output_type -> header.Id
+	3,   // 1016: header.AccountMgr.LockLogin:output_type -> header.Id
+	3,   // 1017: header.AccountMgr.UnlockLogin:output_type -> header.Id
+	301, // 1018: header.AccountMgr.ListBills:output_type -> account.Bills
+	282, // 1019: header.AccountMgr.ListPromotionPrograms:output_type -> header.Response
+	282, // 1020: header.AccountMgr.ListPromotionCodesOfProgram:output_type -> header.Response
+	282, // 1021: header.AccountMgr.ListPromotionCodesOfAgent:output_type -> header.Response
+	282, // 1022: header.AccountMgr.UpsertPromotionCode:output_type -> header.Response
+	282, // 1023: header.AccountMgr.CheckPromotionCode:output_type -> header.Response
+	282, // 1024: header.AccountMgr.GetPromotionCode:output_type -> header.Response
+	282, // 1025: header.AccountMgr.DeletePromotionCode:output_type -> header.Response
+	282, // 1026: header.AccountMgr.RedeemPromotionCode:output_type -> header.Response
+	302, // 1027: header.AccountMgr.ListPromotionProgramInvoices:output_type -> header.PromotionCodeUsage
+	3,   // 1028: header.AccountMgr.CreateStripeCheckoutSession:output_type -> header.Id
+	51,  // 1029: header.AccountMgr.OnStripeEvent:output_type -> header.Empty
+	282, // 1030: header.AccountMgr.LookupStripePaymentMethod:output_type -> header.Response
+	282, // 1031: header.AccountMgr.AddBankAccount:output_type -> header.Response
+	282, // 1032: header.AccountMgr.UpdateBankAccount:output_type -> header.Response
+	282, // 1033: header.AccountMgr.DeleteBankAccount:output_type -> header.Response
+	282, // 1034: header.AccountMgr.ListBankAccounts:output_type -> header.Response
+	282, // 1035: header.AccountMgr.VerifyBankAccount:output_type -> header.Response
+	282, // 1036: header.AccountMgr.GenerateBankTransferRequest:output_type -> header.Response
+	47,  // 1037: header.AccountMgr.GetSetupFeatureStatus:output_type -> header.SetupFeatureStatus
+	47,  // 1038: header.AccountMgr.UpdateSetupFeatureStatus:output_type -> header.SetupFeatureStatus
+	282, // 1039: header.AccountMgr.ListActiveAccountIds:output_type -> header.Response
+	282, // 1040: header.AccountMgr.GetOAuthClient:output_type -> header.Response
+	282, // 1041: header.AccountMgr.ListOAuthClients:output_type -> header.Response
+	282, // 1042: header.AccountMgr.StartOAuthAuthorization:output_type -> header.Response
+	282, // 1043: header.AccountMgr.GetOAuthAuthorization:output_type -> header.Response
+	303, // 1044: header.AccountMgr.ApproveOAuthAuthorization:output_type -> header.ApproveOAuthAuthorizationResponse
+	282, // 1045: header.AccountMgr.ExchangeOAuthToken:output_type -> header.Response
+	282, // 1046: header.Crash.Crash:output_type -> header.Response
+	53,  // 1047: header.UserMgr.MergeUser:output_type -> header.User
+	51,  // 1048: header.UserMgr.DetachUser:output_type -> header.Empty
+	53,  // 1049: header.UserMgr.CreateUser2:output_type -> header.User
+	53,  // 1050: header.UserMgr.UpdateUser:output_type -> header.User
+	304, // 1051: header.UserMgr.TryUpdateUser:output_type -> header.TryUpdateUserResult
+	51,  // 1052: header.UserMgr.RemoveUser:output_type -> header.Empty
+	51,  // 1053: header.UserMgr.RestoreUser:output_type -> header.Empty
+	53,  // 1054: header.UserMgr.ReadUser:output_type -> header.User
+	53,  // 1055: header.UserMgr.ReadOrCreateUserByContactProfile:output_type -> header.User
+	282, // 1056: header.UserMgr.ListUsersByContactProfile:output_type -> header.Response
+	52,  // 1057: header.UserMgr.MatchUsers:output_type -> header.Users
+	305, // 1058: header.UserMgr.CountRecipients:output_type -> header.CountRecipientsResponse
+	282, // 1059: header.UserMgr.MatchUserContentViews:output_type -> header.Response
+	53,  // 1060: header.UserMgr.BanUser:output_type -> header.User
+	53,  // 1061: header.UserMgr.UnbanUser:output_type -> header.User
+	52,  // 1062: header.UserMgr.LookupByPhone:output_type -> header.Users
+	56,  // 1063: header.UserMgr.UpdateView:output_type -> header.UserView
+	56,  // 1064: header.UserMgr.CreateView:output_type -> header.UserView
+	51,  // 1065: header.UserMgr.DeleteView:output_type -> header.Empty
+	56,  // 1066: header.UserMgr.GetView:output_type -> header.UserView
+	306, // 1067: header.UserMgr.ListViews:output_type -> header.UserViews
+	57,  // 1068: header.UserMgr.UpdateSegment:output_type -> header.Segment
+	57,  // 1069: header.UserMgr.CreateSegment:output_type -> header.Segment
+	51,  // 1070: header.UserMgr.DeleteSegment:output_type -> header.Empty
+	57,  // 1071: header.UserMgr.GetSegment:output_type -> header.Segment
+	307, // 1072: header.UserMgr.ListSegments:output_type -> header.Segments
+	51,  // 1073: header.UserMgr.AddToSegment:output_type -> header.Empty
+	57,  // 1074: header.UserMgr.RebuildSegment:output_type -> header.Segment
+	51,  // 1075: header.UserMgr.RemoveFromSegment:output_type -> header.Empty
+	282, // 1076: header.UserMgr.ListSegmentSyncs:output_type -> header.Response
+	282, // 1077: header.UserMgr.UpdateSegmentSync:output_type -> header.Response
+	282, // 1078: header.UserMgr.GetSegmentSync:output_type -> header.Response
+	282, // 1079: header.UserMgr.CreateSegmentSync:output_type -> header.Response
+	282, // 1080: header.UserMgr.DeleteSegmentSync:output_type -> header.Response
+	282, // 1081: header.UserMgr.MatchSegmentSyncs:output_type -> header.Response
+	282, // 1082: header.UserMgr.CheckUserSegmentSyncStatus:output_type -> header.Response
+	61,  // 1083: header.UserMgr.UpsertLabel:output_type -> header.Label
+	51,  // 1084: header.UserMgr.DeleteLabel:output_type -> header.Empty
+	308, // 1085: header.UserMgr.ListLabels:output_type -> header.Labels
+	61,  // 1086: header.UserMgr.GetLabel:output_type -> header.Label
+	51,  // 1087: header.UserMgr.AddLeadOwner:output_type -> header.Empty
+	51,  // 1088: header.UserMgr.RemoveLeadOwner:output_type -> header.Empty
+	51,  // 1089: header.UserMgr.AddUserLabel:output_type -> header.Empty
+	51,  // 1090: header.UserMgr.RemoveUserLabel:output_type -> header.Empty
+	51,  // 1091: header.UserMgr.AddLeadConversionBy:output_type -> header.Empty
+	33,  // 1092: header.UserMgr.CreateShippingAddress:output_type -> header.Address
+	33,  // 1093: header.UserMgr.UpdateShippingAddress:output_type -> header.Address
+	51,  // 1094: header.UserMgr.RemoveShippingAddress:output_type -> header.Empty
+	309, // 1095: header.UserMgr.ListShippingAddress:output_type -> header.ShippingAddresses
+	51,  // 1096: header.UserMgr.MakeDefaultShippingAddress:output_type -> header.Empty
+	52,  // 1097: header.UserMgr.ListLeads:output_type -> header.Users
+	52,  // 1098: header.UserMgr.ListLeads2:output_type -> header.Users
+	310, // 1099: header.UserMgr.SuggestLeadField:output_type -> header.SuggestLeadFieldResponse
+	64,  // 1100: header.UserMgr.LinkProductUrl:output_type -> header.Product
+	0,   // 1101: header.UserMgr.ListUserEvents:output_type -> header.Events
+	66,  // 1102: header.UserMgr.CreateUserEvent:output_type -> header.Event
+	67,  // 1103: header.UserMgr.FillDevice:output_type -> common.Device
+	311, // 1104: header.UserMgr.ImportLead:output_type -> header.ImportLeadResponse
+	51,  // 1105: header.UserMgr.LinkTask:output_type -> header.Empty
+	6,   // 1106: header.UserMgr.ListUserIds:output_type -> header.Ids
+	312, // 1107: header.UserMgr.SearchUsers:output_type -> header.DocSearchResponse
+	313, // 1108: header.UserMgr.ReportUser:output_type -> header.UserReportResponse
+	72,  // 1109: header.UserMgr.FetchLiveUsers:output_type -> header.LiveUserView
+	51,  // 1110: header.UserMgr.StopLiveUsers:output_type -> header.Empty
+	310, // 1111: header.UserMgr.SuggestLiveFields:output_type -> header.SuggestLeadFieldResponse
+	314, // 1112: header.UserMgr.Presences:output_type -> header.PresencesResponse
+	74,  // 1113: header.UserMgr.UpdateSegmentMember:output_type -> header.ResourceGroupMember
+	51,  // 1114: header.UserMgr.RemoveSegmentMember:output_type -> header.Empty
+	51,  // 1115: header.UserMgr.TriggerSyncUserTag:output_type -> header.Empty
+	315, // 1116: header.NoteMgr.ListNotes:output_type -> header.Notes
+	76,  // 1117: header.NoteMgr.AddNote:output_type -> header.Note
+	76,  // 1118: header.NoteMgr.UpdateNote:output_type -> header.Note
+	51,  // 1119: header.NoteMgr.DeleteNote:output_type -> header.Empty
+	282, // 1120: header.AttributeMgr.ListAttributeDefinitions2:output_type -> header.Response
+	78,  // 1121: header.AttributeMgr.CreateAttributeDefinition:output_type -> header.AttributeDefinition
+	78,  // 1122: header.AttributeMgr.UpdateAttributeDefinition:output_type -> header.AttributeDefinition
+	282, // 1123: header.ChatbotMgr.ListAIAgents:output_type -> header.Response
+	282, // 1124: header.ChatbotMgr.CreateAIAgent:output_type -> header.Response
+	282, // 1125: header.ChatbotMgr.UpdateAIAgent:output_type -> header.Response
+	282, // 1126: header.ChatbotMgr.GetAIAgent:output_type -> header.Response
+	282, // 1127: header.ChatbotMgr.MatchAIAgent:output_type -> header.Response
+	282, // 1128: header.ChatbotMgr.DeleteAIAgent:output_type -> header.Response
+	51,  // 1129: header.ChatbotMgr.StartAiAgent:output_type -> header.Empty
+	51,  // 1130: header.ChatbotMgr.StopAIAgent:output_type -> header.Empty
+	282, // 1131: header.ChatbotMgr.DeleteAIAgentDataEntry:output_type -> header.Response
+	282, // 1132: header.ChatbotMgr.AddAIAgentDataEntry:output_type -> header.Response
+	282, // 1133: header.ChatbotMgr.ListAIDataFolders:output_type -> header.Response
+	282, // 1134: header.ChatbotMgr.CreateAIDataFolder:output_type -> header.Response
+	282, // 1135: header.ChatbotMgr.UpdateAIDataFolder:output_type -> header.Response
+	51,  // 1136: header.ChatbotMgr.DeleteAIDataFolder:output_type -> header.Empty
+	51,  // 1137: header.ChatbotMgr.RestoreAIDataFolder:output_type -> header.Empty
+	51,  // 1138: header.ChatbotMgr.PurgeAIDataFolder:output_type -> header.Empty
+	282, // 1139: header.ChatbotMgr.SuggestAIDataEntry:output_type -> header.Response
+	282, // 1140: header.ChatbotMgr.CreateAIDataEntry:output_type -> header.Response
+	282, // 1141: header.ChatbotMgr.ListAIDataEntry:output_type -> header.Response
+	282, // 1142: header.ChatbotMgr.GetAIDataEntry:output_type -> header.Response
+	282, // 1143: header.ChatbotMgr.UpdateAIDataEntry:output_type -> header.Response
+	262, // 1144: header.ChatbotMgr.EstimateTrainingCost:output_type -> header.CreditSpendEntry
+	282, // 1145: header.ChatbotMgr.ListAIDataEntryChunks:output_type -> header.Response
+	282, // 1146: header.ChatbotMgr.GetAIDataEntryDocument:output_type -> header.Response
+	282, // 1147: header.ChatbotMgr.PersistAIDataEntryDocument:output_type -> header.Response
+	282, // 1148: header.ChatbotMgr.RetrainAIDataEntry:output_type -> header.Response
+	51,  // 1149: header.ChatbotMgr.DeleteAIDataEntry:output_type -> header.Empty
+	51,  // 1150: header.ChatbotMgr.RestoreAIDataEntry:output_type -> header.Empty
+	51,  // 1151: header.ChatbotMgr.PurgeAIDataEntry:output_type -> header.Empty
+	282, // 1152: header.ChatbotMgr.MatchDataEntries:output_type -> header.Response
+	316, // 1153: header.ChatbotMgr.ReportAIAgent:output_type -> header.AIAgentReportResponse
+	282, // 1154: header.ChatbotMgr.ListAIAgentMessages:output_type -> header.Response
+	282, // 1155: header.ChatbotMgr.ListConvertedLeads:output_type -> header.Response
+	282, // 1156: header.ChatbotMgr.GetAIResponseTrace:output_type -> header.Response
+	282, // 1157: header.ChatbotMgr.RunAIAgentTest:output_type -> header.Response
+	282, // 1158: header.ChatbotMgr.ListAIAgentTestResults:output_type -> header.Response
+	282, // 1159: header.ChatbotMgr.GetAIAgentTestResult:output_type -> header.Response
+	282, // 1160: header.ChatbotMgr.CancelAIAgentTest:output_type -> header.Response
+	282, // 1161: header.ChatbotMgr.CreateAIAgentTestcase:output_type -> header.Response
+	282, // 1162: header.ChatbotMgr.UpdateAIAgentTestcase:output_type -> header.Response
+	282, // 1163: header.ChatbotMgr.DeleteAIAgentTestcase:output_type -> header.Response
+	282, // 1164: header.ChatbotMgr.ListAIAgentTestcases:output_type -> header.Response
+	282, // 1165: header.WorkflowMgr.ListWorkflows:output_type -> header.Response
+	282, // 1166: header.WorkflowMgr.UpdateWorkflow:output_type -> header.Response
+	282, // 1167: header.WorkflowMgr.CreateWorkflow:output_type -> header.Response
+	282, // 1168: header.WorkflowMgr.DeleteWorkflow:output_type -> header.Response
+	282, // 1169: header.WorkflowMgr.GetWorkflow:output_type -> header.Response
+	282, // 1170: header.WorkflowMgr.ListWorkflowVersions:output_type -> header.Response
+	282, // 1171: header.WorkflowMgr.StartWorkflowSession:output_type -> header.Response
+	282, // 1172: header.WorkflowMgr.MatchWorkflows:output_type -> header.Response
+	282, // 1173: header.WorkflowMgr.PumpWorkflowSession:output_type -> header.Response
+	282, // 1174: header.WorkflowMgr.GetWorkflowSession:output_type -> header.Response
+	282, // 1175: header.WorkflowMgr.UpdateWorkflowSession:output_type -> header.Response
+	282, // 1176: header.WorkflowMgr.ListWorkflowSessions:output_type -> header.Response
+	282, // 1177: header.WorkflowMgr.ListWorkflowLogs:output_type -> header.Response
+	282, // 1178: header.WorkflowMgr.ReportWorkflow:output_type -> header.Response
+	282, // 1179: header.WorkflowMgr.RunWorkflowAction:output_type -> header.Response
+	51,  // 1180: header.WorkflowMgr.TryWorkflowAction:output_type -> header.Empty
+	282, // 1181: header.SenAgentMgr.ListSenAgents:output_type -> header.Response
+	282, // 1182: header.SenAgentMgr.CreateSenAgent:output_type -> header.Response
+	282, // 1183: header.SenAgentMgr.UpdateSenAgent:output_type -> header.Response
+	282, // 1184: header.SenAgentMgr.GetSenAgent:output_type -> header.Response
+	282, // 1185: header.SenAgentMgr.MatchSenAgents:output_type -> header.Response
+	282, // 1186: header.SenAgentMgr.DeleteSenAgent:output_type -> header.Response
+	282, // 1187: header.SenAgentMgr.GetAgentSession:output_type -> header.Response
+	282, // 1188: header.SenAgentMgr.UpdateAgentSession:output_type -> header.Response
+	282, // 1189: header.SenAgentMgr.ListSenActions:output_type -> header.Response
+	282, // 1190: header.SenAgentMgr.CreateSenAction:output_type -> header.Response
+	282, // 1191: header.SenAgentMgr.UpdateSenAction:output_type -> header.Response
+	282, // 1192: header.SenAgentMgr.GetSenAction:output_type -> header.Response
+	282, // 1193: header.SenAgentMgr.DeleteSenAction:output_type -> header.Response
+	282, // 1194: header.SenAgentMgr.MatchSenActions:output_type -> header.Response
+	282, // 1195: header.SenAgentMgr.SuggestSenAgentSpec:output_type -> header.Response
+	282, // 1196: header.SenAgentMgr.CheckSenAgentFeasibility:output_type -> header.Response
+	282, // 1197: header.SenAgentMgr.TestSenAgent:output_type -> header.Response
+	282, // 1198: header.SenAgentMgr.ListSenMcpServers:output_type -> header.Response
+	282, // 1199: header.SenAgentMgr.CreateSenMcpServer:output_type -> header.Response
+	282, // 1200: header.SenAgentMgr.UpdateSenMcpServer:output_type -> header.Response
+	282, // 1201: header.SenAgentMgr.GetSenMcpServer:output_type -> header.Response
+	282, // 1202: header.SenAgentMgr.DeleteSenMcpServer:output_type -> header.Response
+	282, // 1203: header.SenAgentMgr.SyncSenMcpServer:output_type -> header.Response
+	282, // 1204: header.SenAgentMgr.ListPendingSenActions:output_type -> header.Response
+	282, // 1205: header.SenAgentMgr.GetSenSessionAction:output_type -> header.Response
+	282, // 1206: header.SenAgentMgr.ReviewSenAction:output_type -> header.Response
+	282, // 1207: header.SenAgentMgr.ListSenSessionRunActivities:output_type -> header.Response
+	282, // 1208: header.SenAgentMgr.ListSenSessionRuns:output_type -> header.Response
+	282, // 1209: header.SenAgentMgr.GetSenSessionRun:output_type -> header.Response
+	282, // 1210: header.SenAgentMgr.ListSenAgentSessions:output_type -> header.Response
+	282, // 1211: header.SenAgentMgr.CancelSenAgentRun:output_type -> header.Response
+	282, // 1212: header.SenAgentMgr.RetrySenAgentRun:output_type -> header.Response
+	282, // 1213: header.SenAgentMgr.EnrollUser:output_type -> header.Response
+	317, // 1214: header.ConversationMgr.AssignRule:output_type -> header.RouteResult
+	317, // 1215: header.ConversationMgr.ReassignConversation:output_type -> header.RouteResult
+	66,  // 1216: header.ConversationMgr.PongMessage:output_type -> header.Event
+	282, // 1217: header.ConversationMgr.IndexConvo:output_type -> header.Response
+	123, // 1218: header.ConversationMgr.StartConversation:output_type -> header.Conversation
+	282, // 1219: header.ConversationMgr.ListConversationLogs:output_type -> header.Response
+	123, // 1220: header.ConversationMgr.EndConversation:output_type -> header.Conversation
+	123, // 1221: header.ConversationMgr.GetConversation:output_type -> header.Conversation
+	282, // 1222: header.ConversationMgr.GetFullConversation:output_type -> header.Response
+	285, // 1223: header.ConversationMgr.ListConversations:output_type -> header.Conversations
+	282, // 1224: header.ConversationMgr.ListConversations2:output_type -> header.Response
+	282, // 1225: header.ConversationMgr.ListConversations3:output_type -> header.Response
+	282, // 1226: header.ConversationMgr.CountConvoFilters:output_type -> header.Response
+	51,  // 1227: header.ConversationMgr.RemoveConvoFilter:output_type -> header.Empty
+	285, // 1228: header.ConversationMgr.MatchConversations:output_type -> header.Conversations
+	51,  // 1229: header.ConversationMgr.TagConversation:output_type -> header.Empty
+	51,  // 1230: header.ConversationMgr.UntagConversation:output_type -> header.Empty
+	51,  // 1231: header.ConversationMgr.JoinConversation:output_type -> header.Empty
+	51,  // 1232: header.ConversationMgr.LeftConversation:output_type -> header.Empty
+	123, // 1233: header.ConversationMgr.UpdateConversationInfo:output_type -> header.Conversation
+	51,  // 1234: header.ConversationMgr.UpdateMuteConversation:output_type -> header.Empty
+	282, // 1235: header.ConversationMgr.UpdateConversationMember:output_type -> header.Response
+	66,  // 1236: header.ConversationMgr.UnsentMessage:output_type -> header.Event
+	51,  // 1237: header.ConversationMgr.DismissConversation:output_type -> header.Empty
+	51,  // 1238: header.ConversationMgr.ReconsiderConversation:output_type -> header.Empty
+	124, // 1239: header.ConversationMgr.UpdateEndchatSetting:output_type -> header.EndchatSetting
+	124, // 1240: header.ConversationMgr.GetEndchatSetting:output_type -> header.EndchatSetting
+	66,  // 1241: header.ConversationMgr.TerminateBot:output_type -> header.Event
+	66,  // 1242: header.ConversationMgr.SendMessage:output_type -> header.Event
+	66,  // 1243: header.ConversationMgr.SendOmniChannelMessage:output_type -> header.Event
+	66,  // 1244: header.ConversationMgr.UpdateMessage:output_type -> header.Event
+	0,   // 1245: header.ConversationMgr.ListEvents:output_type -> header.Events
+	282, // 1246: header.ConversationMgr.ReadConvoEvent:output_type -> header.Response
+	51,  // 1247: header.ConversationMgr.Deintegrate:output_type -> header.Empty
+	282, // 1248: header.ConversationMgr.ListIntegrations2:output_type -> header.Response
+	282, // 1249: header.ConversationMgr.MatchIntegration:output_type -> header.Response
+	129, // 1250: header.ConversationMgr.ActivateIntegration:output_type -> header.Integration
+	129, // 1251: header.ConversationMgr.UpsertIntegration:output_type -> header.Integration
+	129, // 1252: header.ConversationMgr.GetIntegration:output_type -> header.Integration
+	129, // 1253: header.ConversationMgr.UpdateIntegrationMembers:output_type -> header.Integration
+	130, // 1254: header.ConversationMgr.UpdateRule:output_type -> header.Rule
+	130, // 1255: header.ConversationMgr.CreateRule:output_type -> header.Rule
+	51,  // 1256: header.ConversationMgr.DeleteRule:output_type -> header.Empty
+	130, // 1257: header.ConversationMgr.ReadRule:output_type -> header.Rule
+	282, // 1258: header.ConversationMgr.MatchRule:output_type -> header.Response
+	282, // 1259: header.ConversationMgr.ListRules2:output_type -> header.Response
+	132, // 1260: header.ConversationMgr.GetRuleOrder:output_type -> header.RuleOrder
+	132, // 1261: header.ConversationMgr.UpdateRuleOrder:output_type -> header.RuleOrder
+	282, // 1262: header.ConversationMgr.ListPhoneDevices:output_type -> header.Response
+	133, // 1263: header.ConversationMgr.CreatePhoneDevice:output_type -> header.PhoneDevice
+	133, // 1264: header.ConversationMgr.UpdatePhoneDevice:output_type -> header.PhoneDevice
+	51,  // 1265: header.ConversationMgr.DeletePhoneDevice:output_type -> header.Empty
+	133, // 1266: header.ConversationMgr.ReadPhoneDevice:output_type -> header.PhoneDevice
+	129, // 1267: header.ConversationMgr.TestNumber:output_type -> header.Integration
+	129, // 1268: header.ConversationMgr.ActiveNumber:output_type -> header.Integration
+	318, // 1269: header.ConversationMgr.ListCallSettings:output_type -> header.CallSettings
+	134, // 1270: header.ConversationMgr.UpdateCallSetting:output_type -> header.CallSetting
+	135, // 1271: header.ConversationMgr.BlockNumber:output_type -> header.BlockedNumber
+	282, // 1272: header.ConversationMgr.ListBlockedNumbers:output_type -> header.Response
+	51,  // 1273: header.ConversationMgr.UnblockNumber:output_type -> header.Empty
+	282, // 1274: header.ConversationMgr.ListGreetingAudio:output_type -> header.Response
+	136, // 1275: header.ConversationMgr.CreateGreetingAudio:output_type -> header.GreetingAudio
+	282, // 1276: header.ConversationMgr.UpdateGreetingAudio:output_type -> header.Response
+	282, // 1277: header.ConversationMgr.DeleteGreetingAudio:output_type -> header.Response
+	123, // 1278: header.ConversationMgr.OriginateCall:output_type -> header.Conversation
+	319, // 1279: header.ConversationMgr.ListMyRecentCalls:output_type -> header.RecentCallRecords
+	66,  // 1280: header.ConversationMgr.SaveMessage:output_type -> header.Event
+	66,  // 1281: header.ConversationMgr.ApplyMessage:output_type -> header.Event
+	282, // 1282: header.ConversationMgr.CountAgentUnreadMessages:output_type -> header.Response
+	51,  // 1283: header.ConversationMgr.OnWebUserCreated:output_type -> header.Empty
+	282, // 1284: header.ConversationMgr.OnBotUpdated:output_type -> header.Response
+	282, // 1285: header.ConversationMgr.OnBotDeleted:output_type -> header.Response
+	282, // 1286: header.ConversationMgr.OnAIAgentUpdated:output_type -> header.Response
+	282, // 1287: header.ConversationMgr.NotifyHuman:output_type -> header.Response
+	282, // 1288: header.ConversationMgr.MarkAsHumanHandled:output_type -> header.Response
+	282, // 1289: header.ConversationMgr.ReportMessages:output_type -> header.Response
+	282, // 1290: header.ConversationMgr.VerifyWebsiteByVisit:output_type -> header.Response
+	282, // 1291: header.ConversationMgr.VerifyWebsiteByDNS:output_type -> header.Response
+	282, // 1292: header.ConversationMgr.ForceVerifyWebsite:output_type -> header.Response
+	282, // 1293: header.ConversationMgr.ListUserTags:output_type -> header.Response
+	282, // 1294: header.ConversationMgr.ReadSLAPolicy:output_type -> header.Response
+	282, // 1295: header.ConversationMgr.CreateSLAPolicy:output_type -> header.Response
+	282, // 1296: header.ConversationMgr.UpdateSLAPolicy:output_type -> header.Response
+	51,  // 1297: header.ConversationMgr.DeleteSLAPolicy:output_type -> header.Empty
+	282, // 1298: header.ConversationMgr.MatchSLAPolicies:output_type -> header.Response
+	282, // 1299: header.ConversationMgr.ListSLAPolicies:output_type -> header.Response
+	282, // 1300: header.ConversationMgr.ClearSLA:output_type -> header.Response
+	282, // 1301: header.ConversationMgr.ApplySLA:output_type -> header.Response
+	282, // 1302: header.RecordMgr.CreateRecordType:output_type -> header.Response
+	282, // 1303: header.RecordMgr.UpdateRecordType:output_type -> header.Response
+	282, // 1304: header.RecordMgr.ListRecordTypes:output_type -> header.Response
+	282, // 1305: header.RecordMgr.GetRecordType:output_type -> header.Response
+	51,  // 1306: header.RecordMgr.DeleteRecordType:output_type -> header.Empty
+	282, // 1307: header.RecordMgr.MatchRecordTypes:output_type -> header.Response
+	282, // 1308: header.RecordMgr.CreateRecord:output_type -> header.Response
+	282, // 1309: header.RecordMgr.UpdateRecord:output_type -> header.Response
+	51,  // 1310: header.RecordMgr.DeleteRecord:output_type -> header.Empty
+	51,  // 1311: header.RecordMgr.RecoverRecord:output_type -> header.Empty
+	282, // 1312: header.RecordMgr.GetRecord:output_type -> header.Response
+	282, // 1313: header.RecordMgr.ListRecords:output_type -> header.Response
+	282, // 1314: header.RecordMgr.MatchRecords:output_type -> header.Response
+	282, // 1315: header.RecordMgr.CountRecords:output_type -> header.Response
+	282, // 1316: header.RecordMgr.GetRecordStats:output_type -> header.Response
+	282, // 1317: header.RecordMgr.ReportRecords:output_type -> header.Response
+	282, // 1318: header.RecordMgr.ListRecordTypeActivities:output_type -> header.Response
+	66,  // 1319: header.RecordMgr.PongRecordEvent:output_type -> header.Event
+	51,  // 1320: header.RecordMgr.TagRecord:output_type -> header.Empty
+	51,  // 1321: header.RecordMgr.UntagRecord:output_type -> header.Empty
+	51,  // 1322: header.RecordMgr.JoinRecord:output_type -> header.Empty
+	51,  // 1323: header.RecordMgr.LeftRecord:output_type -> header.Empty
+	51,  // 1324: header.RecordMgr.MarkReadRecords:output_type -> header.Empty
+	51,  // 1325: header.RecordMgr.MarkUnreadRecords:output_type -> header.Empty
+	66,  // 1326: header.RecordMgr.SendRecordEvent:output_type -> header.Event
+	282, // 1327: header.RecordMgr.ListRecordEvents:output_type -> header.Response
+	74,  // 1328: header.RecordMgr.UpdateRecordTypeMember:output_type -> header.ResourceGroupMember
+	51,  // 1329: header.RecordMgr.RemoveRecordTypeMember:output_type -> header.Empty
+	282, // 1330: header.RecordMgr.AssociateRecord:output_type -> header.Response
+	282, // 1331: header.RecordMgr.DissociationRecord:output_type -> header.Response
+	282, // 1332: header.RecordMgr.ReadPipeline:output_type -> header.Response
+	282, // 1333: header.RecordMgr.CreatePipeline:output_type -> header.Response
+	282, // 1334: header.RecordMgr.UpdatePipeline:output_type -> header.Response
+	51,  // 1335: header.RecordMgr.DeletePipeline:output_type -> header.Empty
+	282, // 1336: header.RecordMgr.MatchPipelines:output_type -> header.Response
+	282, // 1337: header.RecordMgr.ListPipelines:output_type -> header.Response
+	282, // 1338: header.RecordMgr.ReadSLAPolicy:output_type -> header.Response
+	282, // 1339: header.RecordMgr.CreateSLAPolicy:output_type -> header.Response
+	282, // 1340: header.RecordMgr.UpdateSLAPolicy:output_type -> header.Response
+	51,  // 1341: header.RecordMgr.DeleteSLAPolicy:output_type -> header.Empty
+	282, // 1342: header.RecordMgr.MatchSLAPolicies:output_type -> header.Response
+	282, // 1343: header.RecordMgr.ListSLAPolicies:output_type -> header.Response
+	282, // 1344: header.RecordMgr.ListRecordPropDefinitions:output_type -> header.Response
+	282, // 1345: header.RecordMgr.CreateRecordPropDefinition:output_type -> header.Response
+	282, // 1346: header.RecordMgr.UpdateRecordPropDefinition:output_type -> header.Response
+	282, // 1347: header.RecordMgr.PersistRecordDescription:output_type -> header.Response
+	282, // 1348: header.RecordMgr.ListRecordForms:output_type -> header.Response
+	282, // 1349: header.RecordMgr.GetRecordForm:output_type -> header.Response
+	282, // 1350: header.RecordMgr.MatchRecordForms:output_type -> header.Response
+	282, // 1351: header.RecordMgr.CreateRecordForm:output_type -> header.Response
+	282, // 1352: header.RecordMgr.UpdateRecordForm:output_type -> header.Response
+	51,  // 1353: header.RecordMgr.DeleteRecordForm:output_type -> header.Empty
+	282, // 1354: header.RecordMgr.ReportRecordForm:output_type -> header.Response
+	282, // 1355: header.RecordMgr.SuggestRecordFormAnswerChoices:output_type -> header.Response
+	282, // 1356: header.RecordMgr.SubmitRecordForm:output_type -> header.Response
+	152, // 1357: header.TicketMgr.CreateTicketType:output_type -> header.TicketType
+	152, // 1358: header.TicketMgr.UpdateTicketType:output_type -> header.TicketType
+	282, // 1359: header.TicketMgr.ListTicketTypes:output_type -> header.Response
+	152, // 1360: header.TicketMgr.GetTicketType:output_type -> header.TicketType
+	51,  // 1361: header.TicketMgr.DeleteTicketType:output_type -> header.Empty
+	153, // 1362: header.TicketMgr.CreateTicket:output_type -> header.Ticket
+	153, // 1363: header.TicketMgr.UpdateTicket:output_type -> header.Ticket
+	51,  // 1364: header.TicketMgr.DeleteTicket:output_type -> header.Empty
+	51,  // 1365: header.TicketMgr.RecoverTicket:output_type -> header.Empty
+	153, // 1366: header.TicketMgr.GetTicket:output_type -> header.Ticket
+	282, // 1367: header.TicketMgr.ListTickets:output_type -> header.Response
+	282, // 1368: header.TicketMgr.MatchTickets:output_type -> header.Response
+	155, // 1369: header.TicketMgr.CreateTicketView:output_type -> header.TicketView
+	155, // 1370: header.TicketMgr.UpdateTicketView:output_type -> header.TicketView
+	51,  // 1371: header.TicketMgr.DeleteTicketView:output_type -> header.Empty
+	155, // 1372: header.TicketMgr.GetTicketView:output_type -> header.TicketView
+	282, // 1373: header.TicketMgr.ListTicketViews:output_type -> header.Response
+	156, // 1374: header.TicketMgr.CreateTicketTemplate:output_type -> header.TicketTemplate
+	156, // 1375: header.TicketMgr.UpdateTicketTemplate:output_type -> header.TicketTemplate
+	51,  // 1376: header.TicketMgr.DeleteTicketTemplate:output_type -> header.Empty
+	156, // 1377: header.TicketMgr.GetTicketTemplate:output_type -> header.TicketTemplate
+	282, // 1378: header.TicketMgr.ListTicketTemplates:output_type -> header.Response
+	66,  // 1379: header.TicketMgr.PongTicketEvent:output_type -> header.Event
+	51,  // 1380: header.TicketMgr.TagTicket:output_type -> header.Empty
+	51,  // 1381: header.TicketMgr.UntagTicket:output_type -> header.Empty
+	51,  // 1382: header.TicketMgr.JoinTicket:output_type -> header.Empty
+	51,  // 1383: header.TicketMgr.LeftTicket:output_type -> header.Empty
+	51,  // 1384: header.TicketMgr.ReadTickets:output_type -> header.Empty
+	51,  // 1385: header.TicketMgr.UnreadTickets:output_type -> header.Empty
+	51,  // 1386: header.TicketMgr.SubscribedTickets:output_type -> header.Empty
+	51,  // 1387: header.TicketMgr.UnSubscribedTickets:output_type -> header.Empty
+	66,  // 1388: header.TicketMgr.SendTicketEvent:output_type -> header.Event
+	0,   // 1389: header.TicketMgr.ListTicketEvents:output_type -> header.Events
+	0,   // 1390: header.TicketMgr.ListImportantTicketEvents:output_type -> header.Events
+	74,  // 1391: header.TicketMgr.UpdateTicketTypeMember:output_type -> header.ResourceGroupMember
+	51,  // 1392: header.TicketMgr.RemoveTicketTypeMember:output_type -> header.Empty
+	139, // 1393: header.TicketMgr.CreateSLAPolicy:output_type -> header.SLAPolicy
+	139, // 1394: header.TicketMgr.UpdateSLAPolicy:output_type -> header.SLAPolicy
+	51,  // 1395: header.TicketMgr.DeleteSLAPolicy:output_type -> header.Empty
+	282, // 1396: header.TicketMgr.ListSLAPolicies:output_type -> header.Response
+	139, // 1397: header.TicketMgr.GetSLAPolicy:output_type -> header.SLAPolicy
+	282, // 1398: header.TicketMgr.ListTicketSLAViolations:output_type -> header.Response
+	282, // 1399: header.TicketMgr.RateTicket:output_type -> header.Response
+	157, // 1400: header.TicketMgr.GetTicketRating:output_type -> header.Rating
+	282, // 1401: header.TicketMgr.UpdateTicketRule:output_type -> header.Response
+	282, // 1402: header.TicketMgr.CreateTicketRule:output_type -> header.Response
+	51,  // 1403: header.TicketMgr.DeleteTicketRule:output_type -> header.Empty
+	282, // 1404: header.TicketMgr.ReadTicketRule:output_type -> header.Response
+	282, // 1405: header.TicketMgr.ListTicketRules:output_type -> header.Response
+	284, // 1406: header.TicketMgr.ReportTickets:output_type -> header.ConvoReportResponse
+	284, // 1407: header.TicketMgr.ReportSlaViolations:output_type -> header.ConvoReportResponse
+	284, // 1408: header.TicketMgr.ReportRatings:output_type -> header.ConvoReportResponse
+	282, // 1409: header.TicketMgr.ListRatings:output_type -> header.Response
+	282, // 1410: header.TicketMgr.ListSlaViolations:output_type -> header.Response
+	6,   // 1411: header.TicketMgr.GetTicketIdsByConvoId:output_type -> header.Ids
+	158, // 1412: header.TemplateMgr.CreateTemplate:output_type -> header.Template
+	158, // 1413: header.TemplateMgr.UpdateTemplate:output_type -> header.Template
+	51,  // 1414: header.TemplateMgr.DeleteTemplate:output_type -> header.Empty
+	158, // 1415: header.TemplateMgr.GetTemplate:output_type -> header.Template
+	282, // 1416: header.TemplateMgr.ListTemplates:output_type -> header.Response
+	282, // 1417: header.TemplateMgr.MatchTemplates:output_type -> header.Response
+	51,  // 1418: header.TemplateMgr.PickTemplate:output_type -> header.Empty
+	160, // 1419: header.TemplateMgr.CreateModal:output_type -> header.ConversationModal
+	160, // 1420: header.TemplateMgr.UpdateModal:output_type -> header.ConversationModal
+	51,  // 1421: header.TemplateMgr.DeleteModal:output_type -> header.Empty
+	160, // 1422: header.TemplateMgr.GetModal:output_type -> header.ConversationModal
+	320, // 1423: header.TemplateMgr.ListModals:output_type -> header.ConversationModals
+	321, // 1424: header.TemplateMgr.PickModal:output_type -> header.ConversationModalPicked
+	162, // 1425: header.TagMgr.CreateTag:output_type -> header.Tag
+	162, // 1426: header.TagMgr.UpdateTag:output_type -> header.Tag
+	51,  // 1427: header.TagMgr.DeleteTag:output_type -> header.Empty
+	282, // 1428: header.TagMgr.ListTags:output_type -> header.Response
+	162, // 1429: header.TagMgr.GetTag:output_type -> header.Tag
+	282, // 1430: header.TagMgr.MatchTag:output_type -> header.Response
+	282, // 1431: header.PaymentMgr.ListPlans:output_type -> header.Response
+	322, // 1432: header.PaymentMgr.SearchSub:output_type -> header.AccSubs
+	323, // 1433: header.PaymentMgr.GetSub:output_type -> header.AccSub
+	164, // 1434: header.PaymentMgr.UpdateSubscription:output_type -> account.Subscription
+	42,  // 1435: header.PaymentMgr.UpdateSub:output_type -> account.Invoice
+	282, // 1436: header.PaymentMgr.GetSubscriptionUsage:output_type -> header.Response
+	42,  // 1437: header.PaymentMgr.GetInvoice:output_type -> account.Invoice
+	164, // 1438: header.PaymentMgr.GetSubscription:output_type -> account.Subscription
+	324, // 1439: header.PaymentMgr.Pay:output_type -> account.Bill
+	42,  // 1440: header.PaymentMgr.CreateInvoice:output_type -> account.Invoice
+	42,  // 1441: header.PaymentMgr.UpdateInvoice:output_type -> account.Invoice
+	51,  // 1442: header.PaymentMgr.DeleteInvoice:output_type -> header.Empty
+	325, // 1443: header.PaymentMgr.FilterInvoices:output_type -> account.Invoices
+	42,  // 1444: header.PaymentMgr.DoPaidSubscription:output_type -> account.Invoice
+	326, // 1445: header.PaymentMgr.ListComments:output_type -> account.Comments
+	168, // 1446: header.PaymentMgr.AddComment:output_type -> account.Comment
+	327, // 1447: header.PaymentMgr.ExportInvoice:output_type -> account.String
+	327, // 1448: header.PaymentMgr.ConvertInvoiceToHtml:output_type -> account.String
+	169, // 1449: header.PaymentMgr.GetExchangeRate:output_type -> header.ExchangeRate
+	324, // 1450: header.PaymentMgr.TransferMoney:output_type -> account.Bill
+	51,  // 1451: header.PaymentMgr.RecomputeCredit:output_type -> header.Empty
+	328, // 1452: header.PaymentMgr.ListPaymentLogs:output_type -> account.Logs
+	51,  // 1453: header.Pubsub.Fire:output_type -> header.Empty
+	3,   // 1454: header.Pubsub.IsSubscribed:output_type -> header.Id
+	329, // 1455: header.Pubsub.Poll:output_type -> header.PollResult
+	171, // 1456: header.Pubsub.Subscribe:output_type -> header.RealtimeSubscription
+	51,  // 1457: header.Pubsub.CleanUp:output_type -> header.Empty
+	51,  // 1458: header.RealtimePublisher.Subscribe:output_type -> header.Empty
+	282, // 1459: header.TiktokService.ListTiktokVideos:output_type -> header.Response
+	282, // 1460: header.TiktokService.MatchTiktokVideos:output_type -> header.Response
+	282, // 1461: header.TiktokService.ResyncTiktokVideos:output_type -> header.Response
+	282, // 1462: header.TiktokService.TestAIReply:output_type -> header.Response
+	282, // 1463: header.WhatsappService.ListWhatsappNumbers:output_type -> header.Response
+	282, // 1464: header.WhatsappService.ActivateWhatsappNumber:output_type -> header.Response
+	51,  // 1465: header.WhatsappService.DisconnectWhatsappNumber:output_type -> header.Empty
+	282, // 1466: header.WhatsappService.SyncWhatsappNumber:output_type -> header.Response
+	282, // 1467: header.WhatsappService.UpdateWhatsappBusinessProfile:output_type -> header.Response
+	330, // 1468: header.WhatsappService.ListWhatsappTemplates:output_type -> whatsapp.Templates
+	330, // 1469: header.WhatsappService.SyncWhatsappTemplates:output_type -> whatsapp.Templates
+	66,  // 1470: header.WhatsappService.SendWhatsappTemplate:output_type -> header.Event
+	331, // 1471: header.WhatsappService.GetWhatsappWindow:output_type -> whatsapp.Window
+	51,  // 1472: header.WhatsappService.MakeSureWhatsappUser:output_type -> header.Empty
+	51,  // 1473: header.WhatsappService.MarkWhatsappRead:output_type -> header.Empty
+	51,  // 1474: header.WhatsappService.SendEventToWhatsapp:output_type -> header.Empty
+	282, // 1475: header.FabikonService.TestAIReply:output_type -> header.Response
+	282, // 1476: header.FabikonService.ListFacebookPosts:output_type -> header.Response
+	282, // 1477: header.FabikonService.MatchFacebookPosts:output_type -> header.Response
+	282, // 1478: header.FabikonService.ResyncFacebookPost:output_type -> header.Response
+	282, // 1479: header.FabikonService.ListInstagramPosts:output_type -> header.Response
+	282, // 1480: header.FabikonService.MatchInstgramPosts:output_type -> header.Response
+	282, // 1481: header.FabikonService.ResyncInstagramPost:output_type -> header.Response
+	51,  // 1482: header.FabikonService.RemoveFbUserLabel:output_type -> header.Empty
+	51,  // 1483: header.FabikonService.AddFbUserLabel:output_type -> header.Empty
+	282, // 1484: header.FabikonService.EnsureFbPageLabel:output_type -> header.Response
+	51,  // 1485: header.FabikonService.DeleteFbPageLabel:output_type -> header.Empty
+	3,   // 1486: header.FabikonService.GenerateRefLink:output_type -> header.Id
+	3,   // 1487: header.FabikonService.SyncAdsFlow:output_type -> header.Id
+	180, // 1488: header.FabikonService.GetAdsAudience:output_type -> header.MetaCustomAudience
+	180, // 1489: header.FabikonService.CreateAdsAudience:output_type -> header.MetaCustomAudience
+	332, // 1490: header.FabikonService.UploadAdsAudienceUsers:output_type -> header.CustomAudienceBatchResponse
+	332, // 1491: header.FabikonService.DeleteAdsAudienceUsers:output_type -> header.CustomAudienceBatchResponse
+	282, // 1492: header.FabikonService.ListAdAccounts:output_type -> header.Response
+	282, // 1493: header.FabikonService.ListFbFanpageSettings2:output_type -> header.Response
+	282, // 1494: header.FabikonService.SendMetaConversion:output_type -> header.Response
+	282, // 1495: header.FabikonService.ListFacebookDatasets:output_type -> header.Response
+	282, // 1496: header.FabikonService.ListFacebookBusinesses:output_type -> header.Response
+	282, // 1497: header.FabikonService.TerminateCall:output_type -> header.Response
+	282, // 1498: header.FabikonService.AcceptCall:output_type -> header.Response
+	282, // 1499: header.FabikonService.InitCall:output_type -> header.Response
+	282, // 1500: header.FabikonService.RequestCallPermission:output_type -> header.Response
+	282, // 1501: header.FabikonService.CheckCallPermission:output_type -> header.Response
+	282, // 1502: header.FabikonService.SetMessengerCallRouting:output_type -> header.Response
+	282, // 1503: header.FabikonService.LookupConversationId:output_type -> header.Response
+	129, // 1504: header.ChannelConnector.GetIntegration:output_type -> header.Integration
+	51,  // 1505: header.ZalokonService.RequestZaloUserToMakeCall:output_type -> header.Empty
+	51,  // 1506: header.ZalokonService.MakeSureZaloUser:output_type -> header.Empty
+	282, // 1507: header.ZalokonService.GetZaloUserCallConsent:output_type -> header.Response
+	66,  // 1508: header.ZalokonService.SendZNS:output_type -> header.Event
+	282, // 1509: header.ZalokonService.CreateZNSTemplate:output_type -> header.Response
+	282, // 1510: header.ZalokonService.UpdateZNSTemplate:output_type -> header.Response
+	282, // 1511: header.ZalokonService.ListZNSTemplates:output_type -> header.Response
+	282, // 1512: header.ZalokonService.MatchZNSTemplates:output_type -> header.Response
+	282, // 1513: header.ZalokonService.ListZNSMedias:output_type -> header.Response
+	282, // 1514: header.ZalokonService.MatchZNSMedias:output_type -> header.Response
+	282, // 1515: header.ZalokonService.CreateZNSMedia:output_type -> header.Response
+	51,  // 1516: header.ZalokonService.DeleteZNSMedia:output_type -> header.Empty
+	333, // 1517: header.ZalopersonService.SignalCall:output_type -> header.ZaloPersonalCallSignalResponse
+	282, // 1518: header.ZalopersonService.UndoFriendRequest:output_type -> header.Response
+	282, // 1519: header.ZalopersonService.SendFriendRequest:output_type -> header.Response
+	282, // 1520: header.ZalopersonService.ListFriendRequests:output_type -> header.Response
+	282, // 1521: header.ZalopersonService.ListFriendRecommends:output_type -> header.Response
+	282, // 1522: header.ZalopersonService.ListZaloGroupChats:output_type -> header.Response
+	282, // 1523: header.ZalopersonService.LookupZaloPhone:output_type -> header.Response
+	282, // 1524: header.ZalopersonService.AcceptFriendRequest:output_type -> header.Response
+	282, // 1525: header.ZalopersonService.RejectFriendRequest:output_type -> header.Response
+	282, // 1526: header.ZalopersonService.CreateZaloGroup:output_type -> header.Response
+	282, // 1527: header.ZalopersonService.InviteUsersToGroup:output_type -> header.Response
+	282, // 1528: header.ZalopersonService.RemoveUsersFromGroup:output_type -> header.Response
+	282, // 1529: header.ZalopersonService.DisbandZaloGroup:output_type -> header.Response
+	282, // 1530: header.ZalopersonService.LeaveZaloGroup:output_type -> header.Response
+	282, // 1531: header.ZalopersonService.UpdateZaloGroup:output_type -> header.Response
+	282, // 1532: header.ZalopersonService.GetZaloGroupInvitedLink:output_type -> header.Response
+	282, // 1533: header.ZalopersonService.GetZaloGroupByLink:output_type -> header.Response
+	282, // 1534: header.ZalopersonService.JoinZaloGroupByLink:output_type -> header.Response
+	282, // 1535: header.ZalopersonService.TryZaloLogin:output_type -> header.Response
+	51,  // 1536: header.MailkonService.SendEmail:output_type -> header.Empty
+	129, // 1537: header.MailkonService.CreateEmailIdentity:output_type -> header.Integration
+	51,  // 1538: header.MailkonService.DeleteEmailIdentity:output_type -> header.Empty
+	51,  // 1539: header.MailkonService.ResendSenderVerificationEmail:output_type -> header.Empty
+	334, // 1540: header.MailkonService.VerifySenderDomain:output_type -> header.EmailSenderVerificationResult
+	335, // 1541: header.MailkonService.ListBusinessEmailAddresses:output_type -> header.BusinessEmailAddresses
+	197, // 1542: header.MailkonService.UpsertBusinessEmailAddress:output_type -> header.BusinessEmailAddress
+	51,  // 1543: header.MailkonService.DeleteBusinessEmailAddress:output_type -> header.Empty
+	282, // 1544: header.MailkonService.TrackLink:output_type -> header.Response
+	282, // 1545: header.MailkonService.ListBouncedEmails:output_type -> header.Response
+	199, // 1546: header.MailkonService.UpsertBouncedEmail:output_type -> header.BouncedEmail
+	282, // 1547: header.MailkonService.DeleteBouncedEmail:output_type -> header.Response
+	282, // 1548: header.MailkonService.ListEmailSignatures:output_type -> header.Response
+	282, // 1549: header.MailkonService.MatchEmailSignatures:output_type -> header.Response
+	282, // 1550: header.MailkonService.CreateEmailSignature:output_type -> header.Response
+	282, // 1551: header.MailkonService.UpdateEmailSignature:output_type -> header.Response
+	51,  // 1552: header.MailkonService.DeleteEmailSignature:output_type -> header.Empty
+	282, // 1553: header.MailkonService.ListBlockedEmails:output_type -> header.Response
+	282, // 1554: header.MailkonService.BlockEmail:output_type -> header.Response
+	282, // 1555: header.MailkonService.UnblockEmail:output_type -> header.Response
+	336, // 1556: header.WidgetService.ReadAccountSetting2:output_type -> header.AccountWeb
+	204, // 1557: header.WidgetService.SubmitImpression:output_type -> header.Impression
+	205, // 1558: header.WidgetService.SubmitConversion:output_type -> header.PopupConversion
+	206, // 1559: header.WidgetService.SubmitUserCampaignStatus:output_type -> header.UserCampaignStatus
+	337, // 1560: header.WidgetService.ReportCampaign:output_type -> header.ReportCampaignResponse
+	338, // 1561: header.WidgetService.ListConversions:output_type -> header.Conversions
+	339, // 1562: header.WidgetService.ExportConversions:output_type -> header.ConversionsExported
+	209, // 1563: header.WidgetService.UploadImage:output_type -> header.UploadedImage
+	340, // 1564: header.WidgetService.ListUploadedImage:output_type -> header.UploadedImages
+	51,  // 1565: header.WidgetService.DeleteUploadedImage:output_type -> header.Empty
+	282, // 1566: header.WidgetService.ListWebPlugins:output_type -> header.Response
+	210, // 1567: header.WidgetService.UpdateWebPlugin:output_type -> header.WebPlugin
+	210, // 1568: header.WidgetService.UpdateWebPluginEnabled:output_type -> header.WebPlugin
+	210, // 1569: header.WidgetService.CreateWebPlugin:output_type -> header.WebPlugin
+	51,  // 1570: header.WidgetService.DeleteWebPlugin:output_type -> header.Empty
+	210, // 1571: header.WidgetService.UpdateWebPluginTemplate:output_type -> header.WebPlugin
+	282, // 1572: header.WidgetService.ListWebPluginTemplates:output_type -> header.Response
+	51,  // 1573: header.WidgetService.DeleteWebPluginTemplate:output_type -> header.Empty
+	341, // 1574: header.WidgetService.ReportWebPlugin:output_type -> header.ReportWebPluginResponse
+	340, // 1575: header.WidgetService.SearchImages:output_type -> header.UploadedImages
+	342, // 1576: header.WidgetService.ListNotifProfiles:output_type -> header.NotifProfiles
+	343, // 1577: header.WidgetService.ListNotifBackgrounds:output_type -> header.Urls
+	344, // 1578: header.Bizbot.ListBots:output_type -> header.Bots
+	137, // 1579: header.Bizbot.GetBot:output_type -> header.Bot
+	137, // 1580: header.Bizbot.UpdateBotRunState:output_type -> header.Bot
+	137, // 1581: header.Bizbot.CreateBot:output_type -> header.Bot
+	137, // 1582: header.Bizbot.UpdateBot:output_type -> header.Bot
+	51,  // 1583: header.Bizbot.DeleteBot:output_type -> header.Empty
+	51,  // 1584: header.Bizbot.OnEvent:output_type -> header.Empty
+	51,  // 1585: header.Bizbot.StartBot:output_type -> header.Empty
+	51,  // 1586: header.Bizbot.StopBot:output_type -> header.Empty
+	51,  // 1587: header.Bizbot.TryAction:output_type -> header.Empty
+	345, // 1588: header.Bizbot.ReportBot2:output_type -> header.BotrunMetrics
+	346, // 1589: header.Bizbot.ReportAction:output_type -> header.ActionrunMetrics
+	347, // 1590: header.Bizbot.ListObjects:output_type -> header.ListObjectsResponse
+	217, // 1591: header.Sendback.CreateWebhook:output_type -> header.Webhook
+	348, // 1592: header.Sendback.PingWebhook:output_type -> header.WebhookTestResult
+	51,  // 1593: header.Sendback.DeleteWebhook:output_type -> header.Empty
+	282, // 1594: header.Sendback.ListWebhooks:output_type -> header.Response
+	282, // 1595: header.Sendback.MatchWebhook:output_type -> header.Response
+	217, // 1596: header.Sendback.ReadWebhook:output_type -> header.Webhook
+	217, // 1597: header.Sendback.UpdateWebhook:output_type -> header.Webhook
+	217, // 1598: header.Sendback.UpdateWebhookSecret:output_type -> header.Webhook
+	349, // 1599: header.Sendback.ListRecentIndexDeliveries:output_type -> header.WebhookDeliveries
+	350, // 1600: header.Sendback.GetDelivery:output_type -> header.WebhookDelivery
+	51,  // 1601: header.Sendback.SendWebhookEvent:output_type -> header.Empty
+	282, // 1602: header.Emitter.CreateEventDestination:output_type -> header.Response
+	282, // 1603: header.Emitter.UpdateEventDestination:output_type -> header.Response
+	282, // 1604: header.Emitter.DeleteEventDestination:output_type -> header.Response
+	282, // 1605: header.Emitter.ListEventDestinations:output_type -> header.Response
+	282, // 1606: header.Emitter.GetEventDestination:output_type -> header.Response
+	51,  // 1607: header.Emitter.EmitEvent:output_type -> header.Empty
+	282, // 1608: header.NotiMgr.GetNotificationSetting:output_type -> header.Response
+	282, // 1609: header.NotiMgr.UpdateNotificationSetting:output_type -> header.Response
+	51,  // 1610: header.NotiMgr.PushNoti:output_type -> header.Empty
+	51,  // 1611: header.NotiMgr.AddToken:output_type -> header.Empty
+	51,  // 1612: header.NotiMgr.RemoveToken:output_type -> header.Empty
+	51,  // 1613: header.NotiMgr.CheckTokenExists:output_type -> header.Empty
+	51,  // 1614: header.NotiMgr.PushNotiEvent:output_type -> header.Empty
+	282, // 1615: header.NotiMgr.ListNotifications:output_type -> header.Response
+	51,  // 1616: header.NotiMgr.MarkOpenNoti:output_type -> header.Empty
+	51,  // 1617: header.NotiMgr.MarkReadNoti:output_type -> header.Empty
+	51,  // 1618: header.NotiMgr.MarkUnreadNoti:output_type -> header.Empty
+	51,  // 1619: header.NotiMgr.MarkReadNotiByObject:output_type -> header.Empty
+	51,  // 1620: header.NotiMgr.MarkAllReadNoti:output_type -> header.Empty
+	51,  // 1621: header.NotiMgr.SnoozeNoti:output_type -> header.Empty
+	51,  // 1622: header.NotiMgr.DeleteNotification:output_type -> header.Empty
+	51,  // 1623: header.NotiMgr.DeleteReadNotifications:output_type -> header.Empty
+	64,  // 1624: header.Proder.ReadProduct:output_type -> header.Product
+	64,  // 1625: header.Proder.CreateProduct:output_type -> header.Product
+	282, // 1626: header.Proder.CrawlProduct:output_type -> header.Response
+	64,  // 1627: header.Proder.UpdateProduct:output_type -> header.Product
+	51,  // 1628: header.Proder.DeleteProduct:output_type -> header.Empty
+	282, // 1629: header.Proder.ListProducts2:output_type -> header.Response
+	6,   // 1630: header.Proder.ListAllProductIds:output_type -> header.Ids
+	282, // 1631: header.Proder.MatchProducts:output_type -> header.Response
+	351, // 1632: header.Proder.ImportProduct:output_type -> header.ImportProductResponse
+	282, // 1633: header.Proder.ListProductProps:output_type -> header.Response
+	282, // 1634: header.Proder.ListProductPropValues:output_type -> header.Response
+	282, // 1635: header.Proder.ListProductCollections:output_type -> header.Response
+	282, // 1636: header.Proder.CreateProductCollection:output_type -> header.Response
+	282, // 1637: header.Proder.GetProductCollection:output_type -> header.Response
+	282, // 1638: header.Proder.UpdateProductCollection:output_type -> header.Response
+	51,  // 1639: header.Proder.DeleteProductCollection:output_type -> header.Empty
+	282, // 1640: header.Proder.MatchProductCollections:output_type -> header.Response
+	282, // 1641: header.Proder.GetProductOffer:output_type -> header.Response
+	282, // 1642: header.Proder.CreateProductOffer:output_type -> header.Response
+	282, // 1643: header.Proder.UpdateProductOffer:output_type -> header.Response
+	51,  // 1644: header.Proder.DeleteProductOffer:output_type -> header.Empty
+	282, // 1645: header.Proder.ListProductOffers:output_type -> header.Response
+	282, // 1646: header.Proder.CreateProductFromFile:output_type -> header.Response
+	282, // 1647: header.Proder.ListDiscounts:output_type -> header.Response
+	282, // 1648: header.Proder.CreateDiscount:output_type -> header.Response
+	282, // 1649: header.Proder.GetDiscount:output_type -> header.Response
+	282, // 1650: header.Proder.UpdateDiscount:output_type -> header.Response
+	51,  // 1651: header.Proder.DeleteDiscount:output_type -> header.Empty
+	282, // 1652: header.Proder.MatchDiscounts:output_type -> header.Response
+	282, // 1653: header.Proder.ListAvaiableDiscounts:output_type -> header.Response
+	6,   // 1654: header.Proder.ListAllProductDiscountIds:output_type -> header.Ids
+	282, // 1655: header.Proder.ListProductFeeds:output_type -> header.Response
+	282, // 1656: header.Proder.CreateProductFeed:output_type -> header.Response
+	282, // 1657: header.Proder.UpdateProductFeed:output_type -> header.Response
+	51,  // 1658: header.Proder.DeleteProductFeed:output_type -> header.Empty
+	282, // 1659: header.Proder.MatchProductFeeds:output_type -> header.Response
+	282, // 1660: header.Proder.ListProductFeedRuns:output_type -> header.Response
+	282, // 1661: header.Proder.RunProductFeed:output_type -> header.Response
+	282, // 1662: header.Proder.ListProductFeedRunProducts:output_type -> header.Response
+	282, // 1663: header.Proder.GetProductFeedRun:output_type -> header.Response
+	282, // 1664: header.Proder.CancelProductFeedRun:output_type -> header.Response
+	282, // 1665: header.Proder.SuggestProductFeedMapping:output_type -> header.Response
+	352, // 1666: header.Proder.ListProductCategories:output_type -> header.ProductCategories
+	353, // 1667: header.Proder.SearchProducts:output_type -> header.ProductStoreResult
+	239, // 1668: header.Proder.ReadOrder:output_type -> header.Order
+	239, // 1669: header.Proder.CreateOrder:output_type -> header.Order
+	239, // 1670: header.Proder.UpdateOrder:output_type -> header.Order
+	51,  // 1671: header.Proder.DeleteOrder:output_type -> header.Empty
+	244, // 1672: header.Proder.ListOrders:output_type -> header.Orders
+	6,   // 1673: header.Proder.ListProductBuyerIds:output_type -> header.Ids
+	6,   // 1674: header.Proder.ListBuyerIdsByOrderValue:output_type -> header.Ids
+	354, // 1675: header.Proder.CountOrders2:output_type -> header.CountOrdersResponse
+	244, // 1676: header.Proder.ImportOrders:output_type -> header.Orders
+	282, // 1677: header.Proder.MakeOrderPayment:output_type -> header.Response
+	282, // 1678: header.Proder.UpdatePurchase:output_type -> header.Response
+	282, // 1679: header.Proder.CancelPurchase:output_type -> header.Response
+	66,  // 1680: header.Proder.AddOrderComment:output_type -> header.Event
+	66,  // 1681: header.Proder.EditOrderComment:output_type -> header.Event
+	66,  // 1682: header.Proder.DeleteOrderComment:output_type -> header.Event
+	355, // 1683: header.Proder.ListOrderEvents:output_type -> header.OrderHistoryEntries
+	282, // 1684: header.Proder.ListOrderBills:output_type -> header.Response
+	356, // 1685: header.Proder.DownloadOrder:output_type -> header.File
+	3,   // 1686: header.Proder.GetShopeeAuthUrl:output_type -> header.Id
+	357, // 1687: header.Proder.AuthorizeShopeeShop:output_type -> header.ShopeeShop
+	51,  // 1688: header.Proder.DeauthorizeShopeeShop:output_type -> header.Empty
+	358, // 1689: header.Proder.SyncShopeeProducts:output_type -> header.ShopeeSyncProductResponse
+	251, // 1690: header.Proder.ShippingFee:output_type -> header.ShippingInfo
+	239, // 1691: header.Proder.ShipOrder:output_type -> header.Order
+	239, // 1692: header.Proder.UpdateShippingCode:output_type -> header.Order
+	239, // 1693: header.Proder.CancelShippingOrder:output_type -> header.Order
+	356, // 1694: header.Proder.PrintShippingOrders:output_type -> header.File
+	51,  // 1695: header.Proder.SeenOrder:output_type -> header.Empty
+	51,  // 1696: header.Proder.FollowOrder:output_type -> header.Empty
+	51,  // 1697: header.Proder.UnfollowOrder:output_type -> header.Empty
+	51,  // 1698: header.Proder.TagOrder:output_type -> header.Empty
+	51,  // 1699: header.Proder.UntagOrder:output_type -> header.Empty
+	146, // 1700: header.Proder.ReadPipeline:output_type -> header.Pipeline
+	146, // 1701: header.Proder.CreatePipeline:output_type -> header.Pipeline
+	146, // 1702: header.Proder.UpdatePipeline:output_type -> header.Pipeline
+	51,  // 1703: header.Proder.DeletePipeline:output_type -> header.Empty
+	359, // 1704: header.Proder.ListPipelines:output_type -> header.Pipelines
+	51,  // 1705: header.Proder.DeletePipelineStage:output_type -> header.Empty
+	146, // 1706: header.Proder.PreselectPipeline:output_type -> header.Pipeline
+	244, // 1707: header.Proder.ReportOrder:output_type -> header.Orders
+	51,  // 1708: header.Proder.MoveOrderToPrimary:output_type -> header.Empty
+	69,  // 1709: header.TaskMgr.ReadTask:output_type -> header.Task
+	69,  // 1710: header.TaskMgr.CreateTask:output_type -> header.Task
+	69,  // 1711: header.TaskMgr.UpdateTask:output_type -> header.Task
+	51,  // 1712: header.TaskMgr.DeleteTask:output_type -> header.Empty
+	360, // 1713: header.TaskMgr.ListTasks:output_type -> header.Tasks
+	51,  // 1714: header.TaskMgr.SeenTask:output_type -> header.Empty
+	51,  // 1715: header.TaskMgr.CloseTaskReminder:output_type -> header.Empty
+	51,  // 1716: header.TaskMgr.MuteTask:output_type -> header.Empty
+	51,  // 1717: header.TaskMgr.UnmuteTask:output_type -> header.Empty
+	66,  // 1718: header.TaskMgr.AddTaskComment:output_type -> header.Event
+	66,  // 1719: header.TaskMgr.EditTaskComment:output_type -> header.Event
+	66,  // 1720: header.TaskMgr.DeleteTaskComment:output_type -> header.Event
+	361, // 1721: header.TaskMgr.ListTaskComments:output_type -> header.TaskHistoryEntries
+	255, // 1722: header.Speex.TextToSpeech:output_type -> header.TTSVoiceSelection
+	282, // 1723: header.CampaignMgr.AutoMappingZBSCampaign:output_type -> header.Response
+	282, // 1724: header.CampaignMgr.CheckCampaign:output_type -> header.Response
+	282, // 1725: header.CampaignMgr.ListCampaigns:output_type -> header.Response
+	282, // 1726: header.CampaignMgr.ReadCampaign:output_type -> header.Response
+	282, // 1727: header.CampaignMgr.CreateCampaign:output_type -> header.Response
+	282, // 1728: header.CampaignMgr.UpdateCampaign:output_type -> header.Response
+	282, // 1729: header.CampaignMgr.MatchCampaigns:output_type -> header.Response
+	51,  // 1730: header.CampaignMgr.DeleteCampaign:output_type -> header.Empty
+	51,  // 1731: header.CampaignMgr.OnEvent:output_type -> header.Empty
+	362, // 1732: header.CampaignMgr.ListCampaignSendLog:output_type -> header.CampaignSendLog
+	282, // 1733: header.CampaignMgr.EstimateRetryCampaignSendMessages:output_type -> header.Response
+	51,  // 1734: header.CampaignMgr.RetryCampaignSendMessages:output_type -> header.Empty
+	363, // 1735: header.CampaignMgr.ReportBroadcastCampaign:output_type -> header.BroadcastCampaignMetrics
+	364, // 1736: header.CampaignMgr.ReportBroadcastCampaignTimeseries:output_type -> header.BroadcastCampaignTimeseries
+	282, // 1737: header.CampaignMgr.PollChromeExtensionCommand:output_type -> header.Response
+	282, // 1738: header.CampaignMgr.ReportChomeExtensionCommand:output_type -> header.Response
+	282, // 1739: header.CampaignMgr.SendTestMessage:output_type -> header.Response
+	365, // 1740: header.CreditMgr.TrySpendCredit:output_type -> header.TrySpendCreditResponse
+	366, // 1741: header.CreditMgr.ReportCreditSpend:output_type -> header.CreditSpendReportResponse
+	367, // 1742: header.CreditMgr.ListCreditSpendLog:output_type -> header.CreditSpendEntries
+	282, // 1743: header.CreditMgr.GetTotalCreditSpend:output_type -> header.Response
+	282, // 1744: header.FormMgr.ListForms:output_type -> header.Response
+	282, // 1745: header.FormMgr.CreateForm:output_type -> header.Response
+	282, // 1746: header.FormMgr.GetForm:output_type -> header.Response
+	282, // 1747: header.FormMgr.UpdateForm:output_type -> header.Response
+	282, // 1748: header.FormMgr.MatchForm:output_type -> header.Response
+	51,  // 1749: header.FormMgr.DeleteForm:output_type -> header.Empty
+	282, // 1750: header.FormMgr.ReportForm:output_type -> header.Response
+	282, // 1751: header.FormMgr.SuggestFormAnswerChoices:output_type -> header.Response
+	282, // 1752: header.FormMgr.ListFormSubmissions:output_type -> header.Response
+	151, // 1753: header.FormMgr.SubmitForm:output_type -> header.FormSubmission
+	282, // 1754: header.FormMgr.CheckFormFromAuthToken:output_type -> header.Response
+	3,   // 1755: header.FormMgr.GenerateFormLink:output_type -> header.Id
+	267, // 1756: header.Scheduler.RegisterTask:output_type -> header.SchedulerTask
+	282, // 1757: header.Scheduler.UnregisterTask:output_type -> header.Response
+	282, // 1758: header.KB.CreateKnowledgeBase:output_type -> header.Response
+	282, // 1759: header.KB.UpdateKnowledgeBase:output_type -> header.Response
+	282, // 1760: header.KB.DeleteKnowledgeBase:output_type -> header.Response
+	282, // 1761: header.KB.GetKnowledgeBase:output_type -> header.Response
+	282, // 1762: header.KB.ListKnowledgeBases:output_type -> header.Response
+	0,   // 1763: header.KB.ListKnowledgeBaseEvents:output_type -> header.Events
+	282, // 1764: header.KB.CreateArticle:output_type -> header.Response
+	282, // 1765: header.KB.UpdateArticle:output_type -> header.Response
+	282, // 1766: header.KB.DeleteArticle:output_type -> header.Response
+	282, // 1767: header.KB.GetArticle:output_type -> header.Response
+	282, // 1768: header.KB.ListArticles:output_type -> header.Response
+	282, // 1769: header.KB.ListArticleVersions:output_type -> header.Response
+	368, // 1770: header.KB.SearchArticles:output_type -> header.ArticleSearchResponse
+	51,  // 1771: header.KB.AddTopicToArticle:output_type -> header.Empty
+	51,  // 1772: header.KB.RemoveTopicFromArticle:output_type -> header.Empty
+	282, // 1773: header.KB.RateArticle:output_type -> header.Response
+	282, // 1774: header.KB.ViewArticle:output_type -> header.Response
+	282, // 1775: header.KB.ReportArticle:output_type -> header.Response
+	282, // 1776: header.KB.ListRelatedArticles:output_type -> header.Response
+	275, // 1777: header.KB.CreateArticleTopic:output_type -> header.ArticleTopic
+	275, // 1778: header.KB.UpdateArticleTopic:output_type -> header.ArticleTopic
+	51,  // 1779: header.KB.DeleteArticleTopic:output_type -> header.Empty
+	369, // 1780: header.KB.ListArticleTopics:output_type -> header.ArticleTopics
+	275, // 1781: header.KB.GetArticleTopic:output_type -> header.ArticleTopic
+	282, // 1782: header.KB.CreateArticleCategory:output_type -> header.Response
+	282, // 1783: header.KB.UpdateArticleCategory:output_type -> header.Response
+	282, // 1784: header.KB.DeleteArticleCategory:output_type -> header.Response
+	282, // 1785: header.KB.GetArticleCategory:output_type -> header.Response
+	282, // 1786: header.KB.ListArticleCategories:output_type -> header.Response
+	282, // 1787: header.KB.CheckKbHandle:output_type -> header.Response
+	282, // 1788: header.KB.UpdateArticleTree:output_type -> header.Response
+	370, // 1789: header.Counter.Report:output_type -> header.CounterReportResponse
+	371, // 1790: header.Counter.ListLogs:output_type -> header.CounterDataPoints
+	372, // 1791: header.Crawler.Crawl:output_type -> header.CrawlResponse
+	372, // 1792: header.Crawler.ScreenShoot:output_type -> header.CrawlResponse
+	51,  // 1793: header.VectorDB.CleanDocumentChunks:output_type -> header.Empty
+	282, // 1794: header.VectorDB.ListDocumentsByTag:output_type -> header.Response
+	282, // 1795: header.VectorDB.ListDocumentChunks:output_type -> header.Response
+	51,  // 1796: header.VectorDB.IndexDocumentChunk:output_type -> header.Empty
+	51,  // 1797: header.VectorDB.UpsertDocumentTags:output_type -> header.Empty
+	51,  // 1798: header.VectorDB.UpsertDocumentChunks:output_type -> header.Empty
+	51,  // 1799: header.VectorDB.RemoveTag:output_type -> header.Empty
+	51,  // 1800: header.VectorDB.RemoveDocument:output_type -> header.Empty
+	312, // 1801: header.VectorDB.Search:output_type -> header.DocSearchResponse
+	901, // [901:1802] is the sub-list for method output_type
+	0,   // [0:901] is the sub-list for method input_type
 	0,   // [0:0] is the sub-list for extension type_name
 	0,   // [0:0] is the sub-list for extension extendee
 	0,   // [0:0] is the sub-list for field type_name
