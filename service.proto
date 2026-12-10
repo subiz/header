@@ -630,6 +630,9 @@ service RecordMgr {
 
 	rpc UpdateRecordTypeMember(ResourceGroupMember) returns (ResourceGroupMember);
 	rpc RemoveRecordTypeMember(ResourceGroupMember) returns (header.Empty);
+	// The caller's notification level in a record type (record_type_id, is_subscribed): all, new_and_related,
+	// related or muted. Mentions (and @all) always notify.
+	rpc UpdateRecordTypeSubscription(ConversationMember) returns (header.Response);
 
 	rpc AssociateRecord(RecordAssociation) returns (header.Response); // record
 	rpc DissociationRecord(RecordAssociation) returns (header.Response); // record

@@ -1245,6 +1245,7 @@ message ConversationMember {
 	int64 sla_breached = 44; //
 	int64 sla_started = 45;
 	int64 sla_breach_count = 46;
+	string record_type_id = 47; // RecordMgr.UpdateRecordTypeSubscription
 }
 
 message StartRequest {
@@ -7282,6 +7283,7 @@ message Response {
 	repeated RecordCount record_counts = 341; // RecordMgr.CountRecords
 	RecordStats record_stats = 342; // RecordMgr.GetRecordStats
 	RecordReport record_report = 343; // RecordMgr.ReportRecords
+	ConversationMember agent_member = 344;
 }
 
 message ReportCount {
@@ -8104,6 +8106,9 @@ message RecordType {
 	int64 updated = 15;
 	string pipeline = 22;
 
+	// Notification settings of the agents in the type, one row per agent (id, is_subscribed: all, new_and_related,
+	// related, muted; "" = new_and_related). Filled from permissions (groups and "*" expanded) whenever they change;
+	// an agent changes only its own row (UpdateRecordTypeSubscription). Get/ListRecordTypes return only the caller's.
 	repeated ConversationMember members = 17;
 	repeated ResourceGroupMember permissions = 16;
 	string template_id = 18;
