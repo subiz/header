@@ -5556,16 +5556,18 @@ message PipelineStage {
 	string pipeline = 20;
 	string id = 3; // gen by client
 	int64 created = 5;
+
 	string created_by = 6;
 	string name = 7;
 	// string description = 8;
 	Block description = 12;
 
-	bool is_closed = 9; // order auto confirmed when move to this stage
+	bool is_closed = 9; // @deprecated order auto confirmed when move to this stage
 	int64 probability = 10; // * 100 100 => won 0 => lost
 
 	int64 rotten_days = 11;
-	string automation_id = 13; // bot_id
+	string color = 13;
+	// string automation_id = 13; // bot_id
 	int64 updated = 14;
 	string updated_by = 15;
 
@@ -5573,7 +5575,7 @@ message PipelineStage {
 	repeated PipelineRule routes = 17;
 	repeated Record tasks = 18;
 
-	int64 auto_confirm_order = 19; // temporary
+	int64 auto_confirm_order = 19; // @deprecated temporary
 
 	int64 deleted = 22;
 	string category = 21; // unstarted | open | completed | canceled

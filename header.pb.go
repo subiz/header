@@ -38377,17 +38377,18 @@ type PipelineStage struct {
 	CreatedBy string                 `protobuf:"bytes,6,opt,name=created_by,json=createdBy,proto3" json:"created_by,omitempty"`
 	Name      string                 `protobuf:"bytes,7,opt,name=name,proto3" json:"name,omitempty"`
 	// string description = 8;
-	Description  *Block `protobuf:"bytes,12,opt,name=description,proto3" json:"description,omitempty"`
-	IsClosed     bool   `protobuf:"varint,9,opt,name=is_closed,json=isClosed,proto3" json:"is_closed,omitempty"` // order auto confirmed when move to this stage
-	Probability  int64  `protobuf:"varint,10,opt,name=probability,proto3" json:"probability,omitempty"`          // * 100 100 => won 0 => lost
-	RottenDays   int64  `protobuf:"varint,11,opt,name=rotten_days,json=rottenDays,proto3" json:"rotten_days,omitempty"`
-	AutomationId string `protobuf:"bytes,13,opt,name=automation_id,json=automationId,proto3" json:"automation_id,omitempty"` // bot_id
-	Updated      int64  `protobuf:"varint,14,opt,name=updated,proto3" json:"updated,omitempty"`
-	UpdatedBy    string `protobuf:"bytes,15,opt,name=updated_by,json=updatedBy,proto3" json:"updated_by,omitempty"`
+	Description *Block `protobuf:"bytes,12,opt,name=description,proto3" json:"description,omitempty"`
+	IsClosed    bool   `protobuf:"varint,9,opt,name=is_closed,json=isClosed,proto3" json:"is_closed,omitempty"` // @deprecated order auto confirmed when move to this stage
+	Probability int64  `protobuf:"varint,10,opt,name=probability,proto3" json:"probability,omitempty"`          // * 100 100 => won 0 => lost
+	RottenDays  int64  `protobuf:"varint,11,opt,name=rotten_days,json=rottenDays,proto3" json:"rotten_days,omitempty"`
+	Color       string `protobuf:"bytes,13,opt,name=color,proto3" json:"color,omitempty"`
+	// string automation_id = 13; // bot_id
+	Updated   int64  `protobuf:"varint,14,opt,name=updated,proto3" json:"updated,omitempty"`
+	UpdatedBy string `protobuf:"bytes,15,opt,name=updated_by,json=updatedBy,proto3" json:"updated_by,omitempty"`
 	// auto-assign to agent
 	Routes           []*PipelineRule `protobuf:"bytes,17,rep,name=routes,proto3" json:"routes,omitempty"`
 	Tasks            []*Record       `protobuf:"bytes,18,rep,name=tasks,proto3" json:"tasks,omitempty"`
-	AutoConfirmOrder int64           `protobuf:"varint,19,opt,name=auto_confirm_order,json=autoConfirmOrder,proto3" json:"auto_confirm_order,omitempty"` // temporary
+	AutoConfirmOrder int64           `protobuf:"varint,19,opt,name=auto_confirm_order,json=autoConfirmOrder,proto3" json:"auto_confirm_order,omitempty"` // @deprecated temporary
 	Deleted          int64           `protobuf:"varint,22,opt,name=deleted,proto3" json:"deleted,omitempty"`
 	Category         string          `protobuf:"bytes,21,opt,name=category,proto3" json:"category,omitempty"` // unstarted | open | completed | canceled
 	unknownFields    protoimpl.UnknownFields
@@ -38494,9 +38495,9 @@ func (x *PipelineStage) GetRottenDays() int64 {
 	return 0
 }
 
-func (x *PipelineStage) GetAutomationId() string {
+func (x *PipelineStage) GetColor() string {
 	if x != nil {
-		return x.AutomationId
+		return x.Color
 	}
 	return ""
 }
@@ -86058,7 +86059,7 @@ const file_header_proto_rawDesc = "" +
 	"\barchived\x18\f \x01(\x03R\barchived\x12\x1f\n" +
 	"\varchived_by\x18\r \x01(\tR\n" +
 	"archivedBy\x12\x1b\n" +
-	"\tis_system\x18\x0f \x01(\bR\bisSystem\"\xce\x04\n" +
+	"\tis_system\x18\x0f \x01(\bR\bisSystem\"\xbf\x04\n" +
 	"\rPipelineStage\x12\x1d\n" +
 	"\n" +
 	"account_id\x18\x02 \x01(\tR\taccountId\x12\x1a\n" +
@@ -86073,8 +86074,8 @@ const file_header_proto_rawDesc = "" +
 	"\vprobability\x18\n" +
 	" \x01(\x03R\vprobability\x12\x1f\n" +
 	"\vrotten_days\x18\v \x01(\x03R\n" +
-	"rottenDays\x12#\n" +
-	"\rautomation_id\x18\r \x01(\tR\fautomationId\x12\x18\n" +
+	"rottenDays\x12\x14\n" +
+	"\x05color\x18\r \x01(\tR\x05color\x12\x18\n" +
 	"\aupdated\x18\x0e \x01(\x03R\aupdated\x12\x1d\n" +
 	"\n" +
 	"updated_by\x18\x0f \x01(\tR\tupdatedBy\x12,\n" +
