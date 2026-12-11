@@ -4323,11 +4323,15 @@ func (x *SapoAuthUrlRequest) GetRedirectUri() string {
 }
 
 type AuthorizeSapoRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Ctx           *common.Context        `protobuf:"bytes,1,opt,name=ctx,proto3" json:"ctx,omitempty"`
-	AccountId     string                 `protobuf:"bytes,2,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
-	Query         string                 `protobuf:"bytes,3,opt,name=query,proto3" json:"query,omitempty"`                 // raw query string Sapo sent to the redirect uri (code, store, hmac, timestamp, ...)
-	FeedId        string                 `protobuf:"bytes,4,opt,name=feed_id,json=feedId,proto3" json:"feed_id,omitempty"` // optional, reconnect an existing sapo feed
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Ctx       *common.Context        `protobuf:"bytes,1,opt,name=ctx,proto3" json:"ctx,omitempty"`
+	AccountId string                 `protobuf:"bytes,2,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
+	Query     string                 `protobuf:"bytes,3,opt,name=query,proto3" json:"query,omitempty"`                 // raw query string Sapo sent to the redirect uri (code, store, hmac, timestamp, ...)
+	FeedId    string                 `protobuf:"bytes,4,opt,name=feed_id,json=feedId,proto3" json:"feed_id,omitempty"` // optional, reconnect an existing sapo feed
+	// private app: connect with the app's api key and secret instead of query
+	Store         string `protobuf:"bytes,5,opt,name=store,proto3" json:"store,omitempty"`
+	ApiKey        string `protobuf:"bytes,6,opt,name=api_key,json=apiKey,proto3" json:"api_key,omitempty"`
+	ApiSecret     string `protobuf:"bytes,7,opt,name=api_secret,json=apiSecret,proto3" json:"api_secret,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4386,6 +4390,27 @@ func (x *AuthorizeSapoRequest) GetQuery() string {
 func (x *AuthorizeSapoRequest) GetFeedId() string {
 	if x != nil {
 		return x.FeedId
+	}
+	return ""
+}
+
+func (x *AuthorizeSapoRequest) GetStore() string {
+	if x != nil {
+		return x.Store
+	}
+	return ""
+}
+
+func (x *AuthorizeSapoRequest) GetApiKey() string {
+	if x != nil {
+		return x.ApiKey
+	}
+	return ""
+}
+
+func (x *AuthorizeSapoRequest) GetApiSecret() string {
+	if x != nil {
+		return x.ApiSecret
 	}
 	return ""
 }
@@ -10961,13 +10986,17 @@ const file_request_proto_rawDesc = "" +
 	"\n" +
 	"account_id\x18\x02 \x01(\tR\taccountId\x12\x14\n" +
 	"\x05store\x18\x03 \x01(\tR\x05store\x12!\n" +
-	"\fredirect_uri\x18\x04 \x01(\tR\vredirectUri\"\x87\x01\n" +
+	"\fredirect_uri\x18\x04 \x01(\tR\vredirectUri\"\xd5\x01\n" +
 	"\x14AuthorizeSapoRequest\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
 	"\n" +
 	"account_id\x18\x02 \x01(\tR\taccountId\x12\x14\n" +
 	"\x05query\x18\x03 \x01(\tR\x05query\x12\x17\n" +
-	"\afeed_id\x18\x04 \x01(\tR\x06feedId\"\xad\x01\n" +
+	"\afeed_id\x18\x04 \x01(\tR\x06feedId\x12\x14\n" +
+	"\x05store\x18\x05 \x01(\tR\x05store\x12\x17\n" +
+	"\aapi_key\x18\x06 \x01(\tR\x06apiKey\x12\x1d\n" +
+	"\n" +
+	"api_secret\x18\a \x01(\tR\tapiSecret\"\xad\x01\n" +
 	"\x12SapoWebhookRequest\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
 	"\n" +
