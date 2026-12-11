@@ -677,83 +677,6 @@ service RecordMgr {
 	rpc GetTicketIdsByConvoId(Id) returns (header.Ids);
 }
 
-// @deprecated
-service TicketMgr2 {
-	// ticket type
-	rpc CreateTicketType(TicketType) returns (TicketType);
-	rpc UpdateTicketType(TicketType) returns (TicketType);
-	rpc ListTicketTypes(Id) returns (Response);
-	rpc GetTicketType(Id) returns (TicketType);
-	rpc DeleteTicketType(Id) returns (Empty);
-
-	rpc CreateTicket(header.Ticket) returns (header.Ticket);
-	rpc UpdateTicket(header.Ticket) returns (header.Ticket);
-	rpc DeleteTicket(Id) returns (Empty);
-	rpc RecoverTicket(Id) returns (Empty);
-	rpc GetTicket(Id) returns (header.Ticket);
-	rpc ListTickets(header.ListTicketRequest) returns (Response);
-	rpc MatchTickets(Ids) returns (Response);
-
-	rpc CreateTicketView(TicketView) returns (TicketView);
-	rpc UpdateTicketView(header.TicketView) returns (header.TicketView);
-	rpc DeleteTicketView(Id) returns (Empty);
-	rpc GetTicketView(Id) returns (header.TicketView);
-	rpc ListTicketViews(Id) returns (Response);
-
-	rpc CreateTicketTemplate(header.TicketTemplate) returns (header.TicketTemplate);
-	rpc UpdateTicketTemplate(header.TicketTemplate) returns (header.TicketTemplate);
-	rpc DeleteTicketTemplate(Id) returns (Empty);
-	rpc GetTicketTemplate(Id) returns (header.TicketTemplate);
-	rpc ListTicketTemplates(Id) returns (Response);
-
-	rpc PongTicketEvent(header.Event) returns (header.Event);
-
-	rpc TagTicket(header.TagRequest) returns (Empty);
-	rpc UntagTicket(header.TagRequest) returns (Empty);
-
-	rpc JoinTicket(header.ConversationMember) returns (Empty);
-	rpc LeftTicket(header.ConversationMember) returns (Empty);
-
-	rpc ReadTickets(Ids) returns (Empty);
-	rpc UnreadTickets(Ids) returns (Empty);
-
-	rpc SubscribedTickets(Ids) returns (Empty);
-	rpc UnSubscribedTickets(Ids) returns (Empty);
-
-	rpc SendTicketEvent(header.Event) returns (header.Event);
-
-	rpc ListTicketEvents(header.ListConversationEventsRequest) returns (header.Events);
-	rpc ListImportantTicketEvents(header.Id) returns (header.Events);
-
-	rpc UpdateTicketTypeMember(ResourceGroupMember) returns (ResourceGroupMember);
-	rpc RemoveTicketTypeMember(ResourceGroupMember) returns (header.Empty);
-
-	rpc CreateSLAPolicy(header.SLAPolicy) returns (header.SLAPolicy);
-	rpc UpdateSLAPolicy(header.SLAPolicy) returns (header.SLAPolicy);
-	rpc DeleteSLAPolicy(header.Id) returns (Empty);
-	rpc ListSLAPolicies(Id) returns (Response);
-	rpc GetSLAPolicy(Id) returns (header.SLAPolicy);
-
-	rpc ListTicketSLAViolations(header.Id) returns (Response);
-	rpc RateTicket(header.Rating) returns (Response);
-	rpc GetTicketRating(header.Id) returns (header.Rating);
-
-	rpc UpdateTicketRule(Rule) returns (Response);
-	rpc CreateTicketRule(Rule) returns (Response);
-	rpc DeleteTicketRule(Id) returns (Empty);
-	rpc ReadTicketRule(Id) returns (Response);
-	rpc ListTicketRules(Id) returns (Response);
-
-	rpc ReportTickets(header.ConvoReportRequest) returns (header.ConvoReportResponse);
-	rpc ReportSlaViolations(header.ConvoReportRequest) returns (header.ConvoReportResponse);
-	rpc ReportRatings(header.ConvoReportRequest) returns (header.ConvoReportResponse);
-	rpc ListRatings(header.ConvoReportRequest) returns (header.Response);
-	rpc ListSlaViolations(header.ConvoReportRequest) returns (header.Response);
-
-	//internal only
-	rpc GetTicketIdsByConvoId(Id) returns (header.Ids);
-}
-
 service TemplateMgr {
 	rpc CreateTemplate(header.Template) returns (header.Template);
 	rpc UpdateTemplate(header.Template) returns (header.Template);
@@ -1207,7 +1130,8 @@ service Proder {
 	rpc MoveOrderToPrimary(header.Ids) returns (Empty);
 }
 
-service TaskMgr {
+// @deprecated
+service TaskMgr2 {
 	rpc ReadTask(header.Id) returns (header.Task);
 	rpc CreateTask(header.Task) returns (header.Task);
 	rpc UpdateTask(header.Task) returns (header.Task);
@@ -1262,21 +1186,6 @@ service CreditMgr {
 	rpc ListCreditSpendLog(header.CreditSpendLogRequest) returns (header.CreditSpendEntries);
 
 	rpc GetTotalCreditSpend(header.CreditSpendReportRequest) returns (header.Response);
-}
-
-service FormMgr {
-	rpc ListForms(header.Id) returns (header.Response);
-	rpc CreateForm(header.Form) returns (header.Response);
-	rpc GetForm(header.Id) returns (header.Response);
-	rpc UpdateForm(header.Form) returns (header.Response);
-	rpc MatchForm(header.Ids) returns (Response);
-	rpc DeleteForm(header.Id) returns (Empty);
-	rpc ReportForm(header.FormReportRequest) returns (header.Response);
-	rpc SuggestFormAnswerChoices(header.SuggestFormAnswerChoicesRequest) returns (header.Response);
-	rpc ListFormSubmissions(header.ListFormSubmissionRequest) returns (header.Response);
-	rpc SubmitForm(header.FormSubmission) returns (header.FormSubmission);
-	rpc CheckFormFromAuthToken(header.Id) returns (header.Response);
-	rpc GenerateFormLink(header.GenerateFormTokenRequest) returns (header.Id); // https://subiz.com.vn/form/tk01239482034
 }
 
 service Scheduler {

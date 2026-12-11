@@ -378,6 +378,7 @@ message Touchpoint {
 	string post_id = 25; // for facebook or instagram
 
 	string action_source = 26; // for facebook conversion api only
+	string page_url = 27;
 }
 
 message ShippingAddresses {
@@ -798,7 +799,7 @@ message Data {
 	ConversationMeta conversation_meta = 123;
 	Rating rating = 124;
 	Rule ticket_rule = 125;
-	SLAViolation violation = 126;
+	// SLAViolation violation = 126;
 	WorkflowPulse workflow_pulse = 127; // workflow_pulsed
 	WorkflowTimeup workflow_timeup = 128; // workflow_timeup
 	BankAccount bank_account = 129;
@@ -7036,14 +7037,14 @@ message Response {
 	repeated WorkflowSession workflow_sessions = 24;
 	WorkflowSession workflow_session = 26;
 	repeated Ticket tickets = 25;
-	repeated TicketType ticket_types = 27;
-	repeated TicketView ticket_views = 29;
+	// repeated TicketType ticket_types = 27;
+	// repeated TicketView ticket_views = 29;
 	repeated BotTemplate bot_templates = 30;
 	repeated TicketTemplate ticket_templates = 31;
 	repeated Tax taxes = 32;
 	repeated SLAPolicy sla_policies = 33;
 	SLAPolicy sla_policy = 34;
-	repeated SLAViolation sla_violations = 35;
+	// repeated SLAViolation sla_violations = 35;
 	KnowledgeBase knowledge_base = 36;
 	repeated Article articles = 37;
 	repeated ArticleCategory article_categories = 38;
@@ -8191,7 +8192,7 @@ message Record {
 	string assignee = 19; // The id representing the admin assigned to the ticket.
 	// string is_public = 20; // Whether or not the record is shared with the customer.
 
-	Touchpoint touchpoint = 21; // read-only copy from conversation touchpoint
+	Touchpoint touchpoint = 21;
 	repeated MessagePong pongs = 22; // reaction for record
 	// string duplicate_of = 26;
 
@@ -8265,6 +8266,7 @@ message Record {
 
 }
 
+// @deprecated
 message Ticket {
 	common.Context ctx = 1;
 	string account_id = 2;
@@ -8366,6 +8368,7 @@ message Ticket {
 	string periodic_update_sla_state = 112;
 }
 
+// @deprecated
 message ReceiptMember {
 	common.Context ctx = 1;
 	string account_id = 2;
@@ -8374,29 +8377,6 @@ message ReceiptMember {
 	int64 read_at = 5; // ticket
 	string is_subscribed = 6; // off, ""
 	string last_mentioned_event_id = 7; // for tracking, list important ev of agent
-}
-
-message SLAViolations {
-	common.Context ctx = 1;
-	string account_id = 2;
-	string ticket_id = 3;
-	repeated SLAViolation violations = 4;
-}
-
-message SLAViolation {
-	common.Context ctx = 1;
-	string account_id = 2;
-
-	string ticket_id = 3;
-	int64 violation_at = 4;
-	string sla_policy = 5;
-	string priority = 6;
-
-	string target = 7; // first_response_sec, every_response_sec, resolution_sec, periodic_update_sec = 79; = 8;
-	int64 required_sec = 8;
-	int64 actual_sec = 9;
-	int64 actual_at = 10;
-	string event_id = 11; //in order to delete all old event
 }
 
 message TicketHistoryEntry {

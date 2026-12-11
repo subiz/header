@@ -103,8 +103,6 @@ const (
 	RealtimeType_login_session_updated              RealtimeType = 122
 	RealtimeType_rule_updated                       RealtimeType = 123
 	RealtimeType_rule_deleted                       RealtimeType = 124
-	RealtimeType_ticket_rule_updated                RealtimeType = 125
-	RealtimeType_ticket_rule_deleted                RealtimeType = 126
 	RealtimeType_product_collection_updated         RealtimeType = 128
 	RealtimeType_product_collection_deleted         RealtimeType = 129
 	RealtimeType_product_updated                    RealtimeType = 130
@@ -136,13 +134,6 @@ const (
 	RealtimeType_pipeline_created                   RealtimeType = 155
 	RealtimeType_pipeline_updated                   RealtimeType = 156
 	RealtimeType_pipeline_deleted                   RealtimeType = 157
-	RealtimeType_task_created                       RealtimeType = 160
-	RealtimeType_task_updated                       RealtimeType = 161
-	RealtimeType_task_deleted                       RealtimeType = 162
-	RealtimeType_task_comment_added                 RealtimeType = 163 // data.message
-	RealtimeType_task_comment_deleted               RealtimeType = 164 // data.message
-	RealtimeType_task_comment_updated               RealtimeType = 165 // data.message
-	RealtimeType_task_history_updated               RealtimeType = 166
 	RealtimeType_order_pipeline_stage_updated       RealtimeType = 168 // data.order
 	RealtimeType_order_pipeline_stage_agent_updated RealtimeType = 169 // data.order
 	RealtimeType_order_pipeline_stage_task_updated  RealtimeType = 170
@@ -196,30 +187,6 @@ const (
 	RealtimeType_credit_updated                   RealtimeType = 244
 	RealtimeType_subiz_bill_updated               RealtimeType = 245
 	RealtimeType_desktop_notification_pushed      RealtimeType = 249
-	RealtimeType_ticket_created                   RealtimeType = 250
-	RealtimeType_ticket_updated                   RealtimeType = 251
-	RealtimeType_ticket_deleted                   RealtimeType = 252
-	RealtimeType_ticket_tagged                    RealtimeType = 253
-	RealtimeType_ticket_untagged                  RealtimeType = 254
-	RealtimeType_ticket_rated                     RealtimeType = 256
-	RealtimeType_ticket_priority_updated          RealtimeType = 257
-	RealtimeType_ticket_state_updated             RealtimeType = 258
-	RealtimeType_ticket_comment_added             RealtimeType = 259 // data.message
-	RealtimeType_ticket_comment_deleted           RealtimeType = 260 // data.message
-	RealtimeType_ticket_comment_updated           RealtimeType = 261 // data.message
-	RealtimeType_ticket_joined                    RealtimeType = 262 // event.data.conversation.memebers.0
-	RealtimeType_ticket_left                      RealtimeType = 264
-	RealtimeType_ticket_typing                    RealtimeType = 265
-	RealtimeType_ticket_unassigned                RealtimeType = 266
-	RealtimeType_ticket_assigned                  RealtimeType = 267
-	RealtimeType_ticket_reassigned                RealtimeType = 268
-	RealtimeType_ticket_pong                      RealtimeType = 270
-	RealtimeType_ticket_history_updated           RealtimeType = 281
-	RealtimeType_ticket_type_created              RealtimeType = 282
-	RealtimeType_ticket_type_updated              RealtimeType = 283
-	RealtimeType_ticket_view_created              RealtimeType = 284
-	RealtimeType_ticket_view_updated              RealtimeType = 285
-	RealtimeType_ticket_view_deleted              RealtimeType = 286
 	RealtimeType_live_users_updated               RealtimeType = 255
 	RealtimeType_record_sla_policy_created        RealtimeType = 271
 	RealtimeType_record_sla_policy_updated        RealtimeType = 272
@@ -403,8 +370,6 @@ var (
 		122: "login_session_updated",
 		123: "rule_updated",
 		124: "rule_deleted",
-		125: "ticket_rule_updated",
-		126: "ticket_rule_deleted",
 		128: "product_collection_updated",
 		129: "product_collection_deleted",
 		130: "product_updated",
@@ -436,13 +401,6 @@ var (
 		155: "pipeline_created",
 		156: "pipeline_updated",
 		157: "pipeline_deleted",
-		160: "task_created",
-		161: "task_updated",
-		162: "task_deleted",
-		163: "task_comment_added",
-		164: "task_comment_deleted",
-		165: "task_comment_updated",
-		166: "task_history_updated",
 		168: "order_pipeline_stage_updated",
 		169: "order_pipeline_stage_agent_updated",
 		170: "order_pipeline_stage_task_updated",
@@ -495,30 +453,6 @@ var (
 		244: "credit_updated",
 		245: "subiz_bill_updated",
 		249: "desktop_notification_pushed",
-		250: "ticket_created",
-		251: "ticket_updated",
-		252: "ticket_deleted",
-		253: "ticket_tagged",
-		254: "ticket_untagged",
-		256: "ticket_rated",
-		257: "ticket_priority_updated",
-		258: "ticket_state_updated",
-		259: "ticket_comment_added",
-		260: "ticket_comment_deleted",
-		261: "ticket_comment_updated",
-		262: "ticket_joined",
-		264: "ticket_left",
-		265: "ticket_typing",
-		266: "ticket_unassigned",
-		267: "ticket_assigned",
-		268: "ticket_reassigned",
-		270: "ticket_pong",
-		281: "ticket_history_updated",
-		282: "ticket_type_created",
-		283: "ticket_type_updated",
-		284: "ticket_view_created",
-		285: "ticket_view_updated",
-		286: "ticket_view_deleted",
 		255: "live_users_updated",
 		271: "record_sla_policy_created",
 		272: "record_sla_policy_updated",
@@ -697,8 +631,6 @@ var (
 		"login_session_updated":              122,
 		"rule_updated":                       123,
 		"rule_deleted":                       124,
-		"ticket_rule_updated":                125,
-		"ticket_rule_deleted":                126,
 		"product_collection_updated":         128,
 		"product_collection_deleted":         129,
 		"product_updated":                    130,
@@ -730,13 +662,6 @@ var (
 		"pipeline_created":                   155,
 		"pipeline_updated":                   156,
 		"pipeline_deleted":                   157,
-		"task_created":                       160,
-		"task_updated":                       161,
-		"task_deleted":                       162,
-		"task_comment_added":                 163,
-		"task_comment_deleted":               164,
-		"task_comment_updated":               165,
-		"task_history_updated":               166,
 		"order_pipeline_stage_updated":       168,
 		"order_pipeline_stage_agent_updated": 169,
 		"order_pipeline_stage_task_updated":  170,
@@ -789,30 +714,6 @@ var (
 		"credit_updated":                     244,
 		"subiz_bill_updated":                 245,
 		"desktop_notification_pushed":        249,
-		"ticket_created":                     250,
-		"ticket_updated":                     251,
-		"ticket_deleted":                     252,
-		"ticket_tagged":                      253,
-		"ticket_untagged":                    254,
-		"ticket_rated":                       256,
-		"ticket_priority_updated":            257,
-		"ticket_state_updated":               258,
-		"ticket_comment_added":               259,
-		"ticket_comment_deleted":             260,
-		"ticket_comment_updated":             261,
-		"ticket_joined":                      262,
-		"ticket_left":                        264,
-		"ticket_typing":                      265,
-		"ticket_unassigned":                  266,
-		"ticket_assigned":                    267,
-		"ticket_reassigned":                  268,
-		"ticket_pong":                        270,
-		"ticket_history_updated":             281,
-		"ticket_type_created":                282,
-		"ticket_type_updated":                283,
-		"ticket_view_created":                284,
-		"ticket_view_updated":                285,
-		"ticket_view_deleted":                286,
 		"live_users_updated":                 255,
 		"record_sla_policy_created":          271,
 		"record_sla_policy_updated":          272,
@@ -1855,7 +1756,7 @@ const file_type_proto_rawDesc = "" +
 	"monthEqVar\x12\x1d\n" +
 	"\n" +
 	"weekday_eq\x18\x1f \x03(\x03R\tweekdayEq\x12$\n" +
-	"\x0eweekday_eq_var\x18  \x01(\tR\fweekdayEqVar*\xf38\n" +
+	"\x0eweekday_eq_var\x18  \x01(\tR\fweekdayEqVar*\xe32\n" +
 	"\fRealtimeType\x12\x05\n" +
 	"\x01a\x10\x00\x12\x13\n" +
 	"\x0faccount_updated\x10\v\x12\x17\n" +
@@ -1933,9 +1834,7 @@ const file_type_proto_rawDesc = "" +
 	"\x11user_view_deleted\x10y\x12\x19\n" +
 	"\x15login_session_updated\x10z\x12\x10\n" +
 	"\frule_updated\x10{\x12\x10\n" +
-	"\frule_deleted\x10|\x12\x17\n" +
-	"\x13ticket_rule_updated\x10}\x12\x17\n" +
-	"\x13ticket_rule_deleted\x10~\x12\x1f\n" +
+	"\frule_deleted\x10|\x12\x1f\n" +
 	"\x1aproduct_collection_updated\x10\x80\x01\x12\x1f\n" +
 	"\x1aproduct_collection_deleted\x10\x81\x01\x12\x14\n" +
 	"\x0fproduct_updated\x10\x82\x01\x12\x14\n" +
@@ -1966,14 +1865,7 @@ const file_type_proto_rawDesc = "" +
 	"\x0eorder_untagged\x10\xda\x01\x12\x15\n" +
 	"\x10pipeline_created\x10\x9b\x01\x12\x15\n" +
 	"\x10pipeline_updated\x10\x9c\x01\x12\x15\n" +
-	"\x10pipeline_deleted\x10\x9d\x01\x12\x11\n" +
-	"\ftask_created\x10\xa0\x01\x12\x11\n" +
-	"\ftask_updated\x10\xa1\x01\x12\x11\n" +
-	"\ftask_deleted\x10\xa2\x01\x12\x17\n" +
-	"\x12task_comment_added\x10\xa3\x01\x12\x19\n" +
-	"\x14task_comment_deleted\x10\xa4\x01\x12\x19\n" +
-	"\x14task_comment_updated\x10\xa5\x01\x12\x19\n" +
-	"\x14task_history_updated\x10\xa6\x01\x12!\n" +
+	"\x10pipeline_deleted\x10\x9d\x01\x12!\n" +
 	"\x1corder_pipeline_stage_updated\x10\xa8\x01\x12'\n" +
 	"\"order_pipeline_stage_agent_updated\x10\xa9\x01\x12&\n" +
 	"!order_pipeline_stage_task_updated\x10\xaa\x01\x12\x19\n" +
@@ -2026,31 +1918,7 @@ const file_type_proto_rawDesc = "" +
 	"\x0fchannel_removed\x10\xf3\x01\x12\x13\n" +
 	"\x0ecredit_updated\x10\xf4\x01\x12\x17\n" +
 	"\x12subiz_bill_updated\x10\xf5\x01\x12 \n" +
-	"\x1bdesktop_notification_pushed\x10\xf9\x01\x12\x13\n" +
-	"\x0eticket_created\x10\xfa\x01\x12\x13\n" +
-	"\x0eticket_updated\x10\xfb\x01\x12\x13\n" +
-	"\x0eticket_deleted\x10\xfc\x01\x12\x12\n" +
-	"\rticket_tagged\x10\xfd\x01\x12\x14\n" +
-	"\x0fticket_untagged\x10\xfe\x01\x12\x11\n" +
-	"\fticket_rated\x10\x80\x02\x12\x1c\n" +
-	"\x17ticket_priority_updated\x10\x81\x02\x12\x19\n" +
-	"\x14ticket_state_updated\x10\x82\x02\x12\x19\n" +
-	"\x14ticket_comment_added\x10\x83\x02\x12\x1b\n" +
-	"\x16ticket_comment_deleted\x10\x84\x02\x12\x1b\n" +
-	"\x16ticket_comment_updated\x10\x85\x02\x12\x12\n" +
-	"\rticket_joined\x10\x86\x02\x12\x10\n" +
-	"\vticket_left\x10\x88\x02\x12\x12\n" +
-	"\rticket_typing\x10\x89\x02\x12\x16\n" +
-	"\x11ticket_unassigned\x10\x8a\x02\x12\x14\n" +
-	"\x0fticket_assigned\x10\x8b\x02\x12\x16\n" +
-	"\x11ticket_reassigned\x10\x8c\x02\x12\x10\n" +
-	"\vticket_pong\x10\x8e\x02\x12\x1b\n" +
-	"\x16ticket_history_updated\x10\x99\x02\x12\x18\n" +
-	"\x13ticket_type_created\x10\x9a\x02\x12\x18\n" +
-	"\x13ticket_type_updated\x10\x9b\x02\x12\x18\n" +
-	"\x13ticket_view_created\x10\x9c\x02\x12\x18\n" +
-	"\x13ticket_view_updated\x10\x9d\x02\x12\x18\n" +
-	"\x13ticket_view_deleted\x10\x9e\x02\x12\x17\n" +
+	"\x1bdesktop_notification_pushed\x10\xf9\x01\x12\x17\n" +
 	"\x12live_users_updated\x10\xff\x01\x12\x1e\n" +
 	"\x19record_sla_policy_created\x10\x8f\x02\x12\x1e\n" +
 	"\x19record_sla_policy_updated\x10\x90\x02\x12\x1e\n" +
