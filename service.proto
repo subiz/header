@@ -672,9 +672,13 @@ service RecordMgr {
 	// Synchronous submit, same processing as the Kafka worker (mainly for tests); clients publish to Kafka instead.
 	// Response.record = the created record; a replay with the same FormSubmission.id returns the same record.
 	rpc SubmitRecordForm(FormSubmission) returns (Response);
+
+	// internal
+	rpc GetTicketIdsByConvoId(Id) returns (header.Ids);
 }
 
-service TicketMgr {
+// @deprecated
+service TicketMgr2 {
 	// ticket type
 	rpc CreateTicketType(TicketType) returns (TicketType);
 	rpc UpdateTicketType(TicketType) returns (TicketType);

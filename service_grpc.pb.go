@@ -16446,6 +16446,7 @@ const (
 	RecordMgr_ReportRecordForm_FullMethodName               = "/header.RecordMgr/ReportRecordForm"
 	RecordMgr_SuggestRecordFormAnswerChoices_FullMethodName = "/header.RecordMgr/SuggestRecordFormAnswerChoices"
 	RecordMgr_SubmitRecordForm_FullMethodName               = "/header.RecordMgr/SubmitRecordForm"
+	RecordMgr_GetTicketIdsByConvoId_FullMethodName          = "/header.RecordMgr/GetTicketIdsByConvoId"
 )
 
 // RecordMgrClient is the client API for RecordMgr service.
@@ -16523,6 +16524,8 @@ type RecordMgrClient interface {
 	// Synchronous submit, same processing as the Kafka worker (mainly for tests); clients publish to Kafka instead.
 	// Response.record = the created record; a replay with the same FormSubmission.id returns the same record.
 	SubmitRecordForm(ctx context.Context, in *FormSubmission, opts ...grpc.CallOption) (*Response, error)
+	// internal
+	GetTicketIdsByConvoId(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Ids, error)
 }
 
 type recordMgrClient struct {
@@ -17093,6 +17096,16 @@ func (c *recordMgrClient) SubmitRecordForm(ctx context.Context, in *FormSubmissi
 	return out, nil
 }
 
+func (c *recordMgrClient) GetTicketIdsByConvoId(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Ids, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Ids)
+	err := c.cc.Invoke(ctx, RecordMgr_GetTicketIdsByConvoId_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // RecordMgrServer is the server API for RecordMgr service.
 // All implementations must embed UnimplementedRecordMgrServer
 // for forward compatibility.
@@ -17168,6 +17181,8 @@ type RecordMgrServer interface {
 	// Synchronous submit, same processing as the Kafka worker (mainly for tests); clients publish to Kafka instead.
 	// Response.record = the created record; a replay with the same FormSubmission.id returns the same record.
 	SubmitRecordForm(context.Context, *FormSubmission) (*Response, error)
+	// internal
+	GetTicketIdsByConvoId(context.Context, *Id) (*Ids, error)
 	mustEmbedUnimplementedRecordMgrServer()
 }
 
@@ -17345,6 +17360,9 @@ func (UnimplementedRecordMgrServer) SuggestRecordFormAnswerChoices(context.Conte
 }
 func (UnimplementedRecordMgrServer) SubmitRecordForm(context.Context, *FormSubmission) (*Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method SubmitRecordForm not implemented")
+}
+func (UnimplementedRecordMgrServer) GetTicketIdsByConvoId(context.Context, *Id) (*Ids, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetTicketIdsByConvoId not implemented")
 }
 func (UnimplementedRecordMgrServer) mustEmbedUnimplementedRecordMgrServer() {}
 func (UnimplementedRecordMgrServer) testEmbeddedByValue()                   {}
@@ -18375,6 +18393,24 @@ func _RecordMgr_SubmitRecordForm_Handler(srv interface{}, ctx context.Context, d
 	return interceptor(ctx, in, info, handler)
 }
 
+func _RecordMgr_GetTicketIdsByConvoId_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Id)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RecordMgrServer).GetTicketIdsByConvoId(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RecordMgr_GetTicketIdsByConvoId_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RecordMgrServer).GetTicketIdsByConvoId(ctx, req.(*Id))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // RecordMgr_ServiceDesc is the grpc.ServiceDesc for RecordMgr service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -18606,73 +18642,79 @@ var RecordMgr_ServiceDesc = grpc.ServiceDesc{
 			MethodName: "SubmitRecordForm",
 			Handler:    _RecordMgr_SubmitRecordForm_Handler,
 		},
+		{
+			MethodName: "GetTicketIdsByConvoId",
+			Handler:    _RecordMgr_GetTicketIdsByConvoId_Handler,
+		},
 	},
 	Streams:  []grpc.StreamDesc{},
 	Metadata: "service.proto",
 }
 
 const (
-	TicketMgr_CreateTicketType_FullMethodName          = "/header.TicketMgr/CreateTicketType"
-	TicketMgr_UpdateTicketType_FullMethodName          = "/header.TicketMgr/UpdateTicketType"
-	TicketMgr_ListTicketTypes_FullMethodName           = "/header.TicketMgr/ListTicketTypes"
-	TicketMgr_GetTicketType_FullMethodName             = "/header.TicketMgr/GetTicketType"
-	TicketMgr_DeleteTicketType_FullMethodName          = "/header.TicketMgr/DeleteTicketType"
-	TicketMgr_CreateTicket_FullMethodName              = "/header.TicketMgr/CreateTicket"
-	TicketMgr_UpdateTicket_FullMethodName              = "/header.TicketMgr/UpdateTicket"
-	TicketMgr_DeleteTicket_FullMethodName              = "/header.TicketMgr/DeleteTicket"
-	TicketMgr_RecoverTicket_FullMethodName             = "/header.TicketMgr/RecoverTicket"
-	TicketMgr_GetTicket_FullMethodName                 = "/header.TicketMgr/GetTicket"
-	TicketMgr_ListTickets_FullMethodName               = "/header.TicketMgr/ListTickets"
-	TicketMgr_MatchTickets_FullMethodName              = "/header.TicketMgr/MatchTickets"
-	TicketMgr_CreateTicketView_FullMethodName          = "/header.TicketMgr/CreateTicketView"
-	TicketMgr_UpdateTicketView_FullMethodName          = "/header.TicketMgr/UpdateTicketView"
-	TicketMgr_DeleteTicketView_FullMethodName          = "/header.TicketMgr/DeleteTicketView"
-	TicketMgr_GetTicketView_FullMethodName             = "/header.TicketMgr/GetTicketView"
-	TicketMgr_ListTicketViews_FullMethodName           = "/header.TicketMgr/ListTicketViews"
-	TicketMgr_CreateTicketTemplate_FullMethodName      = "/header.TicketMgr/CreateTicketTemplate"
-	TicketMgr_UpdateTicketTemplate_FullMethodName      = "/header.TicketMgr/UpdateTicketTemplate"
-	TicketMgr_DeleteTicketTemplate_FullMethodName      = "/header.TicketMgr/DeleteTicketTemplate"
-	TicketMgr_GetTicketTemplate_FullMethodName         = "/header.TicketMgr/GetTicketTemplate"
-	TicketMgr_ListTicketTemplates_FullMethodName       = "/header.TicketMgr/ListTicketTemplates"
-	TicketMgr_PongTicketEvent_FullMethodName           = "/header.TicketMgr/PongTicketEvent"
-	TicketMgr_TagTicket_FullMethodName                 = "/header.TicketMgr/TagTicket"
-	TicketMgr_UntagTicket_FullMethodName               = "/header.TicketMgr/UntagTicket"
-	TicketMgr_JoinTicket_FullMethodName                = "/header.TicketMgr/JoinTicket"
-	TicketMgr_LeftTicket_FullMethodName                = "/header.TicketMgr/LeftTicket"
-	TicketMgr_ReadTickets_FullMethodName               = "/header.TicketMgr/ReadTickets"
-	TicketMgr_UnreadTickets_FullMethodName             = "/header.TicketMgr/UnreadTickets"
-	TicketMgr_SubscribedTickets_FullMethodName         = "/header.TicketMgr/SubscribedTickets"
-	TicketMgr_UnSubscribedTickets_FullMethodName       = "/header.TicketMgr/UnSubscribedTickets"
-	TicketMgr_SendTicketEvent_FullMethodName           = "/header.TicketMgr/SendTicketEvent"
-	TicketMgr_ListTicketEvents_FullMethodName          = "/header.TicketMgr/ListTicketEvents"
-	TicketMgr_ListImportantTicketEvents_FullMethodName = "/header.TicketMgr/ListImportantTicketEvents"
-	TicketMgr_UpdateTicketTypeMember_FullMethodName    = "/header.TicketMgr/UpdateTicketTypeMember"
-	TicketMgr_RemoveTicketTypeMember_FullMethodName    = "/header.TicketMgr/RemoveTicketTypeMember"
-	TicketMgr_CreateSLAPolicy_FullMethodName           = "/header.TicketMgr/CreateSLAPolicy"
-	TicketMgr_UpdateSLAPolicy_FullMethodName           = "/header.TicketMgr/UpdateSLAPolicy"
-	TicketMgr_DeleteSLAPolicy_FullMethodName           = "/header.TicketMgr/DeleteSLAPolicy"
-	TicketMgr_ListSLAPolicies_FullMethodName           = "/header.TicketMgr/ListSLAPolicies"
-	TicketMgr_GetSLAPolicy_FullMethodName              = "/header.TicketMgr/GetSLAPolicy"
-	TicketMgr_ListTicketSLAViolations_FullMethodName   = "/header.TicketMgr/ListTicketSLAViolations"
-	TicketMgr_RateTicket_FullMethodName                = "/header.TicketMgr/RateTicket"
-	TicketMgr_GetTicketRating_FullMethodName           = "/header.TicketMgr/GetTicketRating"
-	TicketMgr_UpdateTicketRule_FullMethodName          = "/header.TicketMgr/UpdateTicketRule"
-	TicketMgr_CreateTicketRule_FullMethodName          = "/header.TicketMgr/CreateTicketRule"
-	TicketMgr_DeleteTicketRule_FullMethodName          = "/header.TicketMgr/DeleteTicketRule"
-	TicketMgr_ReadTicketRule_FullMethodName            = "/header.TicketMgr/ReadTicketRule"
-	TicketMgr_ListTicketRules_FullMethodName           = "/header.TicketMgr/ListTicketRules"
-	TicketMgr_ReportTickets_FullMethodName             = "/header.TicketMgr/ReportTickets"
-	TicketMgr_ReportSlaViolations_FullMethodName       = "/header.TicketMgr/ReportSlaViolations"
-	TicketMgr_ReportRatings_FullMethodName             = "/header.TicketMgr/ReportRatings"
-	TicketMgr_ListRatings_FullMethodName               = "/header.TicketMgr/ListRatings"
-	TicketMgr_ListSlaViolations_FullMethodName         = "/header.TicketMgr/ListSlaViolations"
-	TicketMgr_GetTicketIdsByConvoId_FullMethodName     = "/header.TicketMgr/GetTicketIdsByConvoId"
+	TicketMgr2_CreateTicketType_FullMethodName          = "/header.TicketMgr2/CreateTicketType"
+	TicketMgr2_UpdateTicketType_FullMethodName          = "/header.TicketMgr2/UpdateTicketType"
+	TicketMgr2_ListTicketTypes_FullMethodName           = "/header.TicketMgr2/ListTicketTypes"
+	TicketMgr2_GetTicketType_FullMethodName             = "/header.TicketMgr2/GetTicketType"
+	TicketMgr2_DeleteTicketType_FullMethodName          = "/header.TicketMgr2/DeleteTicketType"
+	TicketMgr2_CreateTicket_FullMethodName              = "/header.TicketMgr2/CreateTicket"
+	TicketMgr2_UpdateTicket_FullMethodName              = "/header.TicketMgr2/UpdateTicket"
+	TicketMgr2_DeleteTicket_FullMethodName              = "/header.TicketMgr2/DeleteTicket"
+	TicketMgr2_RecoverTicket_FullMethodName             = "/header.TicketMgr2/RecoverTicket"
+	TicketMgr2_GetTicket_FullMethodName                 = "/header.TicketMgr2/GetTicket"
+	TicketMgr2_ListTickets_FullMethodName               = "/header.TicketMgr2/ListTickets"
+	TicketMgr2_MatchTickets_FullMethodName              = "/header.TicketMgr2/MatchTickets"
+	TicketMgr2_CreateTicketView_FullMethodName          = "/header.TicketMgr2/CreateTicketView"
+	TicketMgr2_UpdateTicketView_FullMethodName          = "/header.TicketMgr2/UpdateTicketView"
+	TicketMgr2_DeleteTicketView_FullMethodName          = "/header.TicketMgr2/DeleteTicketView"
+	TicketMgr2_GetTicketView_FullMethodName             = "/header.TicketMgr2/GetTicketView"
+	TicketMgr2_ListTicketViews_FullMethodName           = "/header.TicketMgr2/ListTicketViews"
+	TicketMgr2_CreateTicketTemplate_FullMethodName      = "/header.TicketMgr2/CreateTicketTemplate"
+	TicketMgr2_UpdateTicketTemplate_FullMethodName      = "/header.TicketMgr2/UpdateTicketTemplate"
+	TicketMgr2_DeleteTicketTemplate_FullMethodName      = "/header.TicketMgr2/DeleteTicketTemplate"
+	TicketMgr2_GetTicketTemplate_FullMethodName         = "/header.TicketMgr2/GetTicketTemplate"
+	TicketMgr2_ListTicketTemplates_FullMethodName       = "/header.TicketMgr2/ListTicketTemplates"
+	TicketMgr2_PongTicketEvent_FullMethodName           = "/header.TicketMgr2/PongTicketEvent"
+	TicketMgr2_TagTicket_FullMethodName                 = "/header.TicketMgr2/TagTicket"
+	TicketMgr2_UntagTicket_FullMethodName               = "/header.TicketMgr2/UntagTicket"
+	TicketMgr2_JoinTicket_FullMethodName                = "/header.TicketMgr2/JoinTicket"
+	TicketMgr2_LeftTicket_FullMethodName                = "/header.TicketMgr2/LeftTicket"
+	TicketMgr2_ReadTickets_FullMethodName               = "/header.TicketMgr2/ReadTickets"
+	TicketMgr2_UnreadTickets_FullMethodName             = "/header.TicketMgr2/UnreadTickets"
+	TicketMgr2_SubscribedTickets_FullMethodName         = "/header.TicketMgr2/SubscribedTickets"
+	TicketMgr2_UnSubscribedTickets_FullMethodName       = "/header.TicketMgr2/UnSubscribedTickets"
+	TicketMgr2_SendTicketEvent_FullMethodName           = "/header.TicketMgr2/SendTicketEvent"
+	TicketMgr2_ListTicketEvents_FullMethodName          = "/header.TicketMgr2/ListTicketEvents"
+	TicketMgr2_ListImportantTicketEvents_FullMethodName = "/header.TicketMgr2/ListImportantTicketEvents"
+	TicketMgr2_UpdateTicketTypeMember_FullMethodName    = "/header.TicketMgr2/UpdateTicketTypeMember"
+	TicketMgr2_RemoveTicketTypeMember_FullMethodName    = "/header.TicketMgr2/RemoveTicketTypeMember"
+	TicketMgr2_CreateSLAPolicy_FullMethodName           = "/header.TicketMgr2/CreateSLAPolicy"
+	TicketMgr2_UpdateSLAPolicy_FullMethodName           = "/header.TicketMgr2/UpdateSLAPolicy"
+	TicketMgr2_DeleteSLAPolicy_FullMethodName           = "/header.TicketMgr2/DeleteSLAPolicy"
+	TicketMgr2_ListSLAPolicies_FullMethodName           = "/header.TicketMgr2/ListSLAPolicies"
+	TicketMgr2_GetSLAPolicy_FullMethodName              = "/header.TicketMgr2/GetSLAPolicy"
+	TicketMgr2_ListTicketSLAViolations_FullMethodName   = "/header.TicketMgr2/ListTicketSLAViolations"
+	TicketMgr2_RateTicket_FullMethodName                = "/header.TicketMgr2/RateTicket"
+	TicketMgr2_GetTicketRating_FullMethodName           = "/header.TicketMgr2/GetTicketRating"
+	TicketMgr2_UpdateTicketRule_FullMethodName          = "/header.TicketMgr2/UpdateTicketRule"
+	TicketMgr2_CreateTicketRule_FullMethodName          = "/header.TicketMgr2/CreateTicketRule"
+	TicketMgr2_DeleteTicketRule_FullMethodName          = "/header.TicketMgr2/DeleteTicketRule"
+	TicketMgr2_ReadTicketRule_FullMethodName            = "/header.TicketMgr2/ReadTicketRule"
+	TicketMgr2_ListTicketRules_FullMethodName           = "/header.TicketMgr2/ListTicketRules"
+	TicketMgr2_ReportTickets_FullMethodName             = "/header.TicketMgr2/ReportTickets"
+	TicketMgr2_ReportSlaViolations_FullMethodName       = "/header.TicketMgr2/ReportSlaViolations"
+	TicketMgr2_ReportRatings_FullMethodName             = "/header.TicketMgr2/ReportRatings"
+	TicketMgr2_ListRatings_FullMethodName               = "/header.TicketMgr2/ListRatings"
+	TicketMgr2_ListSlaViolations_FullMethodName         = "/header.TicketMgr2/ListSlaViolations"
+	TicketMgr2_GetTicketIdsByConvoId_FullMethodName     = "/header.TicketMgr2/GetTicketIdsByConvoId"
 )
 
-// TicketMgrClient is the client API for TicketMgr service.
+// TicketMgr2Client is the client API for TicketMgr2 service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
-type TicketMgrClient interface {
+//
+// @deprecated
+type TicketMgr2Client interface {
 	// ticket type
 	CreateTicketType(ctx context.Context, in *TicketType, opts ...grpc.CallOption) (*TicketType, error)
 	UpdateTicketType(ctx context.Context, in *TicketType, opts ...grpc.CallOption) (*TicketType, error)
@@ -18732,568 +18774,570 @@ type TicketMgrClient interface {
 	GetTicketIdsByConvoId(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Ids, error)
 }
 
-type ticketMgrClient struct {
+type ticketMgr2Client struct {
 	cc grpc.ClientConnInterface
 }
 
-func NewTicketMgrClient(cc grpc.ClientConnInterface) TicketMgrClient {
-	return &ticketMgrClient{cc}
+func NewTicketMgr2Client(cc grpc.ClientConnInterface) TicketMgr2Client {
+	return &ticketMgr2Client{cc}
 }
 
-func (c *ticketMgrClient) CreateTicketType(ctx context.Context, in *TicketType, opts ...grpc.CallOption) (*TicketType, error) {
+func (c *ticketMgr2Client) CreateTicketType(ctx context.Context, in *TicketType, opts ...grpc.CallOption) (*TicketType, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(TicketType)
-	err := c.cc.Invoke(ctx, TicketMgr_CreateTicketType_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_CreateTicketType_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) UpdateTicketType(ctx context.Context, in *TicketType, opts ...grpc.CallOption) (*TicketType, error) {
+func (c *ticketMgr2Client) UpdateTicketType(ctx context.Context, in *TicketType, opts ...grpc.CallOption) (*TicketType, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(TicketType)
-	err := c.cc.Invoke(ctx, TicketMgr_UpdateTicketType_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_UpdateTicketType_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) ListTicketTypes(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error) {
+func (c *ticketMgr2Client) ListTicketTypes(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Response)
-	err := c.cc.Invoke(ctx, TicketMgr_ListTicketTypes_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_ListTicketTypes_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) GetTicketType(ctx context.Context, in *Id, opts ...grpc.CallOption) (*TicketType, error) {
+func (c *ticketMgr2Client) GetTicketType(ctx context.Context, in *Id, opts ...grpc.CallOption) (*TicketType, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(TicketType)
-	err := c.cc.Invoke(ctx, TicketMgr_GetTicketType_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_GetTicketType_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) DeleteTicketType(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error) {
+func (c *ticketMgr2Client) DeleteTicketType(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Empty)
-	err := c.cc.Invoke(ctx, TicketMgr_DeleteTicketType_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_DeleteTicketType_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) CreateTicket(ctx context.Context, in *Ticket, opts ...grpc.CallOption) (*Ticket, error) {
+func (c *ticketMgr2Client) CreateTicket(ctx context.Context, in *Ticket, opts ...grpc.CallOption) (*Ticket, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Ticket)
-	err := c.cc.Invoke(ctx, TicketMgr_CreateTicket_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_CreateTicket_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) UpdateTicket(ctx context.Context, in *Ticket, opts ...grpc.CallOption) (*Ticket, error) {
+func (c *ticketMgr2Client) UpdateTicket(ctx context.Context, in *Ticket, opts ...grpc.CallOption) (*Ticket, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Ticket)
-	err := c.cc.Invoke(ctx, TicketMgr_UpdateTicket_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_UpdateTicket_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) DeleteTicket(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error) {
+func (c *ticketMgr2Client) DeleteTicket(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Empty)
-	err := c.cc.Invoke(ctx, TicketMgr_DeleteTicket_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_DeleteTicket_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) RecoverTicket(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error) {
+func (c *ticketMgr2Client) RecoverTicket(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Empty)
-	err := c.cc.Invoke(ctx, TicketMgr_RecoverTicket_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_RecoverTicket_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) GetTicket(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Ticket, error) {
+func (c *ticketMgr2Client) GetTicket(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Ticket, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Ticket)
-	err := c.cc.Invoke(ctx, TicketMgr_GetTicket_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_GetTicket_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) ListTickets(ctx context.Context, in *ListTicketRequest, opts ...grpc.CallOption) (*Response, error) {
+func (c *ticketMgr2Client) ListTickets(ctx context.Context, in *ListTicketRequest, opts ...grpc.CallOption) (*Response, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Response)
-	err := c.cc.Invoke(ctx, TicketMgr_ListTickets_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_ListTickets_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) MatchTickets(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*Response, error) {
+func (c *ticketMgr2Client) MatchTickets(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*Response, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Response)
-	err := c.cc.Invoke(ctx, TicketMgr_MatchTickets_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_MatchTickets_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) CreateTicketView(ctx context.Context, in *TicketView, opts ...grpc.CallOption) (*TicketView, error) {
+func (c *ticketMgr2Client) CreateTicketView(ctx context.Context, in *TicketView, opts ...grpc.CallOption) (*TicketView, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(TicketView)
-	err := c.cc.Invoke(ctx, TicketMgr_CreateTicketView_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_CreateTicketView_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) UpdateTicketView(ctx context.Context, in *TicketView, opts ...grpc.CallOption) (*TicketView, error) {
+func (c *ticketMgr2Client) UpdateTicketView(ctx context.Context, in *TicketView, opts ...grpc.CallOption) (*TicketView, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(TicketView)
-	err := c.cc.Invoke(ctx, TicketMgr_UpdateTicketView_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_UpdateTicketView_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) DeleteTicketView(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error) {
+func (c *ticketMgr2Client) DeleteTicketView(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Empty)
-	err := c.cc.Invoke(ctx, TicketMgr_DeleteTicketView_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_DeleteTicketView_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) GetTicketView(ctx context.Context, in *Id, opts ...grpc.CallOption) (*TicketView, error) {
+func (c *ticketMgr2Client) GetTicketView(ctx context.Context, in *Id, opts ...grpc.CallOption) (*TicketView, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(TicketView)
-	err := c.cc.Invoke(ctx, TicketMgr_GetTicketView_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_GetTicketView_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) ListTicketViews(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error) {
+func (c *ticketMgr2Client) ListTicketViews(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Response)
-	err := c.cc.Invoke(ctx, TicketMgr_ListTicketViews_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_ListTicketViews_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) CreateTicketTemplate(ctx context.Context, in *TicketTemplate, opts ...grpc.CallOption) (*TicketTemplate, error) {
+func (c *ticketMgr2Client) CreateTicketTemplate(ctx context.Context, in *TicketTemplate, opts ...grpc.CallOption) (*TicketTemplate, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(TicketTemplate)
-	err := c.cc.Invoke(ctx, TicketMgr_CreateTicketTemplate_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_CreateTicketTemplate_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) UpdateTicketTemplate(ctx context.Context, in *TicketTemplate, opts ...grpc.CallOption) (*TicketTemplate, error) {
+func (c *ticketMgr2Client) UpdateTicketTemplate(ctx context.Context, in *TicketTemplate, opts ...grpc.CallOption) (*TicketTemplate, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(TicketTemplate)
-	err := c.cc.Invoke(ctx, TicketMgr_UpdateTicketTemplate_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_UpdateTicketTemplate_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) DeleteTicketTemplate(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error) {
+func (c *ticketMgr2Client) DeleteTicketTemplate(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Empty)
-	err := c.cc.Invoke(ctx, TicketMgr_DeleteTicketTemplate_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_DeleteTicketTemplate_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) GetTicketTemplate(ctx context.Context, in *Id, opts ...grpc.CallOption) (*TicketTemplate, error) {
+func (c *ticketMgr2Client) GetTicketTemplate(ctx context.Context, in *Id, opts ...grpc.CallOption) (*TicketTemplate, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(TicketTemplate)
-	err := c.cc.Invoke(ctx, TicketMgr_GetTicketTemplate_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_GetTicketTemplate_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) ListTicketTemplates(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error) {
+func (c *ticketMgr2Client) ListTicketTemplates(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Response)
-	err := c.cc.Invoke(ctx, TicketMgr_ListTicketTemplates_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_ListTicketTemplates_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) PongTicketEvent(ctx context.Context, in *Event, opts ...grpc.CallOption) (*Event, error) {
+func (c *ticketMgr2Client) PongTicketEvent(ctx context.Context, in *Event, opts ...grpc.CallOption) (*Event, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Event)
-	err := c.cc.Invoke(ctx, TicketMgr_PongTicketEvent_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_PongTicketEvent_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) TagTicket(ctx context.Context, in *TagRequest, opts ...grpc.CallOption) (*Empty, error) {
+func (c *ticketMgr2Client) TagTicket(ctx context.Context, in *TagRequest, opts ...grpc.CallOption) (*Empty, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Empty)
-	err := c.cc.Invoke(ctx, TicketMgr_TagTicket_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_TagTicket_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) UntagTicket(ctx context.Context, in *TagRequest, opts ...grpc.CallOption) (*Empty, error) {
+func (c *ticketMgr2Client) UntagTicket(ctx context.Context, in *TagRequest, opts ...grpc.CallOption) (*Empty, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Empty)
-	err := c.cc.Invoke(ctx, TicketMgr_UntagTicket_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_UntagTicket_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) JoinTicket(ctx context.Context, in *ConversationMember, opts ...grpc.CallOption) (*Empty, error) {
+func (c *ticketMgr2Client) JoinTicket(ctx context.Context, in *ConversationMember, opts ...grpc.CallOption) (*Empty, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Empty)
-	err := c.cc.Invoke(ctx, TicketMgr_JoinTicket_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_JoinTicket_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) LeftTicket(ctx context.Context, in *ConversationMember, opts ...grpc.CallOption) (*Empty, error) {
+func (c *ticketMgr2Client) LeftTicket(ctx context.Context, in *ConversationMember, opts ...grpc.CallOption) (*Empty, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Empty)
-	err := c.cc.Invoke(ctx, TicketMgr_LeftTicket_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_LeftTicket_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) ReadTickets(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*Empty, error) {
+func (c *ticketMgr2Client) ReadTickets(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*Empty, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Empty)
-	err := c.cc.Invoke(ctx, TicketMgr_ReadTickets_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_ReadTickets_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) UnreadTickets(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*Empty, error) {
+func (c *ticketMgr2Client) UnreadTickets(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*Empty, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Empty)
-	err := c.cc.Invoke(ctx, TicketMgr_UnreadTickets_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_UnreadTickets_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) SubscribedTickets(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*Empty, error) {
+func (c *ticketMgr2Client) SubscribedTickets(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*Empty, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Empty)
-	err := c.cc.Invoke(ctx, TicketMgr_SubscribedTickets_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_SubscribedTickets_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) UnSubscribedTickets(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*Empty, error) {
+func (c *ticketMgr2Client) UnSubscribedTickets(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*Empty, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Empty)
-	err := c.cc.Invoke(ctx, TicketMgr_UnSubscribedTickets_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_UnSubscribedTickets_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) SendTicketEvent(ctx context.Context, in *Event, opts ...grpc.CallOption) (*Event, error) {
+func (c *ticketMgr2Client) SendTicketEvent(ctx context.Context, in *Event, opts ...grpc.CallOption) (*Event, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Event)
-	err := c.cc.Invoke(ctx, TicketMgr_SendTicketEvent_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_SendTicketEvent_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) ListTicketEvents(ctx context.Context, in *ListConversationEventsRequest, opts ...grpc.CallOption) (*Events, error) {
+func (c *ticketMgr2Client) ListTicketEvents(ctx context.Context, in *ListConversationEventsRequest, opts ...grpc.CallOption) (*Events, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Events)
-	err := c.cc.Invoke(ctx, TicketMgr_ListTicketEvents_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_ListTicketEvents_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) ListImportantTicketEvents(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Events, error) {
+func (c *ticketMgr2Client) ListImportantTicketEvents(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Events, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Events)
-	err := c.cc.Invoke(ctx, TicketMgr_ListImportantTicketEvents_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_ListImportantTicketEvents_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) UpdateTicketTypeMember(ctx context.Context, in *ResourceGroupMember, opts ...grpc.CallOption) (*ResourceGroupMember, error) {
+func (c *ticketMgr2Client) UpdateTicketTypeMember(ctx context.Context, in *ResourceGroupMember, opts ...grpc.CallOption) (*ResourceGroupMember, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ResourceGroupMember)
-	err := c.cc.Invoke(ctx, TicketMgr_UpdateTicketTypeMember_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_UpdateTicketTypeMember_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) RemoveTicketTypeMember(ctx context.Context, in *ResourceGroupMember, opts ...grpc.CallOption) (*Empty, error) {
+func (c *ticketMgr2Client) RemoveTicketTypeMember(ctx context.Context, in *ResourceGroupMember, opts ...grpc.CallOption) (*Empty, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Empty)
-	err := c.cc.Invoke(ctx, TicketMgr_RemoveTicketTypeMember_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_RemoveTicketTypeMember_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) CreateSLAPolicy(ctx context.Context, in *SLAPolicy, opts ...grpc.CallOption) (*SLAPolicy, error) {
+func (c *ticketMgr2Client) CreateSLAPolicy(ctx context.Context, in *SLAPolicy, opts ...grpc.CallOption) (*SLAPolicy, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(SLAPolicy)
-	err := c.cc.Invoke(ctx, TicketMgr_CreateSLAPolicy_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_CreateSLAPolicy_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) UpdateSLAPolicy(ctx context.Context, in *SLAPolicy, opts ...grpc.CallOption) (*SLAPolicy, error) {
+func (c *ticketMgr2Client) UpdateSLAPolicy(ctx context.Context, in *SLAPolicy, opts ...grpc.CallOption) (*SLAPolicy, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(SLAPolicy)
-	err := c.cc.Invoke(ctx, TicketMgr_UpdateSLAPolicy_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_UpdateSLAPolicy_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) DeleteSLAPolicy(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error) {
+func (c *ticketMgr2Client) DeleteSLAPolicy(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Empty)
-	err := c.cc.Invoke(ctx, TicketMgr_DeleteSLAPolicy_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_DeleteSLAPolicy_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) ListSLAPolicies(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error) {
+func (c *ticketMgr2Client) ListSLAPolicies(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Response)
-	err := c.cc.Invoke(ctx, TicketMgr_ListSLAPolicies_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_ListSLAPolicies_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) GetSLAPolicy(ctx context.Context, in *Id, opts ...grpc.CallOption) (*SLAPolicy, error) {
+func (c *ticketMgr2Client) GetSLAPolicy(ctx context.Context, in *Id, opts ...grpc.CallOption) (*SLAPolicy, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(SLAPolicy)
-	err := c.cc.Invoke(ctx, TicketMgr_GetSLAPolicy_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_GetSLAPolicy_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) ListTicketSLAViolations(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error) {
+func (c *ticketMgr2Client) ListTicketSLAViolations(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Response)
-	err := c.cc.Invoke(ctx, TicketMgr_ListTicketSLAViolations_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_ListTicketSLAViolations_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) RateTicket(ctx context.Context, in *Rating, opts ...grpc.CallOption) (*Response, error) {
+func (c *ticketMgr2Client) RateTicket(ctx context.Context, in *Rating, opts ...grpc.CallOption) (*Response, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Response)
-	err := c.cc.Invoke(ctx, TicketMgr_RateTicket_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_RateTicket_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) GetTicketRating(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Rating, error) {
+func (c *ticketMgr2Client) GetTicketRating(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Rating, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Rating)
-	err := c.cc.Invoke(ctx, TicketMgr_GetTicketRating_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_GetTicketRating_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) UpdateTicketRule(ctx context.Context, in *Rule, opts ...grpc.CallOption) (*Response, error) {
+func (c *ticketMgr2Client) UpdateTicketRule(ctx context.Context, in *Rule, opts ...grpc.CallOption) (*Response, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Response)
-	err := c.cc.Invoke(ctx, TicketMgr_UpdateTicketRule_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_UpdateTicketRule_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) CreateTicketRule(ctx context.Context, in *Rule, opts ...grpc.CallOption) (*Response, error) {
+func (c *ticketMgr2Client) CreateTicketRule(ctx context.Context, in *Rule, opts ...grpc.CallOption) (*Response, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Response)
-	err := c.cc.Invoke(ctx, TicketMgr_CreateTicketRule_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_CreateTicketRule_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) DeleteTicketRule(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error) {
+func (c *ticketMgr2Client) DeleteTicketRule(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Empty)
-	err := c.cc.Invoke(ctx, TicketMgr_DeleteTicketRule_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_DeleteTicketRule_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) ReadTicketRule(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error) {
+func (c *ticketMgr2Client) ReadTicketRule(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Response)
-	err := c.cc.Invoke(ctx, TicketMgr_ReadTicketRule_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_ReadTicketRule_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) ListTicketRules(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error) {
+func (c *ticketMgr2Client) ListTicketRules(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Response)
-	err := c.cc.Invoke(ctx, TicketMgr_ListTicketRules_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_ListTicketRules_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) ReportTickets(ctx context.Context, in *ConvoReportRequest, opts ...grpc.CallOption) (*ConvoReportResponse, error) {
+func (c *ticketMgr2Client) ReportTickets(ctx context.Context, in *ConvoReportRequest, opts ...grpc.CallOption) (*ConvoReportResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ConvoReportResponse)
-	err := c.cc.Invoke(ctx, TicketMgr_ReportTickets_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_ReportTickets_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) ReportSlaViolations(ctx context.Context, in *ConvoReportRequest, opts ...grpc.CallOption) (*ConvoReportResponse, error) {
+func (c *ticketMgr2Client) ReportSlaViolations(ctx context.Context, in *ConvoReportRequest, opts ...grpc.CallOption) (*ConvoReportResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ConvoReportResponse)
-	err := c.cc.Invoke(ctx, TicketMgr_ReportSlaViolations_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_ReportSlaViolations_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) ReportRatings(ctx context.Context, in *ConvoReportRequest, opts ...grpc.CallOption) (*ConvoReportResponse, error) {
+func (c *ticketMgr2Client) ReportRatings(ctx context.Context, in *ConvoReportRequest, opts ...grpc.CallOption) (*ConvoReportResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ConvoReportResponse)
-	err := c.cc.Invoke(ctx, TicketMgr_ReportRatings_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_ReportRatings_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) ListRatings(ctx context.Context, in *ConvoReportRequest, opts ...grpc.CallOption) (*Response, error) {
+func (c *ticketMgr2Client) ListRatings(ctx context.Context, in *ConvoReportRequest, opts ...grpc.CallOption) (*Response, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Response)
-	err := c.cc.Invoke(ctx, TicketMgr_ListRatings_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_ListRatings_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) ListSlaViolations(ctx context.Context, in *ConvoReportRequest, opts ...grpc.CallOption) (*Response, error) {
+func (c *ticketMgr2Client) ListSlaViolations(ctx context.Context, in *ConvoReportRequest, opts ...grpc.CallOption) (*Response, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Response)
-	err := c.cc.Invoke(ctx, TicketMgr_ListSlaViolations_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_ListSlaViolations_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *ticketMgrClient) GetTicketIdsByConvoId(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Ids, error) {
+func (c *ticketMgr2Client) GetTicketIdsByConvoId(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Ids, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Ids)
-	err := c.cc.Invoke(ctx, TicketMgr_GetTicketIdsByConvoId_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, TicketMgr2_GetTicketIdsByConvoId_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-// TicketMgrServer is the server API for TicketMgr service.
-// All implementations must embed UnimplementedTicketMgrServer
+// TicketMgr2Server is the server API for TicketMgr2 service.
+// All implementations must embed UnimplementedTicketMgr2Server
 // for forward compatibility.
-type TicketMgrServer interface {
+//
+// @deprecated
+type TicketMgr2Server interface {
 	// ticket type
 	CreateTicketType(context.Context, *TicketType) (*TicketType, error)
 	UpdateTicketType(context.Context, *TicketType) (*TicketType, error)
@@ -19351,1418 +19395,1418 @@ type TicketMgrServer interface {
 	ListSlaViolations(context.Context, *ConvoReportRequest) (*Response, error)
 	// internal only
 	GetTicketIdsByConvoId(context.Context, *Id) (*Ids, error)
-	mustEmbedUnimplementedTicketMgrServer()
+	mustEmbedUnimplementedTicketMgr2Server()
 }
 
-// UnimplementedTicketMgrServer must be embedded to have
+// UnimplementedTicketMgr2Server must be embedded to have
 // forward compatible implementations.
 //
 // NOTE: this should be embedded by value instead of pointer to avoid a nil
 // pointer dereference when methods are called.
-type UnimplementedTicketMgrServer struct{}
+type UnimplementedTicketMgr2Server struct{}
 
-func (UnimplementedTicketMgrServer) CreateTicketType(context.Context, *TicketType) (*TicketType, error) {
+func (UnimplementedTicketMgr2Server) CreateTicketType(context.Context, *TicketType) (*TicketType, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateTicketType not implemented")
 }
-func (UnimplementedTicketMgrServer) UpdateTicketType(context.Context, *TicketType) (*TicketType, error) {
+func (UnimplementedTicketMgr2Server) UpdateTicketType(context.Context, *TicketType) (*TicketType, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpdateTicketType not implemented")
 }
-func (UnimplementedTicketMgrServer) ListTicketTypes(context.Context, *Id) (*Response, error) {
+func (UnimplementedTicketMgr2Server) ListTicketTypes(context.Context, *Id) (*Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListTicketTypes not implemented")
 }
-func (UnimplementedTicketMgrServer) GetTicketType(context.Context, *Id) (*TicketType, error) {
+func (UnimplementedTicketMgr2Server) GetTicketType(context.Context, *Id) (*TicketType, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetTicketType not implemented")
 }
-func (UnimplementedTicketMgrServer) DeleteTicketType(context.Context, *Id) (*Empty, error) {
+func (UnimplementedTicketMgr2Server) DeleteTicketType(context.Context, *Id) (*Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method DeleteTicketType not implemented")
 }
-func (UnimplementedTicketMgrServer) CreateTicket(context.Context, *Ticket) (*Ticket, error) {
+func (UnimplementedTicketMgr2Server) CreateTicket(context.Context, *Ticket) (*Ticket, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateTicket not implemented")
 }
-func (UnimplementedTicketMgrServer) UpdateTicket(context.Context, *Ticket) (*Ticket, error) {
+func (UnimplementedTicketMgr2Server) UpdateTicket(context.Context, *Ticket) (*Ticket, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpdateTicket not implemented")
 }
-func (UnimplementedTicketMgrServer) DeleteTicket(context.Context, *Id) (*Empty, error) {
+func (UnimplementedTicketMgr2Server) DeleteTicket(context.Context, *Id) (*Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method DeleteTicket not implemented")
 }
-func (UnimplementedTicketMgrServer) RecoverTicket(context.Context, *Id) (*Empty, error) {
+func (UnimplementedTicketMgr2Server) RecoverTicket(context.Context, *Id) (*Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method RecoverTicket not implemented")
 }
-func (UnimplementedTicketMgrServer) GetTicket(context.Context, *Id) (*Ticket, error) {
+func (UnimplementedTicketMgr2Server) GetTicket(context.Context, *Id) (*Ticket, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetTicket not implemented")
 }
-func (UnimplementedTicketMgrServer) ListTickets(context.Context, *ListTicketRequest) (*Response, error) {
+func (UnimplementedTicketMgr2Server) ListTickets(context.Context, *ListTicketRequest) (*Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListTickets not implemented")
 }
-func (UnimplementedTicketMgrServer) MatchTickets(context.Context, *Ids) (*Response, error) {
+func (UnimplementedTicketMgr2Server) MatchTickets(context.Context, *Ids) (*Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method MatchTickets not implemented")
 }
-func (UnimplementedTicketMgrServer) CreateTicketView(context.Context, *TicketView) (*TicketView, error) {
+func (UnimplementedTicketMgr2Server) CreateTicketView(context.Context, *TicketView) (*TicketView, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateTicketView not implemented")
 }
-func (UnimplementedTicketMgrServer) UpdateTicketView(context.Context, *TicketView) (*TicketView, error) {
+func (UnimplementedTicketMgr2Server) UpdateTicketView(context.Context, *TicketView) (*TicketView, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpdateTicketView not implemented")
 }
-func (UnimplementedTicketMgrServer) DeleteTicketView(context.Context, *Id) (*Empty, error) {
+func (UnimplementedTicketMgr2Server) DeleteTicketView(context.Context, *Id) (*Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method DeleteTicketView not implemented")
 }
-func (UnimplementedTicketMgrServer) GetTicketView(context.Context, *Id) (*TicketView, error) {
+func (UnimplementedTicketMgr2Server) GetTicketView(context.Context, *Id) (*TicketView, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetTicketView not implemented")
 }
-func (UnimplementedTicketMgrServer) ListTicketViews(context.Context, *Id) (*Response, error) {
+func (UnimplementedTicketMgr2Server) ListTicketViews(context.Context, *Id) (*Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListTicketViews not implemented")
 }
-func (UnimplementedTicketMgrServer) CreateTicketTemplate(context.Context, *TicketTemplate) (*TicketTemplate, error) {
+func (UnimplementedTicketMgr2Server) CreateTicketTemplate(context.Context, *TicketTemplate) (*TicketTemplate, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateTicketTemplate not implemented")
 }
-func (UnimplementedTicketMgrServer) UpdateTicketTemplate(context.Context, *TicketTemplate) (*TicketTemplate, error) {
+func (UnimplementedTicketMgr2Server) UpdateTicketTemplate(context.Context, *TicketTemplate) (*TicketTemplate, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpdateTicketTemplate not implemented")
 }
-func (UnimplementedTicketMgrServer) DeleteTicketTemplate(context.Context, *Id) (*Empty, error) {
+func (UnimplementedTicketMgr2Server) DeleteTicketTemplate(context.Context, *Id) (*Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method DeleteTicketTemplate not implemented")
 }
-func (UnimplementedTicketMgrServer) GetTicketTemplate(context.Context, *Id) (*TicketTemplate, error) {
+func (UnimplementedTicketMgr2Server) GetTicketTemplate(context.Context, *Id) (*TicketTemplate, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetTicketTemplate not implemented")
 }
-func (UnimplementedTicketMgrServer) ListTicketTemplates(context.Context, *Id) (*Response, error) {
+func (UnimplementedTicketMgr2Server) ListTicketTemplates(context.Context, *Id) (*Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListTicketTemplates not implemented")
 }
-func (UnimplementedTicketMgrServer) PongTicketEvent(context.Context, *Event) (*Event, error) {
+func (UnimplementedTicketMgr2Server) PongTicketEvent(context.Context, *Event) (*Event, error) {
 	return nil, status.Error(codes.Unimplemented, "method PongTicketEvent not implemented")
 }
-func (UnimplementedTicketMgrServer) TagTicket(context.Context, *TagRequest) (*Empty, error) {
+func (UnimplementedTicketMgr2Server) TagTicket(context.Context, *TagRequest) (*Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method TagTicket not implemented")
 }
-func (UnimplementedTicketMgrServer) UntagTicket(context.Context, *TagRequest) (*Empty, error) {
+func (UnimplementedTicketMgr2Server) UntagTicket(context.Context, *TagRequest) (*Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method UntagTicket not implemented")
 }
-func (UnimplementedTicketMgrServer) JoinTicket(context.Context, *ConversationMember) (*Empty, error) {
+func (UnimplementedTicketMgr2Server) JoinTicket(context.Context, *ConversationMember) (*Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method JoinTicket not implemented")
 }
-func (UnimplementedTicketMgrServer) LeftTicket(context.Context, *ConversationMember) (*Empty, error) {
+func (UnimplementedTicketMgr2Server) LeftTicket(context.Context, *ConversationMember) (*Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method LeftTicket not implemented")
 }
-func (UnimplementedTicketMgrServer) ReadTickets(context.Context, *Ids) (*Empty, error) {
+func (UnimplementedTicketMgr2Server) ReadTickets(context.Context, *Ids) (*Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method ReadTickets not implemented")
 }
-func (UnimplementedTicketMgrServer) UnreadTickets(context.Context, *Ids) (*Empty, error) {
+func (UnimplementedTicketMgr2Server) UnreadTickets(context.Context, *Ids) (*Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method UnreadTickets not implemented")
 }
-func (UnimplementedTicketMgrServer) SubscribedTickets(context.Context, *Ids) (*Empty, error) {
+func (UnimplementedTicketMgr2Server) SubscribedTickets(context.Context, *Ids) (*Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method SubscribedTickets not implemented")
 }
-func (UnimplementedTicketMgrServer) UnSubscribedTickets(context.Context, *Ids) (*Empty, error) {
+func (UnimplementedTicketMgr2Server) UnSubscribedTickets(context.Context, *Ids) (*Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method UnSubscribedTickets not implemented")
 }
-func (UnimplementedTicketMgrServer) SendTicketEvent(context.Context, *Event) (*Event, error) {
+func (UnimplementedTicketMgr2Server) SendTicketEvent(context.Context, *Event) (*Event, error) {
 	return nil, status.Error(codes.Unimplemented, "method SendTicketEvent not implemented")
 }
-func (UnimplementedTicketMgrServer) ListTicketEvents(context.Context, *ListConversationEventsRequest) (*Events, error) {
+func (UnimplementedTicketMgr2Server) ListTicketEvents(context.Context, *ListConversationEventsRequest) (*Events, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListTicketEvents not implemented")
 }
-func (UnimplementedTicketMgrServer) ListImportantTicketEvents(context.Context, *Id) (*Events, error) {
+func (UnimplementedTicketMgr2Server) ListImportantTicketEvents(context.Context, *Id) (*Events, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListImportantTicketEvents not implemented")
 }
-func (UnimplementedTicketMgrServer) UpdateTicketTypeMember(context.Context, *ResourceGroupMember) (*ResourceGroupMember, error) {
+func (UnimplementedTicketMgr2Server) UpdateTicketTypeMember(context.Context, *ResourceGroupMember) (*ResourceGroupMember, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpdateTicketTypeMember not implemented")
 }
-func (UnimplementedTicketMgrServer) RemoveTicketTypeMember(context.Context, *ResourceGroupMember) (*Empty, error) {
+func (UnimplementedTicketMgr2Server) RemoveTicketTypeMember(context.Context, *ResourceGroupMember) (*Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method RemoveTicketTypeMember not implemented")
 }
-func (UnimplementedTicketMgrServer) CreateSLAPolicy(context.Context, *SLAPolicy) (*SLAPolicy, error) {
+func (UnimplementedTicketMgr2Server) CreateSLAPolicy(context.Context, *SLAPolicy) (*SLAPolicy, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateSLAPolicy not implemented")
 }
-func (UnimplementedTicketMgrServer) UpdateSLAPolicy(context.Context, *SLAPolicy) (*SLAPolicy, error) {
+func (UnimplementedTicketMgr2Server) UpdateSLAPolicy(context.Context, *SLAPolicy) (*SLAPolicy, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpdateSLAPolicy not implemented")
 }
-func (UnimplementedTicketMgrServer) DeleteSLAPolicy(context.Context, *Id) (*Empty, error) {
+func (UnimplementedTicketMgr2Server) DeleteSLAPolicy(context.Context, *Id) (*Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method DeleteSLAPolicy not implemented")
 }
-func (UnimplementedTicketMgrServer) ListSLAPolicies(context.Context, *Id) (*Response, error) {
+func (UnimplementedTicketMgr2Server) ListSLAPolicies(context.Context, *Id) (*Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListSLAPolicies not implemented")
 }
-func (UnimplementedTicketMgrServer) GetSLAPolicy(context.Context, *Id) (*SLAPolicy, error) {
+func (UnimplementedTicketMgr2Server) GetSLAPolicy(context.Context, *Id) (*SLAPolicy, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetSLAPolicy not implemented")
 }
-func (UnimplementedTicketMgrServer) ListTicketSLAViolations(context.Context, *Id) (*Response, error) {
+func (UnimplementedTicketMgr2Server) ListTicketSLAViolations(context.Context, *Id) (*Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListTicketSLAViolations not implemented")
 }
-func (UnimplementedTicketMgrServer) RateTicket(context.Context, *Rating) (*Response, error) {
+func (UnimplementedTicketMgr2Server) RateTicket(context.Context, *Rating) (*Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method RateTicket not implemented")
 }
-func (UnimplementedTicketMgrServer) GetTicketRating(context.Context, *Id) (*Rating, error) {
+func (UnimplementedTicketMgr2Server) GetTicketRating(context.Context, *Id) (*Rating, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetTicketRating not implemented")
 }
-func (UnimplementedTicketMgrServer) UpdateTicketRule(context.Context, *Rule) (*Response, error) {
+func (UnimplementedTicketMgr2Server) UpdateTicketRule(context.Context, *Rule) (*Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpdateTicketRule not implemented")
 }
-func (UnimplementedTicketMgrServer) CreateTicketRule(context.Context, *Rule) (*Response, error) {
+func (UnimplementedTicketMgr2Server) CreateTicketRule(context.Context, *Rule) (*Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateTicketRule not implemented")
 }
-func (UnimplementedTicketMgrServer) DeleteTicketRule(context.Context, *Id) (*Empty, error) {
+func (UnimplementedTicketMgr2Server) DeleteTicketRule(context.Context, *Id) (*Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method DeleteTicketRule not implemented")
 }
-func (UnimplementedTicketMgrServer) ReadTicketRule(context.Context, *Id) (*Response, error) {
+func (UnimplementedTicketMgr2Server) ReadTicketRule(context.Context, *Id) (*Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method ReadTicketRule not implemented")
 }
-func (UnimplementedTicketMgrServer) ListTicketRules(context.Context, *Id) (*Response, error) {
+func (UnimplementedTicketMgr2Server) ListTicketRules(context.Context, *Id) (*Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListTicketRules not implemented")
 }
-func (UnimplementedTicketMgrServer) ReportTickets(context.Context, *ConvoReportRequest) (*ConvoReportResponse, error) {
+func (UnimplementedTicketMgr2Server) ReportTickets(context.Context, *ConvoReportRequest) (*ConvoReportResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ReportTickets not implemented")
 }
-func (UnimplementedTicketMgrServer) ReportSlaViolations(context.Context, *ConvoReportRequest) (*ConvoReportResponse, error) {
+func (UnimplementedTicketMgr2Server) ReportSlaViolations(context.Context, *ConvoReportRequest) (*ConvoReportResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ReportSlaViolations not implemented")
 }
-func (UnimplementedTicketMgrServer) ReportRatings(context.Context, *ConvoReportRequest) (*ConvoReportResponse, error) {
+func (UnimplementedTicketMgr2Server) ReportRatings(context.Context, *ConvoReportRequest) (*ConvoReportResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ReportRatings not implemented")
 }
-func (UnimplementedTicketMgrServer) ListRatings(context.Context, *ConvoReportRequest) (*Response, error) {
+func (UnimplementedTicketMgr2Server) ListRatings(context.Context, *ConvoReportRequest) (*Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListRatings not implemented")
 }
-func (UnimplementedTicketMgrServer) ListSlaViolations(context.Context, *ConvoReportRequest) (*Response, error) {
+func (UnimplementedTicketMgr2Server) ListSlaViolations(context.Context, *ConvoReportRequest) (*Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListSlaViolations not implemented")
 }
-func (UnimplementedTicketMgrServer) GetTicketIdsByConvoId(context.Context, *Id) (*Ids, error) {
+func (UnimplementedTicketMgr2Server) GetTicketIdsByConvoId(context.Context, *Id) (*Ids, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetTicketIdsByConvoId not implemented")
 }
-func (UnimplementedTicketMgrServer) mustEmbedUnimplementedTicketMgrServer() {}
-func (UnimplementedTicketMgrServer) testEmbeddedByValue()                   {}
+func (UnimplementedTicketMgr2Server) mustEmbedUnimplementedTicketMgr2Server() {}
+func (UnimplementedTicketMgr2Server) testEmbeddedByValue()                    {}
 
-// UnsafeTicketMgrServer may be embedded to opt out of forward compatibility for this service.
-// Use of this interface is not recommended, as added methods to TicketMgrServer will
+// UnsafeTicketMgr2Server may be embedded to opt out of forward compatibility for this service.
+// Use of this interface is not recommended, as added methods to TicketMgr2Server will
 // result in compilation errors.
-type UnsafeTicketMgrServer interface {
-	mustEmbedUnimplementedTicketMgrServer()
+type UnsafeTicketMgr2Server interface {
+	mustEmbedUnimplementedTicketMgr2Server()
 }
 
-func RegisterTicketMgrServer(s grpc.ServiceRegistrar, srv TicketMgrServer) {
-	// If the following call panics, it indicates UnimplementedTicketMgrServer was
+func RegisterTicketMgr2Server(s grpc.ServiceRegistrar, srv TicketMgr2Server) {
+	// If the following call panics, it indicates UnimplementedTicketMgr2Server was
 	// embedded by pointer and is nil.  This will cause panics if an
 	// unimplemented method is ever invoked, so we test this at initialization
 	// time to prevent it from happening at runtime later due to I/O.
 	if t, ok := srv.(interface{ testEmbeddedByValue() }); ok {
 		t.testEmbeddedByValue()
 	}
-	s.RegisterService(&TicketMgr_ServiceDesc, srv)
+	s.RegisterService(&TicketMgr2_ServiceDesc, srv)
 }
 
-func _TicketMgr_CreateTicketType_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_CreateTicketType_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(TicketType)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).CreateTicketType(ctx, in)
+		return srv.(TicketMgr2Server).CreateTicketType(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_CreateTicketType_FullMethodName,
+		FullMethod: TicketMgr2_CreateTicketType_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).CreateTicketType(ctx, req.(*TicketType))
+		return srv.(TicketMgr2Server).CreateTicketType(ctx, req.(*TicketType))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_UpdateTicketType_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_UpdateTicketType_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(TicketType)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).UpdateTicketType(ctx, in)
+		return srv.(TicketMgr2Server).UpdateTicketType(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_UpdateTicketType_FullMethodName,
+		FullMethod: TicketMgr2_UpdateTicketType_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).UpdateTicketType(ctx, req.(*TicketType))
+		return srv.(TicketMgr2Server).UpdateTicketType(ctx, req.(*TicketType))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_ListTicketTypes_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_ListTicketTypes_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Id)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).ListTicketTypes(ctx, in)
+		return srv.(TicketMgr2Server).ListTicketTypes(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_ListTicketTypes_FullMethodName,
+		FullMethod: TicketMgr2_ListTicketTypes_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).ListTicketTypes(ctx, req.(*Id))
+		return srv.(TicketMgr2Server).ListTicketTypes(ctx, req.(*Id))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_GetTicketType_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_GetTicketType_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Id)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).GetTicketType(ctx, in)
+		return srv.(TicketMgr2Server).GetTicketType(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_GetTicketType_FullMethodName,
+		FullMethod: TicketMgr2_GetTicketType_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).GetTicketType(ctx, req.(*Id))
+		return srv.(TicketMgr2Server).GetTicketType(ctx, req.(*Id))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_DeleteTicketType_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_DeleteTicketType_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Id)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).DeleteTicketType(ctx, in)
+		return srv.(TicketMgr2Server).DeleteTicketType(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_DeleteTicketType_FullMethodName,
+		FullMethod: TicketMgr2_DeleteTicketType_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).DeleteTicketType(ctx, req.(*Id))
+		return srv.(TicketMgr2Server).DeleteTicketType(ctx, req.(*Id))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_CreateTicket_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_CreateTicket_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Ticket)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).CreateTicket(ctx, in)
+		return srv.(TicketMgr2Server).CreateTicket(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_CreateTicket_FullMethodName,
+		FullMethod: TicketMgr2_CreateTicket_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).CreateTicket(ctx, req.(*Ticket))
+		return srv.(TicketMgr2Server).CreateTicket(ctx, req.(*Ticket))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_UpdateTicket_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_UpdateTicket_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Ticket)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).UpdateTicket(ctx, in)
+		return srv.(TicketMgr2Server).UpdateTicket(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_UpdateTicket_FullMethodName,
+		FullMethod: TicketMgr2_UpdateTicket_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).UpdateTicket(ctx, req.(*Ticket))
+		return srv.(TicketMgr2Server).UpdateTicket(ctx, req.(*Ticket))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_DeleteTicket_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_DeleteTicket_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Id)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).DeleteTicket(ctx, in)
+		return srv.(TicketMgr2Server).DeleteTicket(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_DeleteTicket_FullMethodName,
+		FullMethod: TicketMgr2_DeleteTicket_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).DeleteTicket(ctx, req.(*Id))
+		return srv.(TicketMgr2Server).DeleteTicket(ctx, req.(*Id))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_RecoverTicket_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_RecoverTicket_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Id)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).RecoverTicket(ctx, in)
+		return srv.(TicketMgr2Server).RecoverTicket(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_RecoverTicket_FullMethodName,
+		FullMethod: TicketMgr2_RecoverTicket_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).RecoverTicket(ctx, req.(*Id))
+		return srv.(TicketMgr2Server).RecoverTicket(ctx, req.(*Id))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_GetTicket_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_GetTicket_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Id)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).GetTicket(ctx, in)
+		return srv.(TicketMgr2Server).GetTicket(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_GetTicket_FullMethodName,
+		FullMethod: TicketMgr2_GetTicket_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).GetTicket(ctx, req.(*Id))
+		return srv.(TicketMgr2Server).GetTicket(ctx, req.(*Id))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_ListTickets_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_ListTickets_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ListTicketRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).ListTickets(ctx, in)
+		return srv.(TicketMgr2Server).ListTickets(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_ListTickets_FullMethodName,
+		FullMethod: TicketMgr2_ListTickets_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).ListTickets(ctx, req.(*ListTicketRequest))
+		return srv.(TicketMgr2Server).ListTickets(ctx, req.(*ListTicketRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_MatchTickets_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_MatchTickets_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Ids)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).MatchTickets(ctx, in)
+		return srv.(TicketMgr2Server).MatchTickets(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_MatchTickets_FullMethodName,
+		FullMethod: TicketMgr2_MatchTickets_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).MatchTickets(ctx, req.(*Ids))
+		return srv.(TicketMgr2Server).MatchTickets(ctx, req.(*Ids))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_CreateTicketView_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_CreateTicketView_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(TicketView)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).CreateTicketView(ctx, in)
+		return srv.(TicketMgr2Server).CreateTicketView(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_CreateTicketView_FullMethodName,
+		FullMethod: TicketMgr2_CreateTicketView_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).CreateTicketView(ctx, req.(*TicketView))
+		return srv.(TicketMgr2Server).CreateTicketView(ctx, req.(*TicketView))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_UpdateTicketView_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_UpdateTicketView_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(TicketView)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).UpdateTicketView(ctx, in)
+		return srv.(TicketMgr2Server).UpdateTicketView(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_UpdateTicketView_FullMethodName,
+		FullMethod: TicketMgr2_UpdateTicketView_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).UpdateTicketView(ctx, req.(*TicketView))
+		return srv.(TicketMgr2Server).UpdateTicketView(ctx, req.(*TicketView))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_DeleteTicketView_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_DeleteTicketView_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Id)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).DeleteTicketView(ctx, in)
+		return srv.(TicketMgr2Server).DeleteTicketView(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_DeleteTicketView_FullMethodName,
+		FullMethod: TicketMgr2_DeleteTicketView_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).DeleteTicketView(ctx, req.(*Id))
+		return srv.(TicketMgr2Server).DeleteTicketView(ctx, req.(*Id))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_GetTicketView_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_GetTicketView_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Id)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).GetTicketView(ctx, in)
+		return srv.(TicketMgr2Server).GetTicketView(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_GetTicketView_FullMethodName,
+		FullMethod: TicketMgr2_GetTicketView_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).GetTicketView(ctx, req.(*Id))
+		return srv.(TicketMgr2Server).GetTicketView(ctx, req.(*Id))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_ListTicketViews_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_ListTicketViews_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Id)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).ListTicketViews(ctx, in)
+		return srv.(TicketMgr2Server).ListTicketViews(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_ListTicketViews_FullMethodName,
+		FullMethod: TicketMgr2_ListTicketViews_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).ListTicketViews(ctx, req.(*Id))
+		return srv.(TicketMgr2Server).ListTicketViews(ctx, req.(*Id))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_CreateTicketTemplate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_CreateTicketTemplate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(TicketTemplate)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).CreateTicketTemplate(ctx, in)
+		return srv.(TicketMgr2Server).CreateTicketTemplate(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_CreateTicketTemplate_FullMethodName,
+		FullMethod: TicketMgr2_CreateTicketTemplate_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).CreateTicketTemplate(ctx, req.(*TicketTemplate))
+		return srv.(TicketMgr2Server).CreateTicketTemplate(ctx, req.(*TicketTemplate))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_UpdateTicketTemplate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_UpdateTicketTemplate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(TicketTemplate)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).UpdateTicketTemplate(ctx, in)
+		return srv.(TicketMgr2Server).UpdateTicketTemplate(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_UpdateTicketTemplate_FullMethodName,
+		FullMethod: TicketMgr2_UpdateTicketTemplate_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).UpdateTicketTemplate(ctx, req.(*TicketTemplate))
+		return srv.(TicketMgr2Server).UpdateTicketTemplate(ctx, req.(*TicketTemplate))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_DeleteTicketTemplate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_DeleteTicketTemplate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Id)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).DeleteTicketTemplate(ctx, in)
+		return srv.(TicketMgr2Server).DeleteTicketTemplate(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_DeleteTicketTemplate_FullMethodName,
+		FullMethod: TicketMgr2_DeleteTicketTemplate_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).DeleteTicketTemplate(ctx, req.(*Id))
+		return srv.(TicketMgr2Server).DeleteTicketTemplate(ctx, req.(*Id))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_GetTicketTemplate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_GetTicketTemplate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Id)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).GetTicketTemplate(ctx, in)
+		return srv.(TicketMgr2Server).GetTicketTemplate(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_GetTicketTemplate_FullMethodName,
+		FullMethod: TicketMgr2_GetTicketTemplate_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).GetTicketTemplate(ctx, req.(*Id))
+		return srv.(TicketMgr2Server).GetTicketTemplate(ctx, req.(*Id))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_ListTicketTemplates_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_ListTicketTemplates_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Id)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).ListTicketTemplates(ctx, in)
+		return srv.(TicketMgr2Server).ListTicketTemplates(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_ListTicketTemplates_FullMethodName,
+		FullMethod: TicketMgr2_ListTicketTemplates_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).ListTicketTemplates(ctx, req.(*Id))
+		return srv.(TicketMgr2Server).ListTicketTemplates(ctx, req.(*Id))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_PongTicketEvent_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_PongTicketEvent_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Event)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).PongTicketEvent(ctx, in)
+		return srv.(TicketMgr2Server).PongTicketEvent(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_PongTicketEvent_FullMethodName,
+		FullMethod: TicketMgr2_PongTicketEvent_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).PongTicketEvent(ctx, req.(*Event))
+		return srv.(TicketMgr2Server).PongTicketEvent(ctx, req.(*Event))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_TagTicket_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_TagTicket_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(TagRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).TagTicket(ctx, in)
+		return srv.(TicketMgr2Server).TagTicket(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_TagTicket_FullMethodName,
+		FullMethod: TicketMgr2_TagTicket_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).TagTicket(ctx, req.(*TagRequest))
+		return srv.(TicketMgr2Server).TagTicket(ctx, req.(*TagRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_UntagTicket_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_UntagTicket_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(TagRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).UntagTicket(ctx, in)
+		return srv.(TicketMgr2Server).UntagTicket(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_UntagTicket_FullMethodName,
+		FullMethod: TicketMgr2_UntagTicket_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).UntagTicket(ctx, req.(*TagRequest))
+		return srv.(TicketMgr2Server).UntagTicket(ctx, req.(*TagRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_JoinTicket_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_JoinTicket_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ConversationMember)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).JoinTicket(ctx, in)
+		return srv.(TicketMgr2Server).JoinTicket(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_JoinTicket_FullMethodName,
+		FullMethod: TicketMgr2_JoinTicket_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).JoinTicket(ctx, req.(*ConversationMember))
+		return srv.(TicketMgr2Server).JoinTicket(ctx, req.(*ConversationMember))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_LeftTicket_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_LeftTicket_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ConversationMember)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).LeftTicket(ctx, in)
+		return srv.(TicketMgr2Server).LeftTicket(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_LeftTicket_FullMethodName,
+		FullMethod: TicketMgr2_LeftTicket_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).LeftTicket(ctx, req.(*ConversationMember))
+		return srv.(TicketMgr2Server).LeftTicket(ctx, req.(*ConversationMember))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_ReadTickets_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_ReadTickets_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Ids)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).ReadTickets(ctx, in)
+		return srv.(TicketMgr2Server).ReadTickets(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_ReadTickets_FullMethodName,
+		FullMethod: TicketMgr2_ReadTickets_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).ReadTickets(ctx, req.(*Ids))
+		return srv.(TicketMgr2Server).ReadTickets(ctx, req.(*Ids))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_UnreadTickets_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_UnreadTickets_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Ids)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).UnreadTickets(ctx, in)
+		return srv.(TicketMgr2Server).UnreadTickets(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_UnreadTickets_FullMethodName,
+		FullMethod: TicketMgr2_UnreadTickets_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).UnreadTickets(ctx, req.(*Ids))
+		return srv.(TicketMgr2Server).UnreadTickets(ctx, req.(*Ids))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_SubscribedTickets_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_SubscribedTickets_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Ids)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).SubscribedTickets(ctx, in)
+		return srv.(TicketMgr2Server).SubscribedTickets(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_SubscribedTickets_FullMethodName,
+		FullMethod: TicketMgr2_SubscribedTickets_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).SubscribedTickets(ctx, req.(*Ids))
+		return srv.(TicketMgr2Server).SubscribedTickets(ctx, req.(*Ids))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_UnSubscribedTickets_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_UnSubscribedTickets_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Ids)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).UnSubscribedTickets(ctx, in)
+		return srv.(TicketMgr2Server).UnSubscribedTickets(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_UnSubscribedTickets_FullMethodName,
+		FullMethod: TicketMgr2_UnSubscribedTickets_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).UnSubscribedTickets(ctx, req.(*Ids))
+		return srv.(TicketMgr2Server).UnSubscribedTickets(ctx, req.(*Ids))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_SendTicketEvent_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_SendTicketEvent_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Event)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).SendTicketEvent(ctx, in)
+		return srv.(TicketMgr2Server).SendTicketEvent(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_SendTicketEvent_FullMethodName,
+		FullMethod: TicketMgr2_SendTicketEvent_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).SendTicketEvent(ctx, req.(*Event))
+		return srv.(TicketMgr2Server).SendTicketEvent(ctx, req.(*Event))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_ListTicketEvents_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_ListTicketEvents_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ListConversationEventsRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).ListTicketEvents(ctx, in)
+		return srv.(TicketMgr2Server).ListTicketEvents(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_ListTicketEvents_FullMethodName,
+		FullMethod: TicketMgr2_ListTicketEvents_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).ListTicketEvents(ctx, req.(*ListConversationEventsRequest))
+		return srv.(TicketMgr2Server).ListTicketEvents(ctx, req.(*ListConversationEventsRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_ListImportantTicketEvents_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_ListImportantTicketEvents_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Id)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).ListImportantTicketEvents(ctx, in)
+		return srv.(TicketMgr2Server).ListImportantTicketEvents(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_ListImportantTicketEvents_FullMethodName,
+		FullMethod: TicketMgr2_ListImportantTicketEvents_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).ListImportantTicketEvents(ctx, req.(*Id))
+		return srv.(TicketMgr2Server).ListImportantTicketEvents(ctx, req.(*Id))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_UpdateTicketTypeMember_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_UpdateTicketTypeMember_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ResourceGroupMember)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).UpdateTicketTypeMember(ctx, in)
+		return srv.(TicketMgr2Server).UpdateTicketTypeMember(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_UpdateTicketTypeMember_FullMethodName,
+		FullMethod: TicketMgr2_UpdateTicketTypeMember_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).UpdateTicketTypeMember(ctx, req.(*ResourceGroupMember))
+		return srv.(TicketMgr2Server).UpdateTicketTypeMember(ctx, req.(*ResourceGroupMember))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_RemoveTicketTypeMember_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_RemoveTicketTypeMember_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ResourceGroupMember)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).RemoveTicketTypeMember(ctx, in)
+		return srv.(TicketMgr2Server).RemoveTicketTypeMember(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_RemoveTicketTypeMember_FullMethodName,
+		FullMethod: TicketMgr2_RemoveTicketTypeMember_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).RemoveTicketTypeMember(ctx, req.(*ResourceGroupMember))
+		return srv.(TicketMgr2Server).RemoveTicketTypeMember(ctx, req.(*ResourceGroupMember))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_CreateSLAPolicy_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_CreateSLAPolicy_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(SLAPolicy)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).CreateSLAPolicy(ctx, in)
+		return srv.(TicketMgr2Server).CreateSLAPolicy(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_CreateSLAPolicy_FullMethodName,
+		FullMethod: TicketMgr2_CreateSLAPolicy_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).CreateSLAPolicy(ctx, req.(*SLAPolicy))
+		return srv.(TicketMgr2Server).CreateSLAPolicy(ctx, req.(*SLAPolicy))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_UpdateSLAPolicy_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_UpdateSLAPolicy_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(SLAPolicy)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).UpdateSLAPolicy(ctx, in)
+		return srv.(TicketMgr2Server).UpdateSLAPolicy(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_UpdateSLAPolicy_FullMethodName,
+		FullMethod: TicketMgr2_UpdateSLAPolicy_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).UpdateSLAPolicy(ctx, req.(*SLAPolicy))
+		return srv.(TicketMgr2Server).UpdateSLAPolicy(ctx, req.(*SLAPolicy))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_DeleteSLAPolicy_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_DeleteSLAPolicy_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Id)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).DeleteSLAPolicy(ctx, in)
+		return srv.(TicketMgr2Server).DeleteSLAPolicy(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_DeleteSLAPolicy_FullMethodName,
+		FullMethod: TicketMgr2_DeleteSLAPolicy_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).DeleteSLAPolicy(ctx, req.(*Id))
+		return srv.(TicketMgr2Server).DeleteSLAPolicy(ctx, req.(*Id))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_ListSLAPolicies_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_ListSLAPolicies_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Id)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).ListSLAPolicies(ctx, in)
+		return srv.(TicketMgr2Server).ListSLAPolicies(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_ListSLAPolicies_FullMethodName,
+		FullMethod: TicketMgr2_ListSLAPolicies_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).ListSLAPolicies(ctx, req.(*Id))
+		return srv.(TicketMgr2Server).ListSLAPolicies(ctx, req.(*Id))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_GetSLAPolicy_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_GetSLAPolicy_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Id)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).GetSLAPolicy(ctx, in)
+		return srv.(TicketMgr2Server).GetSLAPolicy(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_GetSLAPolicy_FullMethodName,
+		FullMethod: TicketMgr2_GetSLAPolicy_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).GetSLAPolicy(ctx, req.(*Id))
+		return srv.(TicketMgr2Server).GetSLAPolicy(ctx, req.(*Id))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_ListTicketSLAViolations_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_ListTicketSLAViolations_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Id)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).ListTicketSLAViolations(ctx, in)
+		return srv.(TicketMgr2Server).ListTicketSLAViolations(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_ListTicketSLAViolations_FullMethodName,
+		FullMethod: TicketMgr2_ListTicketSLAViolations_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).ListTicketSLAViolations(ctx, req.(*Id))
+		return srv.(TicketMgr2Server).ListTicketSLAViolations(ctx, req.(*Id))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_RateTicket_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_RateTicket_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Rating)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).RateTicket(ctx, in)
+		return srv.(TicketMgr2Server).RateTicket(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_RateTicket_FullMethodName,
+		FullMethod: TicketMgr2_RateTicket_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).RateTicket(ctx, req.(*Rating))
+		return srv.(TicketMgr2Server).RateTicket(ctx, req.(*Rating))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_GetTicketRating_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_GetTicketRating_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Id)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).GetTicketRating(ctx, in)
+		return srv.(TicketMgr2Server).GetTicketRating(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_GetTicketRating_FullMethodName,
+		FullMethod: TicketMgr2_GetTicketRating_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).GetTicketRating(ctx, req.(*Id))
+		return srv.(TicketMgr2Server).GetTicketRating(ctx, req.(*Id))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_UpdateTicketRule_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_UpdateTicketRule_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Rule)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).UpdateTicketRule(ctx, in)
+		return srv.(TicketMgr2Server).UpdateTicketRule(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_UpdateTicketRule_FullMethodName,
+		FullMethod: TicketMgr2_UpdateTicketRule_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).UpdateTicketRule(ctx, req.(*Rule))
+		return srv.(TicketMgr2Server).UpdateTicketRule(ctx, req.(*Rule))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_CreateTicketRule_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_CreateTicketRule_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Rule)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).CreateTicketRule(ctx, in)
+		return srv.(TicketMgr2Server).CreateTicketRule(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_CreateTicketRule_FullMethodName,
+		FullMethod: TicketMgr2_CreateTicketRule_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).CreateTicketRule(ctx, req.(*Rule))
+		return srv.(TicketMgr2Server).CreateTicketRule(ctx, req.(*Rule))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_DeleteTicketRule_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_DeleteTicketRule_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Id)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).DeleteTicketRule(ctx, in)
+		return srv.(TicketMgr2Server).DeleteTicketRule(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_DeleteTicketRule_FullMethodName,
+		FullMethod: TicketMgr2_DeleteTicketRule_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).DeleteTicketRule(ctx, req.(*Id))
+		return srv.(TicketMgr2Server).DeleteTicketRule(ctx, req.(*Id))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_ReadTicketRule_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_ReadTicketRule_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Id)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).ReadTicketRule(ctx, in)
+		return srv.(TicketMgr2Server).ReadTicketRule(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_ReadTicketRule_FullMethodName,
+		FullMethod: TicketMgr2_ReadTicketRule_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).ReadTicketRule(ctx, req.(*Id))
+		return srv.(TicketMgr2Server).ReadTicketRule(ctx, req.(*Id))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_ListTicketRules_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_ListTicketRules_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Id)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).ListTicketRules(ctx, in)
+		return srv.(TicketMgr2Server).ListTicketRules(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_ListTicketRules_FullMethodName,
+		FullMethod: TicketMgr2_ListTicketRules_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).ListTicketRules(ctx, req.(*Id))
+		return srv.(TicketMgr2Server).ListTicketRules(ctx, req.(*Id))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_ReportTickets_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_ReportTickets_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ConvoReportRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).ReportTickets(ctx, in)
+		return srv.(TicketMgr2Server).ReportTickets(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_ReportTickets_FullMethodName,
+		FullMethod: TicketMgr2_ReportTickets_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).ReportTickets(ctx, req.(*ConvoReportRequest))
+		return srv.(TicketMgr2Server).ReportTickets(ctx, req.(*ConvoReportRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_ReportSlaViolations_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_ReportSlaViolations_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ConvoReportRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).ReportSlaViolations(ctx, in)
+		return srv.(TicketMgr2Server).ReportSlaViolations(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_ReportSlaViolations_FullMethodName,
+		FullMethod: TicketMgr2_ReportSlaViolations_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).ReportSlaViolations(ctx, req.(*ConvoReportRequest))
+		return srv.(TicketMgr2Server).ReportSlaViolations(ctx, req.(*ConvoReportRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_ReportRatings_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_ReportRatings_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ConvoReportRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).ReportRatings(ctx, in)
+		return srv.(TicketMgr2Server).ReportRatings(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_ReportRatings_FullMethodName,
+		FullMethod: TicketMgr2_ReportRatings_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).ReportRatings(ctx, req.(*ConvoReportRequest))
+		return srv.(TicketMgr2Server).ReportRatings(ctx, req.(*ConvoReportRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_ListRatings_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_ListRatings_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ConvoReportRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).ListRatings(ctx, in)
+		return srv.(TicketMgr2Server).ListRatings(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_ListRatings_FullMethodName,
+		FullMethod: TicketMgr2_ListRatings_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).ListRatings(ctx, req.(*ConvoReportRequest))
+		return srv.(TicketMgr2Server).ListRatings(ctx, req.(*ConvoReportRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_ListSlaViolations_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_ListSlaViolations_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ConvoReportRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).ListSlaViolations(ctx, in)
+		return srv.(TicketMgr2Server).ListSlaViolations(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_ListSlaViolations_FullMethodName,
+		FullMethod: TicketMgr2_ListSlaViolations_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).ListSlaViolations(ctx, req.(*ConvoReportRequest))
+		return srv.(TicketMgr2Server).ListSlaViolations(ctx, req.(*ConvoReportRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TicketMgr_GetTicketIdsByConvoId_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _TicketMgr2_GetTicketIdsByConvoId_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Id)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(TicketMgrServer).GetTicketIdsByConvoId(ctx, in)
+		return srv.(TicketMgr2Server).GetTicketIdsByConvoId(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: TicketMgr_GetTicketIdsByConvoId_FullMethodName,
+		FullMethod: TicketMgr2_GetTicketIdsByConvoId_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TicketMgrServer).GetTicketIdsByConvoId(ctx, req.(*Id))
+		return srv.(TicketMgr2Server).GetTicketIdsByConvoId(ctx, req.(*Id))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-// TicketMgr_ServiceDesc is the grpc.ServiceDesc for TicketMgr service.
+// TicketMgr2_ServiceDesc is the grpc.ServiceDesc for TicketMgr2 service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
-var TicketMgr_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "header.TicketMgr",
-	HandlerType: (*TicketMgrServer)(nil),
+var TicketMgr2_ServiceDesc = grpc.ServiceDesc{
+	ServiceName: "header.TicketMgr2",
+	HandlerType: (*TicketMgr2Server)(nil),
 	Methods: []grpc.MethodDesc{
 		{
 			MethodName: "CreateTicketType",
-			Handler:    _TicketMgr_CreateTicketType_Handler,
+			Handler:    _TicketMgr2_CreateTicketType_Handler,
 		},
 		{
 			MethodName: "UpdateTicketType",
-			Handler:    _TicketMgr_UpdateTicketType_Handler,
+			Handler:    _TicketMgr2_UpdateTicketType_Handler,
 		},
 		{
 			MethodName: "ListTicketTypes",
-			Handler:    _TicketMgr_ListTicketTypes_Handler,
+			Handler:    _TicketMgr2_ListTicketTypes_Handler,
 		},
 		{
 			MethodName: "GetTicketType",
-			Handler:    _TicketMgr_GetTicketType_Handler,
+			Handler:    _TicketMgr2_GetTicketType_Handler,
 		},
 		{
 			MethodName: "DeleteTicketType",
-			Handler:    _TicketMgr_DeleteTicketType_Handler,
+			Handler:    _TicketMgr2_DeleteTicketType_Handler,
 		},
 		{
 			MethodName: "CreateTicket",
-			Handler:    _TicketMgr_CreateTicket_Handler,
+			Handler:    _TicketMgr2_CreateTicket_Handler,
 		},
 		{
 			MethodName: "UpdateTicket",
-			Handler:    _TicketMgr_UpdateTicket_Handler,
+			Handler:    _TicketMgr2_UpdateTicket_Handler,
 		},
 		{
 			MethodName: "DeleteTicket",
-			Handler:    _TicketMgr_DeleteTicket_Handler,
+			Handler:    _TicketMgr2_DeleteTicket_Handler,
 		},
 		{
 			MethodName: "RecoverTicket",
-			Handler:    _TicketMgr_RecoverTicket_Handler,
+			Handler:    _TicketMgr2_RecoverTicket_Handler,
 		},
 		{
 			MethodName: "GetTicket",
-			Handler:    _TicketMgr_GetTicket_Handler,
+			Handler:    _TicketMgr2_GetTicket_Handler,
 		},
 		{
 			MethodName: "ListTickets",
-			Handler:    _TicketMgr_ListTickets_Handler,
+			Handler:    _TicketMgr2_ListTickets_Handler,
 		},
 		{
 			MethodName: "MatchTickets",
-			Handler:    _TicketMgr_MatchTickets_Handler,
+			Handler:    _TicketMgr2_MatchTickets_Handler,
 		},
 		{
 			MethodName: "CreateTicketView",
-			Handler:    _TicketMgr_CreateTicketView_Handler,
+			Handler:    _TicketMgr2_CreateTicketView_Handler,
 		},
 		{
 			MethodName: "UpdateTicketView",
-			Handler:    _TicketMgr_UpdateTicketView_Handler,
+			Handler:    _TicketMgr2_UpdateTicketView_Handler,
 		},
 		{
 			MethodName: "DeleteTicketView",
-			Handler:    _TicketMgr_DeleteTicketView_Handler,
+			Handler:    _TicketMgr2_DeleteTicketView_Handler,
 		},
 		{
 			MethodName: "GetTicketView",
-			Handler:    _TicketMgr_GetTicketView_Handler,
+			Handler:    _TicketMgr2_GetTicketView_Handler,
 		},
 		{
 			MethodName: "ListTicketViews",
-			Handler:    _TicketMgr_ListTicketViews_Handler,
+			Handler:    _TicketMgr2_ListTicketViews_Handler,
 		},
 		{
 			MethodName: "CreateTicketTemplate",
-			Handler:    _TicketMgr_CreateTicketTemplate_Handler,
+			Handler:    _TicketMgr2_CreateTicketTemplate_Handler,
 		},
 		{
 			MethodName: "UpdateTicketTemplate",
-			Handler:    _TicketMgr_UpdateTicketTemplate_Handler,
+			Handler:    _TicketMgr2_UpdateTicketTemplate_Handler,
 		},
 		{
 			MethodName: "DeleteTicketTemplate",
-			Handler:    _TicketMgr_DeleteTicketTemplate_Handler,
+			Handler:    _TicketMgr2_DeleteTicketTemplate_Handler,
 		},
 		{
 			MethodName: "GetTicketTemplate",
-			Handler:    _TicketMgr_GetTicketTemplate_Handler,
+			Handler:    _TicketMgr2_GetTicketTemplate_Handler,
 		},
 		{
 			MethodName: "ListTicketTemplates",
-			Handler:    _TicketMgr_ListTicketTemplates_Handler,
+			Handler:    _TicketMgr2_ListTicketTemplates_Handler,
 		},
 		{
 			MethodName: "PongTicketEvent",
-			Handler:    _TicketMgr_PongTicketEvent_Handler,
+			Handler:    _TicketMgr2_PongTicketEvent_Handler,
 		},
 		{
 			MethodName: "TagTicket",
-			Handler:    _TicketMgr_TagTicket_Handler,
+			Handler:    _TicketMgr2_TagTicket_Handler,
 		},
 		{
 			MethodName: "UntagTicket",
-			Handler:    _TicketMgr_UntagTicket_Handler,
+			Handler:    _TicketMgr2_UntagTicket_Handler,
 		},
 		{
 			MethodName: "JoinTicket",
-			Handler:    _TicketMgr_JoinTicket_Handler,
+			Handler:    _TicketMgr2_JoinTicket_Handler,
 		},
 		{
 			MethodName: "LeftTicket",
-			Handler:    _TicketMgr_LeftTicket_Handler,
+			Handler:    _TicketMgr2_LeftTicket_Handler,
 		},
 		{
 			MethodName: "ReadTickets",
-			Handler:    _TicketMgr_ReadTickets_Handler,
+			Handler:    _TicketMgr2_ReadTickets_Handler,
 		},
 		{
 			MethodName: "UnreadTickets",
-			Handler:    _TicketMgr_UnreadTickets_Handler,
+			Handler:    _TicketMgr2_UnreadTickets_Handler,
 		},
 		{
 			MethodName: "SubscribedTickets",
-			Handler:    _TicketMgr_SubscribedTickets_Handler,
+			Handler:    _TicketMgr2_SubscribedTickets_Handler,
 		},
 		{
 			MethodName: "UnSubscribedTickets",
-			Handler:    _TicketMgr_UnSubscribedTickets_Handler,
+			Handler:    _TicketMgr2_UnSubscribedTickets_Handler,
 		},
 		{
 			MethodName: "SendTicketEvent",
-			Handler:    _TicketMgr_SendTicketEvent_Handler,
+			Handler:    _TicketMgr2_SendTicketEvent_Handler,
 		},
 		{
 			MethodName: "ListTicketEvents",
-			Handler:    _TicketMgr_ListTicketEvents_Handler,
+			Handler:    _TicketMgr2_ListTicketEvents_Handler,
 		},
 		{
 			MethodName: "ListImportantTicketEvents",
-			Handler:    _TicketMgr_ListImportantTicketEvents_Handler,
+			Handler:    _TicketMgr2_ListImportantTicketEvents_Handler,
 		},
 		{
 			MethodName: "UpdateTicketTypeMember",
-			Handler:    _TicketMgr_UpdateTicketTypeMember_Handler,
+			Handler:    _TicketMgr2_UpdateTicketTypeMember_Handler,
 		},
 		{
 			MethodName: "RemoveTicketTypeMember",
-			Handler:    _TicketMgr_RemoveTicketTypeMember_Handler,
+			Handler:    _TicketMgr2_RemoveTicketTypeMember_Handler,
 		},
 		{
 			MethodName: "CreateSLAPolicy",
-			Handler:    _TicketMgr_CreateSLAPolicy_Handler,
+			Handler:    _TicketMgr2_CreateSLAPolicy_Handler,
 		},
 		{
 			MethodName: "UpdateSLAPolicy",
-			Handler:    _TicketMgr_UpdateSLAPolicy_Handler,
+			Handler:    _TicketMgr2_UpdateSLAPolicy_Handler,
 		},
 		{
 			MethodName: "DeleteSLAPolicy",
-			Handler:    _TicketMgr_DeleteSLAPolicy_Handler,
+			Handler:    _TicketMgr2_DeleteSLAPolicy_Handler,
 		},
 		{
 			MethodName: "ListSLAPolicies",
-			Handler:    _TicketMgr_ListSLAPolicies_Handler,
+			Handler:    _TicketMgr2_ListSLAPolicies_Handler,
 		},
 		{
 			MethodName: "GetSLAPolicy",
-			Handler:    _TicketMgr_GetSLAPolicy_Handler,
+			Handler:    _TicketMgr2_GetSLAPolicy_Handler,
 		},
 		{
 			MethodName: "ListTicketSLAViolations",
-			Handler:    _TicketMgr_ListTicketSLAViolations_Handler,
+			Handler:    _TicketMgr2_ListTicketSLAViolations_Handler,
 		},
 		{
 			MethodName: "RateTicket",
-			Handler:    _TicketMgr_RateTicket_Handler,
+			Handler:    _TicketMgr2_RateTicket_Handler,
 		},
 		{
 			MethodName: "GetTicketRating",
-			Handler:    _TicketMgr_GetTicketRating_Handler,
+			Handler:    _TicketMgr2_GetTicketRating_Handler,
 		},
 		{
 			MethodName: "UpdateTicketRule",
-			Handler:    _TicketMgr_UpdateTicketRule_Handler,
+			Handler:    _TicketMgr2_UpdateTicketRule_Handler,
 		},
 		{
 			MethodName: "CreateTicketRule",
-			Handler:    _TicketMgr_CreateTicketRule_Handler,
+			Handler:    _TicketMgr2_CreateTicketRule_Handler,
 		},
 		{
 			MethodName: "DeleteTicketRule",
-			Handler:    _TicketMgr_DeleteTicketRule_Handler,
+			Handler:    _TicketMgr2_DeleteTicketRule_Handler,
 		},
 		{
 			MethodName: "ReadTicketRule",
-			Handler:    _TicketMgr_ReadTicketRule_Handler,
+			Handler:    _TicketMgr2_ReadTicketRule_Handler,
 		},
 		{
 			MethodName: "ListTicketRules",
-			Handler:    _TicketMgr_ListTicketRules_Handler,
+			Handler:    _TicketMgr2_ListTicketRules_Handler,
 		},
 		{
 			MethodName: "ReportTickets",
-			Handler:    _TicketMgr_ReportTickets_Handler,
+			Handler:    _TicketMgr2_ReportTickets_Handler,
 		},
 		{
 			MethodName: "ReportSlaViolations",
-			Handler:    _TicketMgr_ReportSlaViolations_Handler,
+			Handler:    _TicketMgr2_ReportSlaViolations_Handler,
 		},
 		{
 			MethodName: "ReportRatings",
-			Handler:    _TicketMgr_ReportRatings_Handler,
+			Handler:    _TicketMgr2_ReportRatings_Handler,
 		},
 		{
 			MethodName: "ListRatings",
-			Handler:    _TicketMgr_ListRatings_Handler,
+			Handler:    _TicketMgr2_ListRatings_Handler,
 		},
 		{
 			MethodName: "ListSlaViolations",
-			Handler:    _TicketMgr_ListSlaViolations_Handler,
+			Handler:    _TicketMgr2_ListSlaViolations_Handler,
 		},
 		{
 			MethodName: "GetTicketIdsByConvoId",
-			Handler:    _TicketMgr_GetTicketIdsByConvoId_Handler,
+			Handler:    _TicketMgr2_GetTicketIdsByConvoId_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
