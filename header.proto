@@ -5200,6 +5200,15 @@ message ShopeeProductFeed {
 	string access_token = 4;
 }
 
+// Sapo store connected through the Sapo OAuth app
+message SapoProductFeed {
+	string store = 2; // store subdomain, e.g. ducck-store for ducck-store.mysapo.net
+	string access_token = 4; // server side only, never returned to clients
+	string scope = 5;
+	repeated string webhook_ids = 6; // webhooks registered on the store (products/create, update, delete)
+	int64 connected = 7; // ms
+}
+
 message WebsiteProductFeed {
 	string url = 4; // the domain must be verified
 	bool javascript_enabled = 12;
@@ -5247,12 +5256,13 @@ message ProductFeed {
 	common.Context ctx = 1;
 	string account_id = 2;
 	string id = 3;
-	string type = 4; // google_sheet, website, shopee
+	string type = 4; // google_sheet, website, shopee, sapo
 
 	// google sheet
 	ShopeeProductFeed shopee = 5;
 	WebsiteProductFeed website = 6;
 	GoogleSheetProductFeed google_sheet = 7;
+	SapoProductFeed sapo = 8;
 
 	int64 created = 20;
 	string created_by = 21;

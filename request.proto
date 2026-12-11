@@ -517,6 +517,29 @@ message AuthorizeShopeeRequest {
 	string main_account_id = 5;
 }
 
+message SapoAuthUrlRequest {
+	common.Context ctx = 1;
+	string account_id = 2;
+	string store = 3; // store subdomain, e.g. ducck-store
+	string redirect_uri = 4;
+}
+
+message AuthorizeSapoRequest {
+	common.Context ctx = 1;
+	string account_id = 2;
+	string query = 3; // raw query string Sapo sent to the redirect uri (code, store, hmac, timestamp, ...)
+	string feed_id = 4; // optional, reconnect an existing sapo feed
+}
+
+message SapoWebhookRequest {
+	common.Context ctx = 1;
+	string account_id = 2; // from the webhook url
+	string feed_id = 3; // from the webhook url
+	string topic = 4; // webhook topic header, e.g. products/update
+	string hmac = 5; // webhook hmac header, base64 hmac-sha256 of body with the app secret
+	bytes body = 6; // raw request body
+}
+
 message ShopeeSyncProductRequest {
 	common.Context ctx = 1;
 	string account_id = 2;

@@ -1133,6 +1133,10 @@ service Proder {
 	rpc CancelProductFeedRun(header.ProductFeedRun) returns (header.Response);
 	rpc SuggestProductFeedMapping(header.ProductFeed) returns (header.Response);
 
+	rpc GetSapoAuthUrl(header.SapoAuthUrlRequest) returns (header.Id); // id = url
+	rpc AuthorizeSapoStore(header.AuthorizeSapoRequest) returns (header.ProductFeed); // creates or updates the sapo feed, registers webhooks, runs the first sync
+	rpc HandleSapoWebhook(header.SapoWebhookRequest) returns (header.Empty);
+
 	rpc ListProductCategories(Ids) returns (header.ProductCategories);
 
 	rpc SearchProducts(header.ProductSearchRequest) returns (header.ProductStoreResult);
