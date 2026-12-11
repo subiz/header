@@ -30066,6 +30066,9 @@ const (
 	Proder_GetProductFeedRun_FullMethodName          = "/header.Proder/GetProductFeedRun"
 	Proder_CancelProductFeedRun_FullMethodName       = "/header.Proder/CancelProductFeedRun"
 	Proder_SuggestProductFeedMapping_FullMethodName  = "/header.Proder/SuggestProductFeedMapping"
+	Proder_GetSapoAuthUrl_FullMethodName             = "/header.Proder/GetSapoAuthUrl"
+	Proder_AuthorizeSapoStore_FullMethodName         = "/header.Proder/AuthorizeSapoStore"
+	Proder_HandleSapoWebhook_FullMethodName          = "/header.Proder/HandleSapoWebhook"
 	Proder_ListProductCategories_FullMethodName      = "/header.Proder/ListProductCategories"
 	Proder_SearchProducts_FullMethodName             = "/header.Proder/SearchProducts"
 	Proder_ReadOrder_FullMethodName                  = "/header.Proder/ReadOrder"
@@ -30157,6 +30160,9 @@ type ProderClient interface {
 	GetProductFeedRun(ctx context.Context, in *ProductFeedRun, opts ...grpc.CallOption) (*Response, error)
 	CancelProductFeedRun(ctx context.Context, in *ProductFeedRun, opts ...grpc.CallOption) (*Response, error)
 	SuggestProductFeedMapping(ctx context.Context, in *ProductFeed, opts ...grpc.CallOption) (*Response, error)
+	GetSapoAuthUrl(ctx context.Context, in *SapoAuthUrlRequest, opts ...grpc.CallOption) (*Id, error)
+	AuthorizeSapoStore(ctx context.Context, in *AuthorizeSapoRequest, opts ...grpc.CallOption) (*ProductFeed, error)
+	HandleSapoWebhook(ctx context.Context, in *SapoWebhookRequest, opts ...grpc.CallOption) (*Empty, error)
 	ListProductCategories(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*ProductCategories, error)
 	SearchProducts(ctx context.Context, in *ProductSearchRequest, opts ...grpc.CallOption) (*ProductStoreResult, error)
 	ReadOrder(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Order, error)
@@ -30630,6 +30636,36 @@ func (c *proderClient) SuggestProductFeedMapping(ctx context.Context, in *Produc
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Response)
 	err := c.cc.Invoke(ctx, Proder_SuggestProductFeedMapping_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *proderClient) GetSapoAuthUrl(ctx context.Context, in *SapoAuthUrlRequest, opts ...grpc.CallOption) (*Id, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Id)
+	err := c.cc.Invoke(ctx, Proder_GetSapoAuthUrl_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *proderClient) AuthorizeSapoStore(ctx context.Context, in *AuthorizeSapoRequest, opts ...grpc.CallOption) (*ProductFeed, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ProductFeed)
+	err := c.cc.Invoke(ctx, Proder_AuthorizeSapoStore_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *proderClient) HandleSapoWebhook(ctx context.Context, in *SapoWebhookRequest, opts ...grpc.CallOption) (*Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Empty)
+	err := c.cc.Invoke(ctx, Proder_HandleSapoWebhook_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -31112,6 +31148,9 @@ type ProderServer interface {
 	GetProductFeedRun(context.Context, *ProductFeedRun) (*Response, error)
 	CancelProductFeedRun(context.Context, *ProductFeedRun) (*Response, error)
 	SuggestProductFeedMapping(context.Context, *ProductFeed) (*Response, error)
+	GetSapoAuthUrl(context.Context, *SapoAuthUrlRequest) (*Id, error)
+	AuthorizeSapoStore(context.Context, *AuthorizeSapoRequest) (*ProductFeed, error)
+	HandleSapoWebhook(context.Context, *SapoWebhookRequest) (*Empty, error)
 	ListProductCategories(context.Context, *Ids) (*ProductCategories, error)
 	SearchProducts(context.Context, *ProductSearchRequest) (*ProductStoreResult, error)
 	ReadOrder(context.Context, *Id) (*Order, error)
@@ -31296,6 +31335,15 @@ func (UnimplementedProderServer) CancelProductFeedRun(context.Context, *ProductF
 }
 func (UnimplementedProderServer) SuggestProductFeedMapping(context.Context, *ProductFeed) (*Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method SuggestProductFeedMapping not implemented")
+}
+func (UnimplementedProderServer) GetSapoAuthUrl(context.Context, *SapoAuthUrlRequest) (*Id, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetSapoAuthUrl not implemented")
+}
+func (UnimplementedProderServer) AuthorizeSapoStore(context.Context, *AuthorizeSapoRequest) (*ProductFeed, error) {
+	return nil, status.Error(codes.Unimplemented, "method AuthorizeSapoStore not implemented")
+}
+func (UnimplementedProderServer) HandleSapoWebhook(context.Context, *SapoWebhookRequest) (*Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method HandleSapoWebhook not implemented")
 }
 func (UnimplementedProderServer) ListProductCategories(context.Context, *Ids) (*ProductCategories, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListProductCategories not implemented")
@@ -32199,6 +32247,60 @@ func _Proder_SuggestProductFeedMapping_Handler(srv interface{}, ctx context.Cont
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(ProderServer).SuggestProductFeedMapping(ctx, req.(*ProductFeed))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Proder_GetSapoAuthUrl_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SapoAuthUrlRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ProderServer).GetSapoAuthUrl(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Proder_GetSapoAuthUrl_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ProderServer).GetSapoAuthUrl(ctx, req.(*SapoAuthUrlRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Proder_AuthorizeSapoStore_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AuthorizeSapoRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ProderServer).AuthorizeSapoStore(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Proder_AuthorizeSapoStore_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ProderServer).AuthorizeSapoStore(ctx, req.(*AuthorizeSapoRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Proder_HandleSapoWebhook_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SapoWebhookRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ProderServer).HandleSapoWebhook(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Proder_HandleSapoWebhook_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ProderServer).HandleSapoWebhook(ctx, req.(*SapoWebhookRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -33151,6 +33253,18 @@ var Proder_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "SuggestProductFeedMapping",
 			Handler:    _Proder_SuggestProductFeedMapping_Handler,
+		},
+		{
+			MethodName: "GetSapoAuthUrl",
+			Handler:    _Proder_GetSapoAuthUrl_Handler,
+		},
+		{
+			MethodName: "AuthorizeSapoStore",
+			Handler:    _Proder_AuthorizeSapoStore_Handler,
+		},
+		{
+			MethodName: "HandleSapoWebhook",
+			Handler:    _Proder_HandleSapoWebhook_Handler,
 		},
 		{
 			MethodName: "ListProductCategories",
