@@ -44893,6 +44893,7 @@ type BroadcastCampaignSummary struct {
 	FailedCount         int64                  `protobuf:"varint,7,opt,name=failed_count,json=failedCount,proto3" json:"failed_count,omitempty"`
 	SeenCount           int64                  `protobuf:"varint,8,opt,name=seen_count,json=seenCount,proto3" json:"seen_count,omitempty"`                                   // engagement; not an additional recipient result
 	TotalCreditSpendFpv int64                  `protobuf:"varint,9,opt,name=total_credit_spend_fpv,json=totalCreditSpendFpv,proto3" json:"total_credit_spend_fpv,omitempty"` // actual cumulative VND; 1 VND = 1,000,000 FPV
+	UnsubscribedCount   int64                  `protobuf:"varint,10,opt,name=unsubscribed_count,json=unsubscribedCount,proto3" json:"unsubscribed_count,omitempty"`          // recipients who unsubscribed (email only); engagement, not a recipient result
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
 }
@@ -44986,6 +44987,13 @@ func (x *BroadcastCampaignSummary) GetSeenCount() int64 {
 func (x *BroadcastCampaignSummary) GetTotalCreditSpendFpv() int64 {
 	if x != nil {
 		return x.TotalCreditSpendFpv
+	}
+	return 0
+}
+
+func (x *BroadcastCampaignSummary) GetUnsubscribedCount() int64 {
+	if x != nil {
+		return x.UnsubscribedCount
 	}
 	return 0
 }
@@ -56191,65 +56199,66 @@ func (x *RecordAssociation) GetBy() string {
 }
 
 type Record struct {
-	state                protoimpl.MessageState `protogen:"open.v1"`
-	Ctx                  *common.Context        `protobuf:"bytes,1,opt,name=ctx,proto3" json:"ctx,omitempty"`
-	AccountId            string                 `protobuf:"bytes,2,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
-	Id                   string                 `protobuf:"bytes,3,opt,name=id,proto3" json:"id,omitempty"` // 56
-	Title                string                 `protobuf:"bytes,4,opt,name=title,proto3" json:"title,omitempty"`
-	Pipeline             string                 `protobuf:"bytes,5,opt,name=pipeline,proto3" json:"pipeline,omitempty"`
-	Stage                string                 `protobuf:"bytes,6,opt,name=stage,proto3" json:"stage,omitempty"`
-	TypeId               string                 `protobuf:"bytes,7,opt,name=type_id,json=typeId,proto3" json:"type_id,omitempty"` // system: rttask | rtticket | rtdeal; request defaults: rt<category>; or a custom rt... id
-	IsDraft              bool                   `protobuf:"varint,8,opt,name=is_draft,json=isDraft,proto3" json:"is_draft,omitempty"`
-	Members              []*ConversationMember  `protobuf:"bytes,9,rep,name=members,proto3" json:"members,omitempty"`
-	Description          *Block                 `protobuf:"bytes,10,opt,name=description,proto3" json:"description,omitempty"`
-	Stages               []*RecordPipeline      `protobuf:"bytes,11,rep,name=stages,proto3" json:"stages,omitempty"`     // computed pipeline
-	Priority             string                 `protobuf:"bytes,12,opt,name=priority,proto3" json:"priority,omitempty"` // none, low, medium, high, urgent
-	Tags                 []*Tag                 `protobuf:"bytes,13,rep,name=tags,proto3" json:"tags,omitempty"`
-	Closed               int64                  `protobuf:"varint,14,opt,name=closed,proto3" json:"closed,omitempty"`  // computed: set when the record enters a completed/canceled stage, 0 otherwise
-	Outcome              string                 `protobuf:"bytes,16,opt,name=outcome,proto3" json:"outcome,omitempty"` // computed from the stage category when closed: completed | canceled; empty otherwise
-	AmountFpv            int64                  `protobuf:"varint,17,opt,name=amount_fpv,json=amountFpv,proto3" json:"amount_fpv,omitempty"`
-	Assignee             string                 `protobuf:"bytes,19,opt,name=assignee,proto3" json:"assignee,omitempty"`     // The id representing the admin assigned to the ticket.
-	Touchpoint           *Touchpoint            `protobuf:"bytes,21,opt,name=touchpoint,proto3" json:"touchpoint,omitempty"` // read-only copy from conversation touchpoint
-	Pongs                []*MessagePong         `protobuf:"bytes,22,rep,name=pongs,proto3" json:"pongs,omitempty"`           // reaction for record
-	Fields               []*KV                  `protobuf:"bytes,33,rep,name=fields,proto3" json:"fields,omitempty"`
-	Ratings              []*Rating              `protobuf:"bytes,35,rep,name=ratings,proto3" json:"ratings,omitempty"`
-	MatchedEvent         *Event                 `protobuf:"bytes,45,opt,name=matched_event,json=matchedEvent,proto3" json:"matched_event,omitempty"` // for search only
-	FirstRepliedDuration int64                  `protobuf:"varint,48,opt,name=first_replied_duration,json=firstRepliedDuration,proto3" json:"first_replied_duration,omitempty"`
-	MarkedAsSpamBy       string                 `protobuf:"bytes,67,opt,name=marked_as_spam_by,json=markedAsSpamBy,proto3" json:"marked_as_spam_by,omitempty"`
-	MarkedAsSpam         int64                  `protobuf:"varint,68,opt,name=marked_as_spam,json=markedAsSpam,proto3" json:"marked_as_spam,omitempty"`
-	AverageRating        int64                  `protobuf:"varint,73,opt,name=average_rating,json=averageRating,proto3" json:"average_rating,omitempty"`
-	DueAt                int64                  `protobuf:"varint,74,opt,name=due_at,json=dueAt,proto3" json:"due_at,omitempty"`
-	SlaPolicy            string                 `protobuf:"bytes,75,opt,name=sla_policy,json=slaPolicy,proto3" json:"sla_policy,omitempty"`
-	Created              int64                  `protobuf:"varint,80,opt,name=created,proto3" json:"created,omitempty"`
-	Updated              int64                  `protobuf:"varint,81,opt,name=updated,proto3" json:"updated,omitempty"`
-	Archived             int64                  `protobuf:"varint,82,opt,name=archived,proto3" json:"archived,omitempty"`
-	LastEvent            *Event                 `protobuf:"bytes,83,opt,name=last_event,json=lastEvent,proto3" json:"last_event,omitempty"` // meanful event (last active)
-	UpdatedBy            string                 `protobuf:"bytes,84,opt,name=updated_by,json=updatedBy,proto3" json:"updated_by,omitempty"`
-	Deleted              int64                  `protobuf:"varint,85,opt,name=deleted,proto3" json:"deleted,omitempty"`
-	Error                *Error                 `protobuf:"bytes,87,opt,name=error,proto3" json:"error,omitempty"`                          // access_deny, not_found
-	CreatedBy            string                 `protobuf:"bytes,91,opt,name=created_by,json=createdBy,proto3" json:"created_by,omitempty"` // can change
-	SourceId             string                 `protobuf:"bytes,94,opt,name=source_id,json=sourceId,proto3" json:"source_id,omitempty"`    // immutable, unique per account_id (client should namespace it, e.g. "shopify:123"); lookup id "source.<source_id>" (GetRecord, MatchRecords)
-	Items                []*OrderItem           `protobuf:"bytes,113,rep,name=items,proto3" json:"items,omitempty"`
-	Attachments          []*File                `protobuf:"bytes,116,rep,name=attachments,proto3" json:"attachments,omitempty"`
-	Associations         []*RecordAssociation   `protobuf:"bytes,121,rep,name=associations,proto3" json:"associations,omitempty"`
-	Modified             int64                  `protobuf:"varint,90,opt,name=modified,proto3" json:"modified,omitempty"`
-	UnreadEvent          *Event                 `protobuf:"bytes,122,opt,name=unread_event,json=unreadEvent,proto3" json:"unread_event,omitempty"`
-	UnreadKind           string                 `protobuf:"bytes,123,opt,name=unread_kind,json=unreadKind,proto3" json:"unread_kind,omitempty"` // important | mention
-	NumComments          int64                  `protobuf:"varint,124,opt,name=num_comments,json=numComments,proto3" json:"num_comments,omitempty"`
-	SlaPolicyId          string                 `protobuf:"bytes,125,opt,name=sla_policy_id,json=slaPolicyId,proto3" json:"sla_policy_id,omitempty"`
-	SlaAppliedAt         int64                  `protobuf:"varint,126,opt,name=sla_applied_at,json=slaAppliedAt,proto3" json:"sla_applied_at,omitempty"`
-	StageEnteredAt       int64                  `protobuf:"varint,127,opt,name=stage_entered_at,json=stageEnteredAt,proto3" json:"stage_entered_at,omitempty"`
-	FirstContactAt       int64                  `protobuf:"varint,128,opt,name=first_contact_at,json=firstContactAt,proto3" json:"first_contact_at,omitempty"`
-	LastContactAt        int64                  `protobuf:"varint,129,opt,name=last_contact_at,json=lastContactAt,proto3" json:"last_contact_at,omitempty"`
-	SlaDueAt             int64                  `protobuf:"varint,130,opt,name=sla_due_at,json=slaDueAt,proto3" json:"sla_due_at,omitempty"`      // computed deadline SLA gần nhất
-	SlaDueType           string                 `protobuf:"bytes,131,opt,name=sla_due_type,json=slaDueType,proto3" json:"sla_due_type,omitempty"` // computed response | stage
-	FirstContactDueAt    int64                  `protobuf:"varint,135,opt,name=first_contact_due_at,json=firstContactDueAt,proto3" json:"first_contact_due_at,omitempty"`
-	NextContactDueAt     int64                  `protobuf:"varint,136,opt,name=next_contact_due_at,json=nextContactDueAt,proto3" json:"next_contact_due_at,omitempty"`
-	StageDueAt           int64                  `protobuf:"varint,138,opt,name=stage_due_at,json=stageDueAt,proto3" json:"stage_due_at,omitempty"`
-	SlaBreachCount       int64                  `protobuf:"varint,139,opt,name=sla_breach_count,json=slaBreachCount,proto3" json:"sla_breach_count,omitempty"`          // read-only
-	Version              string                 `protobuf:"bytes,140,opt,name=version,proto3" json:"version,omitempty"`                                                 // read-only: increasing integer as a string, +1 on every change except the description
-	DescriptionVersion   string                 `protobuf:"bytes,141,opt,name=description_version,json=descriptionVersion,proto3" json:"description_version,omitempty"` // read-only: increasing integer as a string, +1 on every committed description batch
-	FormId               string                 `protobuf:"bytes,142,opt,name=form_id,json=formId,proto3" json:"form_id,omitempty"`                                     // read-only: the record form whose submission created this record (filter key=form_id)
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	Ctx         *common.Context        `protobuf:"bytes,1,opt,name=ctx,proto3" json:"ctx,omitempty"`
+	AccountId   string                 `protobuf:"bytes,2,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
+	Id          string                 `protobuf:"bytes,3,opt,name=id,proto3" json:"id,omitempty"` // 56
+	Title       string                 `protobuf:"bytes,4,opt,name=title,proto3" json:"title,omitempty"`
+	Pipeline    string                 `protobuf:"bytes,5,opt,name=pipeline,proto3" json:"pipeline,omitempty"`
+	Stage       string                 `protobuf:"bytes,6,opt,name=stage,proto3" json:"stage,omitempty"`
+	TypeId      string                 `protobuf:"bytes,7,opt,name=type_id,json=typeId,proto3" json:"type_id,omitempty"` // system: rttask | rtticket | rtdeal; request defaults: rt<category>; or a custom rt... id
+	IsDraft     bool                   `protobuf:"varint,8,opt,name=is_draft,json=isDraft,proto3" json:"is_draft,omitempty"`
+	Members     []*ConversationMember  `protobuf:"bytes,9,rep,name=members,proto3" json:"members,omitempty"`
+	Description *Block                 `protobuf:"bytes,10,opt,name=description,proto3" json:"description,omitempty"`
+	Stages      []*RecordPipeline      `protobuf:"bytes,11,rep,name=stages,proto3" json:"stages,omitempty"`     // computed pipeline
+	Priority    string                 `protobuf:"bytes,12,opt,name=priority,proto3" json:"priority,omitempty"` // none, low, medium, high, urgent
+	Tags        []*Tag                 `protobuf:"bytes,13,rep,name=tags,proto3" json:"tags,omitempty"`
+	Closed      int64                  `protobuf:"varint,14,opt,name=closed,proto3" json:"closed,omitempty"` // computed: set when the record enters a completed/canceled stage, 0 otherwise
+	// string number = 15;// for ticket number
+	Outcome              string               `protobuf:"bytes,16,opt,name=outcome,proto3" json:"outcome,omitempty"` // computed from the stage category when closed: completed | canceled; empty otherwise
+	AmountFpv            int64                `protobuf:"varint,17,opt,name=amount_fpv,json=amountFpv,proto3" json:"amount_fpv,omitempty"`
+	Assignee             string               `protobuf:"bytes,19,opt,name=assignee,proto3" json:"assignee,omitempty"`     // The id representing the admin assigned to the ticket.
+	Touchpoint           *Touchpoint          `protobuf:"bytes,21,opt,name=touchpoint,proto3" json:"touchpoint,omitempty"` // read-only copy from conversation touchpoint
+	Pongs                []*MessagePong       `protobuf:"bytes,22,rep,name=pongs,proto3" json:"pongs,omitempty"`           // reaction for record
+	Fields               []*KV                `protobuf:"bytes,33,rep,name=fields,proto3" json:"fields,omitempty"`
+	Ratings              []*Rating            `protobuf:"bytes,35,rep,name=ratings,proto3" json:"ratings,omitempty"`
+	MatchedEvent         *Event               `protobuf:"bytes,45,opt,name=matched_event,json=matchedEvent,proto3" json:"matched_event,omitempty"` // for search only
+	FirstRepliedDuration int64                `protobuf:"varint,48,opt,name=first_replied_duration,json=firstRepliedDuration,proto3" json:"first_replied_duration,omitempty"`
+	MarkedAsSpamBy       string               `protobuf:"bytes,67,opt,name=marked_as_spam_by,json=markedAsSpamBy,proto3" json:"marked_as_spam_by,omitempty"`
+	MarkedAsSpam         int64                `protobuf:"varint,68,opt,name=marked_as_spam,json=markedAsSpam,proto3" json:"marked_as_spam,omitempty"`
+	AverageRating        int64                `protobuf:"varint,73,opt,name=average_rating,json=averageRating,proto3" json:"average_rating,omitempty"`
+	DueAt                int64                `protobuf:"varint,74,opt,name=due_at,json=dueAt,proto3" json:"due_at,omitempty"`
+	SlaPolicy            string               `protobuf:"bytes,75,opt,name=sla_policy,json=slaPolicy,proto3" json:"sla_policy,omitempty"`
+	Created              int64                `protobuf:"varint,80,opt,name=created,proto3" json:"created,omitempty"`
+	Updated              int64                `protobuf:"varint,81,opt,name=updated,proto3" json:"updated,omitempty"`
+	Archived             int64                `protobuf:"varint,82,opt,name=archived,proto3" json:"archived,omitempty"`
+	LastEvent            *Event               `protobuf:"bytes,83,opt,name=last_event,json=lastEvent,proto3" json:"last_event,omitempty"` // meanful event (last active)
+	UpdatedBy            string               `protobuf:"bytes,84,opt,name=updated_by,json=updatedBy,proto3" json:"updated_by,omitempty"`
+	Deleted              int64                `protobuf:"varint,85,opt,name=deleted,proto3" json:"deleted,omitempty"`
+	Error                *Error               `protobuf:"bytes,87,opt,name=error,proto3" json:"error,omitempty"`                          // access_deny, not_found
+	CreatedBy            string               `protobuf:"bytes,91,opt,name=created_by,json=createdBy,proto3" json:"created_by,omitempty"` // can change
+	SourceId             string               `protobuf:"bytes,94,opt,name=source_id,json=sourceId,proto3" json:"source_id,omitempty"`    // immutable, unique per account_id (client should namespace it, e.g. "shopify:123"); lookup id "source.<source_id>" (GetRecord, MatchRecords)
+	Items                []*OrderItem         `protobuf:"bytes,113,rep,name=items,proto3" json:"items,omitempty"`
+	Attachments          []*File              `protobuf:"bytes,116,rep,name=attachments,proto3" json:"attachments,omitempty"`
+	Associations         []*RecordAssociation `protobuf:"bytes,121,rep,name=associations,proto3" json:"associations,omitempty"`
+	Modified             int64                `protobuf:"varint,90,opt,name=modified,proto3" json:"modified,omitempty"`
+	UnreadEvent          *Event               `protobuf:"bytes,122,opt,name=unread_event,json=unreadEvent,proto3" json:"unread_event,omitempty"`
+	UnreadKind           string               `protobuf:"bytes,123,opt,name=unread_kind,json=unreadKind,proto3" json:"unread_kind,omitempty"` // important | mention
+	NumComments          int64                `protobuf:"varint,124,opt,name=num_comments,json=numComments,proto3" json:"num_comments,omitempty"`
+	SlaPolicyId          string               `protobuf:"bytes,125,opt,name=sla_policy_id,json=slaPolicyId,proto3" json:"sla_policy_id,omitempty"`
+	SlaAppliedAt         int64                `protobuf:"varint,126,opt,name=sla_applied_at,json=slaAppliedAt,proto3" json:"sla_applied_at,omitempty"`
+	StageEnteredAt       int64                `protobuf:"varint,127,opt,name=stage_entered_at,json=stageEnteredAt,proto3" json:"stage_entered_at,omitempty"`
+	FirstContactAt       int64                `protobuf:"varint,128,opt,name=first_contact_at,json=firstContactAt,proto3" json:"first_contact_at,omitempty"`
+	LastContactAt        int64                `protobuf:"varint,129,opt,name=last_contact_at,json=lastContactAt,proto3" json:"last_contact_at,omitempty"`
+	SlaDueAt             int64                `protobuf:"varint,130,opt,name=sla_due_at,json=slaDueAt,proto3" json:"sla_due_at,omitempty"`      // computed deadline SLA gần nhất
+	SlaDueType           string               `protobuf:"bytes,131,opt,name=sla_due_type,json=slaDueType,proto3" json:"sla_due_type,omitempty"` // computed response | stage
+	FirstContactDueAt    int64                `protobuf:"varint,135,opt,name=first_contact_due_at,json=firstContactDueAt,proto3" json:"first_contact_due_at,omitempty"`
+	NextContactDueAt     int64                `protobuf:"varint,136,opt,name=next_contact_due_at,json=nextContactDueAt,proto3" json:"next_contact_due_at,omitempty"`
+	StageDueAt           int64                `protobuf:"varint,138,opt,name=stage_due_at,json=stageDueAt,proto3" json:"stage_due_at,omitempty"`
+	SlaBreachCount       int64                `protobuf:"varint,139,opt,name=sla_breach_count,json=slaBreachCount,proto3" json:"sla_breach_count,omitempty"`          // read-only
+	Version              string               `protobuf:"bytes,140,opt,name=version,proto3" json:"version,omitempty"`                                                 // read-only: increasing integer as a string, +1 on every change except the description
+	DescriptionVersion   string               `protobuf:"bytes,141,opt,name=description_version,json=descriptionVersion,proto3" json:"description_version,omitempty"` // read-only: increasing integer as a string, +1 on every committed description batch
+	FormId               string               `protobuf:"bytes,142,opt,name=form_id,json=formId,proto3" json:"form_id,omitempty"`                                     // read-only: the record form whose submission created this record (filter key=form_id)
 	// read-only: when an SLA first started on this record. Kept when the SLA is completed, canceled (closing the
 	// record) or cleared, like sla_breach_count: a closed record with it and no breach met its SLA.
 	SlaStartedAt int64 `protobuf:"varint,143,opt,name=sla_started_at,json=slaStartedAt,proto3" json:"sla_started_at,omitempty"`
@@ -86851,7 +86860,7 @@ const file_header_proto_rawDesc = "" +
 	"\x15duplicate_error_count\x18\x19 \x01(\x03R\x13duplicateErrorCount\x12@\n" +
 	"\x1cduplicate_unsubscribed_count\x18\x1a \x01(\x03R\x1aduplicateUnsubscribedCount\x12A\n" +
 	"\x1dduplicate_spam_reported_count\x18\x1b \x01(\x03R\x1aduplicateSpamReportedCount\x126\n" +
-	"\x17duplicate_bounced_count\x18\x1c \x01(\x03R\x15duplicateBouncedCount\"\xf5\x02\n" +
+	"\x17duplicate_bounced_count\x18\x1c \x01(\x03R\x15duplicateBouncedCount\"\xa4\x03\n" +
 	"\x18BroadcastCampaignSummary\x12%\n" +
 	"\x0eselected_count\x18\x01 \x01(\x03R\rselectedCount\x12#\n" +
 	"\rskipped_count\x18\x02 \x01(\x03R\fskippedCount\x12'\n" +
@@ -86862,7 +86871,9 @@ const file_header_proto_rawDesc = "" +
 	"\ffailed_count\x18\a \x01(\x03R\vfailedCount\x12\x1d\n" +
 	"\n" +
 	"seen_count\x18\b \x01(\x03R\tseenCount\x123\n" +
-	"\x16total_credit_spend_fpv\x18\t \x01(\x03R\x13totalCreditSpendFpv\"\xa6\x03\n" +
+	"\x16total_credit_spend_fpv\x18\t \x01(\x03R\x13totalCreditSpendFpv\x12-\n" +
+	"\x12unsubscribed_count\x18\n" +
+	" \x01(\x03R\x11unsubscribedCount\"\xa6\x03\n" +
 	"\x1bBroadcastCampaignTimeseries\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
 	"\n" +

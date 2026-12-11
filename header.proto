@@ -6507,6 +6507,7 @@ message BroadcastCampaignSummary {
 	int64 failed_count = 7;
 	int64 seen_count = 8; // engagement; not an additional recipient result
 	int64 total_credit_spend_fpv = 9; // actual cumulative VND; 1 VND = 1,000,000 FPV
+	int64 unsubscribed_count = 10; // recipients who unsubscribed (email only); engagement, not a recipient result
 }
 
 // Histogram of current final recipient results, bucketed by processed_at.
@@ -8173,6 +8174,7 @@ message Record {
 	string priority = 12; // none, low, medium, high, urgent
 	repeated Tag tags = 13;
 	int64 closed = 14; // computed: set when the record enters a completed/canceled stage, 0 otherwise
+	// string number = 15;// for ticket number
 	string outcome = 16; // computed from the stage category when closed: completed | canceled; empty otherwise
 	int64 amount_fpv = 17;
 

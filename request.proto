@@ -945,6 +945,9 @@ message CampaignSendLogRequest {
 
 	repeated string user_ids = 25;
 	repeated string exclude_user_ids = 26; // only valid with filter
+
+	int64 unsubscribed_at_gt = 27; // email only
+	int64 unsubscribed_at_lte = 28;
 }
 
 message BroadcastCampaignTimeseriesRequest {
