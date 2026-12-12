@@ -651,6 +651,13 @@ service RecordMgr {
 	rpc MatchSLAPolicies(Ids) returns (Response);
 	rpc ListSLAPolicies(Ids) returns (Response);
 
+	rpc ReadRecordTemplate(header.Id) returns (Response);
+	rpc CreateRecordTemplate(header.RecordTemplate) returns (Response);
+	rpc UpdateRecordTemplate(header.RecordTemplate) returns (Response);
+	rpc DeleteRecordTemplate(Id) returns (Empty);
+	rpc MatchRecordTemplates(Ids) returns (Response);
+	rpc ListRecordTemplates(Ids) returns (Response);
+
 	rpc ListRecordPropDefinitions(Id) returns (Response);
 	rpc CreateRecordPropDefinition(header.AttributeDefinition) returns (Response);
 	rpc UpdateRecordPropDefinition(header.AttributeDefinition) returns (Response);
