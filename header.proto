@@ -790,7 +790,7 @@ message Data {
 	TicketType ticket_type = 115;
 	TicketHistoryEntry ticket_history_entry = 116;
 	LiveUserView live_user_view = 117;
-	TicketView ticket_view = 118;
+	// TicketView ticket_view = 118;
 	SLAPolicy sla_policy = 119;
 	KnowledgeBase knowledged_base = 120;
 	ArticleCategory article_category = 121;
@@ -7040,7 +7040,7 @@ message Response {
 	// repeated TicketType ticket_types = 27;
 	// repeated TicketView ticket_views = 29;
 	repeated BotTemplate bot_templates = 30;
-	repeated TicketTemplate ticket_templates = 31;
+	// repeated TicketTemplate ticket_templates = 31;
 	repeated Tax taxes = 32;
 	repeated SLAPolicy sla_policies = 33;
 	SLAPolicy sla_policy = 34;
@@ -7054,6 +7054,8 @@ message Response {
 	ArticleCategory article_category = 41;
 
 	Conversation conversation = 42;
+	repeated RecordTemplate record_templates = 43;
+
 	repeated Conversation conversations = 123;
 	repeated ConversationMeta conversation_metas = 124;
 
@@ -8047,33 +8049,9 @@ message TicketType {
 
 	Error error = 20;
 
-	TicketAutoReply auto_reply = 22;
-	TicketSatisfaction satisfaction = 23;
+	// TicketAutoReply auto_reply = 22;
+	// TicketSatisfaction satisfaction = 23;
 	// repeated string email_channels = 24;
-}
-
-message TicketSatisfaction {
-	common.Context ctx = 1;
-	string account_id = 2;
-	string ticket_type = 3;
-	int64 enabled = 4;
-
-	string position = 5; // empty, above_signature, below_signature
-	string style = 6; // empty, smileys, labels
-	Block question = 7; // customize
-
-	int64 allow_comment = 8;
-	int64 open_ticket_on_comment = 9;
-}
-
-message TicketAutoReply {
-	common.Context ctx = 1;
-	string account_id = 2;
-	string ticket_type = 3;
-	int64 enabled = 4;
-	string timming = 5; // empty , "outside_business_hours"
-	Block body = 6;
-	Block title = 7;
 }
 
 message TicketTemplate {
@@ -8095,6 +8073,38 @@ message TicketTemplate {
 	repeated Attribute attrs = 14;
 
 	Error error = 15;
+}
+
+message RecordTemplate {
+	common.Context ctx = 1;
+	string account_id = 2;
+
+	string id = 3;
+
+	repeated string types = 4; // visible with those record-types, empty -> all types
+
+	string title = 10;
+	int64 created = 11; // ms
+	string created_by = 12;
+
+	int64 updated = 13; // ms
+	string updated_by = 14;
+
+	//template data
+	Block description = 15;
+	Form form = 16;
+	string intput_type = 17; // desc | form
+
+	string priority = 19;
+	string stage = 20;
+	string assignee = 21;
+	repeated Tag tags = 22;
+
+	repeated RecordAssociation associations = 23; // task
+	repeated OrderItem items = 24;
+	repeated KV fields = 25;
+
+	Error error = 50;
 }
 
 message RecordType {
@@ -8182,7 +8192,7 @@ message Record {
 	Block description = 10;
 	repeated RecordPipeline stages = 11; // computed pipeline
 
-	string priority = 12; // none, low, medium, high, urgent
+	string priority = 12; // low, medium, high, urgent | "" = medium = none,
 	repeated Tag tags = 13;
 	int64 closed = 14; // computed: set when the record enters a completed/canceled stage, 0 otherwise
 	// string number = 15;// for ticket number
@@ -8406,47 +8416,6 @@ message ListTicketRequest {
 	string view_id = 17; // quick
 	bool is_count_only = 18;
 	bool is_full_search = 19;
-}
-
-message TicketView {
-	common.Context ctx = 1;
-	string account_id = 2;
-	// string group_id = 3;
-	string id = 3;
-	string title = 4;
-	repeated TicketViewMember members = 5;
-
-	string type = 6;
-
-	WorkflowCondition condition = 17;
-
-	repeated string fields = 8; // column // thu tu sap xep, danh sach cot
-	string order_by = 9; // updated, state, priority, created, due_date
-
-	string created_by = 10;
-	int64 created = 11;
-
-	string updated_by = 12;
-	int64 updated = 13;
-	string desciption = 14;
-	bool is_deleted = 15;
-	repeated string precompute_tkids = 16;
-}
-
-message TicketViewMember {
-	common.Context ctx = 1;
-	string account_id = 2;
-	// string group_id = 3;
-	string id = 3;
-	string view_id = 4;
-
-	string role = 6;
-
-	int64 count = 7;
-
-	int64 joined_at = 9;
-	Event last_event = 10;
-	int64 last_modified = 11;
 }
 
 message LiveViewMetric {

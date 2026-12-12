@@ -16433,6 +16433,12 @@ const (
 	RecordMgr_DeleteSLAPolicy_FullMethodName                = "/header.RecordMgr/DeleteSLAPolicy"
 	RecordMgr_MatchSLAPolicies_FullMethodName               = "/header.RecordMgr/MatchSLAPolicies"
 	RecordMgr_ListSLAPolicies_FullMethodName                = "/header.RecordMgr/ListSLAPolicies"
+	RecordMgr_ReadRecordTemplate_FullMethodName             = "/header.RecordMgr/ReadRecordTemplate"
+	RecordMgr_CreateRecordTemplate_FullMethodName           = "/header.RecordMgr/CreateRecordTemplate"
+	RecordMgr_UpdateRecordTemplate_FullMethodName           = "/header.RecordMgr/UpdateRecordTemplate"
+	RecordMgr_DeleteRecordTemplate_FullMethodName           = "/header.RecordMgr/DeleteRecordTemplate"
+	RecordMgr_MatchRecordTemplates_FullMethodName           = "/header.RecordMgr/MatchRecordTemplates"
+	RecordMgr_ListRecordTemplates_FullMethodName            = "/header.RecordMgr/ListRecordTemplates"
 	RecordMgr_ListRecordPropDefinitions_FullMethodName      = "/header.RecordMgr/ListRecordPropDefinitions"
 	RecordMgr_CreateRecordPropDefinition_FullMethodName     = "/header.RecordMgr/CreateRecordPropDefinition"
 	RecordMgr_UpdateRecordPropDefinition_FullMethodName     = "/header.RecordMgr/UpdateRecordPropDefinition"
@@ -16505,6 +16511,12 @@ type RecordMgrClient interface {
 	DeleteSLAPolicy(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error)
 	MatchSLAPolicies(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*Response, error)
 	ListSLAPolicies(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*Response, error)
+	ReadRecordTemplate(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error)
+	CreateRecordTemplate(ctx context.Context, in *RecordTemplate, opts ...grpc.CallOption) (*Response, error)
+	UpdateRecordTemplate(ctx context.Context, in *RecordTemplate, opts ...grpc.CallOption) (*Response, error)
+	DeleteRecordTemplate(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error)
+	MatchRecordTemplates(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*Response, error)
+	ListRecordTemplates(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*Response, error)
 	ListRecordPropDefinitions(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error)
 	CreateRecordPropDefinition(ctx context.Context, in *AttributeDefinition, opts ...grpc.CallOption) (*Response, error)
 	UpdateRecordPropDefinition(ctx context.Context, in *AttributeDefinition, opts ...grpc.CallOption) (*Response, error)
@@ -16966,6 +16978,66 @@ func (c *recordMgrClient) ListSLAPolicies(ctx context.Context, in *Ids, opts ...
 	return out, nil
 }
 
+func (c *recordMgrClient) ReadRecordTemplate(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Response)
+	err := c.cc.Invoke(ctx, RecordMgr_ReadRecordTemplate_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *recordMgrClient) CreateRecordTemplate(ctx context.Context, in *RecordTemplate, opts ...grpc.CallOption) (*Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Response)
+	err := c.cc.Invoke(ctx, RecordMgr_CreateRecordTemplate_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *recordMgrClient) UpdateRecordTemplate(ctx context.Context, in *RecordTemplate, opts ...grpc.CallOption) (*Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Response)
+	err := c.cc.Invoke(ctx, RecordMgr_UpdateRecordTemplate_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *recordMgrClient) DeleteRecordTemplate(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Empty)
+	err := c.cc.Invoke(ctx, RecordMgr_DeleteRecordTemplate_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *recordMgrClient) MatchRecordTemplates(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Response)
+	err := c.cc.Invoke(ctx, RecordMgr_MatchRecordTemplates_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *recordMgrClient) ListRecordTemplates(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Response)
+	err := c.cc.Invoke(ctx, RecordMgr_ListRecordTemplates_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *recordMgrClient) ListRecordPropDefinitions(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Response)
@@ -17162,6 +17234,12 @@ type RecordMgrServer interface {
 	DeleteSLAPolicy(context.Context, *Id) (*Empty, error)
 	MatchSLAPolicies(context.Context, *Ids) (*Response, error)
 	ListSLAPolicies(context.Context, *Ids) (*Response, error)
+	ReadRecordTemplate(context.Context, *Id) (*Response, error)
+	CreateRecordTemplate(context.Context, *RecordTemplate) (*Response, error)
+	UpdateRecordTemplate(context.Context, *RecordTemplate) (*Response, error)
+	DeleteRecordTemplate(context.Context, *Id) (*Empty, error)
+	MatchRecordTemplates(context.Context, *Ids) (*Response, error)
+	ListRecordTemplates(context.Context, *Ids) (*Response, error)
 	ListRecordPropDefinitions(context.Context, *Id) (*Response, error)
 	CreateRecordPropDefinition(context.Context, *AttributeDefinition) (*Response, error)
 	UpdateRecordPropDefinition(context.Context, *AttributeDefinition) (*Response, error)
@@ -17321,6 +17399,24 @@ func (UnimplementedRecordMgrServer) MatchSLAPolicies(context.Context, *Ids) (*Re
 }
 func (UnimplementedRecordMgrServer) ListSLAPolicies(context.Context, *Ids) (*Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListSLAPolicies not implemented")
+}
+func (UnimplementedRecordMgrServer) ReadRecordTemplate(context.Context, *Id) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method ReadRecordTemplate not implemented")
+}
+func (UnimplementedRecordMgrServer) CreateRecordTemplate(context.Context, *RecordTemplate) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateRecordTemplate not implemented")
+}
+func (UnimplementedRecordMgrServer) UpdateRecordTemplate(context.Context, *RecordTemplate) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateRecordTemplate not implemented")
+}
+func (UnimplementedRecordMgrServer) DeleteRecordTemplate(context.Context, *Id) (*Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteRecordTemplate not implemented")
+}
+func (UnimplementedRecordMgrServer) MatchRecordTemplates(context.Context, *Ids) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method MatchRecordTemplates not implemented")
+}
+func (UnimplementedRecordMgrServer) ListRecordTemplates(context.Context, *Ids) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListRecordTemplates not implemented")
 }
 func (UnimplementedRecordMgrServer) ListRecordPropDefinitions(context.Context, *Id) (*Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListRecordPropDefinitions not implemented")
@@ -18159,6 +18255,114 @@ func _RecordMgr_ListSLAPolicies_Handler(srv interface{}, ctx context.Context, de
 	return interceptor(ctx, in, info, handler)
 }
 
+func _RecordMgr_ReadRecordTemplate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Id)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RecordMgrServer).ReadRecordTemplate(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RecordMgr_ReadRecordTemplate_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RecordMgrServer).ReadRecordTemplate(ctx, req.(*Id))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _RecordMgr_CreateRecordTemplate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RecordTemplate)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RecordMgrServer).CreateRecordTemplate(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RecordMgr_CreateRecordTemplate_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RecordMgrServer).CreateRecordTemplate(ctx, req.(*RecordTemplate))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _RecordMgr_UpdateRecordTemplate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RecordTemplate)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RecordMgrServer).UpdateRecordTemplate(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RecordMgr_UpdateRecordTemplate_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RecordMgrServer).UpdateRecordTemplate(ctx, req.(*RecordTemplate))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _RecordMgr_DeleteRecordTemplate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Id)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RecordMgrServer).DeleteRecordTemplate(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RecordMgr_DeleteRecordTemplate_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RecordMgrServer).DeleteRecordTemplate(ctx, req.(*Id))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _RecordMgr_MatchRecordTemplates_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Ids)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RecordMgrServer).MatchRecordTemplates(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RecordMgr_MatchRecordTemplates_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RecordMgrServer).MatchRecordTemplates(ctx, req.(*Ids))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _RecordMgr_ListRecordTemplates_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Ids)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RecordMgrServer).ListRecordTemplates(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RecordMgr_ListRecordTemplates_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RecordMgrServer).ListRecordTemplates(ctx, req.(*Ids))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _RecordMgr_ListRecordPropDefinitions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Id)
 	if err := dec(in); err != nil {
@@ -18589,6 +18793,30 @@ var RecordMgr_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListSLAPolicies",
 			Handler:    _RecordMgr_ListSLAPolicies_Handler,
+		},
+		{
+			MethodName: "ReadRecordTemplate",
+			Handler:    _RecordMgr_ReadRecordTemplate_Handler,
+		},
+		{
+			MethodName: "CreateRecordTemplate",
+			Handler:    _RecordMgr_CreateRecordTemplate_Handler,
+		},
+		{
+			MethodName: "UpdateRecordTemplate",
+			Handler:    _RecordMgr_UpdateRecordTemplate_Handler,
+		},
+		{
+			MethodName: "DeleteRecordTemplate",
+			Handler:    _RecordMgr_DeleteRecordTemplate_Handler,
+		},
+		{
+			MethodName: "MatchRecordTemplates",
+			Handler:    _RecordMgr_MatchRecordTemplates_Handler,
+		},
+		{
+			MethodName: "ListRecordTemplates",
+			Handler:    _RecordMgr_ListRecordTemplates_Handler,
 		},
 		{
 			MethodName: "ListRecordPropDefinitions",

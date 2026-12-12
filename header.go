@@ -1574,8 +1574,7 @@ func GetConversationIdFromEv(e *Event) string {
 	}
 
 	switch e.GetType() {
-	case RealtimeType_task_created.String(),
-		RealtimeType_task_updated.String():
+	case "task_created", "task_updated":
 		if e.GetData().GetConversation().GetId() != "" {
 			return e.GetData().GetConversation().GetId()
 		}
