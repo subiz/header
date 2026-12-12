@@ -35906,12 +35906,15 @@ func (x *ShopeeProductFeed) GetAccessToken() string {
 
 // Sapo store connected through the Sapo OAuth app
 type SapoProductFeed struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Store         string                 `protobuf:"bytes,2,opt,name=store,proto3" json:"store,omitempty"`                                // store subdomain, e.g. ducck-store for ducck-store.mysapo.net
-	AccessToken   string                 `protobuf:"bytes,4,opt,name=access_token,json=accessToken,proto3" json:"access_token,omitempty"` // server side only, never returned to clients
-	Scope         string                 `protobuf:"bytes,5,opt,name=scope,proto3" json:"scope,omitempty"`
-	WebhookIds    []string               `protobuf:"bytes,6,rep,name=webhook_ids,json=webhookIds,proto3" json:"webhook_ids,omitempty"` // webhooks registered on the store (products/create, update, delete)
-	Connected     int64                  `protobuf:"varint,7,opt,name=connected,proto3" json:"connected,omitempty"`                    // ms
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	Store       string                 `protobuf:"bytes,2,opt,name=store,proto3" json:"store,omitempty"`                                // store subdomain, e.g. ducck-store for ducck-store.mysapo.net
+	AccessToken string                 `protobuf:"bytes,4,opt,name=access_token,json=accessToken,proto3" json:"access_token,omitempty"` // server side only, never returned to clients
+	Scope       string                 `protobuf:"bytes,5,opt,name=scope,proto3" json:"scope,omitempty"`
+	WebhookIds  []string               `protobuf:"bytes,6,rep,name=webhook_ids,json=webhookIds,proto3" json:"webhook_ids,omitempty"` // webhooks registered on the store (products/create, update, delete)
+	Connected   int64                  `protobuf:"varint,7,opt,name=connected,proto3" json:"connected,omitempty"`                    // ms
+	// private app (Basic Auth) instead of OAuth, both server side only
+	ApiKey        string `protobuf:"bytes,8,opt,name=api_key,json=apiKey,proto3" json:"api_key,omitempty"`
+	ApiSecret     string `protobuf:"bytes,9,opt,name=api_secret,json=apiSecret,proto3" json:"api_secret,omitempty"` // also signs the store's webhooks
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -35979,6 +35982,20 @@ func (x *SapoProductFeed) GetConnected() int64 {
 		return x.Connected
 	}
 	return 0
+}
+
+func (x *SapoProductFeed) GetApiKey() string {
+	if x != nil {
+		return x.ApiKey
+	}
+	return ""
+}
+
+func (x *SapoProductFeed) GetApiSecret() string {
+	if x != nil {
+		return x.ApiSecret
+	}
+	return ""
 }
 
 type WebsiteProductFeed struct {
@@ -85828,14 +85845,17 @@ const file_header_proto_rawDesc = "" +
 	"\x05sheet\x18\x03 \x01(\tR\x05sheet\x12/\n" +
 	"\amapping\x18\x04 \x03(\v2\x15.header.ColumnMappingR\amapping\"6\n" +
 	"\x11ShopeeProductFeed\x12!\n" +
-	"\faccess_token\x18\x04 \x01(\tR\vaccessToken\"\x9f\x01\n" +
+	"\faccess_token\x18\x04 \x01(\tR\vaccessToken\"\xd7\x01\n" +
 	"\x0fSapoProductFeed\x12\x14\n" +
 	"\x05store\x18\x02 \x01(\tR\x05store\x12!\n" +
 	"\faccess_token\x18\x04 \x01(\tR\vaccessToken\x12\x14\n" +
 	"\x05scope\x18\x05 \x01(\tR\x05scope\x12\x1f\n" +
 	"\vwebhook_ids\x18\x06 \x03(\tR\n" +
 	"webhookIds\x12\x1c\n" +
-	"\tconnected\x18\a \x01(\x03R\tconnected\"\xb2\x02\n" +
+	"\tconnected\x18\a \x01(\x03R\tconnected\x12\x17\n" +
+	"\aapi_key\x18\b \x01(\tR\x06apiKey\x12\x1d\n" +
+	"\n" +
+	"api_secret\x18\t \x01(\tR\tapiSecret\"\xb2\x02\n" +
 	"\x12WebsiteProductFeed\x12\x10\n" +
 	"\x03url\x18\x04 \x01(\tR\x03url\x12-\n" +
 	"\x12javascript_enabled\x18\f \x01(\bR\x11javascriptEnabled\x12\x1b\n" +

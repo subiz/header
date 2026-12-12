@@ -529,6 +529,11 @@ message AuthorizeSapoRequest {
 	string account_id = 2;
 	string query = 3; // raw query string Sapo sent to the redirect uri (code, store, hmac, timestamp, ...)
 	string feed_id = 4; // optional, reconnect an existing sapo feed
+
+	// private app: connect with the app's api key and secret instead of query
+	string store = 5;
+	string api_key = 6;
+	string api_secret = 7;
 }
 
 message SapoWebhookRequest {

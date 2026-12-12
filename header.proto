@@ -5207,6 +5207,9 @@ message SapoProductFeed {
 	string scope = 5;
 	repeated string webhook_ids = 6; // webhooks registered on the store (products/create, update, delete)
 	int64 connected = 7; // ms
+	// private app (Basic Auth) instead of OAuth, both server side only
+	string api_key = 8;
+	string api_secret = 9; // also signs the store's webhooks
 }
 
 message WebsiteProductFeed {
