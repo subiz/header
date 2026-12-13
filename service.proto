@@ -404,6 +404,16 @@ service WorkflowMgr {
 	rpc RunWorkflowAction(RunWorkflowActionRequest) returns (Response);
 
 	rpc TryWorkflowAction(header.StartWorkflowSessionRequest) returns (Empty);
+
+	// Google Sheet: account Google connections for the google_sheet action.
+	rpc StartGoogleSheetAuth(GoogleSheetAuth) returns (Response); // google_sheet_auth: url, state
+	rpc ConnectGoogleSheet(GoogleSheetAuth) returns (Response); // state, code -> google_connection
+	rpc ListGoogleConnections(Id) returns (Response); // google_connections
+	rpc DeleteGoogleConnection(Id) returns (Response); // revokes the token at Google
+	rpc ListGoogleSpreadsheets(GoogleSheetRequest) returns (Response); // google_spreadsheets, only files created by Subiz
+	rpc CreateGoogleSpreadsheet(GoogleSheetRequest) returns (Response); // google_spreadsheet with tabs
+	rpc ListGoogleSheetTabs(GoogleSheetRequest) returns (Response); // google_spreadsheet.tabs
+	rpc CreateGoogleSheetTab(GoogleSheetRequest) returns (Response); // google_spreadsheet.tabs
 }
 
 service SenAgentMgr {
@@ -1137,25 +1147,6 @@ service Proder {
 	rpc MoveOrderToPrimary(header.Ids) returns (Empty);
 }
 
-// @deprecated
-service TaskMgr2 {
-	rpc ReadTask(header.Id) returns (header.Task);
-	rpc CreateTask(header.Task) returns (header.Task);
-	rpc UpdateTask(header.Task) returns (header.Task);
-	rpc DeleteTask(Id) returns (Empty);
-	rpc ListTasks(header.TasksRequest) returns (header.Tasks);
-	rpc SeenTask(header.Id) returns (Empty);
-	rpc CloseTaskReminder(header.Id) returns (Empty);
-
-	rpc MuteTask(header.Id) returns (Empty);
-	rpc UnmuteTask(header.Id) returns (Empty);
-
-	rpc AddTaskComment(header.Event) returns (header.Event);
-	rpc EditTaskComment(header.Event) returns (header.Event);
-	rpc DeleteTaskComment(header.Key) returns (header.Event);
-	rpc ListTaskComments(header.Id) returns (header.TaskHistoryEntries);
-}
-
 service Speex {
 	rpc TextToSpeech(header.TTSVoiceSelection) returns (header.TTSVoiceSelection);
 }
@@ -1198,46 +1189,6 @@ service CreditMgr {
 service Scheduler {
 	rpc RegisterTask(header.SchedulerTask) returns (SchedulerTask);
 	rpc UnregisterTask(header.SchedulerTask) returns (Response);
-}
-
-service KB {
-	rpc CreateKnowledgeBase(KnowledgeBase) returns (Response);
-	rpc UpdateKnowledgeBase(KnowledgeBase) returns (Response);
-	rpc DeleteKnowledgeBase(Id) returns (Response);
-	rpc GetKnowledgeBase(Id) returns (Response);
-	rpc ListKnowledgeBases(Id) returns (Response);
-	rpc ListKnowledgeBaseEvents(header.ListKnowledgeBaseEventRequest) returns (header.Events);
-
-	rpc CreateArticle(Article) returns (Response);
-	rpc UpdateArticle(Article) returns (Response);
-	rpc DeleteArticle(Id) returns (Response);
-	rpc GetArticle(Article) returns (Response);
-	rpc ListArticles(ListArticleRequest) returns (Response);
-	rpc ListArticleVersions(ListVersions) returns (Response);
-	rpc SearchArticles(SearchArticleRequest) returns (ArticleSearchResponse);
-	rpc AddTopicToArticle(header.ArticleTopicRequest) returns (Empty);
-	rpc RemoveTopicFromArticle(header.ArticleTopicRequest) returns (Empty);
-	rpc RateArticle(header.Rating) returns (Response);
-	rpc ViewArticle(header.Id) returns (Response);
-	rpc ReportArticle(ReportCountRequest) returns (Response); // report_counts
-	rpc ListRelatedArticles(Id) returns (Response);
-	// rpc UpdateArticleState(Article) returns (Response); state
-	// rpc CheckoutArticle(Article) returns (Response); version
-
-	rpc CreateArticleTopic(header.ArticleTopic) returns (header.ArticleTopic);
-	rpc UpdateArticleTopic(header.ArticleTopic) returns (header.ArticleTopic);
-	rpc DeleteArticleTopic(Id) returns (Empty);
-	rpc ListArticleTopics(Id) returns (header.ArticleTopics);
-	rpc GetArticleTopic(Id) returns (header.ArticleTopic);
-
-	rpc CreateArticleCategory(ArticleCategory) returns (Response);
-	rpc UpdateArticleCategory(ArticleCategory) returns (Response);
-	rpc DeleteArticleCategory(Id) returns (Response);
-	rpc GetArticleCategory(Id) returns (Response);
-	rpc ListArticleCategories(Id) returns (Response);
-
-	rpc CheckKbHandle(Id) returns (Response);
-	rpc UpdateArticleTree(ArticleNode) returns (Response);
 }
 
 // internal

@@ -10974,22 +10974,30 @@ var ChatbotMgr_ServiceDesc = grpc.ServiceDesc{
 }
 
 const (
-	WorkflowMgr_ListWorkflows_FullMethodName         = "/header.WorkflowMgr/ListWorkflows"
-	WorkflowMgr_UpdateWorkflow_FullMethodName        = "/header.WorkflowMgr/UpdateWorkflow"
-	WorkflowMgr_CreateWorkflow_FullMethodName        = "/header.WorkflowMgr/CreateWorkflow"
-	WorkflowMgr_DeleteWorkflow_FullMethodName        = "/header.WorkflowMgr/DeleteWorkflow"
-	WorkflowMgr_GetWorkflow_FullMethodName           = "/header.WorkflowMgr/GetWorkflow"
-	WorkflowMgr_ListWorkflowVersions_FullMethodName  = "/header.WorkflowMgr/ListWorkflowVersions"
-	WorkflowMgr_StartWorkflowSession_FullMethodName  = "/header.WorkflowMgr/StartWorkflowSession"
-	WorkflowMgr_MatchWorkflows_FullMethodName        = "/header.WorkflowMgr/MatchWorkflows"
-	WorkflowMgr_PumpWorkflowSession_FullMethodName   = "/header.WorkflowMgr/PumpWorkflowSession"
-	WorkflowMgr_GetWorkflowSession_FullMethodName    = "/header.WorkflowMgr/GetWorkflowSession"
-	WorkflowMgr_UpdateWorkflowSession_FullMethodName = "/header.WorkflowMgr/UpdateWorkflowSession"
-	WorkflowMgr_ListWorkflowSessions_FullMethodName  = "/header.WorkflowMgr/ListWorkflowSessions"
-	WorkflowMgr_ListWorkflowLogs_FullMethodName      = "/header.WorkflowMgr/ListWorkflowLogs"
-	WorkflowMgr_ReportWorkflow_FullMethodName        = "/header.WorkflowMgr/ReportWorkflow"
-	WorkflowMgr_RunWorkflowAction_FullMethodName     = "/header.WorkflowMgr/RunWorkflowAction"
-	WorkflowMgr_TryWorkflowAction_FullMethodName     = "/header.WorkflowMgr/TryWorkflowAction"
+	WorkflowMgr_ListWorkflows_FullMethodName           = "/header.WorkflowMgr/ListWorkflows"
+	WorkflowMgr_UpdateWorkflow_FullMethodName          = "/header.WorkflowMgr/UpdateWorkflow"
+	WorkflowMgr_CreateWorkflow_FullMethodName          = "/header.WorkflowMgr/CreateWorkflow"
+	WorkflowMgr_DeleteWorkflow_FullMethodName          = "/header.WorkflowMgr/DeleteWorkflow"
+	WorkflowMgr_GetWorkflow_FullMethodName             = "/header.WorkflowMgr/GetWorkflow"
+	WorkflowMgr_ListWorkflowVersions_FullMethodName    = "/header.WorkflowMgr/ListWorkflowVersions"
+	WorkflowMgr_StartWorkflowSession_FullMethodName    = "/header.WorkflowMgr/StartWorkflowSession"
+	WorkflowMgr_MatchWorkflows_FullMethodName          = "/header.WorkflowMgr/MatchWorkflows"
+	WorkflowMgr_PumpWorkflowSession_FullMethodName     = "/header.WorkflowMgr/PumpWorkflowSession"
+	WorkflowMgr_GetWorkflowSession_FullMethodName      = "/header.WorkflowMgr/GetWorkflowSession"
+	WorkflowMgr_UpdateWorkflowSession_FullMethodName   = "/header.WorkflowMgr/UpdateWorkflowSession"
+	WorkflowMgr_ListWorkflowSessions_FullMethodName    = "/header.WorkflowMgr/ListWorkflowSessions"
+	WorkflowMgr_ListWorkflowLogs_FullMethodName        = "/header.WorkflowMgr/ListWorkflowLogs"
+	WorkflowMgr_ReportWorkflow_FullMethodName          = "/header.WorkflowMgr/ReportWorkflow"
+	WorkflowMgr_RunWorkflowAction_FullMethodName       = "/header.WorkflowMgr/RunWorkflowAction"
+	WorkflowMgr_TryWorkflowAction_FullMethodName       = "/header.WorkflowMgr/TryWorkflowAction"
+	WorkflowMgr_StartGoogleSheetAuth_FullMethodName    = "/header.WorkflowMgr/StartGoogleSheetAuth"
+	WorkflowMgr_ConnectGoogleSheet_FullMethodName      = "/header.WorkflowMgr/ConnectGoogleSheet"
+	WorkflowMgr_ListGoogleConnections_FullMethodName   = "/header.WorkflowMgr/ListGoogleConnections"
+	WorkflowMgr_DeleteGoogleConnection_FullMethodName  = "/header.WorkflowMgr/DeleteGoogleConnection"
+	WorkflowMgr_ListGoogleSpreadsheets_FullMethodName  = "/header.WorkflowMgr/ListGoogleSpreadsheets"
+	WorkflowMgr_CreateGoogleSpreadsheet_FullMethodName = "/header.WorkflowMgr/CreateGoogleSpreadsheet"
+	WorkflowMgr_ListGoogleSheetTabs_FullMethodName     = "/header.WorkflowMgr/ListGoogleSheetTabs"
+	WorkflowMgr_CreateGoogleSheetTab_FullMethodName    = "/header.WorkflowMgr/CreateGoogleSheetTab"
 )
 
 // WorkflowMgrClient is the client API for WorkflowMgr service.
@@ -11012,6 +11020,15 @@ type WorkflowMgrClient interface {
 	ReportWorkflow(ctx context.Context, in *WorkflowReportRequest, opts ...grpc.CallOption) (*Response, error)
 	RunWorkflowAction(ctx context.Context, in *RunWorkflowActionRequest, opts ...grpc.CallOption) (*Response, error)
 	TryWorkflowAction(ctx context.Context, in *StartWorkflowSessionRequest, opts ...grpc.CallOption) (*Empty, error)
+	// Google Sheet: account Google connections for the google_sheet action.
+	StartGoogleSheetAuth(ctx context.Context, in *GoogleSheetAuth, opts ...grpc.CallOption) (*Response, error)
+	ConnectGoogleSheet(ctx context.Context, in *GoogleSheetAuth, opts ...grpc.CallOption) (*Response, error)
+	ListGoogleConnections(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error)
+	DeleteGoogleConnection(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error)
+	ListGoogleSpreadsheets(ctx context.Context, in *GoogleSheetRequest, opts ...grpc.CallOption) (*Response, error)
+	CreateGoogleSpreadsheet(ctx context.Context, in *GoogleSheetRequest, opts ...grpc.CallOption) (*Response, error)
+	ListGoogleSheetTabs(ctx context.Context, in *GoogleSheetRequest, opts ...grpc.CallOption) (*Response, error)
+	CreateGoogleSheetTab(ctx context.Context, in *GoogleSheetRequest, opts ...grpc.CallOption) (*Response, error)
 }
 
 type workflowMgrClient struct {
@@ -11182,6 +11199,86 @@ func (c *workflowMgrClient) TryWorkflowAction(ctx context.Context, in *StartWork
 	return out, nil
 }
 
+func (c *workflowMgrClient) StartGoogleSheetAuth(ctx context.Context, in *GoogleSheetAuth, opts ...grpc.CallOption) (*Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Response)
+	err := c.cc.Invoke(ctx, WorkflowMgr_StartGoogleSheetAuth_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *workflowMgrClient) ConnectGoogleSheet(ctx context.Context, in *GoogleSheetAuth, opts ...grpc.CallOption) (*Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Response)
+	err := c.cc.Invoke(ctx, WorkflowMgr_ConnectGoogleSheet_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *workflowMgrClient) ListGoogleConnections(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Response)
+	err := c.cc.Invoke(ctx, WorkflowMgr_ListGoogleConnections_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *workflowMgrClient) DeleteGoogleConnection(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Response)
+	err := c.cc.Invoke(ctx, WorkflowMgr_DeleteGoogleConnection_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *workflowMgrClient) ListGoogleSpreadsheets(ctx context.Context, in *GoogleSheetRequest, opts ...grpc.CallOption) (*Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Response)
+	err := c.cc.Invoke(ctx, WorkflowMgr_ListGoogleSpreadsheets_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *workflowMgrClient) CreateGoogleSpreadsheet(ctx context.Context, in *GoogleSheetRequest, opts ...grpc.CallOption) (*Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Response)
+	err := c.cc.Invoke(ctx, WorkflowMgr_CreateGoogleSpreadsheet_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *workflowMgrClient) ListGoogleSheetTabs(ctx context.Context, in *GoogleSheetRequest, opts ...grpc.CallOption) (*Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Response)
+	err := c.cc.Invoke(ctx, WorkflowMgr_ListGoogleSheetTabs_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *workflowMgrClient) CreateGoogleSheetTab(ctx context.Context, in *GoogleSheetRequest, opts ...grpc.CallOption) (*Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Response)
+	err := c.cc.Invoke(ctx, WorkflowMgr_CreateGoogleSheetTab_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // WorkflowMgrServer is the server API for WorkflowMgr service.
 // All implementations must embed UnimplementedWorkflowMgrServer
 // for forward compatibility.
@@ -11202,6 +11299,15 @@ type WorkflowMgrServer interface {
 	ReportWorkflow(context.Context, *WorkflowReportRequest) (*Response, error)
 	RunWorkflowAction(context.Context, *RunWorkflowActionRequest) (*Response, error)
 	TryWorkflowAction(context.Context, *StartWorkflowSessionRequest) (*Empty, error)
+	// Google Sheet: account Google connections for the google_sheet action.
+	StartGoogleSheetAuth(context.Context, *GoogleSheetAuth) (*Response, error)
+	ConnectGoogleSheet(context.Context, *GoogleSheetAuth) (*Response, error)
+	ListGoogleConnections(context.Context, *Id) (*Response, error)
+	DeleteGoogleConnection(context.Context, *Id) (*Response, error)
+	ListGoogleSpreadsheets(context.Context, *GoogleSheetRequest) (*Response, error)
+	CreateGoogleSpreadsheet(context.Context, *GoogleSheetRequest) (*Response, error)
+	ListGoogleSheetTabs(context.Context, *GoogleSheetRequest) (*Response, error)
+	CreateGoogleSheetTab(context.Context, *GoogleSheetRequest) (*Response, error)
 	mustEmbedUnimplementedWorkflowMgrServer()
 }
 
@@ -11259,6 +11365,30 @@ func (UnimplementedWorkflowMgrServer) RunWorkflowAction(context.Context, *RunWor
 }
 func (UnimplementedWorkflowMgrServer) TryWorkflowAction(context.Context, *StartWorkflowSessionRequest) (*Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method TryWorkflowAction not implemented")
+}
+func (UnimplementedWorkflowMgrServer) StartGoogleSheetAuth(context.Context, *GoogleSheetAuth) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method StartGoogleSheetAuth not implemented")
+}
+func (UnimplementedWorkflowMgrServer) ConnectGoogleSheet(context.Context, *GoogleSheetAuth) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method ConnectGoogleSheet not implemented")
+}
+func (UnimplementedWorkflowMgrServer) ListGoogleConnections(context.Context, *Id) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListGoogleConnections not implemented")
+}
+func (UnimplementedWorkflowMgrServer) DeleteGoogleConnection(context.Context, *Id) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteGoogleConnection not implemented")
+}
+func (UnimplementedWorkflowMgrServer) ListGoogleSpreadsheets(context.Context, *GoogleSheetRequest) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListGoogleSpreadsheets not implemented")
+}
+func (UnimplementedWorkflowMgrServer) CreateGoogleSpreadsheet(context.Context, *GoogleSheetRequest) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateGoogleSpreadsheet not implemented")
+}
+func (UnimplementedWorkflowMgrServer) ListGoogleSheetTabs(context.Context, *GoogleSheetRequest) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListGoogleSheetTabs not implemented")
+}
+func (UnimplementedWorkflowMgrServer) CreateGoogleSheetTab(context.Context, *GoogleSheetRequest) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateGoogleSheetTab not implemented")
 }
 func (UnimplementedWorkflowMgrServer) mustEmbedUnimplementedWorkflowMgrServer() {}
 func (UnimplementedWorkflowMgrServer) testEmbeddedByValue()                     {}
@@ -11569,6 +11699,150 @@ func _WorkflowMgr_TryWorkflowAction_Handler(srv interface{}, ctx context.Context
 	return interceptor(ctx, in, info, handler)
 }
 
+func _WorkflowMgr_StartGoogleSheetAuth_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GoogleSheetAuth)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(WorkflowMgrServer).StartGoogleSheetAuth(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: WorkflowMgr_StartGoogleSheetAuth_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(WorkflowMgrServer).StartGoogleSheetAuth(ctx, req.(*GoogleSheetAuth))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _WorkflowMgr_ConnectGoogleSheet_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GoogleSheetAuth)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(WorkflowMgrServer).ConnectGoogleSheet(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: WorkflowMgr_ConnectGoogleSheet_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(WorkflowMgrServer).ConnectGoogleSheet(ctx, req.(*GoogleSheetAuth))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _WorkflowMgr_ListGoogleConnections_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Id)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(WorkflowMgrServer).ListGoogleConnections(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: WorkflowMgr_ListGoogleConnections_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(WorkflowMgrServer).ListGoogleConnections(ctx, req.(*Id))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _WorkflowMgr_DeleteGoogleConnection_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Id)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(WorkflowMgrServer).DeleteGoogleConnection(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: WorkflowMgr_DeleteGoogleConnection_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(WorkflowMgrServer).DeleteGoogleConnection(ctx, req.(*Id))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _WorkflowMgr_ListGoogleSpreadsheets_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GoogleSheetRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(WorkflowMgrServer).ListGoogleSpreadsheets(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: WorkflowMgr_ListGoogleSpreadsheets_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(WorkflowMgrServer).ListGoogleSpreadsheets(ctx, req.(*GoogleSheetRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _WorkflowMgr_CreateGoogleSpreadsheet_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GoogleSheetRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(WorkflowMgrServer).CreateGoogleSpreadsheet(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: WorkflowMgr_CreateGoogleSpreadsheet_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(WorkflowMgrServer).CreateGoogleSpreadsheet(ctx, req.(*GoogleSheetRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _WorkflowMgr_ListGoogleSheetTabs_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GoogleSheetRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(WorkflowMgrServer).ListGoogleSheetTabs(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: WorkflowMgr_ListGoogleSheetTabs_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(WorkflowMgrServer).ListGoogleSheetTabs(ctx, req.(*GoogleSheetRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _WorkflowMgr_CreateGoogleSheetTab_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GoogleSheetRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(WorkflowMgrServer).CreateGoogleSheetTab(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: WorkflowMgr_CreateGoogleSheetTab_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(WorkflowMgrServer).CreateGoogleSheetTab(ctx, req.(*GoogleSheetRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // WorkflowMgr_ServiceDesc is the grpc.ServiceDesc for WorkflowMgr service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -11639,6 +11913,38 @@ var WorkflowMgr_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "TryWorkflowAction",
 			Handler:    _WorkflowMgr_TryWorkflowAction_Handler,
+		},
+		{
+			MethodName: "StartGoogleSheetAuth",
+			Handler:    _WorkflowMgr_StartGoogleSheetAuth_Handler,
+		},
+		{
+			MethodName: "ConnectGoogleSheet",
+			Handler:    _WorkflowMgr_ConnectGoogleSheet_Handler,
+		},
+		{
+			MethodName: "ListGoogleConnections",
+			Handler:    _WorkflowMgr_ListGoogleConnections_Handler,
+		},
+		{
+			MethodName: "DeleteGoogleConnection",
+			Handler:    _WorkflowMgr_DeleteGoogleConnection_Handler,
+		},
+		{
+			MethodName: "ListGoogleSpreadsheets",
+			Handler:    _WorkflowMgr_ListGoogleSpreadsheets_Handler,
+		},
+		{
+			MethodName: "CreateGoogleSpreadsheet",
+			Handler:    _WorkflowMgr_CreateGoogleSpreadsheet_Handler,
+		},
+		{
+			MethodName: "ListGoogleSheetTabs",
+			Handler:    _WorkflowMgr_ListGoogleSheetTabs_Handler,
+		},
+		{
+			MethodName: "CreateGoogleSheetTab",
+			Handler:    _WorkflowMgr_CreateGoogleSheetTab_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
@@ -31554,568 +31860,6 @@ var Proder_ServiceDesc = grpc.ServiceDesc{
 }
 
 const (
-	TaskMgr2_ReadTask_FullMethodName          = "/header.TaskMgr2/ReadTask"
-	TaskMgr2_CreateTask_FullMethodName        = "/header.TaskMgr2/CreateTask"
-	TaskMgr2_UpdateTask_FullMethodName        = "/header.TaskMgr2/UpdateTask"
-	TaskMgr2_DeleteTask_FullMethodName        = "/header.TaskMgr2/DeleteTask"
-	TaskMgr2_ListTasks_FullMethodName         = "/header.TaskMgr2/ListTasks"
-	TaskMgr2_SeenTask_FullMethodName          = "/header.TaskMgr2/SeenTask"
-	TaskMgr2_CloseTaskReminder_FullMethodName = "/header.TaskMgr2/CloseTaskReminder"
-	TaskMgr2_MuteTask_FullMethodName          = "/header.TaskMgr2/MuteTask"
-	TaskMgr2_UnmuteTask_FullMethodName        = "/header.TaskMgr2/UnmuteTask"
-	TaskMgr2_AddTaskComment_FullMethodName    = "/header.TaskMgr2/AddTaskComment"
-	TaskMgr2_EditTaskComment_FullMethodName   = "/header.TaskMgr2/EditTaskComment"
-	TaskMgr2_DeleteTaskComment_FullMethodName = "/header.TaskMgr2/DeleteTaskComment"
-	TaskMgr2_ListTaskComments_FullMethodName  = "/header.TaskMgr2/ListTaskComments"
-)
-
-// TaskMgr2Client is the client API for TaskMgr2 service.
-//
-// For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
-//
-// @deprecated
-type TaskMgr2Client interface {
-	ReadTask(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Task, error)
-	CreateTask(ctx context.Context, in *Task, opts ...grpc.CallOption) (*Task, error)
-	UpdateTask(ctx context.Context, in *Task, opts ...grpc.CallOption) (*Task, error)
-	DeleteTask(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error)
-	ListTasks(ctx context.Context, in *TasksRequest, opts ...grpc.CallOption) (*Tasks, error)
-	SeenTask(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error)
-	CloseTaskReminder(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error)
-	MuteTask(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error)
-	UnmuteTask(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error)
-	AddTaskComment(ctx context.Context, in *Event, opts ...grpc.CallOption) (*Event, error)
-	EditTaskComment(ctx context.Context, in *Event, opts ...grpc.CallOption) (*Event, error)
-	DeleteTaskComment(ctx context.Context, in *Key, opts ...grpc.CallOption) (*Event, error)
-	ListTaskComments(ctx context.Context, in *Id, opts ...grpc.CallOption) (*TaskHistoryEntries, error)
-}
-
-type taskMgr2Client struct {
-	cc grpc.ClientConnInterface
-}
-
-func NewTaskMgr2Client(cc grpc.ClientConnInterface) TaskMgr2Client {
-	return &taskMgr2Client{cc}
-}
-
-func (c *taskMgr2Client) ReadTask(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Task, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Task)
-	err := c.cc.Invoke(ctx, TaskMgr2_ReadTask_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *taskMgr2Client) CreateTask(ctx context.Context, in *Task, opts ...grpc.CallOption) (*Task, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Task)
-	err := c.cc.Invoke(ctx, TaskMgr2_CreateTask_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *taskMgr2Client) UpdateTask(ctx context.Context, in *Task, opts ...grpc.CallOption) (*Task, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Task)
-	err := c.cc.Invoke(ctx, TaskMgr2_UpdateTask_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *taskMgr2Client) DeleteTask(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Empty)
-	err := c.cc.Invoke(ctx, TaskMgr2_DeleteTask_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *taskMgr2Client) ListTasks(ctx context.Context, in *TasksRequest, opts ...grpc.CallOption) (*Tasks, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Tasks)
-	err := c.cc.Invoke(ctx, TaskMgr2_ListTasks_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *taskMgr2Client) SeenTask(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Empty)
-	err := c.cc.Invoke(ctx, TaskMgr2_SeenTask_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *taskMgr2Client) CloseTaskReminder(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Empty)
-	err := c.cc.Invoke(ctx, TaskMgr2_CloseTaskReminder_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *taskMgr2Client) MuteTask(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Empty)
-	err := c.cc.Invoke(ctx, TaskMgr2_MuteTask_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *taskMgr2Client) UnmuteTask(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Empty)
-	err := c.cc.Invoke(ctx, TaskMgr2_UnmuteTask_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *taskMgr2Client) AddTaskComment(ctx context.Context, in *Event, opts ...grpc.CallOption) (*Event, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Event)
-	err := c.cc.Invoke(ctx, TaskMgr2_AddTaskComment_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *taskMgr2Client) EditTaskComment(ctx context.Context, in *Event, opts ...grpc.CallOption) (*Event, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Event)
-	err := c.cc.Invoke(ctx, TaskMgr2_EditTaskComment_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *taskMgr2Client) DeleteTaskComment(ctx context.Context, in *Key, opts ...grpc.CallOption) (*Event, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Event)
-	err := c.cc.Invoke(ctx, TaskMgr2_DeleteTaskComment_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *taskMgr2Client) ListTaskComments(ctx context.Context, in *Id, opts ...grpc.CallOption) (*TaskHistoryEntries, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(TaskHistoryEntries)
-	err := c.cc.Invoke(ctx, TaskMgr2_ListTaskComments_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-// TaskMgr2Server is the server API for TaskMgr2 service.
-// All implementations must embed UnimplementedTaskMgr2Server
-// for forward compatibility.
-//
-// @deprecated
-type TaskMgr2Server interface {
-	ReadTask(context.Context, *Id) (*Task, error)
-	CreateTask(context.Context, *Task) (*Task, error)
-	UpdateTask(context.Context, *Task) (*Task, error)
-	DeleteTask(context.Context, *Id) (*Empty, error)
-	ListTasks(context.Context, *TasksRequest) (*Tasks, error)
-	SeenTask(context.Context, *Id) (*Empty, error)
-	CloseTaskReminder(context.Context, *Id) (*Empty, error)
-	MuteTask(context.Context, *Id) (*Empty, error)
-	UnmuteTask(context.Context, *Id) (*Empty, error)
-	AddTaskComment(context.Context, *Event) (*Event, error)
-	EditTaskComment(context.Context, *Event) (*Event, error)
-	DeleteTaskComment(context.Context, *Key) (*Event, error)
-	ListTaskComments(context.Context, *Id) (*TaskHistoryEntries, error)
-	mustEmbedUnimplementedTaskMgr2Server()
-}
-
-// UnimplementedTaskMgr2Server must be embedded to have
-// forward compatible implementations.
-//
-// NOTE: this should be embedded by value instead of pointer to avoid a nil
-// pointer dereference when methods are called.
-type UnimplementedTaskMgr2Server struct{}
-
-func (UnimplementedTaskMgr2Server) ReadTask(context.Context, *Id) (*Task, error) {
-	return nil, status.Error(codes.Unimplemented, "method ReadTask not implemented")
-}
-func (UnimplementedTaskMgr2Server) CreateTask(context.Context, *Task) (*Task, error) {
-	return nil, status.Error(codes.Unimplemented, "method CreateTask not implemented")
-}
-func (UnimplementedTaskMgr2Server) UpdateTask(context.Context, *Task) (*Task, error) {
-	return nil, status.Error(codes.Unimplemented, "method UpdateTask not implemented")
-}
-func (UnimplementedTaskMgr2Server) DeleteTask(context.Context, *Id) (*Empty, error) {
-	return nil, status.Error(codes.Unimplemented, "method DeleteTask not implemented")
-}
-func (UnimplementedTaskMgr2Server) ListTasks(context.Context, *TasksRequest) (*Tasks, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListTasks not implemented")
-}
-func (UnimplementedTaskMgr2Server) SeenTask(context.Context, *Id) (*Empty, error) {
-	return nil, status.Error(codes.Unimplemented, "method SeenTask not implemented")
-}
-func (UnimplementedTaskMgr2Server) CloseTaskReminder(context.Context, *Id) (*Empty, error) {
-	return nil, status.Error(codes.Unimplemented, "method CloseTaskReminder not implemented")
-}
-func (UnimplementedTaskMgr2Server) MuteTask(context.Context, *Id) (*Empty, error) {
-	return nil, status.Error(codes.Unimplemented, "method MuteTask not implemented")
-}
-func (UnimplementedTaskMgr2Server) UnmuteTask(context.Context, *Id) (*Empty, error) {
-	return nil, status.Error(codes.Unimplemented, "method UnmuteTask not implemented")
-}
-func (UnimplementedTaskMgr2Server) AddTaskComment(context.Context, *Event) (*Event, error) {
-	return nil, status.Error(codes.Unimplemented, "method AddTaskComment not implemented")
-}
-func (UnimplementedTaskMgr2Server) EditTaskComment(context.Context, *Event) (*Event, error) {
-	return nil, status.Error(codes.Unimplemented, "method EditTaskComment not implemented")
-}
-func (UnimplementedTaskMgr2Server) DeleteTaskComment(context.Context, *Key) (*Event, error) {
-	return nil, status.Error(codes.Unimplemented, "method DeleteTaskComment not implemented")
-}
-func (UnimplementedTaskMgr2Server) ListTaskComments(context.Context, *Id) (*TaskHistoryEntries, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListTaskComments not implemented")
-}
-func (UnimplementedTaskMgr2Server) mustEmbedUnimplementedTaskMgr2Server() {}
-func (UnimplementedTaskMgr2Server) testEmbeddedByValue()                  {}
-
-// UnsafeTaskMgr2Server may be embedded to opt out of forward compatibility for this service.
-// Use of this interface is not recommended, as added methods to TaskMgr2Server will
-// result in compilation errors.
-type UnsafeTaskMgr2Server interface {
-	mustEmbedUnimplementedTaskMgr2Server()
-}
-
-func RegisterTaskMgr2Server(s grpc.ServiceRegistrar, srv TaskMgr2Server) {
-	// If the following call panics, it indicates UnimplementedTaskMgr2Server was
-	// embedded by pointer and is nil.  This will cause panics if an
-	// unimplemented method is ever invoked, so we test this at initialization
-	// time to prevent it from happening at runtime later due to I/O.
-	if t, ok := srv.(interface{ testEmbeddedByValue() }); ok {
-		t.testEmbeddedByValue()
-	}
-	s.RegisterService(&TaskMgr2_ServiceDesc, srv)
-}
-
-func _TaskMgr2_ReadTask_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Id)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(TaskMgr2Server).ReadTask(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: TaskMgr2_ReadTask_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TaskMgr2Server).ReadTask(ctx, req.(*Id))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _TaskMgr2_CreateTask_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Task)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(TaskMgr2Server).CreateTask(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: TaskMgr2_CreateTask_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TaskMgr2Server).CreateTask(ctx, req.(*Task))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _TaskMgr2_UpdateTask_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Task)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(TaskMgr2Server).UpdateTask(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: TaskMgr2_UpdateTask_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TaskMgr2Server).UpdateTask(ctx, req.(*Task))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _TaskMgr2_DeleteTask_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Id)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(TaskMgr2Server).DeleteTask(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: TaskMgr2_DeleteTask_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TaskMgr2Server).DeleteTask(ctx, req.(*Id))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _TaskMgr2_ListTasks_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(TasksRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(TaskMgr2Server).ListTasks(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: TaskMgr2_ListTasks_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TaskMgr2Server).ListTasks(ctx, req.(*TasksRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _TaskMgr2_SeenTask_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Id)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(TaskMgr2Server).SeenTask(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: TaskMgr2_SeenTask_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TaskMgr2Server).SeenTask(ctx, req.(*Id))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _TaskMgr2_CloseTaskReminder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Id)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(TaskMgr2Server).CloseTaskReminder(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: TaskMgr2_CloseTaskReminder_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TaskMgr2Server).CloseTaskReminder(ctx, req.(*Id))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _TaskMgr2_MuteTask_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Id)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(TaskMgr2Server).MuteTask(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: TaskMgr2_MuteTask_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TaskMgr2Server).MuteTask(ctx, req.(*Id))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _TaskMgr2_UnmuteTask_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Id)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(TaskMgr2Server).UnmuteTask(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: TaskMgr2_UnmuteTask_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TaskMgr2Server).UnmuteTask(ctx, req.(*Id))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _TaskMgr2_AddTaskComment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Event)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(TaskMgr2Server).AddTaskComment(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: TaskMgr2_AddTaskComment_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TaskMgr2Server).AddTaskComment(ctx, req.(*Event))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _TaskMgr2_EditTaskComment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Event)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(TaskMgr2Server).EditTaskComment(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: TaskMgr2_EditTaskComment_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TaskMgr2Server).EditTaskComment(ctx, req.(*Event))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _TaskMgr2_DeleteTaskComment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Key)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(TaskMgr2Server).DeleteTaskComment(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: TaskMgr2_DeleteTaskComment_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TaskMgr2Server).DeleteTaskComment(ctx, req.(*Key))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _TaskMgr2_ListTaskComments_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Id)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(TaskMgr2Server).ListTaskComments(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: TaskMgr2_ListTaskComments_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TaskMgr2Server).ListTaskComments(ctx, req.(*Id))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-// TaskMgr2_ServiceDesc is the grpc.ServiceDesc for TaskMgr2 service.
-// It's only intended for direct use with grpc.RegisterService,
-// and not to be introspected or modified (even as a copy)
-var TaskMgr2_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "header.TaskMgr2",
-	HandlerType: (*TaskMgr2Server)(nil),
-	Methods: []grpc.MethodDesc{
-		{
-			MethodName: "ReadTask",
-			Handler:    _TaskMgr2_ReadTask_Handler,
-		},
-		{
-			MethodName: "CreateTask",
-			Handler:    _TaskMgr2_CreateTask_Handler,
-		},
-		{
-			MethodName: "UpdateTask",
-			Handler:    _TaskMgr2_UpdateTask_Handler,
-		},
-		{
-			MethodName: "DeleteTask",
-			Handler:    _TaskMgr2_DeleteTask_Handler,
-		},
-		{
-			MethodName: "ListTasks",
-			Handler:    _TaskMgr2_ListTasks_Handler,
-		},
-		{
-			MethodName: "SeenTask",
-			Handler:    _TaskMgr2_SeenTask_Handler,
-		},
-		{
-			MethodName: "CloseTaskReminder",
-			Handler:    _TaskMgr2_CloseTaskReminder_Handler,
-		},
-		{
-			MethodName: "MuteTask",
-			Handler:    _TaskMgr2_MuteTask_Handler,
-		},
-		{
-			MethodName: "UnmuteTask",
-			Handler:    _TaskMgr2_UnmuteTask_Handler,
-		},
-		{
-			MethodName: "AddTaskComment",
-			Handler:    _TaskMgr2_AddTaskComment_Handler,
-		},
-		{
-			MethodName: "EditTaskComment",
-			Handler:    _TaskMgr2_EditTaskComment_Handler,
-		},
-		{
-			MethodName: "DeleteTaskComment",
-			Handler:    _TaskMgr2_DeleteTaskComment_Handler,
-		},
-		{
-			MethodName: "ListTaskComments",
-			Handler:    _TaskMgr2_ListTaskComments_Handler,
-		},
-	},
-	Streams:  []grpc.StreamDesc{},
-	Metadata: "service.proto",
-}
-
-const (
 	Speex_TextToSpeech_FullMethodName = "/header.Speex/TextToSpeech"
 )
 
@@ -33289,1248 +33033,6 @@ var Scheduler_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UnregisterTask",
 			Handler:    _Scheduler_UnregisterTask_Handler,
-		},
-	},
-	Streams:  []grpc.StreamDesc{},
-	Metadata: "service.proto",
-}
-
-const (
-	KB_CreateKnowledgeBase_FullMethodName     = "/header.KB/CreateKnowledgeBase"
-	KB_UpdateKnowledgeBase_FullMethodName     = "/header.KB/UpdateKnowledgeBase"
-	KB_DeleteKnowledgeBase_FullMethodName     = "/header.KB/DeleteKnowledgeBase"
-	KB_GetKnowledgeBase_FullMethodName        = "/header.KB/GetKnowledgeBase"
-	KB_ListKnowledgeBases_FullMethodName      = "/header.KB/ListKnowledgeBases"
-	KB_ListKnowledgeBaseEvents_FullMethodName = "/header.KB/ListKnowledgeBaseEvents"
-	KB_CreateArticle_FullMethodName           = "/header.KB/CreateArticle"
-	KB_UpdateArticle_FullMethodName           = "/header.KB/UpdateArticle"
-	KB_DeleteArticle_FullMethodName           = "/header.KB/DeleteArticle"
-	KB_GetArticle_FullMethodName              = "/header.KB/GetArticle"
-	KB_ListArticles_FullMethodName            = "/header.KB/ListArticles"
-	KB_ListArticleVersions_FullMethodName     = "/header.KB/ListArticleVersions"
-	KB_SearchArticles_FullMethodName          = "/header.KB/SearchArticles"
-	KB_AddTopicToArticle_FullMethodName       = "/header.KB/AddTopicToArticle"
-	KB_RemoveTopicFromArticle_FullMethodName  = "/header.KB/RemoveTopicFromArticle"
-	KB_RateArticle_FullMethodName             = "/header.KB/RateArticle"
-	KB_ViewArticle_FullMethodName             = "/header.KB/ViewArticle"
-	KB_ReportArticle_FullMethodName           = "/header.KB/ReportArticle"
-	KB_ListRelatedArticles_FullMethodName     = "/header.KB/ListRelatedArticles"
-	KB_CreateArticleTopic_FullMethodName      = "/header.KB/CreateArticleTopic"
-	KB_UpdateArticleTopic_FullMethodName      = "/header.KB/UpdateArticleTopic"
-	KB_DeleteArticleTopic_FullMethodName      = "/header.KB/DeleteArticleTopic"
-	KB_ListArticleTopics_FullMethodName       = "/header.KB/ListArticleTopics"
-	KB_GetArticleTopic_FullMethodName         = "/header.KB/GetArticleTopic"
-	KB_CreateArticleCategory_FullMethodName   = "/header.KB/CreateArticleCategory"
-	KB_UpdateArticleCategory_FullMethodName   = "/header.KB/UpdateArticleCategory"
-	KB_DeleteArticleCategory_FullMethodName   = "/header.KB/DeleteArticleCategory"
-	KB_GetArticleCategory_FullMethodName      = "/header.KB/GetArticleCategory"
-	KB_ListArticleCategories_FullMethodName   = "/header.KB/ListArticleCategories"
-	KB_CheckKbHandle_FullMethodName           = "/header.KB/CheckKbHandle"
-	KB_UpdateArticleTree_FullMethodName       = "/header.KB/UpdateArticleTree"
-)
-
-// KBClient is the client API for KB service.
-//
-// For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
-type KBClient interface {
-	CreateKnowledgeBase(ctx context.Context, in *KnowledgeBase, opts ...grpc.CallOption) (*Response, error)
-	UpdateKnowledgeBase(ctx context.Context, in *KnowledgeBase, opts ...grpc.CallOption) (*Response, error)
-	DeleteKnowledgeBase(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error)
-	GetKnowledgeBase(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error)
-	ListKnowledgeBases(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error)
-	ListKnowledgeBaseEvents(ctx context.Context, in *ListKnowledgeBaseEventRequest, opts ...grpc.CallOption) (*Events, error)
-	CreateArticle(ctx context.Context, in *Article, opts ...grpc.CallOption) (*Response, error)
-	UpdateArticle(ctx context.Context, in *Article, opts ...grpc.CallOption) (*Response, error)
-	DeleteArticle(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error)
-	GetArticle(ctx context.Context, in *Article, opts ...grpc.CallOption) (*Response, error)
-	ListArticles(ctx context.Context, in *ListArticleRequest, opts ...grpc.CallOption) (*Response, error)
-	ListArticleVersions(ctx context.Context, in *ListVersions, opts ...grpc.CallOption) (*Response, error)
-	SearchArticles(ctx context.Context, in *SearchArticleRequest, opts ...grpc.CallOption) (*ArticleSearchResponse, error)
-	AddTopicToArticle(ctx context.Context, in *ArticleTopicRequest, opts ...grpc.CallOption) (*Empty, error)
-	RemoveTopicFromArticle(ctx context.Context, in *ArticleTopicRequest, opts ...grpc.CallOption) (*Empty, error)
-	RateArticle(ctx context.Context, in *Rating, opts ...grpc.CallOption) (*Response, error)
-	ViewArticle(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error)
-	ReportArticle(ctx context.Context, in *ReportCountRequest, opts ...grpc.CallOption) (*Response, error)
-	ListRelatedArticles(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error)
-	CreateArticleTopic(ctx context.Context, in *ArticleTopic, opts ...grpc.CallOption) (*ArticleTopic, error)
-	UpdateArticleTopic(ctx context.Context, in *ArticleTopic, opts ...grpc.CallOption) (*ArticleTopic, error)
-	DeleteArticleTopic(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error)
-	ListArticleTopics(ctx context.Context, in *Id, opts ...grpc.CallOption) (*ArticleTopics, error)
-	GetArticleTopic(ctx context.Context, in *Id, opts ...grpc.CallOption) (*ArticleTopic, error)
-	CreateArticleCategory(ctx context.Context, in *ArticleCategory, opts ...grpc.CallOption) (*Response, error)
-	UpdateArticleCategory(ctx context.Context, in *ArticleCategory, opts ...grpc.CallOption) (*Response, error)
-	DeleteArticleCategory(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error)
-	GetArticleCategory(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error)
-	ListArticleCategories(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error)
-	CheckKbHandle(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error)
-	UpdateArticleTree(ctx context.Context, in *ArticleNode, opts ...grpc.CallOption) (*Response, error)
-}
-
-type kBClient struct {
-	cc grpc.ClientConnInterface
-}
-
-func NewKBClient(cc grpc.ClientConnInterface) KBClient {
-	return &kBClient{cc}
-}
-
-func (c *kBClient) CreateKnowledgeBase(ctx context.Context, in *KnowledgeBase, opts ...grpc.CallOption) (*Response, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Response)
-	err := c.cc.Invoke(ctx, KB_CreateKnowledgeBase_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *kBClient) UpdateKnowledgeBase(ctx context.Context, in *KnowledgeBase, opts ...grpc.CallOption) (*Response, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Response)
-	err := c.cc.Invoke(ctx, KB_UpdateKnowledgeBase_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *kBClient) DeleteKnowledgeBase(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Response)
-	err := c.cc.Invoke(ctx, KB_DeleteKnowledgeBase_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *kBClient) GetKnowledgeBase(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Response)
-	err := c.cc.Invoke(ctx, KB_GetKnowledgeBase_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *kBClient) ListKnowledgeBases(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Response)
-	err := c.cc.Invoke(ctx, KB_ListKnowledgeBases_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *kBClient) ListKnowledgeBaseEvents(ctx context.Context, in *ListKnowledgeBaseEventRequest, opts ...grpc.CallOption) (*Events, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Events)
-	err := c.cc.Invoke(ctx, KB_ListKnowledgeBaseEvents_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *kBClient) CreateArticle(ctx context.Context, in *Article, opts ...grpc.CallOption) (*Response, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Response)
-	err := c.cc.Invoke(ctx, KB_CreateArticle_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *kBClient) UpdateArticle(ctx context.Context, in *Article, opts ...grpc.CallOption) (*Response, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Response)
-	err := c.cc.Invoke(ctx, KB_UpdateArticle_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *kBClient) DeleteArticle(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Response)
-	err := c.cc.Invoke(ctx, KB_DeleteArticle_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *kBClient) GetArticle(ctx context.Context, in *Article, opts ...grpc.CallOption) (*Response, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Response)
-	err := c.cc.Invoke(ctx, KB_GetArticle_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *kBClient) ListArticles(ctx context.Context, in *ListArticleRequest, opts ...grpc.CallOption) (*Response, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Response)
-	err := c.cc.Invoke(ctx, KB_ListArticles_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *kBClient) ListArticleVersions(ctx context.Context, in *ListVersions, opts ...grpc.CallOption) (*Response, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Response)
-	err := c.cc.Invoke(ctx, KB_ListArticleVersions_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *kBClient) SearchArticles(ctx context.Context, in *SearchArticleRequest, opts ...grpc.CallOption) (*ArticleSearchResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ArticleSearchResponse)
-	err := c.cc.Invoke(ctx, KB_SearchArticles_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *kBClient) AddTopicToArticle(ctx context.Context, in *ArticleTopicRequest, opts ...grpc.CallOption) (*Empty, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Empty)
-	err := c.cc.Invoke(ctx, KB_AddTopicToArticle_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *kBClient) RemoveTopicFromArticle(ctx context.Context, in *ArticleTopicRequest, opts ...grpc.CallOption) (*Empty, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Empty)
-	err := c.cc.Invoke(ctx, KB_RemoveTopicFromArticle_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *kBClient) RateArticle(ctx context.Context, in *Rating, opts ...grpc.CallOption) (*Response, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Response)
-	err := c.cc.Invoke(ctx, KB_RateArticle_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *kBClient) ViewArticle(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Response)
-	err := c.cc.Invoke(ctx, KB_ViewArticle_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *kBClient) ReportArticle(ctx context.Context, in *ReportCountRequest, opts ...grpc.CallOption) (*Response, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Response)
-	err := c.cc.Invoke(ctx, KB_ReportArticle_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *kBClient) ListRelatedArticles(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Response)
-	err := c.cc.Invoke(ctx, KB_ListRelatedArticles_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *kBClient) CreateArticleTopic(ctx context.Context, in *ArticleTopic, opts ...grpc.CallOption) (*ArticleTopic, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ArticleTopic)
-	err := c.cc.Invoke(ctx, KB_CreateArticleTopic_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *kBClient) UpdateArticleTopic(ctx context.Context, in *ArticleTopic, opts ...grpc.CallOption) (*ArticleTopic, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ArticleTopic)
-	err := c.cc.Invoke(ctx, KB_UpdateArticleTopic_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *kBClient) DeleteArticleTopic(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Empty)
-	err := c.cc.Invoke(ctx, KB_DeleteArticleTopic_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *kBClient) ListArticleTopics(ctx context.Context, in *Id, opts ...grpc.CallOption) (*ArticleTopics, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ArticleTopics)
-	err := c.cc.Invoke(ctx, KB_ListArticleTopics_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *kBClient) GetArticleTopic(ctx context.Context, in *Id, opts ...grpc.CallOption) (*ArticleTopic, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ArticleTopic)
-	err := c.cc.Invoke(ctx, KB_GetArticleTopic_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *kBClient) CreateArticleCategory(ctx context.Context, in *ArticleCategory, opts ...grpc.CallOption) (*Response, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Response)
-	err := c.cc.Invoke(ctx, KB_CreateArticleCategory_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *kBClient) UpdateArticleCategory(ctx context.Context, in *ArticleCategory, opts ...grpc.CallOption) (*Response, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Response)
-	err := c.cc.Invoke(ctx, KB_UpdateArticleCategory_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *kBClient) DeleteArticleCategory(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Response)
-	err := c.cc.Invoke(ctx, KB_DeleteArticleCategory_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *kBClient) GetArticleCategory(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Response)
-	err := c.cc.Invoke(ctx, KB_GetArticleCategory_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *kBClient) ListArticleCategories(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Response)
-	err := c.cc.Invoke(ctx, KB_ListArticleCategories_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *kBClient) CheckKbHandle(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Response)
-	err := c.cc.Invoke(ctx, KB_CheckKbHandle_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *kBClient) UpdateArticleTree(ctx context.Context, in *ArticleNode, opts ...grpc.CallOption) (*Response, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Response)
-	err := c.cc.Invoke(ctx, KB_UpdateArticleTree_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-// KBServer is the server API for KB service.
-// All implementations must embed UnimplementedKBServer
-// for forward compatibility.
-type KBServer interface {
-	CreateKnowledgeBase(context.Context, *KnowledgeBase) (*Response, error)
-	UpdateKnowledgeBase(context.Context, *KnowledgeBase) (*Response, error)
-	DeleteKnowledgeBase(context.Context, *Id) (*Response, error)
-	GetKnowledgeBase(context.Context, *Id) (*Response, error)
-	ListKnowledgeBases(context.Context, *Id) (*Response, error)
-	ListKnowledgeBaseEvents(context.Context, *ListKnowledgeBaseEventRequest) (*Events, error)
-	CreateArticle(context.Context, *Article) (*Response, error)
-	UpdateArticle(context.Context, *Article) (*Response, error)
-	DeleteArticle(context.Context, *Id) (*Response, error)
-	GetArticle(context.Context, *Article) (*Response, error)
-	ListArticles(context.Context, *ListArticleRequest) (*Response, error)
-	ListArticleVersions(context.Context, *ListVersions) (*Response, error)
-	SearchArticles(context.Context, *SearchArticleRequest) (*ArticleSearchResponse, error)
-	AddTopicToArticle(context.Context, *ArticleTopicRequest) (*Empty, error)
-	RemoveTopicFromArticle(context.Context, *ArticleTopicRequest) (*Empty, error)
-	RateArticle(context.Context, *Rating) (*Response, error)
-	ViewArticle(context.Context, *Id) (*Response, error)
-	ReportArticle(context.Context, *ReportCountRequest) (*Response, error)
-	ListRelatedArticles(context.Context, *Id) (*Response, error)
-	CreateArticleTopic(context.Context, *ArticleTopic) (*ArticleTopic, error)
-	UpdateArticleTopic(context.Context, *ArticleTopic) (*ArticleTopic, error)
-	DeleteArticleTopic(context.Context, *Id) (*Empty, error)
-	ListArticleTopics(context.Context, *Id) (*ArticleTopics, error)
-	GetArticleTopic(context.Context, *Id) (*ArticleTopic, error)
-	CreateArticleCategory(context.Context, *ArticleCategory) (*Response, error)
-	UpdateArticleCategory(context.Context, *ArticleCategory) (*Response, error)
-	DeleteArticleCategory(context.Context, *Id) (*Response, error)
-	GetArticleCategory(context.Context, *Id) (*Response, error)
-	ListArticleCategories(context.Context, *Id) (*Response, error)
-	CheckKbHandle(context.Context, *Id) (*Response, error)
-	UpdateArticleTree(context.Context, *ArticleNode) (*Response, error)
-	mustEmbedUnimplementedKBServer()
-}
-
-// UnimplementedKBServer must be embedded to have
-// forward compatible implementations.
-//
-// NOTE: this should be embedded by value instead of pointer to avoid a nil
-// pointer dereference when methods are called.
-type UnimplementedKBServer struct{}
-
-func (UnimplementedKBServer) CreateKnowledgeBase(context.Context, *KnowledgeBase) (*Response, error) {
-	return nil, status.Error(codes.Unimplemented, "method CreateKnowledgeBase not implemented")
-}
-func (UnimplementedKBServer) UpdateKnowledgeBase(context.Context, *KnowledgeBase) (*Response, error) {
-	return nil, status.Error(codes.Unimplemented, "method UpdateKnowledgeBase not implemented")
-}
-func (UnimplementedKBServer) DeleteKnowledgeBase(context.Context, *Id) (*Response, error) {
-	return nil, status.Error(codes.Unimplemented, "method DeleteKnowledgeBase not implemented")
-}
-func (UnimplementedKBServer) GetKnowledgeBase(context.Context, *Id) (*Response, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetKnowledgeBase not implemented")
-}
-func (UnimplementedKBServer) ListKnowledgeBases(context.Context, *Id) (*Response, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListKnowledgeBases not implemented")
-}
-func (UnimplementedKBServer) ListKnowledgeBaseEvents(context.Context, *ListKnowledgeBaseEventRequest) (*Events, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListKnowledgeBaseEvents not implemented")
-}
-func (UnimplementedKBServer) CreateArticle(context.Context, *Article) (*Response, error) {
-	return nil, status.Error(codes.Unimplemented, "method CreateArticle not implemented")
-}
-func (UnimplementedKBServer) UpdateArticle(context.Context, *Article) (*Response, error) {
-	return nil, status.Error(codes.Unimplemented, "method UpdateArticle not implemented")
-}
-func (UnimplementedKBServer) DeleteArticle(context.Context, *Id) (*Response, error) {
-	return nil, status.Error(codes.Unimplemented, "method DeleteArticle not implemented")
-}
-func (UnimplementedKBServer) GetArticle(context.Context, *Article) (*Response, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetArticle not implemented")
-}
-func (UnimplementedKBServer) ListArticles(context.Context, *ListArticleRequest) (*Response, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListArticles not implemented")
-}
-func (UnimplementedKBServer) ListArticleVersions(context.Context, *ListVersions) (*Response, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListArticleVersions not implemented")
-}
-func (UnimplementedKBServer) SearchArticles(context.Context, *SearchArticleRequest) (*ArticleSearchResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method SearchArticles not implemented")
-}
-func (UnimplementedKBServer) AddTopicToArticle(context.Context, *ArticleTopicRequest) (*Empty, error) {
-	return nil, status.Error(codes.Unimplemented, "method AddTopicToArticle not implemented")
-}
-func (UnimplementedKBServer) RemoveTopicFromArticle(context.Context, *ArticleTopicRequest) (*Empty, error) {
-	return nil, status.Error(codes.Unimplemented, "method RemoveTopicFromArticle not implemented")
-}
-func (UnimplementedKBServer) RateArticle(context.Context, *Rating) (*Response, error) {
-	return nil, status.Error(codes.Unimplemented, "method RateArticle not implemented")
-}
-func (UnimplementedKBServer) ViewArticle(context.Context, *Id) (*Response, error) {
-	return nil, status.Error(codes.Unimplemented, "method ViewArticle not implemented")
-}
-func (UnimplementedKBServer) ReportArticle(context.Context, *ReportCountRequest) (*Response, error) {
-	return nil, status.Error(codes.Unimplemented, "method ReportArticle not implemented")
-}
-func (UnimplementedKBServer) ListRelatedArticles(context.Context, *Id) (*Response, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListRelatedArticles not implemented")
-}
-func (UnimplementedKBServer) CreateArticleTopic(context.Context, *ArticleTopic) (*ArticleTopic, error) {
-	return nil, status.Error(codes.Unimplemented, "method CreateArticleTopic not implemented")
-}
-func (UnimplementedKBServer) UpdateArticleTopic(context.Context, *ArticleTopic) (*ArticleTopic, error) {
-	return nil, status.Error(codes.Unimplemented, "method UpdateArticleTopic not implemented")
-}
-func (UnimplementedKBServer) DeleteArticleTopic(context.Context, *Id) (*Empty, error) {
-	return nil, status.Error(codes.Unimplemented, "method DeleteArticleTopic not implemented")
-}
-func (UnimplementedKBServer) ListArticleTopics(context.Context, *Id) (*ArticleTopics, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListArticleTopics not implemented")
-}
-func (UnimplementedKBServer) GetArticleTopic(context.Context, *Id) (*ArticleTopic, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetArticleTopic not implemented")
-}
-func (UnimplementedKBServer) CreateArticleCategory(context.Context, *ArticleCategory) (*Response, error) {
-	return nil, status.Error(codes.Unimplemented, "method CreateArticleCategory not implemented")
-}
-func (UnimplementedKBServer) UpdateArticleCategory(context.Context, *ArticleCategory) (*Response, error) {
-	return nil, status.Error(codes.Unimplemented, "method UpdateArticleCategory not implemented")
-}
-func (UnimplementedKBServer) DeleteArticleCategory(context.Context, *Id) (*Response, error) {
-	return nil, status.Error(codes.Unimplemented, "method DeleteArticleCategory not implemented")
-}
-func (UnimplementedKBServer) GetArticleCategory(context.Context, *Id) (*Response, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetArticleCategory not implemented")
-}
-func (UnimplementedKBServer) ListArticleCategories(context.Context, *Id) (*Response, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListArticleCategories not implemented")
-}
-func (UnimplementedKBServer) CheckKbHandle(context.Context, *Id) (*Response, error) {
-	return nil, status.Error(codes.Unimplemented, "method CheckKbHandle not implemented")
-}
-func (UnimplementedKBServer) UpdateArticleTree(context.Context, *ArticleNode) (*Response, error) {
-	return nil, status.Error(codes.Unimplemented, "method UpdateArticleTree not implemented")
-}
-func (UnimplementedKBServer) mustEmbedUnimplementedKBServer() {}
-func (UnimplementedKBServer) testEmbeddedByValue()            {}
-
-// UnsafeKBServer may be embedded to opt out of forward compatibility for this service.
-// Use of this interface is not recommended, as added methods to KBServer will
-// result in compilation errors.
-type UnsafeKBServer interface {
-	mustEmbedUnimplementedKBServer()
-}
-
-func RegisterKBServer(s grpc.ServiceRegistrar, srv KBServer) {
-	// If the following call panics, it indicates UnimplementedKBServer was
-	// embedded by pointer and is nil.  This will cause panics if an
-	// unimplemented method is ever invoked, so we test this at initialization
-	// time to prevent it from happening at runtime later due to I/O.
-	if t, ok := srv.(interface{ testEmbeddedByValue() }); ok {
-		t.testEmbeddedByValue()
-	}
-	s.RegisterService(&KB_ServiceDesc, srv)
-}
-
-func _KB_CreateKnowledgeBase_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(KnowledgeBase)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(KBServer).CreateKnowledgeBase(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: KB_CreateKnowledgeBase_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(KBServer).CreateKnowledgeBase(ctx, req.(*KnowledgeBase))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _KB_UpdateKnowledgeBase_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(KnowledgeBase)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(KBServer).UpdateKnowledgeBase(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: KB_UpdateKnowledgeBase_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(KBServer).UpdateKnowledgeBase(ctx, req.(*KnowledgeBase))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _KB_DeleteKnowledgeBase_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Id)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(KBServer).DeleteKnowledgeBase(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: KB_DeleteKnowledgeBase_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(KBServer).DeleteKnowledgeBase(ctx, req.(*Id))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _KB_GetKnowledgeBase_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Id)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(KBServer).GetKnowledgeBase(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: KB_GetKnowledgeBase_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(KBServer).GetKnowledgeBase(ctx, req.(*Id))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _KB_ListKnowledgeBases_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Id)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(KBServer).ListKnowledgeBases(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: KB_ListKnowledgeBases_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(KBServer).ListKnowledgeBases(ctx, req.(*Id))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _KB_ListKnowledgeBaseEvents_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListKnowledgeBaseEventRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(KBServer).ListKnowledgeBaseEvents(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: KB_ListKnowledgeBaseEvents_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(KBServer).ListKnowledgeBaseEvents(ctx, req.(*ListKnowledgeBaseEventRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _KB_CreateArticle_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Article)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(KBServer).CreateArticle(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: KB_CreateArticle_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(KBServer).CreateArticle(ctx, req.(*Article))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _KB_UpdateArticle_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Article)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(KBServer).UpdateArticle(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: KB_UpdateArticle_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(KBServer).UpdateArticle(ctx, req.(*Article))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _KB_DeleteArticle_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Id)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(KBServer).DeleteArticle(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: KB_DeleteArticle_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(KBServer).DeleteArticle(ctx, req.(*Id))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _KB_GetArticle_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Article)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(KBServer).GetArticle(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: KB_GetArticle_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(KBServer).GetArticle(ctx, req.(*Article))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _KB_ListArticles_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListArticleRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(KBServer).ListArticles(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: KB_ListArticles_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(KBServer).ListArticles(ctx, req.(*ListArticleRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _KB_ListArticleVersions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListVersions)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(KBServer).ListArticleVersions(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: KB_ListArticleVersions_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(KBServer).ListArticleVersions(ctx, req.(*ListVersions))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _KB_SearchArticles_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(SearchArticleRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(KBServer).SearchArticles(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: KB_SearchArticles_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(KBServer).SearchArticles(ctx, req.(*SearchArticleRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _KB_AddTopicToArticle_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ArticleTopicRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(KBServer).AddTopicToArticle(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: KB_AddTopicToArticle_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(KBServer).AddTopicToArticle(ctx, req.(*ArticleTopicRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _KB_RemoveTopicFromArticle_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ArticleTopicRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(KBServer).RemoveTopicFromArticle(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: KB_RemoveTopicFromArticle_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(KBServer).RemoveTopicFromArticle(ctx, req.(*ArticleTopicRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _KB_RateArticle_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Rating)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(KBServer).RateArticle(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: KB_RateArticle_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(KBServer).RateArticle(ctx, req.(*Rating))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _KB_ViewArticle_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Id)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(KBServer).ViewArticle(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: KB_ViewArticle_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(KBServer).ViewArticle(ctx, req.(*Id))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _KB_ReportArticle_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ReportCountRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(KBServer).ReportArticle(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: KB_ReportArticle_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(KBServer).ReportArticle(ctx, req.(*ReportCountRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _KB_ListRelatedArticles_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Id)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(KBServer).ListRelatedArticles(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: KB_ListRelatedArticles_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(KBServer).ListRelatedArticles(ctx, req.(*Id))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _KB_CreateArticleTopic_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ArticleTopic)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(KBServer).CreateArticleTopic(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: KB_CreateArticleTopic_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(KBServer).CreateArticleTopic(ctx, req.(*ArticleTopic))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _KB_UpdateArticleTopic_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ArticleTopic)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(KBServer).UpdateArticleTopic(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: KB_UpdateArticleTopic_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(KBServer).UpdateArticleTopic(ctx, req.(*ArticleTopic))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _KB_DeleteArticleTopic_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Id)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(KBServer).DeleteArticleTopic(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: KB_DeleteArticleTopic_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(KBServer).DeleteArticleTopic(ctx, req.(*Id))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _KB_ListArticleTopics_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Id)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(KBServer).ListArticleTopics(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: KB_ListArticleTopics_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(KBServer).ListArticleTopics(ctx, req.(*Id))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _KB_GetArticleTopic_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Id)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(KBServer).GetArticleTopic(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: KB_GetArticleTopic_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(KBServer).GetArticleTopic(ctx, req.(*Id))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _KB_CreateArticleCategory_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ArticleCategory)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(KBServer).CreateArticleCategory(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: KB_CreateArticleCategory_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(KBServer).CreateArticleCategory(ctx, req.(*ArticleCategory))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _KB_UpdateArticleCategory_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ArticleCategory)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(KBServer).UpdateArticleCategory(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: KB_UpdateArticleCategory_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(KBServer).UpdateArticleCategory(ctx, req.(*ArticleCategory))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _KB_DeleteArticleCategory_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Id)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(KBServer).DeleteArticleCategory(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: KB_DeleteArticleCategory_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(KBServer).DeleteArticleCategory(ctx, req.(*Id))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _KB_GetArticleCategory_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Id)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(KBServer).GetArticleCategory(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: KB_GetArticleCategory_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(KBServer).GetArticleCategory(ctx, req.(*Id))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _KB_ListArticleCategories_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Id)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(KBServer).ListArticleCategories(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: KB_ListArticleCategories_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(KBServer).ListArticleCategories(ctx, req.(*Id))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _KB_CheckKbHandle_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Id)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(KBServer).CheckKbHandle(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: KB_CheckKbHandle_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(KBServer).CheckKbHandle(ctx, req.(*Id))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _KB_UpdateArticleTree_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ArticleNode)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(KBServer).UpdateArticleTree(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: KB_UpdateArticleTree_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(KBServer).UpdateArticleTree(ctx, req.(*ArticleNode))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-// KB_ServiceDesc is the grpc.ServiceDesc for KB service.
-// It's only intended for direct use with grpc.RegisterService,
-// and not to be introspected or modified (even as a copy)
-var KB_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "header.KB",
-	HandlerType: (*KBServer)(nil),
-	Methods: []grpc.MethodDesc{
-		{
-			MethodName: "CreateKnowledgeBase",
-			Handler:    _KB_CreateKnowledgeBase_Handler,
-		},
-		{
-			MethodName: "UpdateKnowledgeBase",
-			Handler:    _KB_UpdateKnowledgeBase_Handler,
-		},
-		{
-			MethodName: "DeleteKnowledgeBase",
-			Handler:    _KB_DeleteKnowledgeBase_Handler,
-		},
-		{
-			MethodName: "GetKnowledgeBase",
-			Handler:    _KB_GetKnowledgeBase_Handler,
-		},
-		{
-			MethodName: "ListKnowledgeBases",
-			Handler:    _KB_ListKnowledgeBases_Handler,
-		},
-		{
-			MethodName: "ListKnowledgeBaseEvents",
-			Handler:    _KB_ListKnowledgeBaseEvents_Handler,
-		},
-		{
-			MethodName: "CreateArticle",
-			Handler:    _KB_CreateArticle_Handler,
-		},
-		{
-			MethodName: "UpdateArticle",
-			Handler:    _KB_UpdateArticle_Handler,
-		},
-		{
-			MethodName: "DeleteArticle",
-			Handler:    _KB_DeleteArticle_Handler,
-		},
-		{
-			MethodName: "GetArticle",
-			Handler:    _KB_GetArticle_Handler,
-		},
-		{
-			MethodName: "ListArticles",
-			Handler:    _KB_ListArticles_Handler,
-		},
-		{
-			MethodName: "ListArticleVersions",
-			Handler:    _KB_ListArticleVersions_Handler,
-		},
-		{
-			MethodName: "SearchArticles",
-			Handler:    _KB_SearchArticles_Handler,
-		},
-		{
-			MethodName: "AddTopicToArticle",
-			Handler:    _KB_AddTopicToArticle_Handler,
-		},
-		{
-			MethodName: "RemoveTopicFromArticle",
-			Handler:    _KB_RemoveTopicFromArticle_Handler,
-		},
-		{
-			MethodName: "RateArticle",
-			Handler:    _KB_RateArticle_Handler,
-		},
-		{
-			MethodName: "ViewArticle",
-			Handler:    _KB_ViewArticle_Handler,
-		},
-		{
-			MethodName: "ReportArticle",
-			Handler:    _KB_ReportArticle_Handler,
-		},
-		{
-			MethodName: "ListRelatedArticles",
-			Handler:    _KB_ListRelatedArticles_Handler,
-		},
-		{
-			MethodName: "CreateArticleTopic",
-			Handler:    _KB_CreateArticleTopic_Handler,
-		},
-		{
-			MethodName: "UpdateArticleTopic",
-			Handler:    _KB_UpdateArticleTopic_Handler,
-		},
-		{
-			MethodName: "DeleteArticleTopic",
-			Handler:    _KB_DeleteArticleTopic_Handler,
-		},
-		{
-			MethodName: "ListArticleTopics",
-			Handler:    _KB_ListArticleTopics_Handler,
-		},
-		{
-			MethodName: "GetArticleTopic",
-			Handler:    _KB_GetArticleTopic_Handler,
-		},
-		{
-			MethodName: "CreateArticleCategory",
-			Handler:    _KB_CreateArticleCategory_Handler,
-		},
-		{
-			MethodName: "UpdateArticleCategory",
-			Handler:    _KB_UpdateArticleCategory_Handler,
-		},
-		{
-			MethodName: "DeleteArticleCategory",
-			Handler:    _KB_DeleteArticleCategory_Handler,
-		},
-		{
-			MethodName: "GetArticleCategory",
-			Handler:    _KB_GetArticleCategory_Handler,
-		},
-		{
-			MethodName: "ListArticleCategories",
-			Handler:    _KB_ListArticleCategories_Handler,
-		},
-		{
-			MethodName: "CheckKbHandle",
-			Handler:    _KB_CheckKbHandle_Handler,
-		},
-		{
-			MethodName: "UpdateArticleTree",
-			Handler:    _KB_UpdateArticleTree_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

@@ -793,8 +793,8 @@ message Data {
 	// TicketView ticket_view = 118;
 	SLAPolicy sla_policy = 119;
 	KnowledgeBase knowledged_base = 120;
-	ArticleCategory article_category = 121;
-	Article article = 122;
+	// ArticleCategory article_category = 121;
+	// Article article = 122;
 
 	ConversationMeta conversation_meta = 123;
 	Rating rating = 124;
@@ -803,8 +803,8 @@ message Data {
 	WorkflowPulse workflow_pulse = 127; // workflow_pulsed
 	WorkflowTimeup workflow_timeup = 128; // workflow_timeup
 	BankAccount bank_account = 129;
-	ArticleTopic article_topic = 130;
-	ArticleNode article_node = 131;
+	// ArticleTopic article_topic = 130;
+	// ArticleNode article_node = 131;
 	AIDataEntry ai_data_entry = 132;
 	// AIDataGroup ai_data_group = 133;
 	AIAgent ai_agent = 134;
@@ -5781,7 +5781,7 @@ message DocHit {
 	User user = 14;				//for primary user
 	// DocHit secondary_doc = 15;
 	string user_type = 16;
-	Article article = 17;
+	// Article article = 17;
 	Block description_block = 18;
 	// map<string,bool> query_matchM = 19; // part_query
 	int64 score = 20;
@@ -5811,25 +5811,6 @@ message DocSearchResponse {
 	repeated DocHit hits = 4;
 	string anchor = 5;
 	string query_match = 6;
-}
-
-message ArticleHit {
-	string id = 1;
-	string type = 2; //article, article_category
-	Block title_block = 3;
-	Block description_block = 4;
-	Block content_block = 5;
-
-	string anchor = 6;
-	string slug = 7;
-}
-
-message ArticleSearchResponse {
-	common.Context ctx = 1;
-
-	repeated ArticleHit hits = 2;
-	string anchor = 3;
-	string query_match = 4;
 }
 
 message AccessToken {
@@ -6715,7 +6696,7 @@ message WorkflowAction {
 
 	string scope = 7; // computed
 	bool is_async = 8; // just go, dont care about revalid for ation wait
-	string type = 9; // send_email, send_zns, tag, convert_to_ticket, condition, send_webhook, create_task, update_order_state, send_message, goal, create_order, start_thread, save_checkpoint, load_checkpoint, call_workflow, send_typing, start_scope, end_scope, terminate_bot, update_user_segments, invite_agent
+	string type = 9; // send_email, send_zns, tag, convert_to_ticket, condition, send_webhook, create_task, update_order_state, send_message, goal, create_order, start_thread, save_checkpoint, load_checkpoint, call_workflow, send_typing, start_scope, end_scope, terminate_bot, update_user_segments, invite_agent, google_sheet
 
 	ActionJump jump = 15;
 	ActionSendHttp send_http = 17;
@@ -6760,6 +6741,7 @@ message WorkflowAction {
 	ActionTerminateBot terminate_bot = 110;
 	ActionSendFacebookConversion send_facebook_conversion = 112;
 	ActionRotateAgents rotate_agents = 113;
+	ActionGoogleSheet google_sheet = 114;
 }
 
 message ActionSendFacebookConversion {
@@ -6933,6 +6915,71 @@ message RunWorkflowActionRequest {
 	Conversation convo = 5;
 	Order order = 6;
 	Ticket ticket = 7;
+	Record record = 8;
+}
+
+// ActionGoogleSheet writes one row per run to a Google Sheet tab through an
+// account Google connection (see WorkflowMgr.StartGoogleSheetAuth).
+message ActionGoogleSheet {
+	string connection_id = 1; // GoogleConnection.id
+	string spreadsheet_id = 2;
+	string spreadsheet_url = 3; // display only
+	int64 sheet_id = 4; // tab id, stable when the tab is renamed
+	string sheet_title = 5; // display only
+	string mode = 6; // upsert (default): update the row whose key column equals key, else append; append: always add a row
+	string key_column = 7; // upsert: header of the key column, default "ID"
+	string key = 8; // upsert: template of the key value, e.g. "{{$record.id}}"
+	repeated GoogleSheetColumn columns = 9; // matched to sheet columns by header
+}
+
+message GoogleSheetColumn {
+	string header = 1;
+	string value = 2; // template, e.g. "{{$record.title}}"
+	string format = 3; // "", number, date, link
+}
+
+// GoogleConnection is an account's Google account authorized for Google
+// Sheet (scope drive.file). Its tokens stay in automation and are never returned.
+message GoogleConnection {
+	string account_id = 1;
+	string id = 2;
+	string email = 3;
+	string connected_by = 4; // agent id
+	int64 created = 5;
+	int64 updated = 6;
+	string state = 7; // active, disconnected, blocked
+	string error = 8;
+}
+
+// GoogleSheetAuth: StartGoogleSheetAuth takes return_url and returns url and
+// state; ConnectGoogleSheet takes state and code from the OAuth callback.
+message GoogleSheetAuth {
+	string account_id = 1;
+	string url = 2; // Google consent URL to open in a popup
+	string state = 3; // one-time, expires after 10 minutes
+	string code = 4;
+	string return_url = 5; // app path to return to when the popup is blocked
+}
+
+message GoogleSheetRequest {
+	string account_id = 1;
+	string connection_id = 2;
+	string spreadsheet_id = 3;
+	string title = 4; // CreateGoogleSpreadsheet, CreateGoogleSheetTab
+}
+
+message GoogleSpreadsheet {
+	string id = 1;
+	string name = 2;
+	string url = 3;
+	int64 modified = 4; // ms
+	repeated GoogleSheetTab tabs = 5;
+}
+
+message GoogleSheetTab {
+	int64 id = 1; // sheet_id
+	string title = 2;
+	int32 index = 3;
 }
 
 message ActionSendHttpReq {
@@ -7045,13 +7092,13 @@ message Response {
 	repeated SLAPolicy sla_policies = 33;
 	SLAPolicy sla_policy = 34;
 	// repeated SLAViolation sla_violations = 35;
-	KnowledgeBase knowledge_base = 36;
-	repeated Article articles = 37;
-	repeated ArticleCategory article_categories = 38;
-	repeated KnowledgeBase knowledge_bases = 39;
+	// KnowledgeBase knowledge_base = 36;
+	// repeated Article articles = 37;
+	// repeated ArticleCategory article_categories = 38;
+	// repeated KnowledgeBase knowledge_bases = 39;
 
-	Article article = 40;
-	ArticleCategory article_category = 41;
+	// Article article = 40;
+	// ArticleCategory article_category = 41;
 
 	Conversation conversation = 42;
 	repeated RecordTemplate record_templates = 43;
@@ -7106,7 +7153,7 @@ message Response {
 
 	AttributeDefinition attribute_definition = 160;
 	repeated AttributeDefinition attribute_definitions = 161;
-	ArticleNode article_node = 162;
+	// ArticleNode article_node = 162;
 	Tag tag = 163;
 	repeated Tag tags = 164;
 	repeated string ids = 165;
@@ -7300,6 +7347,11 @@ message Response {
 	RecordStats record_stats = 342; // RecordMgr.GetRecordStats
 	RecordReport record_report = 343; // RecordMgr.ReportRecords
 	ConversationMember agent_member = 344;
+	GoogleSheetAuth google_sheet_auth = 345; // WorkflowMgr.StartGoogleSheetAuth
+	GoogleConnection google_connection = 346;
+	repeated GoogleConnection google_connections = 347;
+	GoogleSpreadsheet google_spreadsheet = 348;
+	repeated GoogleSpreadsheet google_spreadsheets = 349;
 }
 
 message ReportCount {
@@ -7815,7 +7867,7 @@ message Workflow {
 	common.Context ctx = 1;
 	string account_id = 2;
 	string id = 3;
-	string object_type = 4; // user, ticket, order, conversation ...
+	string object_type = 4; // user, ticket, order, conversation, record ...
 
 	string name = 5;
 	string description = 6;
