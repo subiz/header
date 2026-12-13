@@ -12,6 +12,9 @@ import "whatsapp.proto";
 service GooglekonService {
 	rpc SendEventToGoogle(header.Events) returns (header.Empty);
 	rpc TestAIReply(TestAIReplyRequest) returns (Response); // .message
+	// Re-fetches one review from Google. id: locations/{location_id}/reviews/{review_id}.
+	// The API gateway checks the caller is an agent allowed to update integrations.
+	rpc RefreshGoogleReview(Id) returns (Empty);
 }
 
 service CdnMgr {

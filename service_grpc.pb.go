@@ -22,8 +22,9 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	GooglekonService_SendEventToGoogle_FullMethodName = "/header.GooglekonService/SendEventToGoogle"
-	GooglekonService_TestAIReply_FullMethodName       = "/header.GooglekonService/TestAIReply"
+	GooglekonService_SendEventToGoogle_FullMethodName   = "/header.GooglekonService/SendEventToGoogle"
+	GooglekonService_TestAIReply_FullMethodName         = "/header.GooglekonService/TestAIReply"
+	GooglekonService_RefreshGoogleReview_FullMethodName = "/header.GooglekonService/RefreshGoogleReview"
 )
 
 // GooglekonServiceClient is the client API for GooglekonService service.
@@ -32,6 +33,9 @@ const (
 type GooglekonServiceClient interface {
 	SendEventToGoogle(ctx context.Context, in *Events, opts ...grpc.CallOption) (*Empty, error)
 	TestAIReply(ctx context.Context, in *TestAIReplyRequest, opts ...grpc.CallOption) (*Response, error)
+	// Re-fetches one review from Google. id: locations/{location_id}/reviews/{review_id}.
+	// The API gateway checks the caller is an agent allowed to update integrations.
+	RefreshGoogleReview(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error)
 }
 
 type googlekonServiceClient struct {
@@ -62,12 +66,25 @@ func (c *googlekonServiceClient) TestAIReply(ctx context.Context, in *TestAIRepl
 	return out, nil
 }
 
+func (c *googlekonServiceClient) RefreshGoogleReview(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Empty)
+	err := c.cc.Invoke(ctx, GooglekonService_RefreshGoogleReview_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // GooglekonServiceServer is the server API for GooglekonService service.
 // All implementations must embed UnimplementedGooglekonServiceServer
 // for forward compatibility.
 type GooglekonServiceServer interface {
 	SendEventToGoogle(context.Context, *Events) (*Empty, error)
 	TestAIReply(context.Context, *TestAIReplyRequest) (*Response, error)
+	// Re-fetches one review from Google. id: locations/{location_id}/reviews/{review_id}.
+	// The API gateway checks the caller is an agent allowed to update integrations.
+	RefreshGoogleReview(context.Context, *Id) (*Empty, error)
 	mustEmbedUnimplementedGooglekonServiceServer()
 }
 
@@ -83,6 +100,9 @@ func (UnimplementedGooglekonServiceServer) SendEventToGoogle(context.Context, *E
 }
 func (UnimplementedGooglekonServiceServer) TestAIReply(context.Context, *TestAIReplyRequest) (*Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method TestAIReply not implemented")
+}
+func (UnimplementedGooglekonServiceServer) RefreshGoogleReview(context.Context, *Id) (*Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method RefreshGoogleReview not implemented")
 }
 func (UnimplementedGooglekonServiceServer) mustEmbedUnimplementedGooglekonServiceServer() {}
 func (UnimplementedGooglekonServiceServer) testEmbeddedByValue()                          {}
@@ -141,6 +161,24 @@ func _GooglekonService_TestAIReply_Handler(srv interface{}, ctx context.Context,
 	return interceptor(ctx, in, info, handler)
 }
 
+func _GooglekonService_RefreshGoogleReview_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Id)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GooglekonServiceServer).RefreshGoogleReview(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GooglekonService_RefreshGoogleReview_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GooglekonServiceServer).RefreshGoogleReview(ctx, req.(*Id))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // GooglekonService_ServiceDesc is the grpc.ServiceDesc for GooglekonService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -155,6 +193,10 @@ var GooglekonService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "TestAIReply",
 			Handler:    _GooglekonService_TestAIReply_Handler,
+		},
+		{
+			MethodName: "RefreshGoogleReview",
+			Handler:    _GooglekonService_RefreshGoogleReview_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
