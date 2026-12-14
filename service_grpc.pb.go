@@ -6438,7 +6438,6 @@ const (
 	UserMgr_CreateUserEvent_FullMethodName                  = "/header.UserMgr/CreateUserEvent"
 	UserMgr_FillDevice_FullMethodName                       = "/header.UserMgr/FillDevice"
 	UserMgr_ImportLead_FullMethodName                       = "/header.UserMgr/ImportLead"
-	UserMgr_LinkTask_FullMethodName                         = "/header.UserMgr/LinkTask"
 	UserMgr_ListUserIds_FullMethodName                      = "/header.UserMgr/ListUserIds"
 	UserMgr_SearchUsers_FullMethodName                      = "/header.UserMgr/SearchUsers"
 	UserMgr_ReportUser_FullMethodName                       = "/header.UserMgr/ReportUser"
@@ -6517,7 +6516,6 @@ type UserMgrClient interface {
 	CreateUserEvent(ctx context.Context, in *Event, opts ...grpc.CallOption) (*Event, error)
 	FillDevice(ctx context.Context, in *common.Device, opts ...grpc.CallOption) (*common.Device, error)
 	ImportLead(ctx context.Context, in *ImportLeadRequest, opts ...grpc.CallOption) (*ImportLeadResponse, error)
-	LinkTask(ctx context.Context, in *Task, opts ...grpc.CallOption) (*Empty, error)
 	// rpc CountUserProfiles(header.UsersRequest) returns (header.CountTouchpointResponse); // ok
 	ListUserIds(ctx context.Context, in *UsersRequest, opts ...grpc.CallOption) (*Ids, error)
 	SearchUsers(ctx context.Context, in *DocSearchRequest, opts ...grpc.CallOption) (*DocSearchResponse, error)
@@ -7119,16 +7117,6 @@ func (c *userMgrClient) ImportLead(ctx context.Context, in *ImportLeadRequest, o
 	return out, nil
 }
 
-func (c *userMgrClient) LinkTask(ctx context.Context, in *Task, opts ...grpc.CallOption) (*Empty, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Empty)
-	err := c.cc.Invoke(ctx, UserMgr_LinkTask_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *userMgrClient) ListUserIds(ctx context.Context, in *UsersRequest, opts ...grpc.CallOption) (*Ids, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Ids)
@@ -7295,7 +7283,6 @@ type UserMgrServer interface {
 	CreateUserEvent(context.Context, *Event) (*Event, error)
 	FillDevice(context.Context, *common.Device) (*common.Device, error)
 	ImportLead(context.Context, *ImportLeadRequest) (*ImportLeadResponse, error)
-	LinkTask(context.Context, *Task) (*Empty, error)
 	// rpc CountUserProfiles(header.UsersRequest) returns (header.CountTouchpointResponse); // ok
 	ListUserIds(context.Context, *UsersRequest) (*Ids, error)
 	SearchUsers(context.Context, *DocSearchRequest) (*DocSearchResponse, error)
@@ -7490,9 +7477,6 @@ func (UnimplementedUserMgrServer) FillDevice(context.Context, *common.Device) (*
 }
 func (UnimplementedUserMgrServer) ImportLead(context.Context, *ImportLeadRequest) (*ImportLeadResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ImportLead not implemented")
-}
-func (UnimplementedUserMgrServer) LinkTask(context.Context, *Task) (*Empty, error) {
-	return nil, status.Error(codes.Unimplemented, "method LinkTask not implemented")
 }
 func (UnimplementedUserMgrServer) ListUserIds(context.Context, *UsersRequest) (*Ids, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListUserIds not implemented")
@@ -8589,24 +8573,6 @@ func _UserMgr_ImportLead_Handler(srv interface{}, ctx context.Context, dec func(
 	return interceptor(ctx, in, info, handler)
 }
 
-func _UserMgr_LinkTask_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Task)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(UserMgrServer).LinkTask(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: UserMgr_LinkTask_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(UserMgrServer).LinkTask(ctx, req.(*Task))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _UserMgr_ListUserIds_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(UsersRequest)
 	if err := dec(in); err != nil {
@@ -9025,10 +8991,6 @@ var UserMgr_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ImportLead",
 			Handler:    _UserMgr_ImportLead_Handler,
-		},
-		{
-			MethodName: "LinkTask",
-			Handler:    _UserMgr_LinkTask_Handler,
 		},
 		{
 			MethodName: "ListUserIds",

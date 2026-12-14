@@ -304,7 +304,7 @@ service UserMgr {
 	rpc FillDevice(common.Device) returns (common.Device);
 	rpc ImportLead(header.ImportLeadRequest) returns (header.ImportLeadResponse);
 
-	rpc LinkTask(header.Task) returns (header.Empty);
+	// rpc LinkTask(header.Task) returns (header.Empty);
 
 	// rpc CountUserProfiles(header.UsersRequest) returns (header.CountTouchpointResponse); // ok
 	rpc ListUserIds(header.UsersRequest) returns (header.Ids); // ok

@@ -707,11 +707,9 @@ const EXPORT ObjectAction = "export"
 
 type ObjectType string
 
-const TICKET ObjectType = "ticket"
-const TICKET_TYPE ObjectType = "ticket_type"
 const RECORD_TYPE ObjectType = "record_type"
 const RECORD ObjectType = "record"
-const TICKET_TEMPLATE ObjectType = "ticket_template"
+const RECORD_TEMPLATE ObjectType = "record_template"
 const ACCOUNT ObjectType = "account"
 const CONVERSATION ObjectType = "conversation"
 const AGENT_GROUP ObjectType = "agent_group"
@@ -747,8 +745,6 @@ const ATTRIBUTE ObjectType = "attribute"
 const AGENT ObjectType = "agent"
 const WEBHOOK ObjectType = "webhook"
 const SLA_POLICY ObjectType = "sla_policy"
-const KNOWLEGE_BASE ObjectType = "knowledge_base"
-const ARTICLE ObjectType = "article"
 const REPORT ObjectType = "report"
 
 func CalcTotalOrder(order *Order) {
