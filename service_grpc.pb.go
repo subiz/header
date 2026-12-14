@@ -16868,6 +16868,7 @@ const (
 	RecordMgr_UpdateRecord_FullMethodName                   = "/header.RecordMgr/UpdateRecord"
 	RecordMgr_DeleteRecord_FullMethodName                   = "/header.RecordMgr/DeleteRecord"
 	RecordMgr_RecoverRecord_FullMethodName                  = "/header.RecordMgr/RecoverRecord"
+	RecordMgr_MoveRecords_FullMethodName                    = "/header.RecordMgr/MoveRecords"
 	RecordMgr_GetRecord_FullMethodName                      = "/header.RecordMgr/GetRecord"
 	RecordMgr_ListRecords_FullMethodName                    = "/header.RecordMgr/ListRecords"
 	RecordMgr_MatchRecords_FullMethodName                   = "/header.RecordMgr/MatchRecords"
@@ -16944,6 +16945,9 @@ type RecordMgrClient interface {
 	UpdateRecord(ctx context.Context, in *Record, opts ...grpc.CallOption) (*Response, error)
 	DeleteRecord(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error)
 	RecoverRecord(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error)
+	// Moves records to another record type (see MoveRecordsRequest). Response.records in request order: the moved
+	// record, or only the id and error for a record that could not be moved.
+	MoveRecords(ctx context.Context, in *MoveRecordsRequest, opts ...grpc.CallOption) (*Response, error)
 	GetRecord(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error)
 	ListRecords(ctx context.Context, in *RecordFilter, opts ...grpc.CallOption) (*Response, error)
 	MatchRecords(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*Response, error)
@@ -17130,6 +17134,16 @@ func (c *recordMgrClient) RecoverRecord(ctx context.Context, in *Id, opts ...grp
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Empty)
 	err := c.cc.Invoke(ctx, RecordMgr_RecoverRecord_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *recordMgrClient) MoveRecords(ctx context.Context, in *MoveRecordsRequest, opts ...grpc.CallOption) (*Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Response)
+	err := c.cc.Invoke(ctx, RecordMgr_MoveRecords_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -17750,6 +17764,9 @@ type RecordMgrServer interface {
 	UpdateRecord(context.Context, *Record) (*Response, error)
 	DeleteRecord(context.Context, *Id) (*Empty, error)
 	RecoverRecord(context.Context, *Id) (*Empty, error)
+	// Moves records to another record type (see MoveRecordsRequest). Response.records in request order: the moved
+	// record, or only the id and error for a record that could not be moved.
+	MoveRecords(context.Context, *MoveRecordsRequest) (*Response, error)
 	GetRecord(context.Context, *Id) (*Response, error)
 	ListRecords(context.Context, *RecordFilter) (*Response, error)
 	MatchRecords(context.Context, *Ids) (*Response, error)
@@ -17871,6 +17888,9 @@ func (UnimplementedRecordMgrServer) DeleteRecord(context.Context, *Id) (*Empty, 
 }
 func (UnimplementedRecordMgrServer) RecoverRecord(context.Context, *Id) (*Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method RecoverRecord not implemented")
+}
+func (UnimplementedRecordMgrServer) MoveRecords(context.Context, *MoveRecordsRequest) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method MoveRecords not implemented")
 }
 func (UnimplementedRecordMgrServer) GetRecord(context.Context, *Id) (*Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetRecord not implemented")
@@ -18249,6 +18269,24 @@ func _RecordMgr_RecoverRecord_Handler(srv interface{}, ctx context.Context, dec 
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(RecordMgrServer).RecoverRecord(ctx, req.(*Id))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _RecordMgr_MoveRecords_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MoveRecordsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RecordMgrServer).MoveRecords(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RecordMgr_MoveRecords_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RecordMgrServer).MoveRecords(ctx, req.(*MoveRecordsRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -19379,6 +19417,10 @@ var RecordMgr_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "RecoverRecord",
 			Handler:    _RecordMgr_RecoverRecord_Handler,
+		},
+		{
+			MethodName: "MoveRecords",
+			Handler:    _RecordMgr_MoveRecords_Handler,
 		},
 		{
 			MethodName: "GetRecord",

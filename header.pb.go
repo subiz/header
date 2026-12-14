@@ -80380,6 +80380,89 @@ func (x *UserCompany) GetCreated() int64 {
 	return 0
 }
 
+// RecordMgr.MoveRecords: move records to another record type, one by one (an error on a record does not stop the
+// others). The caller needs to update the record in its type and to create records in the target type. A moved
+// record keeps its id, history, comments, fields (keys the target type lacks stay, hidden), contacts and form_id; it
+// loses its assignee when that agent is not a member of the target type. Each move is a record_type_changed
+// history event.
+type MoveRecordsRequest struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Ctx       *common.Context        `protobuf:"bytes,1,opt,name=ctx,proto3" json:"ctx,omitempty"`
+	AccountId string                 `protobuf:"bytes,2,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
+	Ids       []string               `protobuf:"bytes,3,rep,name=ids,proto3" json:"ids,omitempty"`                     // at most 100
+	TypeId    string                 `protobuf:"bytes,4,opt,name=type_id,json=typeId,proto3" json:"type_id,omitempty"` // target record type
+	// Stage of the target type's pipeline. Empty: the stage with the record's stage id, else with its name
+	// (ignoring case), else the first stage; always among the stages of the same state (open or closed).
+	Stage         string `protobuf:"bytes,5,opt,name=stage,proto3" json:"stage,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MoveRecordsRequest) Reset() {
+	*x = MoveRecordsRequest{}
+	mi := &file_header_proto_msgTypes[632]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MoveRecordsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MoveRecordsRequest) ProtoMessage() {}
+
+func (x *MoveRecordsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_header_proto_msgTypes[632]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MoveRecordsRequest.ProtoReflect.Descriptor instead.
+func (*MoveRecordsRequest) Descriptor() ([]byte, []int) {
+	return file_header_proto_rawDescGZIP(), []int{632}
+}
+
+func (x *MoveRecordsRequest) GetCtx() *common.Context {
+	if x != nil {
+		return x.Ctx
+	}
+	return nil
+}
+
+func (x *MoveRecordsRequest) GetAccountId() string {
+	if x != nil {
+		return x.AccountId
+	}
+	return ""
+}
+
+func (x *MoveRecordsRequest) GetIds() []string {
+	if x != nil {
+		return x.Ids
+	}
+	return nil
+}
+
+func (x *MoveRecordsRequest) GetTypeId() string {
+	if x != nil {
+		return x.TypeId
+	}
+	return ""
+}
+
+func (x *MoveRecordsRequest) GetStage() string {
+	if x != nil {
+		return x.Stage
+	}
+	return ""
+}
+
 type PersistRecordDescriptionRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Ctx           *common.Context        `protobuf:"bytes,1,opt,name=ctx,proto3" json:"ctx,omitempty"`
@@ -80391,7 +80474,7 @@ type PersistRecordDescriptionRequest struct {
 
 func (x *PersistRecordDescriptionRequest) Reset() {
 	*x = PersistRecordDescriptionRequest{}
-	mi := &file_header_proto_msgTypes[632]
+	mi := &file_header_proto_msgTypes[633]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -80403,7 +80486,7 @@ func (x *PersistRecordDescriptionRequest) String() string {
 func (*PersistRecordDescriptionRequest) ProtoMessage() {}
 
 func (x *PersistRecordDescriptionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[632]
+	mi := &file_header_proto_msgTypes[633]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -80416,7 +80499,7 @@ func (x *PersistRecordDescriptionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PersistRecordDescriptionRequest.ProtoReflect.Descriptor instead.
 func (*PersistRecordDescriptionRequest) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{632}
+	return file_header_proto_rawDescGZIP(), []int{633}
 }
 
 func (x *PersistRecordDescriptionRequest) GetCtx() *common.Context {
@@ -80491,7 +80574,7 @@ type AuditEvent struct {
 
 func (x *AuditEvent) Reset() {
 	*x = AuditEvent{}
-	mi := &file_header_proto_msgTypes[633]
+	mi := &file_header_proto_msgTypes[634]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -80503,7 +80586,7 @@ func (x *AuditEvent) String() string {
 func (*AuditEvent) ProtoMessage() {}
 
 func (x *AuditEvent) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[633]
+	mi := &file_header_proto_msgTypes[634]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -80516,7 +80599,7 @@ func (x *AuditEvent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuditEvent.ProtoReflect.Descriptor instead.
 func (*AuditEvent) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{633}
+	return file_header_proto_rawDescGZIP(), []int{634}
 }
 
 func (x *AuditEvent) GetAccountId() string {
@@ -80743,7 +80826,7 @@ type AuditFileFooter struct {
 
 func (x *AuditFileFooter) Reset() {
 	*x = AuditFileFooter{}
-	mi := &file_header_proto_msgTypes[634]
+	mi := &file_header_proto_msgTypes[635]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -80755,7 +80838,7 @@ func (x *AuditFileFooter) String() string {
 func (*AuditFileFooter) ProtoMessage() {}
 
 func (x *AuditFileFooter) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[634]
+	mi := &file_header_proto_msgTypes[635]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -80768,7 +80851,7 @@ func (x *AuditFileFooter) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuditFileFooter.ProtoReflect.Descriptor instead.
 func (*AuditFileFooter) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{634}
+	return file_header_proto_rawDescGZIP(), []int{635}
 }
 
 func (x *AuditFileFooter) GetAccountId() string {
@@ -80891,7 +80974,7 @@ type AgentSession struct {
 
 func (x *AgentSession) Reset() {
 	*x = AgentSession{}
-	mi := &file_header_proto_msgTypes[635]
+	mi := &file_header_proto_msgTypes[636]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -80903,7 +80986,7 @@ func (x *AgentSession) String() string {
 func (*AgentSession) ProtoMessage() {}
 
 func (x *AgentSession) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[635]
+	mi := &file_header_proto_msgTypes[636]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -80916,7 +80999,7 @@ func (x *AgentSession) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentSession.ProtoReflect.Descriptor instead.
 func (*AgentSession) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{635}
+	return file_header_proto_rawDescGZIP(), []int{636}
 }
 
 func (x *AgentSession) GetCtx() *common.Context {
@@ -81139,7 +81222,7 @@ type AgentPlanItem struct {
 
 func (x *AgentPlanItem) Reset() {
 	*x = AgentPlanItem{}
-	mi := &file_header_proto_msgTypes[636]
+	mi := &file_header_proto_msgTypes[637]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -81151,7 +81234,7 @@ func (x *AgentPlanItem) String() string {
 func (*AgentPlanItem) ProtoMessage() {}
 
 func (x *AgentPlanItem) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[636]
+	mi := &file_header_proto_msgTypes[637]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -81164,7 +81247,7 @@ func (x *AgentPlanItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentPlanItem.ProtoReflect.Descriptor instead.
 func (*AgentPlanItem) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{636}
+	return file_header_proto_rawDescGZIP(), []int{637}
 }
 
 func (x *AgentPlanItem) GetContent() string {
@@ -81210,7 +81293,7 @@ type AgentActivity struct {
 
 func (x *AgentActivity) Reset() {
 	*x = AgentActivity{}
-	mi := &file_header_proto_msgTypes[637]
+	mi := &file_header_proto_msgTypes[638]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -81222,7 +81305,7 @@ func (x *AgentActivity) String() string {
 func (*AgentActivity) ProtoMessage() {}
 
 func (x *AgentActivity) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[637]
+	mi := &file_header_proto_msgTypes[638]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -81235,7 +81318,7 @@ func (x *AgentActivity) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentActivity.ProtoReflect.Descriptor instead.
 func (*AgentActivity) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{637}
+	return file_header_proto_rawDescGZIP(), []int{638}
 }
 
 func (x *AgentActivity) GetCtx() *common.Context {
@@ -81364,7 +81447,7 @@ type StopAgentSessionRequest struct {
 
 func (x *StopAgentSessionRequest) Reset() {
 	*x = StopAgentSessionRequest{}
-	mi := &file_header_proto_msgTypes[638]
+	mi := &file_header_proto_msgTypes[639]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -81376,7 +81459,7 @@ func (x *StopAgentSessionRequest) String() string {
 func (*StopAgentSessionRequest) ProtoMessage() {}
 
 func (x *StopAgentSessionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[638]
+	mi := &file_header_proto_msgTypes[639]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -81389,7 +81472,7 @@ func (x *StopAgentSessionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StopAgentSessionRequest.ProtoReflect.Descriptor instead.
 func (*StopAgentSessionRequest) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{638}
+	return file_header_proto_rawDescGZIP(), []int{639}
 }
 
 func (x *StopAgentSessionRequest) GetCtx() *common.Context {
@@ -81443,7 +81526,7 @@ type ListAgentSessionsRequest struct {
 
 func (x *ListAgentSessionsRequest) Reset() {
 	*x = ListAgentSessionsRequest{}
-	mi := &file_header_proto_msgTypes[639]
+	mi := &file_header_proto_msgTypes[640]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -81455,7 +81538,7 @@ func (x *ListAgentSessionsRequest) String() string {
 func (*ListAgentSessionsRequest) ProtoMessage() {}
 
 func (x *ListAgentSessionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[639]
+	mi := &file_header_proto_msgTypes[640]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -81468,7 +81551,7 @@ func (x *ListAgentSessionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAgentSessionsRequest.ProtoReflect.Descriptor instead.
 func (*ListAgentSessionsRequest) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{639}
+	return file_header_proto_rawDescGZIP(), []int{640}
 }
 
 func (x *ListAgentSessionsRequest) GetCtx() *common.Context {
@@ -81552,7 +81635,7 @@ type AgentWebhookEvent struct {
 
 func (x *AgentWebhookEvent) Reset() {
 	*x = AgentWebhookEvent{}
-	mi := &file_header_proto_msgTypes[640]
+	mi := &file_header_proto_msgTypes[641]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -81564,7 +81647,7 @@ func (x *AgentWebhookEvent) String() string {
 func (*AgentWebhookEvent) ProtoMessage() {}
 
 func (x *AgentWebhookEvent) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[640]
+	mi := &file_header_proto_msgTypes[641]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -81577,7 +81660,7 @@ func (x *AgentWebhookEvent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentWebhookEvent.ProtoReflect.Descriptor instead.
 func (*AgentWebhookEvent) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{640}
+	return file_header_proto_rawDescGZIP(), []int{641}
 }
 
 func (x *AgentWebhookEvent) GetCtx() *common.Context {
@@ -81658,7 +81741,7 @@ type AgentWebhookData struct {
 
 func (x *AgentWebhookData) Reset() {
 	*x = AgentWebhookData{}
-	mi := &file_header_proto_msgTypes[641]
+	mi := &file_header_proto_msgTypes[642]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -81670,7 +81753,7 @@ func (x *AgentWebhookData) String() string {
 func (*AgentWebhookData) ProtoMessage() {}
 
 func (x *AgentWebhookData) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[641]
+	mi := &file_header_proto_msgTypes[642]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -81683,7 +81766,7 @@ func (x *AgentWebhookData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentWebhookData.ProtoReflect.Descriptor instead.
 func (*AgentWebhookData) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{641}
+	return file_header_proto_rawDescGZIP(), []int{642}
 }
 
 func (x *AgentWebhookData) GetSession() *AgentSession {
@@ -81798,7 +81881,7 @@ type ActionrunMetrics_ActionrunMetric struct {
 
 func (x *ActionrunMetrics_ActionrunMetric) Reset() {
 	*x = ActionrunMetrics_ActionrunMetric{}
-	mi := &file_header_proto_msgTypes[651]
+	mi := &file_header_proto_msgTypes[652]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -81810,7 +81893,7 @@ func (x *ActionrunMetrics_ActionrunMetric) String() string {
 func (*ActionrunMetrics_ActionrunMetric) ProtoMessage() {}
 
 func (x *ActionrunMetrics_ActionrunMetric) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[651]
+	mi := &file_header_proto_msgTypes[652]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -81883,7 +81966,7 @@ type ContactComponent_ContactButton struct {
 
 func (x *ContactComponent_ContactButton) Reset() {
 	*x = ContactComponent_ContactButton{}
-	mi := &file_header_proto_msgTypes[656]
+	mi := &file_header_proto_msgTypes[657]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -81895,7 +81978,7 @@ func (x *ContactComponent_ContactButton) String() string {
 func (*ContactComponent_ContactButton) ProtoMessage() {}
 
 func (x *ContactComponent_ContactButton) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[656]
+	mi := &file_header_proto_msgTypes[657]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -81971,7 +82054,7 @@ type CallContactComponent_Hotline struct {
 
 func (x *CallContactComponent_Hotline) Reset() {
 	*x = CallContactComponent_Hotline{}
-	mi := &file_header_proto_msgTypes[657]
+	mi := &file_header_proto_msgTypes[658]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -81983,7 +82066,7 @@ func (x *CallContactComponent_Hotline) String() string {
 func (*CallContactComponent_Hotline) ProtoMessage() {}
 
 func (x *CallContactComponent_Hotline) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[657]
+	mi := &file_header_proto_msgTypes[658]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -82032,7 +82115,7 @@ type MapContactComponent_Location struct {
 
 func (x *MapContactComponent_Location) Reset() {
 	*x = MapContactComponent_Location{}
-	mi := &file_header_proto_msgTypes[658]
+	mi := &file_header_proto_msgTypes[659]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -82044,7 +82127,7 @@ func (x *MapContactComponent_Location) String() string {
 func (*MapContactComponent_Location) ProtoMessage() {}
 
 func (x *MapContactComponent_Location) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[658]
+	mi := &file_header_proto_msgTypes[659]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -82099,7 +82182,7 @@ type FormField_FormFieldOption struct {
 
 func (x *FormField_FormFieldOption) Reset() {
 	*x = FormField_FormFieldOption{}
-	mi := &file_header_proto_msgTypes[659]
+	mi := &file_header_proto_msgTypes[660]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -82111,7 +82194,7 @@ func (x *FormField_FormFieldOption) String() string {
 func (*FormField_FormFieldOption) ProtoMessage() {}
 
 func (x *FormField_FormFieldOption) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[659]
+	mi := &file_header_proto_msgTypes[660]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -82176,7 +82259,7 @@ type BroadcastCampaignMetrics_BroadcastCampaignMetric struct {
 
 func (x *BroadcastCampaignMetrics_BroadcastCampaignMetric) Reset() {
 	*x = BroadcastCampaignMetrics_BroadcastCampaignMetric{}
-	mi := &file_header_proto_msgTypes[668]
+	mi := &file_header_proto_msgTypes[669]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -82188,7 +82271,7 @@ func (x *BroadcastCampaignMetrics_BroadcastCampaignMetric) String() string {
 func (*BroadcastCampaignMetrics_BroadcastCampaignMetric) ProtoMessage() {}
 
 func (x *BroadcastCampaignMetrics_BroadcastCampaignMetric) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[668]
+	mi := &file_header_proto_msgTypes[669]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -82356,7 +82439,7 @@ type BroadcastCampaignTimeseries_Bucket struct {
 
 func (x *BroadcastCampaignTimeseries_Bucket) Reset() {
 	*x = BroadcastCampaignTimeseries_Bucket{}
-	mi := &file_header_proto_msgTypes[669]
+	mi := &file_header_proto_msgTypes[670]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -82368,7 +82451,7 @@ func (x *BroadcastCampaignTimeseries_Bucket) String() string {
 func (*BroadcastCampaignTimeseries_Bucket) ProtoMessage() {}
 
 func (x *BroadcastCampaignTimeseries_Bucket) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[669]
+	mi := &file_header_proto_msgTypes[670]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -82423,7 +82506,7 @@ type Block_InputOption struct {
 
 func (x *Block_InputOption) Reset() {
 	*x = Block_InputOption{}
-	mi := &file_header_proto_msgTypes[691]
+	mi := &file_header_proto_msgTypes[692]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -82435,7 +82518,7 @@ func (x *Block_InputOption) String() string {
 func (*Block_InputOption) ProtoMessage() {}
 
 func (x *Block_InputOption) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[691]
+	mi := &file_header_proto_msgTypes[692]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -82484,7 +82567,7 @@ type CountRecipientsRequest_ZNSValidation struct {
 
 func (x *CountRecipientsRequest_ZNSValidation) Reset() {
 	*x = CountRecipientsRequest_ZNSValidation{}
-	mi := &file_header_proto_msgTypes[693]
+	mi := &file_header_proto_msgTypes[694]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -82496,7 +82579,7 @@ func (x *CountRecipientsRequest_ZNSValidation) String() string {
 func (*CountRecipientsRequest_ZNSValidation) ProtoMessage() {}
 
 func (x *CountRecipientsRequest_ZNSValidation) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[693]
+	mi := &file_header_proto_msgTypes[694]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -92025,7 +92108,14 @@ const file_header_proto_rawDesc = "" +
 	"\x04role\x18\x04 \x01(\tR\x04role\x12\x1d\n" +
 	"\n" +
 	"is_primary\x18\x05 \x01(\bR\tisPrimary\x12\x18\n" +
-	"\acreated\x18\x06 \x01(\x03R\acreated\"\x91\x01\n" +
+	"\acreated\x18\x06 \x01(\x03R\acreated\"\x97\x01\n" +
+	"\x12MoveRecordsRequest\x12!\n" +
+	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
+	"\n" +
+	"account_id\x18\x02 \x01(\tR\taccountId\x12\x10\n" +
+	"\x03ids\x18\x03 \x03(\tR\x03ids\x12\x17\n" +
+	"\atype_id\x18\x04 \x01(\tR\x06typeId\x12\x14\n" +
+	"\x05stage\x18\x05 \x01(\tR\x05stage\"\x91\x01\n" +
 	"\x1fPersistRecordDescriptionRequest\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
 	"\n" +
@@ -92345,7 +92435,7 @@ func file_header_proto_rawDescGZIP() []byte {
 }
 
 var file_header_proto_enumTypes = make([]protoimpl.EnumInfo, 33)
-var file_header_proto_msgTypes = make([]protoimpl.MessageInfo, 702)
+var file_header_proto_msgTypes = make([]protoimpl.MessageInfo, 703)
 var file_header_proto_goTypes = []any{
 	(ConvoState)(0),                                   // 0: header.ConvoState
 	(AttachmentType)(0),                               // 1: header.AttachmentType
@@ -93012,127 +93102,128 @@ var file_header_proto_goTypes = []any{
 	(*CampaignRecipientPage)(nil),                     // 662: header.CampaignRecipientPage
 	(*Company)(nil),                                   // 663: header.Company
 	(*UserCompany)(nil),                               // 664: header.UserCompany
-	(*PersistRecordDescriptionRequest)(nil),           // 665: header.PersistRecordDescriptionRequest
-	(*AuditEvent)(nil),                                // 666: header.AuditEvent
-	(*AuditFileFooter)(nil),                           // 667: header.AuditFileFooter
-	(*AgentSession)(nil),                              // 668: header.AgentSession
-	(*AgentPlanItem)(nil),                             // 669: header.AgentPlanItem
-	(*AgentActivity)(nil),                             // 670: header.AgentActivity
-	(*StopAgentSessionRequest)(nil),                   // 671: header.StopAgentSessionRequest
-	(*ListAgentSessionsRequest)(nil),                  // 672: header.ListAgentSessionsRequest
-	(*AgentWebhookEvent)(nil),                         // 673: header.AgentWebhookEvent
-	(*AgentWebhookData)(nil),                          // 674: header.AgentWebhookData
-	nil,                                               // 675: header.NotiEvent.ParamsEntry
-	nil,                                               // 676: header.InboxNoti.ParamsEntry
-	nil,                                               // 677: header.UserReportEntry.CategoryIdsEntry
-	nil,                                               // 678: header.ConversationLog.DataEntry
-	nil,                                               // 679: header.Message.I18nBlockEntry
-	nil,                                               // 680: header.Message.ZnsTemplateDataEntry
-	nil,                                               // 681: header.Message.ZnsTemplateDefaultDataEntry
-	nil,                                               // 682: header.Message.ZnsTemplateDataFieldEntry
-	nil,                                               // 683: header.MessageButton.I18nTitleEntry
-	(*ActionrunMetrics_ActionrunMetric)(nil),          // 684: header.ActionrunMetrics.ActionrunMetric
-	nil,                                               // 685: header.WidgetGroup.I18nNameEntry
-	nil,                                               // 686: header.TextComponent.I18nBlockEntry
-	nil,                                               // 687: header.I18nBlock.I18nEntry
-	nil,                                               // 688: header.Notif.I18nTitleBlockEntry
-	(*ContactComponent_ContactButton)(nil),            // 689: header.ContactComponent.ContactButton
-	(*CallContactComponent_Hotline)(nil),              // 690: header.CallContactComponent.Hotline
-	(*MapContactComponent_Location)(nil),              // 691: header.MapContactComponent.Location
-	(*FormField_FormFieldOption)(nil),                 // 692: header.FormField.FormFieldOption
-	nil,                                               // 693: header.Order.FieldsEntry
-	nil,                                               // 694: header.Product.I18nDescriptionBlockEntry
-	nil,                                               // 695: header.ProductCategory.I18nNameEntry
-	nil,                                               // 696: header.ProductCategory.AttributesEntry
-	nil,                                               // 697: header.Error.MessageEntry
-	nil,                                               // 698: header.Error.AttrsEntry
-	nil,                                               // 699: header.Error.HiddenAttrsEntry
-	nil,                                               // 700: header.ZnsRequest.TemplateDataEntry
-	(*BroadcastCampaignMetrics_BroadcastCampaignMetric)(nil), // 701: header.BroadcastCampaignMetrics.BroadcastCampaignMetric
-	(*BroadcastCampaignTimeseries_Bucket)(nil),               // 702: header.BroadcastCampaignTimeseries.Bucket
-	nil,                       // 703: header.SendEmailRequest.HeaderEntry
-	nil,                       // 704: header.Email.HeaderEntry
-	nil,                       // 705: header.Workflow.ActionsEntry
-	nil,                       // 706: header.Workflow.ComputedActionsEntry
-	nil,                       // 707: header.LLMChatHistoryEntry.FieldsEntry
-	nil,                       // 708: header.WorkflowLog.DataEntry
-	nil,                       // 709: header.Ticket.MemberMEntry
-	nil,                       // 710: header.LiveUserView.MetricsEntry
-	nil,                       // 711: header.ArticleSEOSetting.PageTitleEntry
-	nil,                       // 712: header.ArticleSEOSetting.MetaDescriptionEntry
-	nil,                       // 713: header.ArticleSEOSetting.SocialTitleEntry
-	nil,                       // 714: header.ArticleSEOSetting.SocialDescriptionEntry
-	nil,                       // 715: header.Article.I18nTitleEntry
-	nil,                       // 716: header.Article.I18nContentEntry
-	nil,                       // 717: header.Article.I18nSlugEntry
-	nil,                       // 718: header.ArticleCategory.I18nTitleEntry
-	nil,                       // 719: header.ArticleCategory.I18nDescriptionEntry
-	nil,                       // 720: header.ArticleCategory.I18nSlugEntry
-	nil,                       // 721: header.ArticleTopic.TitleEntry
-	nil,                       // 722: header.KnowledgeBase.I18nTitleEntry
-	nil,                       // 723: header.KnowledgeBase.I18nDescriptionEntry
-	(*Block_InputOption)(nil), // 724: header.Block.InputOption
-	nil,                       // 725: header.Block.AttrsEntry
-	(*CountRecipientsRequest_ZNSValidation)(nil), // 726: header.CountRecipientsRequest.ZNSValidation
-	nil,                            // 727: header.CountRecipientsRequest.ZNSValidation.ZnsTemplateDataFieldEntry
-	nil,                            // 728: header.CountRecipientsRequest.ZNSValidation.ZnsTemplateDefaultDataEntry
-	nil,                            // 729: header.ArticleNode.I18nTitleEntry
-	nil,                            // 730: header.JSONSchema.PropertiesEntry
-	nil,                            // 731: header.AutomationFunction.ActionsEntry
-	nil,                            // 732: header.ZaloPersonalAccount.LastQueueActionIdsEntry
-	nil,                            // 733: header.CreateUploadResponse.RequiredHeadersEntry
-	nil,                            // 734: header.AuditEvent.DetailsEntry
-	(*common.Context)(nil),         // 735: common.Context
-	(*I18NString)(nil),             // 736: header.I18nString
-	(*common.Device)(nil),          // 737: common.Device
-	(*structpb.Struct)(nil),        // 738: google.protobuf.Struct
-	(*account.Agent)(nil),          // 739: account.Agent
-	(*account.Presence)(nil),       // 740: account.Presence
-	(*account.Account)(nil),        // 741: account.Account
-	(*account.Bill)(nil),           // 742: account.Bill
-	(*account.ConvoFilter)(nil),    // 743: account.ConvoFilter
-	(*common.SessionCampaign)(nil), // 744: common.SessionCampaign
-	(*EventConditionFilter)(nil),   // 745: header.EventConditionFilter
-	(*account.Subscription)(nil),   // 746: account.Subscription
-	(*BooleanCondition)(nil),       // 747: header.BooleanCondition
-	(*NumberCondition)(nil),        // 748: header.NumberCondition
-	(*DatetimeCondition)(nil),      // 749: header.DatetimeCondition
-	(*TextCondition)(nil),          // 750: header.TextCondition
-	(*account.BusinessHours)(nil),  // 751: account.BusinessHours
-	(*account.Invoice)(nil),        // 752: account.Invoice
-	(*structpb.Value)(nil),         // 753: google.protobuf.Value
-	(*common.Limit)(nil),           // 754: common.Limit
+	(*MoveRecordsRequest)(nil),                        // 665: header.MoveRecordsRequest
+	(*PersistRecordDescriptionRequest)(nil),           // 666: header.PersistRecordDescriptionRequest
+	(*AuditEvent)(nil),                                // 667: header.AuditEvent
+	(*AuditFileFooter)(nil),                           // 668: header.AuditFileFooter
+	(*AgentSession)(nil),                              // 669: header.AgentSession
+	(*AgentPlanItem)(nil),                             // 670: header.AgentPlanItem
+	(*AgentActivity)(nil),                             // 671: header.AgentActivity
+	(*StopAgentSessionRequest)(nil),                   // 672: header.StopAgentSessionRequest
+	(*ListAgentSessionsRequest)(nil),                  // 673: header.ListAgentSessionsRequest
+	(*AgentWebhookEvent)(nil),                         // 674: header.AgentWebhookEvent
+	(*AgentWebhookData)(nil),                          // 675: header.AgentWebhookData
+	nil,                                               // 676: header.NotiEvent.ParamsEntry
+	nil,                                               // 677: header.InboxNoti.ParamsEntry
+	nil,                                               // 678: header.UserReportEntry.CategoryIdsEntry
+	nil,                                               // 679: header.ConversationLog.DataEntry
+	nil,                                               // 680: header.Message.I18nBlockEntry
+	nil,                                               // 681: header.Message.ZnsTemplateDataEntry
+	nil,                                               // 682: header.Message.ZnsTemplateDefaultDataEntry
+	nil,                                               // 683: header.Message.ZnsTemplateDataFieldEntry
+	nil,                                               // 684: header.MessageButton.I18nTitleEntry
+	(*ActionrunMetrics_ActionrunMetric)(nil),          // 685: header.ActionrunMetrics.ActionrunMetric
+	nil,                                               // 686: header.WidgetGroup.I18nNameEntry
+	nil,                                               // 687: header.TextComponent.I18nBlockEntry
+	nil,                                               // 688: header.I18nBlock.I18nEntry
+	nil,                                               // 689: header.Notif.I18nTitleBlockEntry
+	(*ContactComponent_ContactButton)(nil),            // 690: header.ContactComponent.ContactButton
+	(*CallContactComponent_Hotline)(nil),              // 691: header.CallContactComponent.Hotline
+	(*MapContactComponent_Location)(nil),              // 692: header.MapContactComponent.Location
+	(*FormField_FormFieldOption)(nil),                 // 693: header.FormField.FormFieldOption
+	nil,                                               // 694: header.Order.FieldsEntry
+	nil,                                               // 695: header.Product.I18nDescriptionBlockEntry
+	nil,                                               // 696: header.ProductCategory.I18nNameEntry
+	nil,                                               // 697: header.ProductCategory.AttributesEntry
+	nil,                                               // 698: header.Error.MessageEntry
+	nil,                                               // 699: header.Error.AttrsEntry
+	nil,                                               // 700: header.Error.HiddenAttrsEntry
+	nil,                                               // 701: header.ZnsRequest.TemplateDataEntry
+	(*BroadcastCampaignMetrics_BroadcastCampaignMetric)(nil), // 702: header.BroadcastCampaignMetrics.BroadcastCampaignMetric
+	(*BroadcastCampaignTimeseries_Bucket)(nil),               // 703: header.BroadcastCampaignTimeseries.Bucket
+	nil,                       // 704: header.SendEmailRequest.HeaderEntry
+	nil,                       // 705: header.Email.HeaderEntry
+	nil,                       // 706: header.Workflow.ActionsEntry
+	nil,                       // 707: header.Workflow.ComputedActionsEntry
+	nil,                       // 708: header.LLMChatHistoryEntry.FieldsEntry
+	nil,                       // 709: header.WorkflowLog.DataEntry
+	nil,                       // 710: header.Ticket.MemberMEntry
+	nil,                       // 711: header.LiveUserView.MetricsEntry
+	nil,                       // 712: header.ArticleSEOSetting.PageTitleEntry
+	nil,                       // 713: header.ArticleSEOSetting.MetaDescriptionEntry
+	nil,                       // 714: header.ArticleSEOSetting.SocialTitleEntry
+	nil,                       // 715: header.ArticleSEOSetting.SocialDescriptionEntry
+	nil,                       // 716: header.Article.I18nTitleEntry
+	nil,                       // 717: header.Article.I18nContentEntry
+	nil,                       // 718: header.Article.I18nSlugEntry
+	nil,                       // 719: header.ArticleCategory.I18nTitleEntry
+	nil,                       // 720: header.ArticleCategory.I18nDescriptionEntry
+	nil,                       // 721: header.ArticleCategory.I18nSlugEntry
+	nil,                       // 722: header.ArticleTopic.TitleEntry
+	nil,                       // 723: header.KnowledgeBase.I18nTitleEntry
+	nil,                       // 724: header.KnowledgeBase.I18nDescriptionEntry
+	(*Block_InputOption)(nil), // 725: header.Block.InputOption
+	nil,                       // 726: header.Block.AttrsEntry
+	(*CountRecipientsRequest_ZNSValidation)(nil), // 727: header.CountRecipientsRequest.ZNSValidation
+	nil,                            // 728: header.CountRecipientsRequest.ZNSValidation.ZnsTemplateDataFieldEntry
+	nil,                            // 729: header.CountRecipientsRequest.ZNSValidation.ZnsTemplateDefaultDataEntry
+	nil,                            // 730: header.ArticleNode.I18nTitleEntry
+	nil,                            // 731: header.JSONSchema.PropertiesEntry
+	nil,                            // 732: header.AutomationFunction.ActionsEntry
+	nil,                            // 733: header.ZaloPersonalAccount.LastQueueActionIdsEntry
+	nil,                            // 734: header.CreateUploadResponse.RequiredHeadersEntry
+	nil,                            // 735: header.AuditEvent.DetailsEntry
+	(*common.Context)(nil),         // 736: common.Context
+	(*I18NString)(nil),             // 737: header.I18nString
+	(*common.Device)(nil),          // 738: common.Device
+	(*structpb.Struct)(nil),        // 739: google.protobuf.Struct
+	(*account.Agent)(nil),          // 740: account.Agent
+	(*account.Presence)(nil),       // 741: account.Presence
+	(*account.Account)(nil),        // 742: account.Account
+	(*account.Bill)(nil),           // 743: account.Bill
+	(*account.ConvoFilter)(nil),    // 744: account.ConvoFilter
+	(*common.SessionCampaign)(nil), // 745: common.SessionCampaign
+	(*EventConditionFilter)(nil),   // 746: header.EventConditionFilter
+	(*account.Subscription)(nil),   // 747: account.Subscription
+	(*BooleanCondition)(nil),       // 748: header.BooleanCondition
+	(*NumberCondition)(nil),        // 749: header.NumberCondition
+	(*DatetimeCondition)(nil),      // 750: header.DatetimeCondition
+	(*TextCondition)(nil),          // 751: header.TextCondition
+	(*account.BusinessHours)(nil),  // 752: account.BusinessHours
+	(*account.Invoice)(nil),        // 753: account.Invoice
+	(*structpb.Value)(nil),         // 754: google.protobuf.Value
+	(*common.Limit)(nil),           // 755: common.Limit
 }
 var file_header_proto_depIdxs = []int32{
-	735,  // 0: header.Empty.ctx:type_name -> common.Context
-	735,  // 1: header.Id.ctx:type_name -> common.Context
-	735,  // 2: header.UserIds.ctx:type_name -> common.Context
+	736,  // 0: header.Empty.ctx:type_name -> common.Context
+	736,  // 1: header.Id.ctx:type_name -> common.Context
+	736,  // 2: header.UserIds.ctx:type_name -> common.Context
 	34,   // 3: header.UserIds.ids:type_name -> header.Id
-	735,  // 4: header.Ids.ctx:type_name -> common.Context
-	735,  // 5: header.NotiEvent.ctx:type_name -> common.Context
+	736,  // 4: header.Ids.ctx:type_name -> common.Context
+	736,  // 5: header.NotiEvent.ctx:type_name -> common.Context
 	37,   // 6: header.NotiEvent.object:type_name -> header.NotiObject
 	38,   // 7: header.NotiEvent.actor:type_name -> header.NotiActor
-	675,  // 8: header.NotiEvent.params:type_name -> header.NotiEvent.ParamsEntry
-	735,  // 9: header.InboxNoti.ctx:type_name -> common.Context
+	676,  // 8: header.NotiEvent.params:type_name -> header.NotiEvent.ParamsEntry
+	736,  // 9: header.InboxNoti.ctx:type_name -> common.Context
 	37,   // 10: header.InboxNoti.object:type_name -> header.NotiObject
 	38,   // 11: header.InboxNoti.actors:type_name -> header.NotiActor
-	676,  // 12: header.InboxNoti.params:type_name -> header.InboxNoti.ParamsEntry
-	735,  // 13: header.Noti.ctx:type_name -> common.Context
+	677,  // 12: header.InboxNoti.params:type_name -> header.InboxNoti.ParamsEntry
+	736,  // 13: header.Noti.ctx:type_name -> common.Context
 	41,   // 14: header.Noti.meta:type_name -> header.NotiData
 	74,   // 15: header.Noti.tos:type_name -> header.By
 	44,   // 16: header.Attribute.related_values:type_name -> header.RelatedValue
-	735,  // 17: header.PhoneDevice.ctx:type_name -> common.Context
-	735,  // 18: header.CallSettings.ctx:type_name -> common.Context
+	736,  // 17: header.PhoneDevice.ctx:type_name -> common.Context
+	736,  // 18: header.CallSettings.ctx:type_name -> common.Context
 	47,   // 19: header.CallSettings.call_settings:type_name -> header.CallSetting
-	735,  // 20: header.CallSetting.ctx:type_name -> common.Context
+	736,  // 20: header.CallSetting.ctx:type_name -> common.Context
 	215,  // 21: header.CallSetting.greeting_message:type_name -> header.GreetingAudio
 	215,  // 22: header.CallSetting.missed_message:type_name -> header.GreetingAudio
-	735,  // 23: header.UserContentView.ctx:type_name -> common.Context
+	736,  // 23: header.UserContentView.ctx:type_name -> common.Context
 	75,   // 24: header.UserContentView.latest:type_name -> header.Event
 	75,   // 25: header.UserContentView.start:type_name -> header.Event
 	75,   // 26: header.UserContentView.first:type_name -> header.Event
 	309,  // 27: header.UserContentView.error:type_name -> header.Error
-	735,  // 28: header.User.ctx:type_name -> common.Context
+	736,  // 28: header.User.ctx:type_name -> common.Context
 	43,   // 29: header.User.attributes:type_name -> header.Attribute
 	52,   // 30: header.User.labels:type_name -> header.UserLabel
 	75,   // 31: header.User.latest_content_view:type_name -> header.Event
@@ -93141,51 +93232,51 @@ var file_header_proto_depIdxs = []int32{
 	49,   // 34: header.User.secondaries:type_name -> header.User
 	664,  // 35: header.User.companies:type_name -> header.UserCompany
 	309,  // 36: header.User.error:type_name -> header.Error
-	735,  // 37: header.Touchpoint.ctx:type_name -> common.Context
+	736,  // 37: header.Touchpoint.ctx:type_name -> common.Context
 	304,  // 38: header.Touchpoint.fields:type_name -> header.KV
-	735,  // 39: header.ShippingAddresses.ctx:type_name -> common.Context
+	736,  // 39: header.ShippingAddresses.ctx:type_name -> common.Context
 	268,  // 40: header.ShippingAddresses.shipping_addresses:type_name -> header.Address
-	735,  // 41: header.Label.ctx:type_name -> common.Context
-	735,  // 42: header.Labels.ctx:type_name -> common.Context
+	736,  // 41: header.Label.ctx:type_name -> common.Context
+	736,  // 42: header.Labels.ctx:type_name -> common.Context
 	53,   // 43: header.Labels.labels:type_name -> header.Label
-	735,  // 44: header.TryUpdateUserResult.ctx:type_name -> common.Context
+	736,  // 44: header.TryUpdateUserResult.ctx:type_name -> common.Context
 	49,   // 45: header.TryUpdateUserResult.users:type_name -> header.User
 	49,   // 46: header.Users.users:type_name -> header.User
 	309,  // 47: header.Users.errors:type_name -> header.Error
 	49,   // 48: header.Users.secondaries:type_name -> header.User
-	736,  // 49: header.AttributeDefinitionListItem.i18n_label:type_name -> header.I18nString
-	735,  // 50: header.AttributeDefinition.ctx:type_name -> common.Context
-	736,  // 51: header.AttributeDefinition.i18n_label:type_name -> header.I18nString
+	737,  // 49: header.AttributeDefinitionListItem.i18n_label:type_name -> header.I18nString
+	736,  // 50: header.AttributeDefinition.ctx:type_name -> common.Context
+	737,  // 51: header.AttributeDefinition.i18n_label:type_name -> header.I18nString
 	57,   // 52: header.AttributeDefinition.items:type_name -> header.AttributeDefinitionListItem
-	735,  // 53: header.Note.ctx:type_name -> common.Context
-	735,  // 54: header.Notes.ctx:type_name -> common.Context
+	736,  // 53: header.Note.ctx:type_name -> common.Context
+	736,  // 54: header.Notes.ctx:type_name -> common.Context
 	59,   // 55: header.Notes.notes:type_name -> header.Note
-	677,  // 56: header.UserReportEntry.category_ids:type_name -> header.UserReportEntry.CategoryIdsEntry
-	735,  // 57: header.UserReportResponse.ctx:type_name -> common.Context
+	678,  // 56: header.UserReportEntry.category_ids:type_name -> header.UserReportEntry.CategoryIdsEntry
+	736,  // 57: header.UserReportResponse.ctx:type_name -> common.Context
 	63,   // 58: header.UserReportResponse.users:type_name -> header.UserReportEntry
 	63,   // 59: header.UserReportResponse.leads:type_name -> header.UserReportEntry
-	735,  // 60: header.AIAgentReportResponse.ctx:type_name -> common.Context
+	736,  // 60: header.AIAgentReportResponse.ctx:type_name -> common.Context
 	65,   // 61: header.AIAgentReportResponse.metrics:type_name -> header.AIAgentReportMetric
 	67,   // 62: header.ConversationMetrics.metrics:type_name -> header.ConversationMetric
 	69,   // 63: header.AgentMetrics.metrics:type_name -> header.AgentMetric
 	71,   // 64: header.CallMetrics.metrics:type_name -> header.CallMetric
-	735,  // 65: header.Events.ctx:type_name -> common.Context
+	736,  // 65: header.Events.ctx:type_name -> common.Context
 	75,   // 66: header.Events.events:type_name -> header.Event
-	737,  // 67: header.By.device:type_name -> common.Device
-	735,  // 68: header.Event.ctx:type_name -> common.Context
+	738,  // 67: header.By.device:type_name -> common.Device
+	736,  // 68: header.Event.ctx:type_name -> common.Context
 	74,   // 69: header.Event.by:type_name -> header.By
 	50,   // 70: header.Event.touchpoint:type_name -> header.Touchpoint
 	76,   // 71: header.Event.data:type_name -> header.Data
 	76,   // 72: header.Event.old:type_name -> header.Data
 	76,   // 73: header.Event.ref:type_name -> header.Data
-	738,  // 74: header.Event.payload:type_name -> google.protobuf.Struct
-	735,  // 75: header.Data.ctx:type_name -> common.Context
-	739,  // 76: header.Data.agent:type_name -> account.Agent
+	739,  // 74: header.Event.payload:type_name -> google.protobuf.Struct
+	736,  // 75: header.Data.ctx:type_name -> common.Context
+	740,  // 76: header.Data.agent:type_name -> account.Agent
 	105,  // 77: header.Data.message:type_name -> header.Message
 	95,   // 78: header.Data.conversation:type_name -> header.Conversation
 	289,  // 79: header.Data.product:type_name -> header.Product
-	740,  // 80: header.Data.presence:type_name -> account.Presence
-	740,  // 81: header.Data.presences:type_name -> account.Presence
+	741,  // 80: header.Data.presence:type_name -> account.Presence
+	741,  // 81: header.Data.presences:type_name -> account.Presence
 	49,   // 82: header.Data.user:type_name -> header.User
 	42,   // 83: header.Data.notification:type_name -> header.Noti
 	42,   // 84: header.Data.noti:type_name -> header.Noti
@@ -93235,13 +93326,13 @@ var file_header_proto_depIdxs = []int32{
 	78,   // 128: header.Data.webrtc_message:type_name -> header.WebRTCMessage
 	354,  // 129: header.Data.event_type:type_name -> header.EventType
 	309,  // 130: header.Data.error:type_name -> header.Error
-	741,  // 131: header.Data.account:type_name -> account.Account
+	742,  // 131: header.Data.account:type_name -> account.Account
 	355,  // 132: header.Data.segment:type_name -> header.Segment
 	365,  // 133: header.Data.campaign:type_name -> header.Campaign
 	374,  // 134: header.Data.business_email_address:type_name -> header.BusinessEmailAddresses
 	190,  // 135: header.Data.form_submission:type_name -> header.FormSubmission
 	232,  // 136: header.Data.banned_user:type_name -> header.BannedUser
-	742,  // 137: header.Data.subiz_bill:type_name -> account.Bill
+	743,  // 137: header.Data.subiz_bill:type_name -> account.Bill
 	42,   // 138: header.Data.desktop_notification:type_name -> header.Noti
 	470,  // 139: header.Data.ticket:type_name -> header.Ticket
 	463,  // 140: header.Data.ticket_type:type_name -> header.TicketType
@@ -93267,7 +93358,7 @@ var file_header_proto_depIdxs = []int32{
 	358,  // 160: header.Data.segment_sync:type_name -> header.SegmentSync
 	286,  // 161: header.Data.discount:type_name -> header.Discount
 	554,  // 162: header.Data.ai_agent_testcase:type_name -> header.AIAgentTestcase
-	743,  // 163: header.Data.convo_filter:type_name -> account.ConvoFilter
+	744,  // 163: header.Data.convo_filter:type_name -> account.ConvoFilter
 	623,  // 164: header.Data.facebook_call:type_name -> header.FacebookCall
 	630,  // 165: header.Data.tiktok_video:type_name -> header.TiktokVideo
 	469,  // 166: header.Data.record:type_name -> header.Record
@@ -93280,25 +93371,25 @@ var file_header_proto_depIdxs = []int32{
 	40,   // 173: header.Data.inbox_noti:type_name -> header.InboxNoti
 	639,  // 174: header.Data.record_counts:type_name -> header.RecordCount
 	477,  // 175: header.Data.resource_group_member:type_name -> header.ResourceGroupMember
-	668,  // 176: header.Data.agent_session:type_name -> header.AgentSession
-	670,  // 177: header.Data.agent_activity:type_name -> header.AgentActivity
+	669,  // 176: header.Data.agent_session:type_name -> header.AgentSession
+	671,  // 177: header.Data.agent_activity:type_name -> header.AgentActivity
 	50,   // 178: header.ConversationMeta.touchpoint:type_name -> header.Touchpoint
 	75,   // 179: header.ConversationMeta.event:type_name -> header.Event
-	735,  // 180: header.StartWorkflowSessionRequest.ctx:type_name -> common.Context
+	736,  // 180: header.StartWorkflowSessionRequest.ctx:type_name -> common.Context
 	138,  // 181: header.StartWorkflowSessionRequest.bot:type_name -> header.Bot
 	141,  // 182: header.StartWorkflowSessionRequest.action:type_name -> header.BotAction
 	75,   // 183: header.StartWorkflowSessionRequest.event:type_name -> header.Event
-	735,  // 184: header.RunAiAgentRequest.ctx:type_name -> common.Context
+	736,  // 184: header.RunAiAgentRequest.ctx:type_name -> common.Context
 	138,  // 185: header.RunAiAgentRequest.bot:type_name -> header.Bot
 	141,  // 186: header.RunAiAgentRequest.action:type_name -> header.BotAction
 	75,   // 187: header.RunAiAgentRequest.event:type_name -> header.Event
 	75,   // 188: header.RunAiAgentRequest.last_message_sent:type_name -> header.Event
-	735,  // 189: header.BotRunRequest.ctx:type_name -> common.Context
+	736,  // 189: header.BotRunRequest.ctx:type_name -> common.Context
 	304,  // 190: header.BotRunRequest.object_contexts:type_name -> header.KV
 	138,  // 191: header.BotRunRequest.bot:type_name -> header.Bot
 	141,  // 192: header.BotRunRequest.action:type_name -> header.BotAction
 	75,   // 193: header.BotRunRequest.event:type_name -> header.Event
-	735,  // 194: header.Rule.ctx:type_name -> common.Context
+	736,  // 194: header.Rule.ctx:type_name -> common.Context
 	89,   // 195: header.Rule.channel_condition:type_name -> header.ChannelCondition
 	88,   // 196: header.Rule.timming_condition:type_name -> header.TimmingCondition
 	136,  // 197: header.Rule.form_conditions:type_name -> header.Condition
@@ -93316,9 +93407,9 @@ var file_header_proto_depIdxs = []int32{
 	90,   // 209: header.ChannelCondition.not_in_locations:type_name -> header.LocationCondition
 	85,   // 210: header.ChannelCondition.facebook:type_name -> header.FacebookCondition
 	86,   // 211: header.ChannelCondition.tiktok:type_name -> header.TiktokCondition
-	735,  // 212: header.ConversationMember.ctx:type_name -> common.Context
+	736,  // 212: header.ConversationMember.ctx:type_name -> common.Context
 	74,   // 213: header.ConversationMember.invited_by:type_name -> header.By
-	735,  // 214: header.StartRequest.ctx:type_name -> common.Context
+	736,  // 214: header.StartRequest.ctx:type_name -> common.Context
 	49,   // 215: header.StartRequest.user:type_name -> header.User
 	105,  // 216: header.StartRequest.user_message:type_name -> header.Message
 	92,   // 217: header.StartRequest.members:type_name -> header.ConversationMember
@@ -93328,9 +93419,9 @@ var file_header_proto_depIdxs = []int32{
 	124,  // 221: header.StartRequest.youtube_video:type_name -> header.YoutubeVideo
 	75,   // 222: header.StartRequest.greeting_message:type_name -> header.Event
 	75,   // 223: header.StartRequest.message_sent:type_name -> header.Event
-	735,  // 224: header.ConversationLog.ctx:type_name -> common.Context
-	678,  // 225: header.ConversationLog.data:type_name -> header.ConversationLog.DataEntry
-	735,  // 226: header.Conversation.ctx:type_name -> common.Context
+	736,  // 224: header.ConversationLog.ctx:type_name -> common.Context
+	679,  // 225: header.ConversationLog.data:type_name -> header.ConversationLog.DataEntry
+	736,  // 226: header.Conversation.ctx:type_name -> common.Context
 	92,   // 227: header.Conversation.members:type_name -> header.ConversationMember
 	117,  // 228: header.Conversation.tags:type_name -> header.Tag
 	50,   // 229: header.Conversation.touchpoint:type_name -> header.Touchpoint
@@ -93343,7 +93434,7 @@ var file_header_proto_depIdxs = []int32{
 	75,   // 236: header.Conversation.matched_event:type_name -> header.Event
 	102,  // 237: header.Conversation.call:type_name -> header.CallInfo
 	344,  // 238: header.Conversation.call_request:type_name -> header.CallDriverRequest
-	744,  // 239: header.Conversation.traffic_utm:type_name -> common.SessionCampaign
+	745,  // 239: header.Conversation.traffic_utm:type_name -> common.SessionCampaign
 	190,  // 240: header.Conversation.form_submission:type_name -> header.FormSubmission
 	99,   // 241: header.Conversation.google_review:type_name -> header.GoogleReview
 	124,  // 242: header.Conversation.youtube_video:type_name -> header.YoutubeVideo
@@ -93355,37 +93446,37 @@ var file_header_proto_depIdxs = []int32{
 	96,   // 248: header.Conversation.analysis:type_name -> header.ConversationAnalysis
 	103,  // 249: header.Conversation.rating:type_name -> header.Rating
 	97,   // 250: header.ConversationAnalysis.needs:type_name -> header.CustomerNeed
-	735,  // 251: header.SLAEvent.ctx:type_name -> common.Context
+	736,  // 251: header.SLAEvent.ctx:type_name -> common.Context
 	101,  // 252: header.GoogleReview.review_rely:type_name -> header.ReviewReply
 	100,  // 253: header.GoogleReview.reviewer:type_name -> header.Reviewer
 	229,  // 254: header.CallInfo.recorded_audio:type_name -> header.File
-	735,  // 255: header.Rating.ctx:type_name -> common.Context
+	736,  // 255: header.Rating.ctx:type_name -> common.Context
 	489,  // 256: header.Rating.question:type_name -> header.Block
-	735,  // 257: header.Conversations.ctx:type_name -> common.Context
+	736,  // 257: header.Conversations.ctx:type_name -> common.Context
 	95,   // 258: header.Conversations.conversations:type_name -> header.Conversation
 	309,  // 259: header.Conversations.errors:type_name -> header.Error
-	735,  // 260: header.Message.ctx:type_name -> common.Context
+	736,  // 260: header.Message.ctx:type_name -> common.Context
 	112,  // 261: header.Message.attachments:type_name -> header.Attachment
 	489,  // 262: header.Message.block:type_name -> header.Block
 	304,  // 263: header.Message.fields:type_name -> header.KV
 	304,  // 264: header.Message.convo_fields:type_name -> header.KV
 	109,  // 265: header.Message.pongs:type_name -> header.MessagePong
-	736,  // 266: header.Message.i18n_quill_delta:type_name -> header.I18nString
-	679,  // 267: header.Message.i18n_block:type_name -> header.Message.I18nBlockEntry
+	737,  // 266: header.Message.i18n_quill_delta:type_name -> header.I18nString
+	680,  // 267: header.Message.i18n_block:type_name -> header.Message.I18nBlockEntry
 	108,  // 268: header.Message.story:type_name -> header.InstagramStory
 	106,  // 269: header.Message.referral:type_name -> header.MessageReferral
-	680,  // 270: header.Message.zns_template_data:type_name -> header.Message.ZnsTemplateDataEntry
-	681,  // 271: header.Message.zns_template_default_data:type_name -> header.Message.ZnsTemplateDefaultDataEntry
-	682,  // 272: header.Message.zns_template_data_field:type_name -> header.Message.ZnsTemplateDataFieldEntry
-	736,  // 273: header.Message.i18n_text:type_name -> header.I18nString
+	681,  // 270: header.Message.zns_template_data:type_name -> header.Message.ZnsTemplateDataEntry
+	682,  // 271: header.Message.zns_template_default_data:type_name -> header.Message.ZnsTemplateDefaultDataEntry
+	683,  // 272: header.Message.zns_template_data_field:type_name -> header.Message.ZnsTemplateDataFieldEntry
+	737,  // 273: header.Message.i18n_text:type_name -> header.I18nString
 	107,  // 274: header.MessageReferral.ads_context_data:type_name -> header.AdsContextData
 	309,  // 275: header.MessagePong.error:type_name -> header.Error
-	736,  // 276: header.MessageButton.old_i18n_title:type_name -> header.I18nString
-	683,  // 277: header.MessageButton.i18n_title:type_name -> header.MessageButton.I18nTitleEntry
+	737,  // 276: header.MessageButton.old_i18n_title:type_name -> header.I18nString
+	684,  // 277: header.MessageButton.i18n_title:type_name -> header.MessageButton.I18nTitleEntry
 	110,  // 278: header.GenericElementTemplate.default_action:type_name -> header.MessageButton
 	110,  // 279: header.GenericElementTemplate.buttons:type_name -> header.MessageButton
-	736,  // 280: header.GenericElementTemplate.i18n_title:type_name -> header.I18nString
-	736,  // 281: header.GenericElementTemplate.i18n_subtitle:type_name -> header.I18nString
+	737,  // 280: header.GenericElementTemplate.i18n_title:type_name -> header.I18nString
+	737,  // 281: header.GenericElementTemplate.i18n_subtitle:type_name -> header.I18nString
 	111,  // 282: header.Attachment.elements:type_name -> header.GenericElementTemplate
 	110,  // 283: header.Attachment.buttons:type_name -> header.MessageButton
 	116,  // 284: header.Attachment.quick_replies:type_name -> header.QuickReply
@@ -93401,40 +93492,40 @@ var file_header_proto_depIdxs = []int32{
 	61,   // 294: header.Attachment.location:type_name -> header.Location
 	114,  // 295: header.Attachment.zalo_contact:type_name -> header.ZaloContact
 	113,  // 296: header.Attachment.zalo_template:type_name -> header.ZaloTemplate
-	736,  // 297: header.QuickReply.i18n_title:type_name -> header.I18nString
-	735,  // 298: header.Tag.ctx:type_name -> common.Context
-	735,  // 299: header.Template.ctx:type_name -> common.Context
+	737,  // 297: header.QuickReply.i18n_title:type_name -> header.I18nString
+	736,  // 298: header.Tag.ctx:type_name -> common.Context
+	736,  // 299: header.Template.ctx:type_name -> common.Context
 	105,  // 300: header.Template.message:type_name -> header.Message
 	118,  // 301: header.Template.data:type_name -> header.TemplateData
-	735,  // 302: header.SearchTemplate.ctx:type_name -> common.Context
-	736,  // 303: header.BotPostback.i18n_title:type_name -> header.I18nString
-	735,  // 304: header.TestAIReplyRequest.ctx:type_name -> common.Context
+	736,  // 302: header.SearchTemplate.ctx:type_name -> common.Context
+	737,  // 303: header.BotPostback.i18n_title:type_name -> header.I18nString
+	736,  // 304: header.TestAIReplyRequest.ctx:type_name -> common.Context
 	105,  // 305: header.TestAIReplyRequest.comment:type_name -> header.Message
-	735,  // 306: header.YoutubeVideo.ctx:type_name -> common.Context
-	735,  // 307: header.Integration.ctx:type_name -> common.Context
+	736,  // 306: header.YoutubeVideo.ctx:type_name -> common.Context
+	736,  // 307: header.Integration.ctx:type_name -> common.Context
 	239,  // 308: header.Integration.setting:type_name -> header.ChannelSetting
 	596,  // 309: header.Integration.zalo_zns_quota:type_name -> header.ZaloOAZNSQuota
 	477,  // 310: header.Integration.permissions:type_name -> header.ResourceGroupMember
 	126,  // 311: header.Integration.airbnb_hosts:type_name -> header.AirbnbHost
-	735,  // 312: header.AirbnbHost.ctx:type_name -> common.Context
-	735,  // 313: header.FacebookBusiness.ctx:type_name -> common.Context
+	736,  // 312: header.AirbnbHost.ctx:type_name -> common.Context
+	736,  // 313: header.FacebookBusiness.ctx:type_name -> common.Context
 	128,  // 314: header.FacebookBusiness.created_by:type_name -> header.FacebookAdmin
 	128,  // 315: header.FacebookBusiness.updated_by:type_name -> header.FacebookAdmin
-	735,  // 316: header.FacebookDataset.ctx:type_name -> common.Context
+	736,  // 316: header.FacebookDataset.ctx:type_name -> common.Context
 	128,  // 317: header.FacebookDataset.creator:type_name -> header.FacebookAdmin
-	735,  // 318: header.WorkflowSessionId.ctx:type_name -> common.Context
-	735,  // 319: header.AssignRequest.ctx:type_name -> common.Context
+	736,  // 318: header.WorkflowSessionId.ctx:type_name -> common.Context
+	736,  // 319: header.AssignRequest.ctx:type_name -> common.Context
 	75,   // 320: header.AssignRequest.start_event:type_name -> header.Event
-	735,  // 321: header.EndchatSetting.ctx:type_name -> common.Context
+	736,  // 321: header.EndchatSetting.ctx:type_name -> common.Context
 	132,  // 322: header.EndchatSetting.connector_settings:type_name -> header.EndchatConnectorSetting
 	132,  // 323: header.EndchatSetting.global_setting:type_name -> header.EndchatConnectorSetting
-	745,  // 324: header.Trigger.event_attributes:type_name -> header.EventConditionFilter
+	746,  // 324: header.Trigger.event_attributes:type_name -> header.EventConditionFilter
 	90,   // 325: header.BotCondition.locations:type_name -> header.LocationCondition
 	90,   // 326: header.BotCondition.exclude_locations:type_name -> header.LocationCondition
 	136,  // 327: header.BotCondition.user:type_name -> header.Condition
 	89,   // 328: header.BotCondition.channel_condition:type_name -> header.ChannelCondition
-	735,  // 329: header.VisitProductSiteRequest.ctx:type_name -> common.Context
-	735,  // 330: header.Bot.ctx:type_name -> common.Context
+	736,  // 329: header.VisitProductSiteRequest.ctx:type_name -> common.Context
+	736,  // 330: header.Bot.ctx:type_name -> common.Context
 	141,  // 331: header.Bot.action:type_name -> header.BotAction
 	134,  // 332: header.Bot.triggers:type_name -> header.Trigger
 	159,  // 333: header.Bot.initiative_frequency:type_name -> header.Frequently
@@ -93442,7 +93533,7 @@ var file_header_proto_depIdxs = []int32{
 	84,   // 335: header.Bot.condition:type_name -> header.Rule
 	105,  // 336: header.Bot.welcome_message:type_name -> header.Message
 	105,  // 337: header.Bot.welcome_messages:type_name -> header.Message
-	735,  // 338: header.Bots.ctx:type_name -> common.Context
+	736,  // 338: header.Bots.ctx:type_name -> common.Context
 	138,  // 339: header.Bots.bots:type_name -> header.Bot
 	141,  // 340: header.NextBotAction.action:type_name -> header.BotAction
 	140,  // 341: header.BotAction.nexts:type_name -> header.NextBotAction
@@ -93473,42 +93564,42 @@ var file_header_proto_depIdxs = []int32{
 	43,   // 366: header.ActionUpdateUser.attr:type_name -> header.Attribute
 	43,   // 367: header.ActionUpdateUser.attrs:type_name -> header.Attribute
 	155,  // 368: header.BotrunMetrics.metrics:type_name -> header.BotrunMetric
-	684,  // 369: header.ActionrunMetrics.metrics:type_name -> header.ActionrunMetrics.ActionrunMetric
-	735,  // 370: header.RealtimeSubscription.ctx:type_name -> common.Context
-	735,  // 371: header.PollResult.ctx:type_name -> common.Context
+	685,  // 369: header.ActionrunMetrics.metrics:type_name -> header.ActionrunMetrics.ActionrunMetric
+	736,  // 370: header.RealtimeSubscription.ctx:type_name -> common.Context
+	736,  // 371: header.PollResult.ctx:type_name -> common.Context
 	75,   // 372: header.PollResult.events:type_name -> header.Event
-	735,  // 373: header.PsMessage.ctx:type_name -> common.Context
+	736,  // 373: header.PsMessage.ctx:type_name -> common.Context
 	75,   // 374: header.PsMessage.event:type_name -> header.Event
-	735,  // 375: header.AccountWeb.ctx:type_name -> common.Context
-	741,  // 376: header.AccountWeb.account:type_name -> account.Account
-	739,  // 377: header.AccountWeb.agents:type_name -> account.Agent
+	736,  // 375: header.AccountWeb.ctx:type_name -> common.Context
+	742,  // 376: header.AccountWeb.account:type_name -> account.Account
+	740,  // 377: header.AccountWeb.agents:type_name -> account.Agent
 	138,  // 378: header.AccountWeb.bots:type_name -> header.Bot
 	174,  // 379: header.AccountWeb.plugins:type_name -> header.WebPlugin
 	270,  // 380: header.AccountWeb.payment_methods:type_name -> header.PaymentMethod
 	61,   // 381: header.AccountWeb.location:type_name -> header.Location
 	165,  // 382: header.WidgetHeader.links:type_name -> header.SocialLink
-	735,  // 383: header.WidgetSetting.ctx:type_name -> common.Context
-	739,  // 384: header.WidgetSetting.agents:type_name -> account.Agent
+	736,  // 383: header.WidgetSetting.ctx:type_name -> common.Context
+	740,  // 384: header.WidgetSetting.agents:type_name -> account.Agent
 	166,  // 385: header.WidgetSetting.header:type_name -> header.WidgetHeader
 	170,  // 386: header.WidgetSetting.offline_form:type_name -> header.WidgetForm
 	170,  // 387: header.WidgetSetting.prechat_form:type_name -> header.WidgetForm
 	171,  // 388: header.WidgetSetting.desktop_button:type_name -> header.WidgetChatButton
 	171,  // 389: header.WidgetSetting.mobile_button:type_name -> header.WidgetChatButton
 	172,  // 390: header.WidgetSetting.greeting:type_name -> header.WidgetGreeting
-	736,  // 391: header.WidgetSetting.caption:type_name -> header.I18nString
-	736,  // 392: header.WidgetSetting.tagline:type_name -> header.I18nString
-	736,  // 393: header.WidgetField.i18n_label:type_name -> header.I18nString
-	736,  // 394: header.WidgetField.i18n_placeholder:type_name -> header.I18nString
+	737,  // 391: header.WidgetSetting.caption:type_name -> header.I18nString
+	737,  // 392: header.WidgetSetting.tagline:type_name -> header.I18nString
+	737,  // 393: header.WidgetField.i18n_label:type_name -> header.I18nString
+	737,  // 394: header.WidgetField.i18n_placeholder:type_name -> header.I18nString
 	58,   // 395: header.WidgetField.def:type_name -> header.AttributeDefinition
-	685,  // 396: header.WidgetGroup.i18n_name:type_name -> header.WidgetGroup.I18nNameEntry
+	686,  // 396: header.WidgetGroup.i18n_name:type_name -> header.WidgetGroup.I18nNameEntry
 	168,  // 397: header.WidgetForm.fields:type_name -> header.WidgetField
 	169,  // 398: header.WidgetForm.groups:type_name -> header.WidgetGroup
-	736,  // 399: header.WidgetForm.i18n_group_label:type_name -> header.I18nString
-	736,  // 400: header.WidgetForm.i18n_title:type_name -> header.I18nString
-	736,  // 401: header.WidgetForm.i18n_question_label:type_name -> header.I18nString
-	736,  // 402: header.WidgetGreeting.greeting:type_name -> header.I18nString
+	737,  // 399: header.WidgetForm.i18n_group_label:type_name -> header.I18nString
+	737,  // 400: header.WidgetForm.i18n_title:type_name -> header.I18nString
+	737,  // 401: header.WidgetForm.i18n_question_label:type_name -> header.I18nString
+	737,  // 402: header.WidgetGreeting.greeting:type_name -> header.I18nString
 	105,  // 403: header.CampaignNotification.user_email:type_name -> header.Message
-	735,  // 404: header.WebPlugin.ctx:type_name -> common.Context
+	736,  // 404: header.WebPlugin.ctx:type_name -> common.Context
 	134,  // 405: header.WebPlugin.triggers:type_name -> header.Trigger
 	159,  // 406: header.WebPlugin.initiative_frequency:type_name -> header.Frequently
 	135,  // 407: header.WebPlugin.conditions:type_name -> header.BotCondition
@@ -93517,17 +93608,17 @@ var file_header_proto_depIdxs = []int32{
 	182,  // 410: header.WebPlugin.contact:type_name -> header.ContactComponent
 	181,  // 411: header.WebPlugin.notification:type_name -> header.Notif
 	173,  // 412: header.WebPlugin.conversion_notification:type_name -> header.CampaignNotification
-	736,  // 413: header.TextComponent.i18n_html:type_name -> header.I18nString
-	736,  // 414: header.TextComponent.i18n_quill_delta:type_name -> header.I18nString
+	737,  // 413: header.TextComponent.i18n_html:type_name -> header.I18nString
+	737,  // 414: header.TextComponent.i18n_quill_delta:type_name -> header.I18nString
 	489,  // 415: header.TextComponent.block:type_name -> header.Block
-	686,  // 416: header.TextComponent.i18n_block:type_name -> header.TextComponent.I18nBlockEntry
-	735,  // 417: header.NotifProfiles.ctx:type_name -> common.Context
+	687,  // 416: header.TextComponent.i18n_block:type_name -> header.TextComponent.I18nBlockEntry
+	736,  // 417: header.NotifProfiles.ctx:type_name -> common.Context
 	179,  // 418: header.NotifProfiles.profiles:type_name -> header.NotifProfile
-	735,  // 419: header.NotifProfile.ctx:type_name -> common.Context
-	687,  // 420: header.I18nBlock.i18n:type_name -> header.I18nBlock.I18nEntry
+	736,  // 419: header.NotifProfile.ctx:type_name -> common.Context
+	688,  // 420: header.I18nBlock.i18n:type_name -> header.I18nBlock.I18nEntry
 	179,  // 421: header.Notif.profiles:type_name -> header.NotifProfile
 	489,  // 422: header.Notif.title_block:type_name -> header.Block
-	688,  // 423: header.Notif.i18n_title_block:type_name -> header.Notif.I18nTitleBlockEntry
+	689,  // 423: header.Notif.i18n_title_block:type_name -> header.Notif.I18nTitleBlockEntry
 	200,  // 424: header.Notif.title_style:type_name -> header.Style
 	489,  // 425: header.Notif.message_blocks:type_name -> header.Block
 	180,  // 426: header.Notif.i18n_message_blocks:type_name -> header.I18nBlock
@@ -93535,21 +93626,21 @@ var file_header_proto_depIdxs = []int32{
 	200,  // 428: header.Notif.background_style:type_name -> header.Style
 	200,  // 429: header.Notif.subtext_style:type_name -> header.Style
 	200,  // 430: header.Notif.avatar_style:type_name -> header.Style
-	689,  // 431: header.ContactComponent.buttons:type_name -> header.ContactComponent.ContactButton
-	690,  // 432: header.CallContactComponent.hotlines:type_name -> header.CallContactComponent.Hotline
-	691,  // 433: header.MapContactComponent.locations:type_name -> header.MapContactComponent.Location
-	736,  // 434: header.FormField.i18n_label:type_name -> header.I18nString
-	692,  // 435: header.FormField.options:type_name -> header.FormField.FormFieldOption
-	736,  // 436: header.FormField.i18n_placeholder:type_name -> header.I18nString
-	735,  // 437: header.FormSubmission.ctx:type_name -> common.Context
+	690,  // 431: header.ContactComponent.buttons:type_name -> header.ContactComponent.ContactButton
+	691,  // 432: header.CallContactComponent.hotlines:type_name -> header.CallContactComponent.Hotline
+	692,  // 433: header.MapContactComponent.locations:type_name -> header.MapContactComponent.Location
+	737,  // 434: header.FormField.i18n_label:type_name -> header.I18nString
+	693,  // 435: header.FormField.options:type_name -> header.FormField.FormFieldOption
+	737,  // 436: header.FormField.i18n_placeholder:type_name -> header.I18nString
+	736,  // 437: header.FormSubmission.ctx:type_name -> common.Context
 	189,  // 438: header.FormSubmission.values:type_name -> header.FormField
-	737,  // 439: header.FormSubmission.device:type_name -> common.Device
-	744,  // 440: header.FormSubmission.utm:type_name -> common.SessionCampaign
-	735,  // 441: header.Form.ctx:type_name -> common.Context
+	738,  // 439: header.FormSubmission.device:type_name -> common.Device
+	745,  // 440: header.FormSubmission.utm:type_name -> common.SessionCampaign
+	736,  // 441: header.Form.ctx:type_name -> common.Context
 	169,  // 442: header.Form.groups:type_name -> header.WidgetGroup
-	736,  // 443: header.Form.i18n_group_label:type_name -> header.I18nString
-	736,  // 444: header.Form.i18n_title:type_name -> header.I18nString
-	736,  // 445: header.Form.i18n_question_label:type_name -> header.I18nString
+	737,  // 443: header.Form.i18n_group_label:type_name -> header.I18nString
+	737,  // 444: header.Form.i18n_title:type_name -> header.I18nString
+	737,  // 445: header.Form.i18n_question_label:type_name -> header.I18nString
 	489,  // 446: header.Form.components:type_name -> header.Block
 	229,  // 447: header.Form.logo:type_name -> header.File
 	229,  // 448: header.Form.cover_image:type_name -> header.File
@@ -93559,16 +93650,16 @@ var file_header_proto_depIdxs = []int32{
 	469,  // 452: header.Form.record_template:type_name -> header.Record
 	189,  // 453: header.OldForm.fields:type_name -> header.FormField
 	169,  // 454: header.OldForm.groups:type_name -> header.WidgetGroup
-	736,  // 455: header.OldForm.i18n_group_label:type_name -> header.I18nString
-	736,  // 456: header.OldForm.i18n_title:type_name -> header.I18nString
-	736,  // 457: header.OldForm.i18n_question_label:type_name -> header.I18nString
+	737,  // 455: header.OldForm.i18n_group_label:type_name -> header.I18nString
+	737,  // 456: header.OldForm.i18n_title:type_name -> header.I18nString
+	737,  // 457: header.OldForm.i18n_question_label:type_name -> header.I18nString
 	193,  // 458: header.OldForm.form_groups:type_name -> header.FormGroup
 	189,  // 459: header.FormGroup.fields:type_name -> header.FormField
-	736,  // 460: header.FormGroup.i18n_title:type_name -> header.I18nString
+	737,  // 460: header.FormGroup.i18n_title:type_name -> header.I18nString
 	207,  // 461: header.ButtonsComponent.primary_actions:type_name -> header.PopupButtonAction
-	736,  // 462: header.ButtonsComponent.i18n_primary_text:type_name -> header.I18nString
+	737,  // 462: header.ButtonsComponent.i18n_primary_text:type_name -> header.I18nString
 	207,  // 463: header.ButtonsComponent.secondary_actions:type_name -> header.PopupButtonAction
-	736,  // 464: header.ButtonsComponent.i18n_secondary_text:type_name -> header.I18nString
+	737,  // 464: header.ButtonsComponent.i18n_secondary_text:type_name -> header.I18nString
 	200,  // 465: header.WebPluginComponent.style:type_name -> header.Style
 	200,  // 466: header.WebPluginComponent.mobile_style:type_name -> header.Style
 	175,  // 467: header.WebPluginComponent.text:type_name -> header.TextComponent
@@ -93586,50 +93677,50 @@ var file_header_proto_depIdxs = []int32{
 	200,  // 479: header.PopupPage.style:type_name -> header.Style
 	200,  // 480: header.PopupPage.mobile_style:type_name -> header.Style
 	208,  // 481: header.PopupPage.background_click:type_name -> header.ButtonComponent
-	735,  // 482: header.Impression.ctx:type_name -> common.Context
-	737,  // 483: header.Impression.device:type_name -> common.Device
-	735,  // 484: header.Conversions.ctx:type_name -> common.Context
+	736,  // 482: header.Impression.ctx:type_name -> common.Context
+	738,  // 483: header.Impression.device:type_name -> common.Device
+	736,  // 484: header.Conversions.ctx:type_name -> common.Context
 	204,  // 485: header.Conversions.conversions:type_name -> header.PopupConversion
-	735,  // 486: header.PopupConversion.ctx:type_name -> common.Context
-	737,  // 487: header.PopupConversion.device:type_name -> common.Device
+	736,  // 486: header.PopupConversion.ctx:type_name -> common.Context
+	738,  // 487: header.PopupConversion.device:type_name -> common.Device
 	206,  // 488: header.PopupConversion.submission:type_name -> header.CampaignSubmission
 	49,   // 489: header.PopupConversion.user:type_name -> header.User
-	735,  // 490: header.UserCampaignStatus.ctx:type_name -> common.Context
-	735,  // 491: header.CampaignSubmission.ctx:type_name -> common.Context
+	736,  // 490: header.UserCampaignStatus.ctx:type_name -> common.Context
+	736,  // 491: header.CampaignSubmission.ctx:type_name -> common.Context
 	168,  // 492: header.CampaignSubmission.fields:type_name -> header.WidgetField
 	207,  // 493: header.ButtonComponent.actions:type_name -> header.PopupButtonAction
-	735,  // 494: header.ReportCampaignResponse.ctx:type_name -> common.Context
-	735,  // 495: header.ReportWebPluginResponse.ctx:type_name -> common.Context
+	736,  // 494: header.ReportCampaignResponse.ctx:type_name -> common.Context
+	736,  // 495: header.ReportWebPluginResponse.ctx:type_name -> common.Context
 	212,  // 496: header.ReportWebPluginResponse.metrics:type_name -> header.WebPluginMetric
-	735,  // 497: header.GreetingAudio.ctx:type_name -> common.Context
+	736,  // 497: header.GreetingAudio.ctx:type_name -> common.Context
 	229,  // 498: header.GreetingAudio.file:type_name -> header.File
-	735,  // 499: header.UploadedImage.ctx:type_name -> common.Context
-	735,  // 500: header.UploadedImages.ctx:type_name -> common.Context
+	736,  // 499: header.UploadedImage.ctx:type_name -> common.Context
+	736,  // 500: header.UploadedImages.ctx:type_name -> common.Context
 	216,  // 501: header.UploadedImages.images:type_name -> header.UploadedImage
 	450,  // 502: header.EventFilter.condition:type_name -> header.WorkflowCondition
-	735,  // 503: header.EventDestination.ctx:type_name -> common.Context
+	736,  // 503: header.EventDestination.ctx:type_name -> common.Context
 	219,  // 504: header.EventDestination.filters:type_name -> header.EventFilter
 	223,  // 505: header.EventDestination.webhook:type_name -> header.Webhook
 	222,  // 506: header.EventDestination.facebook_conversion_api:type_name -> header.FacebookConversionAPI
 	221,  // 507: header.EventDestination.mappings:type_name -> header.DataMapping
-	735,  // 508: header.Webhook.ctx:type_name -> common.Context
+	736,  // 508: header.Webhook.ctx:type_name -> common.Context
 	218,  // 509: header.Webhook.old_secret:type_name -> header.WebhookSecret
-	735,  // 510: header.WebhookDeliveries.ctx:type_name -> common.Context
+	736,  // 510: header.WebhookDeliveries.ctx:type_name -> common.Context
 	225,  // 511: header.WebhookDeliveries.deliveries:type_name -> header.WebhookDelivery
-	735,  // 512: header.WebhookDelivery.ctx:type_name -> common.Context
+	736,  // 512: header.WebhookDelivery.ctx:type_name -> common.Context
 	304,  // 513: header.WebhookDelivery.resquest_headers:type_name -> header.KV
 	304,  // 514: header.WebhookDelivery.response_headers:type_name -> header.KV
-	735,  // 515: header.WebhookTestResult.ctx:type_name -> common.Context
-	735,  // 516: header.BackOffSleepWebhookEmail.ctx:type_name -> common.Context
-	735,  // 517: header.PresignResult.ctx:type_name -> common.Context
-	735,  // 518: header.File.ctx:type_name -> common.Context
+	736,  // 515: header.WebhookTestResult.ctx:type_name -> common.Context
+	736,  // 516: header.BackOffSleepWebhookEmail.ctx:type_name -> common.Context
+	736,  // 517: header.PresignResult.ctx:type_name -> common.Context
+	736,  // 518: header.File.ctx:type_name -> common.Context
 	74,   // 519: header.File.upload_by:type_name -> header.By
-	735,  // 520: header.BotTerminated.ctx:type_name -> common.Context
-	735,  // 521: header.BlacklistIP.ctx:type_name -> common.Context
-	735,  // 522: header.BannedUser.ctx:type_name -> common.Context
-	735,  // 523: header.OAuthClient.ctx:type_name -> common.Context
-	735,  // 524: header.LoginSession.ctx:type_name -> common.Context
-	737,  // 525: header.LoginSession.device:type_name -> common.Device
+	736,  // 520: header.BotTerminated.ctx:type_name -> common.Context
+	736,  // 521: header.BlacklistIP.ctx:type_name -> common.Context
+	736,  // 522: header.BannedUser.ctx:type_name -> common.Context
+	736,  // 523: header.OAuthClient.ctx:type_name -> common.Context
+	736,  // 524: header.LoginSession.ctx:type_name -> common.Context
+	738,  // 525: header.LoginSession.device:type_name -> common.Device
 	61,   // 526: header.LoginSession.location:type_name -> header.Location
 	105,  // 527: header.GoogleReviewSetting.replies:type_name -> header.Message
 	105,  // 528: header.GoogleReviewSetting.replies_1:type_name -> header.Message
@@ -93639,7 +93730,7 @@ var file_header_proto_depIdxs = []int32{
 	105,  // 532: header.GoogleReviewSetting.replies_5:type_name -> header.Message
 	105,  // 533: header.YoutubeCommentSetting.replies:type_name -> header.Message
 	489,  // 534: header.FbComment.block:type_name -> header.Block
-	735,  // 535: header.ChannelSetting.ctx:type_name -> common.Context
+	736,  // 535: header.ChannelSetting.ctx:type_name -> common.Context
 	84,   // 536: header.ChannelSetting.assignment_rule:type_name -> header.Rule
 	84,   // 537: header.ChannelSetting.comment_assignment_rule:type_name -> header.Rule
 	241,  // 538: header.ChannelSetting.general_comment_setting:type_name -> header.FbCommentSetting
@@ -93657,7 +93748,7 @@ var file_header_proto_depIdxs = []int32{
 	105,  // 550: header.FbCommentSetting.message_for_comments_contain_phone_email_or_address:type_name -> header.Message
 	105,  // 551: header.FbCommentSetting.message_for_comments_contain_keyword:type_name -> header.Message
 	252,  // 552: header.FbCommentSetting.posts:type_name -> header.FacebookPost
-	735,  // 553: header.FacebookPosts.ctx:type_name -> common.Context
+	736,  // 553: header.FacebookPosts.ctx:type_name -> common.Context
 	252,  // 554: header.FacebookPosts.posts:type_name -> header.FacebookPost
 	243,  // 555: header.FacebookPostAttachmentMedia.image:type_name -> header.FacebookPostAttachmentMediaImage
 	244,  // 556: header.FacebookPostAttachment.media:type_name -> header.FacebookPostAttachmentMedia
@@ -93666,26 +93757,26 @@ var file_header_proto_depIdxs = []int32{
 	252,  // 559: header.FbFacebookPosts.data:type_name -> header.FacebookPost
 	250,  // 560: header.FbFacebookPosts.paging:type_name -> header.FacebookPaging
 	249,  // 561: header.FacebookPaging.cursors:type_name -> header.FacebookPagingCursor
-	735,  // 562: header.InstagramMedia.ctx:type_name -> common.Context
-	735,  // 563: header.FacebookPost.ctx:type_name -> common.Context
+	736,  // 562: header.InstagramMedia.ctx:type_name -> common.Context
+	736,  // 563: header.FacebookPost.ctx:type_name -> common.Context
 	247,  // 564: header.FacebookPost.from:type_name -> header.FacebookPostFrom
 	246,  // 565: header.FacebookPost.attachments:type_name -> header.FacebookPostAttachemnts
-	735,  // 566: header.UserOrderConfirmation.ctx:type_name -> common.Context
+	736,  // 566: header.UserOrderConfirmation.ctx:type_name -> common.Context
 	275,  // 567: header.UserOrderConfirmation.order:type_name -> header.Order
-	735,  // 568: header.LangMessage.ctx:type_name -> common.Context
-	735,  // 569: header.Lang.ctx:type_name -> common.Context
+	736,  // 568: header.LangMessage.ctx:type_name -> common.Context
+	736,  // 569: header.Lang.ctx:type_name -> common.Context
 	255,  // 570: header.Lang.messages:type_name -> header.LangMessage
-	735,  // 571: header.Locale.ctx:type_name -> common.Context
-	735,  // 572: header.UserViews.ctx:type_name -> common.Context
+	736,  // 571: header.Locale.ctx:type_name -> common.Context
+	736,  // 572: header.UserViews.ctx:type_name -> common.Context
 	259,  // 573: header.UserViews.views:type_name -> header.UserView
-	735,  // 574: header.UserView.ctx:type_name -> common.Context
+	736,  // 574: header.UserView.ctx:type_name -> common.Context
 	450,  // 575: header.UserView.condition:type_name -> header.WorkflowCondition
-	735,  // 576: header.SuggestLeadFieldResponse.ctx:type_name -> common.Context
-	735,  // 577: header.ReportResponse.ctx:type_name -> common.Context
-	736,  // 578: header.InvoiceTemplate.i18n_terms_and_conditions:type_name -> header.I18nString
-	736,  // 579: header.InvoiceTemplate.i18n_tagline:type_name -> header.I18nString
-	736,  // 580: header.InvoiceTemplate.i18n_signature:type_name -> header.I18nString
-	735,  // 581: header.ShopSetting.ctx:type_name -> common.Context
+	736,  // 576: header.SuggestLeadFieldResponse.ctx:type_name -> common.Context
+	736,  // 577: header.ReportResponse.ctx:type_name -> common.Context
+	737,  // 578: header.InvoiceTemplate.i18n_terms_and_conditions:type_name -> header.I18nString
+	737,  // 579: header.InvoiceTemplate.i18n_tagline:type_name -> header.I18nString
+	737,  // 580: header.InvoiceTemplate.i18n_signature:type_name -> header.I18nString
+	736,  // 581: header.ShopSetting.ctx:type_name -> common.Context
 	265,  // 582: header.ShopSetting.other_currencies:type_name -> header.Currency
 	268,  // 583: header.ShopSetting.addresses:type_name -> header.Address
 	307,  // 584: header.ShopSetting.taxes:type_name -> header.Tax
@@ -93694,115 +93785,115 @@ var file_header_proto_depIdxs = []int32{
 	310,  // 587: header.ShopSetting.shopee_shops:type_name -> header.ShopeeShop
 	280,  // 588: header.ShopSetting.cancellation_codes:type_name -> header.CancellationCode
 	305,  // 589: header.ShopSetting.default_product_category:type_name -> header.ProductCategory
-	735,  // 590: header.Addresses.ctx:type_name -> common.Context
+	736,  // 590: header.Addresses.ctx:type_name -> common.Context
 	268,  // 591: header.Addresses.addresses:type_name -> header.Address
-	735,  // 592: header.Currency.ctx:type_name -> common.Context
+	736,  // 592: header.Currency.ctx:type_name -> common.Context
 	266,  // 593: header.Currency.logs:type_name -> header.CurrencyLogEntry
 	289,  // 594: header.OrderItem.product:type_name -> header.Product
 	307,  // 595: header.OrderItem.tax:type_name -> header.Tax
-	735,  // 596: header.Address.ctx:type_name -> common.Context
+	736,  // 596: header.Address.ctx:type_name -> common.Context
 	268,  // 597: header.ShippingInfo.address:type_name -> header.Address
 	268,  // 598: header.ShippingInfo.pickup_address:type_name -> header.Address
 	307,  // 599: header.ShippingInfo.tax:type_name -> header.Tax
-	735,  // 600: header.PaymentMethod.ctx:type_name -> common.Context
-	735,  // 601: header.Orders.ctx:type_name -> common.Context
+	736,  // 600: header.PaymentMethod.ctx:type_name -> common.Context
+	736,  // 601: header.Orders.ctx:type_name -> common.Context
 	271,  // 602: header.Orders.metrics:type_name -> header.OrderMetric
 	275,  // 603: header.Orders.orders:type_name -> header.Order
-	735,  // 604: header.CountOrdersResponse.ctx:type_name -> common.Context
-	735,  // 605: header.DownloadOrderRequest.ctx:type_name -> common.Context
+	736,  // 604: header.CountOrdersResponse.ctx:type_name -> common.Context
+	736,  // 605: header.DownloadOrderRequest.ctx:type_name -> common.Context
 	275,  // 606: header.DownloadOrderRequest.order:type_name -> header.Order
 	262,  // 607: header.DownloadOrderRequest.template:type_name -> header.InvoiceTemplate
-	735,  // 608: header.Order.ctx:type_name -> common.Context
+	736,  // 608: header.Order.ctx:type_name -> common.Context
 	269,  // 609: header.Order.shipping:type_name -> header.ShippingInfo
 	270,  // 610: header.Order.payment_method:type_name -> header.PaymentMethod
 	267,  // 611: header.Order.items:type_name -> header.OrderItem
 	49,   // 612: header.Order.user:type_name -> header.User
-	693,  // 613: header.Order.fields:type_name -> header.Order.FieldsEntry
+	694,  // 613: header.Order.fields:type_name -> header.Order.FieldsEntry
 	277,  // 614: header.Order.agents:type_name -> header.OrderAgent
 	276,  // 615: header.Order.stages:type_name -> header.OrderPipelineStage
 	117,  // 616: header.Order.tags:type_name -> header.Tag
 	309,  // 617: header.Order.error:type_name -> header.Error
-	735,  // 618: header.OrderPipelineStage.ctx:type_name -> common.Context
+	736,  // 618: header.OrderPipelineStage.ctx:type_name -> common.Context
 	324,  // 619: header.OrderPipelineStage.tasks:type_name -> header.Task
-	735,  // 620: header.OrderAgent.ctx:type_name -> common.Context
-	735,  // 621: header.Bill.ctx:type_name -> common.Context
+	736,  // 620: header.OrderAgent.ctx:type_name -> common.Context
+	736,  // 621: header.Bill.ctx:type_name -> common.Context
 	514,  // 622: header.Bill.bank_transfer_request:type_name -> header.BankTransferRequest
-	735,  // 623: header.CancellationCodes.ctx:type_name -> common.Context
+	736,  // 623: header.CancellationCodes.ctx:type_name -> common.Context
 	280,  // 624: header.CancellationCodes.cancellation_codes:type_name -> header.CancellationCode
-	735,  // 625: header.CancellationCode.ctx:type_name -> common.Context
-	735,  // 626: header.OrderPipelineUpdated.ctx:type_name -> common.Context
-	735,  // 627: header.OrderStatusUpdated.ctx:type_name -> common.Context
+	736,  // 625: header.CancellationCode.ctx:type_name -> common.Context
+	736,  // 626: header.OrderPipelineUpdated.ctx:type_name -> common.Context
+	736,  // 627: header.OrderStatusUpdated.ctx:type_name -> common.Context
 	75,   // 628: header.OrderHistoryEntry.event:type_name -> header.Event
 	75,   // 629: header.OrderHistoryEntry.ref_comment:type_name -> header.Event
-	735,  // 630: header.OrderHistoryEntries.ctx:type_name -> common.Context
+	736,  // 630: header.OrderHistoryEntries.ctx:type_name -> common.Context
 	283,  // 631: header.OrderHistoryEntries.entries:type_name -> header.OrderHistoryEntry
-	735,  // 632: header.Discount.ctx:type_name -> common.Context
+	736,  // 632: header.Discount.ctx:type_name -> common.Context
 	229,  // 633: header.Discount.image:type_name -> header.File
-	735,  // 634: header.Product.ctx:type_name -> common.Context
+	736,  // 634: header.Product.ctx:type_name -> common.Context
 	289,  // 635: header.Product.other_variants:type_name -> header.Product
 	304,  // 636: header.Product.props:type_name -> header.KV
 	293,  // 637: header.Product.options:type_name -> header.ProductOption
 	291,  // 638: header.Product.stocks:type_name -> header.ProductStock
 	307,  // 639: header.Product.tax:type_name -> header.Tax
 	110,  // 640: header.Product.buttons:type_name -> header.MessageButton
-	694,  // 641: header.Product.i18n_description_block:type_name -> header.Product.I18nDescriptionBlockEntry
+	695,  // 641: header.Product.i18n_description_block:type_name -> header.Product.I18nDescriptionBlockEntry
 	229,  // 642: header.Product.attachments:type_name -> header.File
 	285,  // 643: header.Product.validity:type_name -> header.ProductValidity
 	292,  // 644: header.Product.offers:type_name -> header.ProductOffer
 	309,  // 645: header.Product.error:type_name -> header.Error
-	735,  // 646: header.ProductOffer.ctx:type_name -> common.Context
+	736,  // 646: header.ProductOffer.ctx:type_name -> common.Context
 	294,  // 647: header.GoogleSheetProductFeed.mapping:type_name -> header.ColumnMapping
-	735,  // 648: header.ProductFeedRun.ctx:type_name -> common.Context
+	736,  // 648: header.ProductFeedRun.ctx:type_name -> common.Context
 	309,  // 649: header.ProductFeedRun.fetch_error:type_name -> header.Error
 	289,  // 650: header.ProductFeedRun.products:type_name -> header.Product
-	735,  // 651: header.ProductFeed.ctx:type_name -> common.Context
+	736,  // 651: header.ProductFeed.ctx:type_name -> common.Context
 	296,  // 652: header.ProductFeed.shopee:type_name -> header.ShopeeProductFeed
 	298,  // 653: header.ProductFeed.website:type_name -> header.WebsiteProductFeed
 	295,  // 654: header.ProductFeed.google_sheet:type_name -> header.GoogleSheetProductFeed
 	297,  // 655: header.ProductFeed.sapo:type_name -> header.SapoProductFeed
 	299,  // 656: header.ProductFeed.last_run:type_name -> header.ProductFeedRun
-	735,  // 657: header.ProductsRequest.ctx:type_name -> common.Context
+	736,  // 657: header.ProductsRequest.ctx:type_name -> common.Context
 	304,  // 658: header.ProductsRequest.props:type_name -> header.KV
-	735,  // 659: header.ProductSearchRequest.ctx:type_name -> common.Context
+	736,  // 659: header.ProductSearchRequest.ctx:type_name -> common.Context
 	459,  // 660: header.ProductSearchRequest.history:type_name -> header.LLMChatHistoryEntry
-	735,  // 661: header.ProductStoreResult.ctx:type_name -> common.Context
+	736,  // 661: header.ProductStoreResult.ctx:type_name -> common.Context
 	286,  // 662: header.ProductStoreResult.discounts:type_name -> header.Discount
 	304,  // 663: header.KV.kvs:type_name -> header.KV
 	489,  // 664: header.KV.value_block:type_name -> header.Block
 	489,  // 665: header.KV.value_blocks:type_name -> header.Block
-	695,  // 666: header.ProductCategory.i18n_name:type_name -> header.ProductCategory.I18nNameEntry
-	696,  // 667: header.ProductCategory.attributes:type_name -> header.ProductCategory.AttributesEntry
-	735,  // 668: header.ProductCategories.ctx:type_name -> common.Context
-	735,  // 669: header.Tax.ctx:type_name -> common.Context
-	736,  // 670: header.Tax.i18n_name:type_name -> header.I18nString
-	697,  // 671: header.Error.message:type_name -> header.Error.MessageEntry
-	698,  // 672: header.Error.attrs:type_name -> header.Error.AttrsEntry
-	699,  // 673: header.Error._hidden_attrs:type_name -> header.Error.HiddenAttrsEntry
-	735,  // 674: header.ShopeeShop.ctx:type_name -> common.Context
-	735,  // 675: header.ShopeeSyncProductResponse.ctx:type_name -> common.Context
-	735,  // 676: header.AddressAutocompleteResponses.ctx:type_name -> common.Context
+	696,  // 666: header.ProductCategory.i18n_name:type_name -> header.ProductCategory.I18nNameEntry
+	697,  // 667: header.ProductCategory.attributes:type_name -> header.ProductCategory.AttributesEntry
+	736,  // 668: header.ProductCategories.ctx:type_name -> common.Context
+	736,  // 669: header.Tax.ctx:type_name -> common.Context
+	737,  // 670: header.Tax.i18n_name:type_name -> header.I18nString
+	698,  // 671: header.Error.message:type_name -> header.Error.MessageEntry
+	699,  // 672: header.Error.attrs:type_name -> header.Error.AttrsEntry
+	700,  // 673: header.Error._hidden_attrs:type_name -> header.Error.HiddenAttrsEntry
+	736,  // 674: header.ShopeeShop.ctx:type_name -> common.Context
+	736,  // 675: header.ShopeeSyncProductResponse.ctx:type_name -> common.Context
+	736,  // 676: header.AddressAutocompleteResponses.ctx:type_name -> common.Context
 	313,  // 677: header.AddressAutocompleteResponses.responses:type_name -> header.AddressAutocompleteResponse
-	735,  // 678: header.AddressAutocompleteResponse.ctx:type_name -> common.Context
+	736,  // 678: header.AddressAutocompleteResponse.ctx:type_name -> common.Context
 	314,  // 679: header.AddressAutocompleteResponse.matched_substrings:type_name -> header.SubstringIndex
-	735,  // 680: header.PipelineRule.ctx:type_name -> common.Context
+	736,  // 680: header.PipelineRule.ctx:type_name -> common.Context
 	135,  // 681: header.PipelineRule.conditions:type_name -> header.BotCondition
-	735,  // 682: header.Pipelines.ctx:type_name -> common.Context
+	736,  // 682: header.Pipelines.ctx:type_name -> common.Context
 	317,  // 683: header.Pipelines.pipelines:type_name -> header.Pipeline
-	735,  // 684: header.Pipeline.ctx:type_name -> common.Context
+	736,  // 684: header.Pipeline.ctx:type_name -> common.Context
 	318,  // 685: header.Pipeline.stages:type_name -> header.PipelineStage
 	489,  // 686: header.PipelineStage.description:type_name -> header.Block
 	315,  // 687: header.PipelineStage.routes:type_name -> header.PipelineRule
 	469,  // 688: header.PipelineStage.tasks:type_name -> header.Record
-	735,  // 689: header.Tasks.ctx:type_name -> common.Context
+	736,  // 689: header.Tasks.ctx:type_name -> common.Context
 	324,  // 690: header.Tasks.tasks:type_name -> header.Task
-	735,  // 691: header.ImportLeadRequest.ctx:type_name -> common.Context
+	736,  // 691: header.ImportLeadRequest.ctx:type_name -> common.Context
 	49,   // 692: header.ImportLeadRequest.users:type_name -> header.User
-	735,  // 693: header.ImportLeadResponse.ctx:type_name -> common.Context
-	735,  // 694: header.ImportProductRequest.ctx:type_name -> common.Context
+	736,  // 693: header.ImportLeadResponse.ctx:type_name -> common.Context
+	736,  // 694: header.ImportProductRequest.ctx:type_name -> common.Context
 	289,  // 695: header.ImportProductRequest.products:type_name -> header.Product
-	735,  // 696: header.ImportProductResponse.ctx:type_name -> common.Context
+	736,  // 696: header.ImportProductResponse.ctx:type_name -> common.Context
 	289,  // 697: header.ImportProductResponse.products:type_name -> header.Product
-	735,  // 698: header.Task.ctx:type_name -> common.Context
+	736,  // 698: header.Task.ctx:type_name -> common.Context
 	75,   // 699: header.Task.data_email:type_name -> header.Event
 	229,  // 700: header.Task.files:type_name -> header.File
 	75,   // 701: header.Task.latest_comment:type_name -> header.Event
@@ -93811,65 +93902,65 @@ var file_header_proto_depIdxs = []int32{
 	489,  // 704: header.Task.title_block:type_name -> header.Block
 	75,   // 705: header.TaskHistoryEntry.event:type_name -> header.Event
 	75,   // 706: header.TaskHistoryEntry.ref_comment:type_name -> header.Event
-	735,  // 707: header.TaskHistoryEntries.ctx:type_name -> common.Context
+	736,  // 707: header.TaskHistoryEntries.ctx:type_name -> common.Context
 	326,  // 708: header.TaskHistoryEntries.entries:type_name -> header.TaskHistoryEntry
-	735,  // 709: header.AgentGroup.ctx:type_name -> common.Context
+	736,  // 709: header.AgentGroup.ctx:type_name -> common.Context
 	49,   // 710: header.DocHit.user:type_name -> header.User
 	489,  // 711: header.DocHit.description_block:type_name -> header.Block
-	735,  // 712: header.DocumentTagsRequest.ctx:type_name -> common.Context
-	735,  // 713: header.DocumentChunksRequest.ctx:type_name -> common.Context
-	735,  // 714: header.DocSearchResponse.ctx:type_name -> common.Context
+	736,  // 712: header.DocumentTagsRequest.ctx:type_name -> common.Context
+	736,  // 713: header.DocumentChunksRequest.ctx:type_name -> common.Context
+	736,  // 714: header.DocSearchResponse.ctx:type_name -> common.Context
 	329,  // 715: header.DocSearchResponse.hits:type_name -> header.DocHit
-	735,  // 716: header.ZaloCodeChallenge.ctx:type_name -> common.Context
-	735,  // 717: header.ConversationModal.ctx:type_name -> common.Context
-	735,  // 718: header.ConversationModals.ctx:type_name -> common.Context
+	736,  // 716: header.ZaloCodeChallenge.ctx:type_name -> common.Context
+	736,  // 717: header.ConversationModal.ctx:type_name -> common.Context
+	736,  // 718: header.ConversationModals.ctx:type_name -> common.Context
 	335,  // 719: header.ConversationModals.conversation_modals:type_name -> header.ConversationModal
-	735,  // 720: header.ConversationModalPickRequest.ctx:type_name -> common.Context
+	736,  // 720: header.ConversationModalPickRequest.ctx:type_name -> common.Context
 	50,   // 721: header.ConversationModalPickRequest.touchpoint:type_name -> header.Touchpoint
-	735,  // 722: header.ConversationModalPicked.ctx:type_name -> common.Context
-	735,  // 723: header.FacebookPageRegister.ctx:type_name -> common.Context
-	735,  // 724: header.FacebookPage.ctx:type_name -> common.Context
+	736,  // 722: header.ConversationModalPicked.ctx:type_name -> common.Context
+	736,  // 723: header.FacebookPageRegister.ctx:type_name -> common.Context
+	736,  // 724: header.FacebookPage.ctx:type_name -> common.Context
 	343,  // 725: header.FacebookPage.instagram_account:type_name -> header.InstagramUser
-	735,  // 726: header.FacebookPageRequest.ctx:type_name -> common.Context
-	735,  // 727: header.FacebookPages.ctx:type_name -> common.Context
+	736,  // 726: header.FacebookPageRequest.ctx:type_name -> common.Context
+	736,  // 727: header.FacebookPages.ctx:type_name -> common.Context
 	340,  // 728: header.FacebookPages.facebook_pages:type_name -> header.FacebookPage
-	735,  // 729: header.InstagramUser.ctx:type_name -> common.Context
-	735,  // 730: header.CallDriverRequest.ctx:type_name -> common.Context
+	736,  // 729: header.InstagramUser.ctx:type_name -> common.Context
+	736,  // 730: header.CallDriverRequest.ctx:type_name -> common.Context
 	45,   // 731: header.CallDriverRequest.phone_device:type_name -> header.PhoneDevice
 	125,  // 732: header.CallDriverRequest.integration:type_name -> header.Integration
 	102,  // 733: header.CallDriverResponse.call:type_name -> header.CallInfo
-	735,  // 734: header.BlockedNumber.ctx:type_name -> common.Context
+	736,  // 734: header.BlockedNumber.ctx:type_name -> common.Context
 	348,  // 735: header.TextToSpeech.speeches:type_name -> header.TTSVoiceSelection
 	229,  // 736: header.TTSVoiceSelection.file:type_name -> header.File
-	735,  // 737: header.RecentCallRecords.ctx:type_name -> common.Context
+	736,  // 737: header.RecentCallRecords.ctx:type_name -> common.Context
 	350,  // 738: header.RecentCallRecords.records:type_name -> header.RecentCallRecord
-	735,  // 739: header.ZaloUserRequest.ctx:type_name -> common.Context
-	735,  // 740: header.ZnsRequest.ctx:type_name -> common.Context
-	700,  // 741: header.ZnsRequest.template_data:type_name -> header.ZnsRequest.TemplateDataEntry
-	735,  // 742: header.SendOmniChannelMessageRequest.ctx:type_name -> common.Context
+	736,  // 739: header.ZaloUserRequest.ctx:type_name -> common.Context
+	736,  // 740: header.ZnsRequest.ctx:type_name -> common.Context
+	701,  // 741: header.ZnsRequest.template_data:type_name -> header.ZnsRequest.TemplateDataEntry
+	736,  // 742: header.SendOmniChannelMessageRequest.ctx:type_name -> common.Context
 	75,   // 743: header.SendOmniChannelMessageRequest.messages:type_name -> header.Event
-	735,  // 744: header.EventType.ctx:type_name -> common.Context
+	736,  // 744: header.EventType.ctx:type_name -> common.Context
 	75,   // 745: header.EventType.first_event:type_name -> header.Event
 	75,   // 746: header.EventType.last_event:type_name -> header.Event
 	49,   // 747: header.EventType.first_user:type_name -> header.User
 	49,   // 748: header.EventType.last_user:type_name -> header.User
-	735,  // 749: header.Segment.ctx:type_name -> common.Context
+	736,  // 749: header.Segment.ctx:type_name -> common.Context
 	450,  // 750: header.Segment.condition:type_name -> header.WorkflowCondition
 	309,  // 751: header.Segment.fetch_error:type_name -> header.Error
 	477,  // 752: header.Segment.permissions:type_name -> header.ResourceGroupMember
-	735,  // 753: header.SegmentSyncUserStatus.ctx:type_name -> common.Context
-	735,  // 754: header.SegmentSync.ctx:type_name -> common.Context
+	736,  // 753: header.SegmentSyncUserStatus.ctx:type_name -> common.Context
+	736,  // 754: header.SegmentSync.ctx:type_name -> common.Context
 	359,  // 755: header.SegmentSync.meta_audience:type_name -> header.MetaCustomAudience
-	735,  // 756: header.MetaCustomAudience.ctx:type_name -> common.Context
-	735,  // 757: header.CustomAudienceBatchResponse.ctx:type_name -> common.Context
-	735,  // 758: header.CustomAudienceBatchRequest.ctx:type_name -> common.Context
+	736,  // 756: header.MetaCustomAudience.ctx:type_name -> common.Context
+	736,  // 757: header.CustomAudienceBatchResponse.ctx:type_name -> common.Context
+	736,  // 758: header.CustomAudienceBatchRequest.ctx:type_name -> common.Context
 	356,  // 759: header.CustomAudienceBatchRequest.session:type_name -> header.MetaSyncBatchSession
 	49,   // 760: header.CustomAudienceBatchRequest.users:type_name -> header.User
-	735,  // 761: header.Segments.ctx:type_name -> common.Context
+	736,  // 761: header.Segments.ctx:type_name -> common.Context
 	355,  // 762: header.Segments.segments:type_name -> header.Segment
-	735,  // 763: header.SegmentUsers.ctx:type_name -> common.Context
-	735,  // 764: header.UserSegment.ctx:type_name -> common.Context
-	735,  // 765: header.Campaign.ctx:type_name -> common.Context
+	736,  // 763: header.SegmentUsers.ctx:type_name -> common.Context
+	736,  // 764: header.UserSegment.ctx:type_name -> common.Context
+	736,  // 765: header.Campaign.ctx:type_name -> common.Context
 	366,  // 766: header.Campaign.messages:type_name -> header.MarketingMessage
 	88,   // 767: header.Campaign.timming_condition:type_name -> header.TimmingCondition
 	450,  // 768: header.Campaign.trigger_condition:type_name -> header.WorkflowCondition
@@ -93878,28 +93969,28 @@ var file_header_proto_depIdxs = []int32{
 	88,   // 771: header.MarketingMessage.timming_condition:type_name -> header.TimmingCondition
 	89,   // 772: header.MarketingMessage.channel_condition:type_name -> header.ChannelCondition
 	105,  // 773: header.MarketingMessage.messages:type_name -> header.Message
-	735,  // 774: header.CampaignSendLogEntry.ctx:type_name -> common.Context
+	736,  // 774: header.CampaignSendLogEntry.ctx:type_name -> common.Context
 	309,  // 775: header.CampaignSendLogEntry.error:type_name -> header.Error
-	735,  // 776: header.CampaignSendLog.ctx:type_name -> common.Context
+	736,  // 776: header.CampaignSendLog.ctx:type_name -> common.Context
 	367,  // 777: header.CampaignSendLog.entries:type_name -> header.CampaignSendLogEntry
-	735,  // 778: header.BroadcastCampaignMetrics.ctx:type_name -> common.Context
-	701,  // 779: header.BroadcastCampaignMetrics.metrics:type_name -> header.BroadcastCampaignMetrics.BroadcastCampaignMetric
-	701,  // 780: header.BroadcastCampaignMetrics.per_message_metrics:type_name -> header.BroadcastCampaignMetrics.BroadcastCampaignMetric
+	736,  // 778: header.BroadcastCampaignMetrics.ctx:type_name -> common.Context
+	702,  // 779: header.BroadcastCampaignMetrics.metrics:type_name -> header.BroadcastCampaignMetrics.BroadcastCampaignMetric
+	702,  // 780: header.BroadcastCampaignMetrics.per_message_metrics:type_name -> header.BroadcastCampaignMetrics.BroadcastCampaignMetric
 	370,  // 781: header.BroadcastCampaignMetrics.summary:type_name -> header.BroadcastCampaignSummary
-	735,  // 782: header.BroadcastCampaignTimeseries.ctx:type_name -> common.Context
-	702,  // 783: header.BroadcastCampaignTimeseries.buckets:type_name -> header.BroadcastCampaignTimeseries.Bucket
-	735,  // 784: header.BusinessEmailAddress.ctx:type_name -> common.Context
+	736,  // 782: header.BroadcastCampaignTimeseries.ctx:type_name -> common.Context
+	703,  // 783: header.BroadcastCampaignTimeseries.buckets:type_name -> header.BroadcastCampaignTimeseries.Bucket
+	736,  // 784: header.BusinessEmailAddress.ctx:type_name -> common.Context
 	602,  // 785: header.BusinessEmailAddress.signature:type_name -> header.EmailSignature
-	735,  // 786: header.BusinessEmailAddresses.ctx:type_name -> common.Context
+	736,  // 786: header.BusinessEmailAddresses.ctx:type_name -> common.Context
 	373,  // 787: header.BusinessEmailAddresses.business_email_addresses:type_name -> header.BusinessEmailAddress
-	735,  // 788: header.FormReportRequest.ctx:type_name -> common.Context
+	736,  // 788: header.FormReportRequest.ctx:type_name -> common.Context
 	450,  // 789: header.FormReportRequest.conditions:type_name -> header.WorkflowCondition
 	377,  // 790: header.FormReportBucket.values:type_name -> header.FormReportValueCount
-	735,  // 791: header.SuggestFormAnswerChoicesRequest.ctx:type_name -> common.Context
-	735,  // 792: header.ListFormSubmissionRequest.ctx:type_name -> common.Context
+	736,  // 791: header.SuggestFormAnswerChoicesRequest.ctx:type_name -> common.Context
+	736,  // 792: header.ListFormSubmissionRequest.ctx:type_name -> common.Context
 	450,  // 793: header.ListFormSubmissionRequest.conditions:type_name -> header.WorkflowCondition
-	735,  // 794: header.LinkData.ctx:type_name -> common.Context
-	737,  // 795: header.LinkData.device:type_name -> common.Device
+	736,  // 794: header.LinkData.ctx:type_name -> common.Context
+	738,  // 795: header.LinkData.device:type_name -> common.Device
 	147,  // 796: header.WorkflowAction.jump:type_name -> header.ActionJump
 	148,  // 797: header.WorkflowAction.send_http:type_name -> header.ActionSendHttp
 	151,  // 798: header.WorkflowAction.ask_question:type_name -> header.ActionAskQuestion
@@ -93950,22 +94041,22 @@ var file_header_proto_depIdxs = []int32{
 	450,  // 843: header.ActionWaitBranch.condition:type_name -> header.WorkflowCondition
 	450,  // 844: header.ActionBranchingBranch.condition:type_name -> header.WorkflowCondition
 	408,  // 845: header.ActionBranching.branches:type_name -> header.ActionBranchingBranch
-	735,  // 846: header.BouncedEmail.ctx:type_name -> common.Context
-	735,  // 847: header.BlockedEmail.ctx:type_name -> common.Context
+	736,  // 846: header.BouncedEmail.ctx:type_name -> common.Context
+	736,  // 847: header.BlockedEmail.ctx:type_name -> common.Context
 	309,  // 848: header.BlockedEmail.error:type_name -> header.Error
-	735,  // 849: header.Response.ctx:type_name -> common.Context
+	736,  // 849: header.Response.ctx:type_name -> common.Context
 	309,  // 850: header.Response.error:type_name -> header.Error
 	411,  // 851: header.Response.blocked_email:type_name -> header.BlockedEmail
 	411,  // 852: header.Response.blocked_emails:type_name -> header.BlockedEmail
 	410,  // 853: header.Response.bounced_email:type_name -> header.BouncedEmail
 	410,  // 854: header.Response.bounced_emails:type_name -> header.BouncedEmail
 	415,  // 855: header.Response.zalo_call_consent:type_name -> header.ZaloCallConsent
-	741,  // 856: header.Response.account:type_name -> account.Account
-	741,  // 857: header.Response.accounts:type_name -> account.Account
+	742,  // 856: header.Response.account:type_name -> account.Account
+	742,  // 857: header.Response.accounts:type_name -> account.Account
 	453,  // 858: header.Response.workflow:type_name -> header.Workflow
 	453,  // 859: header.Response.workflows:type_name -> header.Workflow
-	739,  // 860: header.Response.agent:type_name -> account.Agent
-	739,  // 861: header.Response.agents:type_name -> account.Agent
+	740,  // 860: header.Response.agent:type_name -> account.Agent
+	740,  // 861: header.Response.agents:type_name -> account.Agent
 	462,  // 862: header.Response.workflow_logs:type_name -> header.WorkflowLog
 	420,  // 863: header.Response.workflow_sessions:type_name -> header.WorkflowSession
 	420,  // 864: header.Response.workflow_session:type_name -> header.WorkflowSession
@@ -94083,7 +94174,7 @@ var file_header_proto_depIdxs = []int32{
 	48,   // 976: header.Response.content_views:type_name -> header.UserContentView
 	422,  // 977: header.Response.credit_spend_entry:type_name -> header.CreditSpendEntry
 	329,  // 978: header.Response.doc_hits:type_name -> header.DocHit
-	743,  // 979: header.Response.convo_filters:type_name -> account.ConvoFilter
+	744,  // 979: header.Response.convo_filters:type_name -> account.ConvoFilter
 	129,  // 980: header.Response.facebook_datasets:type_name -> header.FacebookDataset
 	127,  // 981: header.Response.facebook_businesses:type_name -> header.FacebookBusiness
 	625,  // 982: header.Response.facebook_call_session:type_name -> header.FacebookCallSession
@@ -94140,24 +94231,24 @@ var file_header_proto_depIdxs = []int32{
 	400,  // 1033: header.Response.google_connections:type_name -> header.GoogleConnection
 	403,  // 1034: header.Response.google_spreadsheet:type_name -> header.GoogleSpreadsheet
 	403,  // 1035: header.Response.google_spreadsheets:type_name -> header.GoogleSpreadsheet
-	668,  // 1036: header.Response.agent_session:type_name -> header.AgentSession
-	668,  // 1037: header.Response.agent_sessions:type_name -> header.AgentSession
-	670,  // 1038: header.Response.agent_activity:type_name -> header.AgentActivity
-	670,  // 1039: header.Response.agent_activities:type_name -> header.AgentActivity
+	669,  // 1036: header.Response.agent_session:type_name -> header.AgentSession
+	669,  // 1037: header.Response.agent_sessions:type_name -> header.AgentSession
+	671,  // 1038: header.Response.agent_activity:type_name -> header.AgentActivity
+	671,  // 1039: header.Response.agent_activities:type_name -> header.AgentActivity
 	226,  // 1040: header.Response.webhook_test_result:type_name -> header.WebhookTestResult
-	735,  // 1041: header.ProductCollection.ctx:type_name -> common.Context
-	736,  // 1042: header.ZaloCallConsent.message:type_name -> header.I18nString
-	735,  // 1043: header.SendEmailRequest.ctx:type_name -> common.Context
-	703,  // 1044: header.SendEmailRequest.header:type_name -> header.SendEmailRequest.HeaderEntry
+	736,  // 1041: header.ProductCollection.ctx:type_name -> common.Context
+	737,  // 1042: header.ZaloCallConsent.message:type_name -> header.I18nString
+	736,  // 1043: header.SendEmailRequest.ctx:type_name -> common.Context
+	704,  // 1044: header.SendEmailRequest.header:type_name -> header.SendEmailRequest.HeaderEntry
 	418,  // 1045: header.SendEmailRequest.attachments:type_name -> header.EmailAttachment
-	735,  // 1046: header.Email.ctx:type_name -> common.Context
-	704,  // 1047: header.Email.header:type_name -> header.Email.HeaderEntry
+	736,  // 1046: header.Email.ctx:type_name -> common.Context
+	705,  // 1047: header.Email.header:type_name -> header.Email.HeaderEntry
 	418,  // 1048: header.Email.attachments:type_name -> header.EmailAttachment
-	735,  // 1049: header.WorkflowSession.ctx:type_name -> common.Context
+	736,  // 1049: header.WorkflowSession.ctx:type_name -> common.Context
 	382,  // 1050: header.WorkflowSession.action:type_name -> header.WorkflowAction
 	75,   // 1051: header.WorkflowSession.last_message_sent:type_name -> header.Event
-	735,  // 1052: header.SchedulerTask.ctx:type_name -> common.Context
-	735,  // 1053: header.CreditSpendEntry.ctx:type_name -> common.Context
+	736,  // 1052: header.SchedulerTask.ctx:type_name -> common.Context
+	736,  // 1053: header.CreditSpendEntry.ctx:type_name -> common.Context
 	431,  // 1054: header.CreditSpendEntry.data:type_name -> header.CreditEntryData
 	424,  // 1055: header.CreditEntryData.agent:type_name -> header.CreditEntryDataAgent
 	426,  // 1056: header.CreditEntryData.zalo_zns:type_name -> header.CreditEntryDataZaloZNS
@@ -94172,28 +94263,28 @@ var file_header_proto_depIdxs = []int32{
 	433,  // 1065: header.CreditEntryData.ai_follow_message:type_name -> header.CreditEntryDataAIMessage
 	427,  // 1066: header.CreditEntryData.manual_messenger_message:type_name -> header.CreditEntryDataManualMessengerMessage
 	428,  // 1067: header.CreditEntryData.zalo_personal_message:type_name -> header.CreditEntryDataZaloPersonalMessage
-	735,  // 1068: header.CreditSpendEntries.ctx:type_name -> common.Context
+	736,  // 1068: header.CreditSpendEntries.ctx:type_name -> common.Context
 	422,  // 1069: header.CreditSpendEntries.entries:type_name -> header.CreditSpendEntry
-	735,  // 1070: header.TrySpendCreditResponse.ctx:type_name -> common.Context
-	735,  // 1071: header.CreditSpendReportResponse.ctx:type_name -> common.Context
+	736,  // 1070: header.TrySpendCreditResponse.ctx:type_name -> common.Context
+	736,  // 1071: header.CreditSpendReportResponse.ctx:type_name -> common.Context
 	438,  // 1072: header.CreditSpendReportResponse.datas:type_name -> header.CreditSpendReportResponseData
-	735,  // 1073: header.AccSub.ctx:type_name -> common.Context
-	741,  // 1074: header.AccSub.account:type_name -> account.Account
-	746,  // 1075: header.AccSub.subscription:type_name -> account.Subscription
-	735,  // 1076: header.AccSubs.ctx:type_name -> common.Context
+	736,  // 1073: header.AccSub.ctx:type_name -> common.Context
+	742,  // 1074: header.AccSub.account:type_name -> account.Account
+	747,  // 1075: header.AccSub.subscription:type_name -> account.Subscription
+	736,  // 1076: header.AccSubs.ctx:type_name -> common.Context
 	440,  // 1077: header.AccSubs.accsub:type_name -> header.AccSub
-	735,  // 1078: header.ConvoReportRequest.ctx:type_name -> common.Context
+	736,  // 1078: header.ConvoReportRequest.ctx:type_name -> common.Context
 	450,  // 1079: header.ConvoReportRequest.conditions:type_name -> header.WorkflowCondition
-	741,  // 1080: header.ConvoReportRequest.account:type_name -> account.Account
-	735,  // 1081: header.ConvoReportResponse.ctx:type_name -> common.Context
+	742,  // 1080: header.ConvoReportRequest.account:type_name -> account.Account
+	736,  // 1081: header.ConvoReportResponse.ctx:type_name -> common.Context
 	446,  // 1082: header.ConvoReportResponse.metrics:type_name -> header.ConvoReportEntry
 	450,  // 1083: header.WorkflowGoal.condition:type_name -> header.WorkflowCondition
 	450,  // 1084: header.WorkflowTrigger.condition:type_name -> header.WorkflowCondition
 	89,   // 1085: header.WorkflowCondition.channel:type_name -> header.ChannelCondition
-	747,  // 1086: header.WorkflowCondition.boolean:type_name -> header.BooleanCondition
-	748,  // 1087: header.WorkflowCondition.number:type_name -> header.NumberCondition
-	749,  // 1088: header.WorkflowCondition.datetime:type_name -> header.DatetimeCondition
-	750,  // 1089: header.WorkflowCondition.text:type_name -> header.TextCondition
+	748,  // 1086: header.WorkflowCondition.boolean:type_name -> header.BooleanCondition
+	749,  // 1087: header.WorkflowCondition.number:type_name -> header.NumberCondition
+	750,  // 1088: header.WorkflowCondition.datetime:type_name -> header.DatetimeCondition
+	751,  // 1089: header.WorkflowCondition.text:type_name -> header.TextCondition
 	449,  // 1090: header.WorkflowCondition.timming:type_name -> header.WorkflowTimming
 	451,  // 1091: header.WorkflowCondition.llm:type_name -> header.LLMCondition
 	450,  // 1092: header.WorkflowCondition.filter:type_name -> header.WorkflowCondition
@@ -94205,14 +94296,14 @@ var file_header_proto_depIdxs = []int32{
 	560,  // 1098: header.LLMCondition.functions:type_name -> header.AIFunction
 	393,  // 1099: header.LLMCondition.json_schema:type_name -> header.LLMResponseJSONSchemaFormat
 	560,  // 1100: header.LLMCondition.tool_choice_function:type_name -> header.AIFunction
-	735,  // 1101: header.WorkflowLogRequest.ctx:type_name -> common.Context
-	735,  // 1102: header.Workflow.ctx:type_name -> common.Context
+	736,  // 1101: header.WorkflowLogRequest.ctx:type_name -> common.Context
+	736,  // 1102: header.Workflow.ctx:type_name -> common.Context
 	448,  // 1103: header.Workflow.triggers:type_name -> header.WorkflowTrigger
 	448,  // 1104: header.Workflow.computed_triggers:type_name -> header.WorkflowTrigger
 	450,  // 1105: header.Workflow.condition:type_name -> header.WorkflowCondition
 	450,  // 1106: header.Workflow.computed_condition:type_name -> header.WorkflowCondition
-	705,  // 1107: header.Workflow.actions:type_name -> header.Workflow.ActionsEntry
-	706,  // 1108: header.Workflow.computed_actions:type_name -> header.Workflow.ComputedActionsEntry
+	706,  // 1107: header.Workflow.actions:type_name -> header.Workflow.ActionsEntry
+	707,  // 1108: header.Workflow.computed_actions:type_name -> header.Workflow.ComputedActionsEntry
 	447,  // 1109: header.Workflow.goal:type_name -> header.WorkflowGoal
 	450,  // 1110: header.Workflow.exit_when:type_name -> header.WorkflowCondition
 	455,  // 1111: header.LLMToolCall.function:type_name -> header.LLMToolFunction
@@ -94221,30 +94312,30 @@ var file_header_proto_depIdxs = []int32{
 	457,  // 1114: header.LLMChatHistoryEntry.contents:type_name -> header.OpenAIMessageContent
 	454,  // 1115: header.LLMChatHistoryEntry.tool:type_name -> header.LLMToolCall
 	454,  // 1116: header.LLMChatHistoryEntry.tool_calls:type_name -> header.LLMToolCall
-	707,  // 1117: header.LLMChatHistoryEntry.fields:type_name -> header.LLMChatHistoryEntry.FieldsEntry
+	708,  // 1117: header.LLMChatHistoryEntry.fields:type_name -> header.LLMChatHistoryEntry.FieldsEntry
 	112,  // 1118: header.LLMChatHistoryEntry.attachments:type_name -> header.Attachment
 	461,  // 1119: header.LLMChatHistoryEntry.trace:type_name -> header.AIAgentTrace
 	489,  // 1120: header.LLMChatHistoryEntry.block:type_name -> header.Block
-	735,  // 1121: header.AIAgentTrace.ctx:type_name -> common.Context
+	736,  // 1121: header.AIAgentTrace.ctx:type_name -> common.Context
 	460,  // 1122: header.AIAgentTrace.context_documents:type_name -> header.AIDataEntryUsed
 	454,  // 1123: header.AIAgentTrace.tool_calls:type_name -> header.LLMToolCall
 	525,  // 1124: header.AIAgentTrace.override_rules:type_name -> header.AIAgentOverrideRule
 	286,  // 1125: header.AIAgentTrace.context_discounts:type_name -> header.Discount
 	289,  // 1126: header.AIAgentTrace.context_products:type_name -> header.Product
-	735,  // 1127: header.WorkflowLog.ctx:type_name -> common.Context
-	708,  // 1128: header.WorkflowLog.data:type_name -> header.WorkflowLog.DataEntry
+	736,  // 1127: header.WorkflowLog.ctx:type_name -> common.Context
+	709,  // 1128: header.WorkflowLog.data:type_name -> header.WorkflowLog.DataEntry
 	75,   // 1129: header.WorkflowLog.event:type_name -> header.Event
 	74,   // 1130: header.WorkflowLog.by:type_name -> header.By
-	735,  // 1131: header.TicketType.ctx:type_name -> common.Context
+	736,  // 1131: header.TicketType.ctx:type_name -> common.Context
 	58,   // 1132: header.TicketType.defs:type_name -> header.AttributeDefinition
 	477,  // 1133: header.TicketType.permissions:type_name -> header.ResourceGroupMember
 	309,  // 1134: header.TicketType.error:type_name -> header.Error
-	735,  // 1135: header.TicketTemplate.ctx:type_name -> common.Context
+	736,  // 1135: header.TicketTemplate.ctx:type_name -> common.Context
 	105,  // 1136: header.TicketTemplate.message:type_name -> header.Message
 	117,  // 1137: header.TicketTemplate.tags:type_name -> header.Tag
 	43,   // 1138: header.TicketTemplate.attrs:type_name -> header.Attribute
 	309,  // 1139: header.TicketTemplate.error:type_name -> header.Error
-	735,  // 1140: header.RecordTemplate.ctx:type_name -> common.Context
+	736,  // 1140: header.RecordTemplate.ctx:type_name -> common.Context
 	489,  // 1141: header.RecordTemplate.description:type_name -> header.Block
 	191,  // 1142: header.RecordTemplate.form:type_name -> header.Form
 	117,  // 1143: header.RecordTemplate.tags:type_name -> header.Tag
@@ -94252,14 +94343,14 @@ var file_header_proto_depIdxs = []int32{
 	267,  // 1145: header.RecordTemplate.items:type_name -> header.OrderItem
 	304,  // 1146: header.RecordTemplate.fields:type_name -> header.KV
 	309,  // 1147: header.RecordTemplate.error:type_name -> header.Error
-	735,  // 1148: header.RecordType.ctx:type_name -> common.Context
+	736,  // 1148: header.RecordType.ctx:type_name -> common.Context
 	58,   // 1149: header.RecordType.defs:type_name -> header.AttributeDefinition
 	92,   // 1150: header.RecordType.members:type_name -> header.ConversationMember
 	477,  // 1151: header.RecordType.permissions:type_name -> header.ResourceGroupMember
 	309,  // 1152: header.RecordType.error:type_name -> header.Error
-	735,  // 1153: header.RecordPipeline.ctx:type_name -> common.Context
-	735,  // 1154: header.RecordAssociation.ctx:type_name -> common.Context
-	735,  // 1155: header.Record.ctx:type_name -> common.Context
+	736,  // 1153: header.RecordPipeline.ctx:type_name -> common.Context
+	736,  // 1154: header.RecordAssociation.ctx:type_name -> common.Context
+	736,  // 1155: header.Record.ctx:type_name -> common.Context
 	92,   // 1156: header.Record.members:type_name -> header.ConversationMember
 	489,  // 1157: header.Record.description:type_name -> header.Block
 	467,  // 1158: header.Record.stages:type_name -> header.RecordPipeline
@@ -94275,8 +94366,8 @@ var file_header_proto_depIdxs = []int32{
 	229,  // 1168: header.Record.attachments:type_name -> header.File
 	468,  // 1169: header.Record.associations:type_name -> header.RecordAssociation
 	75,   // 1170: header.Record.unread_event:type_name -> header.Event
-	744,  // 1171: header.Record.utm:type_name -> common.SessionCampaign
-	735,  // 1172: header.Ticket.ctx:type_name -> common.Context
+	745,  // 1171: header.Record.utm:type_name -> common.SessionCampaign
+	736,  // 1172: header.Ticket.ctx:type_name -> common.Context
 	92,   // 1173: header.Ticket.members:type_name -> header.ConversationMember
 	43,   // 1174: header.Ticket.attrs:type_name -> header.Attribute
 	105,  // 1175: header.Ticket.description:type_name -> header.Message
@@ -94291,133 +94382,133 @@ var file_header_proto_depIdxs = []int32{
 	75,   // 1184: header.Ticket.matched_event:type_name -> header.Event
 	75,   // 1185: header.Ticket.last_event:type_name -> header.Event
 	309,  // 1186: header.Ticket.error:type_name -> header.Error
-	709,  // 1187: header.Ticket.memberM:type_name -> header.Ticket.MemberMEntry
+	710,  // 1187: header.Ticket.memberM:type_name -> header.Ticket.MemberMEntry
 	471,  // 1188: header.Ticket.read_receipts:type_name -> header.ReceiptMember
-	735,  // 1189: header.ReceiptMember.ctx:type_name -> common.Context
+	736,  // 1189: header.ReceiptMember.ctx:type_name -> common.Context
 	75,   // 1190: header.TicketHistoryEntry.event:type_name -> header.Event
 	75,   // 1191: header.TicketHistoryEntry.ref_comment:type_name -> header.Event
-	735,  // 1192: header.ListTicketRequest.ctx:type_name -> common.Context
+	736,  // 1192: header.ListTicketRequest.ctx:type_name -> common.Context
 	450,  // 1193: header.ListTicketRequest.condition:type_name -> header.WorkflowCondition
 	50,   // 1194: header.ListTicketRequest.touchpoint:type_name -> header.Touchpoint
-	735,  // 1195: header.LiveUserView.ctx:type_name -> common.Context
+	736,  // 1195: header.LiveUserView.ctx:type_name -> common.Context
 	450,  // 1196: header.LiveUserView.condition:type_name -> header.WorkflowCondition
-	710,  // 1197: header.LiveUserView.metrics:type_name -> header.LiveUserView.MetricsEntry
-	735,  // 1198: header.BotTemplate.ctx:type_name -> common.Context
-	735,  // 1199: header.ResourceGroupMember.ctx:type_name -> common.Context
-	735,  // 1200: header.SLAPolicy.ctx:type_name -> common.Context
-	751,  // 1201: header.SLAPolicy.business_hours:type_name -> account.BusinessHours
+	711,  // 1197: header.LiveUserView.metrics:type_name -> header.LiveUserView.MetricsEntry
+	736,  // 1198: header.BotTemplate.ctx:type_name -> common.Context
+	736,  // 1199: header.ResourceGroupMember.ctx:type_name -> common.Context
+	736,  // 1200: header.SLAPolicy.ctx:type_name -> common.Context
+	752,  // 1201: header.SLAPolicy.business_hours:type_name -> account.BusinessHours
 	640,  // 1202: header.SLAPolicy.conditions:type_name -> header.RecordFilterCondition
-	743,  // 1203: header.SLAPolicy.convo_conditions:type_name -> account.ConvoFilter
-	711,  // 1204: header.ArticleSEOSetting.page_title:type_name -> header.ArticleSEOSetting.PageTitleEntry
-	712,  // 1205: header.ArticleSEOSetting.meta_description:type_name -> header.ArticleSEOSetting.MetaDescriptionEntry
-	713,  // 1206: header.ArticleSEOSetting.social_title:type_name -> header.ArticleSEOSetting.SocialTitleEntry
-	714,  // 1207: header.ArticleSEOSetting.social_description:type_name -> header.ArticleSEOSetting.SocialDescriptionEntry
-	735,  // 1208: header.Article.ctx:type_name -> common.Context
+	744,  // 1203: header.SLAPolicy.convo_conditions:type_name -> account.ConvoFilter
+	712,  // 1204: header.ArticleSEOSetting.page_title:type_name -> header.ArticleSEOSetting.PageTitleEntry
+	713,  // 1205: header.ArticleSEOSetting.meta_description:type_name -> header.ArticleSEOSetting.MetaDescriptionEntry
+	714,  // 1206: header.ArticleSEOSetting.social_title:type_name -> header.ArticleSEOSetting.SocialTitleEntry
+	715,  // 1207: header.ArticleSEOSetting.social_description:type_name -> header.ArticleSEOSetting.SocialDescriptionEntry
+	736,  // 1208: header.Article.ctx:type_name -> common.Context
 	482,  // 1209: header.Article.topics:type_name -> header.ArticleTopic
-	715,  // 1210: header.Article.i18n_title:type_name -> header.Article.I18nTitleEntry
+	716,  // 1210: header.Article.i18n_title:type_name -> header.Article.I18nTitleEntry
 	479,  // 1211: header.Article.seo_setting:type_name -> header.ArticleSEOSetting
-	716,  // 1212: header.Article.i18n_content:type_name -> header.Article.I18nContentEntry
-	717,  // 1213: header.Article.i18n_slug:type_name -> header.Article.I18nSlugEntry
-	735,  // 1214: header.ArticleCategory.ctx:type_name -> common.Context
-	718,  // 1215: header.ArticleCategory.i18n_title:type_name -> header.ArticleCategory.I18nTitleEntry
-	719,  // 1216: header.ArticleCategory.i18n_description:type_name -> header.ArticleCategory.I18nDescriptionEntry
+	717,  // 1212: header.Article.i18n_content:type_name -> header.Article.I18nContentEntry
+	718,  // 1213: header.Article.i18n_slug:type_name -> header.Article.I18nSlugEntry
+	736,  // 1214: header.ArticleCategory.ctx:type_name -> common.Context
+	719,  // 1215: header.ArticleCategory.i18n_title:type_name -> header.ArticleCategory.I18nTitleEntry
+	720,  // 1216: header.ArticleCategory.i18n_description:type_name -> header.ArticleCategory.I18nDescriptionEntry
 	481,  // 1217: header.ArticleCategory.article_categories:type_name -> header.ArticleCategory
-	720,  // 1218: header.ArticleCategory.i18n_slug:type_name -> header.ArticleCategory.I18nSlugEntry
-	735,  // 1219: header.ArticleTopic.ctx:type_name -> common.Context
-	721,  // 1220: header.ArticleTopic.title:type_name -> header.ArticleTopic.TitleEntry
-	735,  // 1221: header.ArticleTopics.ctx:type_name -> common.Context
+	721,  // 1218: header.ArticleCategory.i18n_slug:type_name -> header.ArticleCategory.I18nSlugEntry
+	736,  // 1219: header.ArticleTopic.ctx:type_name -> common.Context
+	722,  // 1220: header.ArticleTopic.title:type_name -> header.ArticleTopic.TitleEntry
+	736,  // 1221: header.ArticleTopics.ctx:type_name -> common.Context
 	482,  // 1222: header.ArticleTopics.topics:type_name -> header.ArticleTopic
-	735,  // 1223: header.ArticleTopicRequest.ctx:type_name -> common.Context
-	735,  // 1224: header.KnowledgeBase.ctx:type_name -> common.Context
-	736,  // 1225: header.KnowledgeBase.name:type_name -> header.I18nString
-	736,  // 1226: header.KnowledgeBase.description:type_name -> header.I18nString
+	736,  // 1223: header.ArticleTopicRequest.ctx:type_name -> common.Context
+	736,  // 1224: header.KnowledgeBase.ctx:type_name -> common.Context
+	737,  // 1225: header.KnowledgeBase.name:type_name -> header.I18nString
+	737,  // 1226: header.KnowledgeBase.description:type_name -> header.I18nString
 	229,  // 1227: header.KnowledgeBase.logo:type_name -> header.File
 	229,  // 1228: header.KnowledgeBase.favikon:type_name -> header.File
 	463,  // 1229: header.KnowledgeBase.ticket_type:type_name -> header.TicketType
 	477,  // 1230: header.KnowledgeBase.permissions:type_name -> header.ResourceGroupMember
-	722,  // 1231: header.KnowledgeBase.i18n_title:type_name -> header.KnowledgeBase.I18nTitleEntry
-	723,  // 1232: header.KnowledgeBase.i18n_description:type_name -> header.KnowledgeBase.I18nDescriptionEntry
+	723,  // 1231: header.KnowledgeBase.i18n_title:type_name -> header.KnowledgeBase.I18nTitleEntry
+	724,  // 1232: header.KnowledgeBase.i18n_description:type_name -> header.KnowledgeBase.I18nDescriptionEntry
 	487,  // 1233: header.KnowledgeBase.home_page:type_name -> header.KnowledgeBasePageStyle
 	486,  // 1234: header.KnowledgeBase.article_page:type_name -> header.KnowledgeBaseArticlePageSetting
 	487,  // 1235: header.KnowledgeBase.category_page:type_name -> header.KnowledgeBasePageStyle
 	487,  // 1236: header.KnowledgeBaseArticlePageSetting.style:type_name -> header.KnowledgeBasePageStyle
-	735,  // 1237: header.Job.ctx:type_name -> common.Context
+	736,  // 1237: header.Job.ctx:type_name -> common.Context
 	489,  // 1238: header.Block.content:type_name -> header.Block
-	724,  // 1239: header.Block.input_options:type_name -> header.Block.InputOption
+	725,  // 1239: header.Block.input_options:type_name -> header.Block.InputOption
 	200,  // 1240: header.Block.style:type_name -> header.Style
 	229,  // 1241: header.Block.image:type_name -> header.File
-	725,  // 1242: header.Block.attrs:type_name -> header.Block.AttrsEntry
+	726,  // 1242: header.Block.attrs:type_name -> header.Block.AttrsEntry
 	490,  // 1243: header.Block.llm_input_retry_policy:type_name -> header.LLMInputRetryPolicy
-	735,  // 1244: header.TicketUpdatedNotiEmail.ctx:type_name -> common.Context
+	736,  // 1244: header.TicketUpdatedNotiEmail.ctx:type_name -> common.Context
 	470,  // 1245: header.TicketUpdatedNotiEmail.assigned_tickets:type_name -> header.Ticket
 	75,   // 1246: header.TicketUpdatedNotiEmail.updated_events:type_name -> header.Event
 	470,  // 1247: header.TicketUpdatedNotiEmail.new_tickets:type_name -> header.Ticket
 	470,  // 1248: header.TicketUpdatedNotiEmail.high_risk_sla_tickets:type_name -> header.Ticket
 	470,  // 1249: header.TicketUpdatedNotiEmail.breached_sla_tickets:type_name -> header.Ticket
-	735,  // 1250: header.ResetPasswordEmail.ctx:type_name -> common.Context
-	735,  // 1251: header.AgentProfile.ctx:type_name -> common.Context
+	736,  // 1250: header.ResetPasswordEmail.ctx:type_name -> common.Context
+	736,  // 1251: header.AgentProfile.ctx:type_name -> common.Context
 	229,  // 1252: header.AgentProfile.avatar:type_name -> header.File
-	740,  // 1253: header.AgentProfile.last_seen:type_name -> account.Presence
+	741,  // 1253: header.AgentProfile.last_seen:type_name -> account.Presence
 	495,  // 1254: header.AgentProfile.accounts:type_name -> header.AgentAccount
-	739,  // 1255: header.AgentProfile.agent:type_name -> account.Agent
-	735,  // 1256: header.AgentAccount.ctx:type_name -> common.Context
-	735,  // 1257: header.InvitationLink.ctx:type_name -> common.Context
+	740,  // 1255: header.AgentProfile.agent:type_name -> account.Agent
+	736,  // 1256: header.AgentAccount.ctx:type_name -> common.Context
+	736,  // 1257: header.InvitationLink.ctx:type_name -> common.Context
 	229,  // 1258: header.InvitationLink.account_logo:type_name -> header.File
-	735,  // 1259: header.ProfileEmailUsage.ctx:type_name -> common.Context
-	735,  // 1260: header.InviteRequest.ctx:type_name -> common.Context
-	735,  // 1261: header.JoinAccountRequest.ctx:type_name -> common.Context
-	735,  // 1262: header.PromotionCode.ctx:type_name -> common.Context
-	735,  // 1263: header.SubizPromotionProgram.ctx:type_name -> common.Context
-	735,  // 1264: header.PromotionCodeUsage.ctx:type_name -> common.Context
-	752,  // 1265: header.PromotionCodeUsage.invoices:type_name -> account.Invoice
-	742,  // 1266: header.PromotionCodeUsage.bills:type_name -> account.Bill
-	735,  // 1267: header.SubizPaymentMethod.ctx:type_name -> common.Context
-	735,  // 1268: header.BankAccount.ctx:type_name -> common.Context
-	735,  // 1269: header.SuggestLeadFieldRequest.ctx:type_name -> common.Context
+	736,  // 1259: header.ProfileEmailUsage.ctx:type_name -> common.Context
+	736,  // 1260: header.InviteRequest.ctx:type_name -> common.Context
+	736,  // 1261: header.JoinAccountRequest.ctx:type_name -> common.Context
+	736,  // 1262: header.PromotionCode.ctx:type_name -> common.Context
+	736,  // 1263: header.SubizPromotionProgram.ctx:type_name -> common.Context
+	736,  // 1264: header.PromotionCodeUsage.ctx:type_name -> common.Context
+	753,  // 1265: header.PromotionCodeUsage.invoices:type_name -> account.Invoice
+	743,  // 1266: header.PromotionCodeUsage.bills:type_name -> account.Bill
+	736,  // 1267: header.SubizPaymentMethod.ctx:type_name -> common.Context
+	736,  // 1268: header.BankAccount.ctx:type_name -> common.Context
+	736,  // 1269: header.SuggestLeadFieldRequest.ctx:type_name -> common.Context
 	450,  // 1270: header.SuggestLeadFieldRequest.condition:type_name -> header.WorkflowCondition
-	735,  // 1271: header.UsersRequest.ctx:type_name -> common.Context
+	736,  // 1271: header.UsersRequest.ctx:type_name -> common.Context
 	450,  // 1272: header.UsersRequest.condition:type_name -> header.WorkflowCondition
 	511,  // 1273: header.CountRecipientsRequest.audience:type_name -> header.UsersRequest
-	726,  // 1274: header.CountRecipientsRequest.zns_validation:type_name -> header.CountRecipientsRequest.ZNSValidation
+	727,  // 1274: header.CountRecipientsRequest.zns_validation:type_name -> header.CountRecipientsRequest.ZNSValidation
 	662,  // 1275: header.CountRecipientsRequest.recipient_page:type_name -> header.CampaignRecipientPage
 	49,   // 1276: header.CountRecipientsResponse.valid_users:type_name -> header.User
 	49,   // 1277: header.CountRecipientsResponse.invalid_users:type_name -> header.User
-	735,  // 1278: header.BankTransferRequest.ctx:type_name -> common.Context
+	736,  // 1278: header.BankTransferRequest.ctx:type_name -> common.Context
 	50,   // 1279: header.BankTransferRequest.touchpoint:type_name -> header.Touchpoint
-	735,  // 1280: header.ReportUserEventRequest.ctx:type_name -> common.Context
-	735,  // 1281: header.ReportUserEventResponse.ctx:type_name -> common.Context
+	736,  // 1280: header.ReportUserEventRequest.ctx:type_name -> common.Context
+	736,  // 1281: header.ReportUserEventResponse.ctx:type_name -> common.Context
 	515,  // 1282: header.ReportUserEventResponse.entries:type_name -> header.ReportUserEventEntry
-	735,  // 1283: header.CounterReportResponse.ctx:type_name -> common.Context
+	736,  // 1283: header.CounterReportResponse.ctx:type_name -> common.Context
 	518,  // 1284: header.CounterReportResponse.datas:type_name -> header.CounterReportResponseData
-	735,  // 1285: header.CounterDataPoints.ctx:type_name -> common.Context
+	736,  // 1285: header.CounterDataPoints.ctx:type_name -> common.Context
 	521,  // 1286: header.CounterDataPoints.data_points:type_name -> header.CounterDataPoint
-	735,  // 1287: header.CounterDataPoint.ctx:type_name -> common.Context
-	735,  // 1288: header.SetupFeatureStatus.ctx:type_name -> common.Context
-	735,  // 1289: header.ArticleNode.ctx:type_name -> common.Context
-	729,  // 1290: header.ArticleNode.i18n_title:type_name -> header.ArticleNode.I18nTitleEntry
+	736,  // 1287: header.CounterDataPoint.ctx:type_name -> common.Context
+	736,  // 1288: header.SetupFeatureStatus.ctx:type_name -> common.Context
+	736,  // 1289: header.ArticleNode.ctx:type_name -> common.Context
+	730,  // 1290: header.ArticleNode.i18n_title:type_name -> header.ArticleNode.I18nTitleEntry
 	523,  // 1291: header.ArticleNode.children:type_name -> header.ArticleNode
 	570,  // 1292: header.AIAgentOverrideRule.intent:type_name -> header.AIIntent
 	450,  // 1293: header.AIAgentOverrideRule.condition:type_name -> header.WorkflowCondition
 	159,  // 1294: header.AIAgentOverrideRule.frequently:type_name -> header.Frequently
 	560,  // 1295: header.AIAgentOverrideRule.actions:type_name -> header.AIFunction
-	735,  // 1296: header.SenAgentSessionListRequest.ctx:type_name -> common.Context
-	735,  // 1297: header.SenAgentRunListRequest.ctx:type_name -> common.Context
-	735,  // 1298: header.SenPendingActionListRequest.ctx:type_name -> common.Context
-	735,  // 1299: header.SenActionReviewRequest.ctx:type_name -> common.Context
-	738,  // 1300: header.SenActionReviewRequest.edited_params:type_name -> google.protobuf.Struct
-	735,  // 1301: header.SenActivityListRequest.ctx:type_name -> common.Context
-	735,  // 1302: header.SenActivity.ctx:type_name -> common.Context
-	738,  // 1303: header.SenActivity.input:type_name -> google.protobuf.Struct
-	753,  // 1304: header.SenActivity.result:type_name -> google.protobuf.Value
+	736,  // 1296: header.SenAgentSessionListRequest.ctx:type_name -> common.Context
+	736,  // 1297: header.SenAgentRunListRequest.ctx:type_name -> common.Context
+	736,  // 1298: header.SenPendingActionListRequest.ctx:type_name -> common.Context
+	736,  // 1299: header.SenActionReviewRequest.ctx:type_name -> common.Context
+	739,  // 1300: header.SenActionReviewRequest.edited_params:type_name -> google.protobuf.Struct
+	736,  // 1301: header.SenActivityListRequest.ctx:type_name -> common.Context
+	736,  // 1302: header.SenActivity.ctx:type_name -> common.Context
+	739,  // 1303: header.SenActivity.input:type_name -> google.protobuf.Struct
+	754,  // 1304: header.SenActivity.result:type_name -> google.protobuf.Value
 	105,  // 1305: header.SenActivity.sent_messages:type_name -> header.Message
 	309,  // 1306: header.SenActivity.error:type_name -> header.Error
 	531,  // 1307: header.SenActivity.http_response:type_name -> header.SenActivityHttpResponse
-	735,  // 1308: header.SenAgentSession.ctx:type_name -> common.Context
+	736,  // 1308: header.SenAgentSession.ctx:type_name -> common.Context
 	535,  // 1309: header.SenAgentSession.memory:type_name -> header.SenMemoryItem
 	536,  // 1310: header.SenAgentSession.plan:type_name -> header.SenPlanItem
 	537,  // 1311: header.SenAgentSession.timers:type_name -> header.SenTimer
 	532,  // 1312: header.SenAgentSession.last_successful_action:type_name -> header.SenActivity
-	735,  // 1313: header.SenAgentRun.ctx:type_name -> common.Context
+	736,  // 1313: header.SenAgentRun.ctx:type_name -> common.Context
 	309,  // 1314: header.SenAgentRun.error:type_name -> header.Error
 	534,  // 1315: header.AgentResponsibility.subscriptions:type_name -> header.SenSubscription
 	533,  // 1316: header.AgentResponsibility.action_policies:type_name -> header.SenActionPolicy
@@ -94434,32 +94525,32 @@ var file_header_proto_depIdxs = []int32{
 	159,  // 1327: header.AgentResponsibility.welcome_message_initiative_frequency:type_name -> header.Frequently
 	556,  // 1328: header.AgentResponsibility.usage_limit:type_name -> header.AIAgentUsageLimit
 	553,  // 1329: header.AgentResponsibility.custom_webhook:type_name -> header.AIAgentWebhook
-	735,  // 1330: header.SenAgent.ctx:type_name -> common.Context
+	736,  // 1330: header.SenAgent.ctx:type_name -> common.Context
 	558,  // 1331: header.SenAgent.data_store:type_name -> header.AIDataStore
 	534,  // 1332: header.SenAgent.subscriptions:type_name -> header.SenSubscription
 	533,  // 1333: header.SenAgent.action_policies:type_name -> header.SenActionPolicy
 	548,  // 1334: header.SenAgent.issues:type_name -> header.SenFeasibilityIssue
-	735,  // 1335: header.SenAction.ctx:type_name -> common.Context
+	736,  // 1335: header.SenAction.ctx:type_name -> common.Context
 	559,  // 1336: header.SenAction.parameters:type_name -> header.JSONSchema
 	304,  // 1337: header.SenAction.webhook_headers:type_name -> header.KV
 	304,  // 1338: header.SenAction.annotations:type_name -> header.KV
-	735,  // 1339: header.SenMcpServer.ctx:type_name -> common.Context
+	736,  // 1339: header.SenMcpServer.ctx:type_name -> common.Context
 	304,  // 1340: header.SenMcpServer.headers:type_name -> header.KV
-	735,  // 1341: header.SenSessionAction.ctx:type_name -> common.Context
+	736,  // 1341: header.SenSessionAction.ctx:type_name -> common.Context
 	382,  // 1342: header.SenSessionAction.action:type_name -> header.WorkflowAction
 	544,  // 1343: header.SenSessionAction.evidence:type_name -> header.SenEvidence
-	753,  // 1344: header.SenSessionAction.result:type_name -> google.protobuf.Value
-	738,  // 1345: header.SenSessionAction.params:type_name -> google.protobuf.Struct
-	738,  // 1346: header.SenSessionAction.edited_params:type_name -> google.protobuf.Struct
-	735,  // 1347: header.SenApprovalRequest.ctx:type_name -> common.Context
+	754,  // 1344: header.SenSessionAction.result:type_name -> google.protobuf.Value
+	739,  // 1345: header.SenSessionAction.params:type_name -> google.protobuf.Struct
+	739,  // 1346: header.SenSessionAction.edited_params:type_name -> google.protobuf.Struct
+	736,  // 1347: header.SenApprovalRequest.ctx:type_name -> common.Context
 	382,  // 1348: header.SenApprovalRequest.edited_action:type_name -> header.WorkflowAction
-	735,  // 1349: header.SuggestSenAgentSpecRequest.ctx:type_name -> common.Context
+	736,  // 1349: header.SuggestSenAgentSpecRequest.ctx:type_name -> common.Context
 	541,  // 1350: header.SuggestSenAgentSpecRequest.agent:type_name -> header.SenAgent
-	735,  // 1351: header.TestSenAgentRequest.ctx:type_name -> common.Context
+	736,  // 1351: header.TestSenAgentRequest.ctx:type_name -> common.Context
 	541,  // 1352: header.TestSenAgentRequest.agent:type_name -> header.SenAgent
 	75,   // 1353: header.TestSenAgentRequest.signals:type_name -> header.Event
-	735,  // 1354: header.SenAgentRunControlRequest.ctx:type_name -> common.Context
-	735,  // 1355: header.AIAgent.ctx:type_name -> common.Context
+	736,  // 1354: header.SenAgentRunControlRequest.ctx:type_name -> common.Context
+	736,  // 1355: header.AIAgent.ctx:type_name -> common.Context
 	229,  // 1356: header.AIAgent.avatar:type_name -> header.File
 	524,  // 1357: header.AIAgent.guardrails:type_name -> header.AIAgentGuardrail
 	551,  // 1358: header.AIAgent.company:type_name -> header.AIAgentBrand
@@ -94476,11 +94567,11 @@ var file_header_proto_depIdxs = []int32{
 	556,  // 1369: header.AIAgent.usage_limit:type_name -> header.AIAgentUsageLimit
 	553,  // 1370: header.AIAgent.custom_webhook:type_name -> header.AIAgentWebhook
 	304,  // 1371: header.AIAgentWebhook.headers:type_name -> header.KV
-	735,  // 1372: header.AIAgentTestcase.ctx:type_name -> common.Context
+	736,  // 1372: header.AIAgentTestcase.ctx:type_name -> common.Context
 	459,  // 1373: header.AIAgentTestcase.messages:type_name -> header.LLMChatHistoryEntry
 	95,   // 1374: header.AIAgentTestcase.conversation:type_name -> header.Conversation
 	49,   // 1375: header.AIAgentTestcase.user:type_name -> header.User
-	735,  // 1376: header.AIAgentTestResult.ctx:type_name -> common.Context
+	736,  // 1376: header.AIAgentTestResult.ctx:type_name -> common.Context
 	459,  // 1377: header.AIAgentTestResult.messages:type_name -> header.LLMChatHistoryEntry
 	95,   // 1378: header.AIAgentTestResult.conversation:type_name -> header.Conversation
 	49,   // 1379: header.AIAgentTestResult.user:type_name -> header.User
@@ -94492,7 +94583,7 @@ var file_header_proto_depIdxs = []int32{
 	159,  // 1385: header.InitFlow.initiative_frequency:type_name -> header.Frequently
 	135,  // 1386: header.InitFlow.conditions:type_name -> header.BotCondition
 	84,   // 1387: header.InitFlow.rule:type_name -> header.Rule
-	730,  // 1388: header.JSONSchema.properties:type_name -> header.JSONSchema.PropertiesEntry
+	731,  // 1388: header.JSONSchema.properties:type_name -> header.JSONSchema.PropertiesEntry
 	559,  // 1389: header.JSONSchema.items:type_name -> header.JSONSchema
 	304,  // 1390: header.AIFunction.headers:type_name -> header.KV
 	304,  // 1391: header.AIFunction.dynamic_headers:type_name -> header.KV
@@ -94516,14 +94607,14 @@ var file_header_proto_depIdxs = []int32{
 	561,  // 1409: header.AIFunction.unlock_knowledge:type_name -> header.UnlockKnowledge
 	562,  // 1410: header.CollectUserInformation.attributes:type_name -> header.CollectInfomationAttribute
 	450,  // 1411: header.AutomationFunction.condition:type_name -> header.WorkflowCondition
-	731,  // 1412: header.AutomationFunction.actions:type_name -> header.AutomationFunction.ActionsEntry
+	732,  // 1412: header.AutomationFunction.actions:type_name -> header.AutomationFunction.ActionsEntry
 	289,  // 1413: header.CrawlResponse.product:type_name -> header.Product
 	289,  // 1414: header.CrawlResponse.products:type_name -> header.Product
-	735,  // 1415: header.AIDataChunk.ctx:type_name -> common.Context
-	735,  // 1416: header.PersistAIDataEntryDocumentRequest.ctx:type_name -> common.Context
+	736,  // 1415: header.AIDataChunk.ctx:type_name -> common.Context
+	736,  // 1416: header.PersistAIDataEntryDocumentRequest.ctx:type_name -> common.Context
 	658,  // 1417: header.PersistAIDataEntryDocumentRequest.batch:type_name -> header.BlockStepBatch
-	735,  // 1418: header.AIDataFolder.ctx:type_name -> common.Context
-	735,  // 1419: header.AIDataEntry.ctx:type_name -> common.Context
+	736,  // 1418: header.AIDataFolder.ctx:type_name -> common.Context
+	736,  // 1419: header.AIDataEntry.ctx:type_name -> common.Context
 	105,  // 1420: header.AIDataEntry.answer:type_name -> header.Message
 	229,  // 1421: header.AIDataEntry.file:type_name -> header.File
 	489,  // 1422: header.AIDataEntry.document:type_name -> header.Block
@@ -94533,16 +94624,16 @@ var file_header_proto_depIdxs = []int32{
 	560,  // 1426: header.AIDataEntry.functions:type_name -> header.AIFunction
 	570,  // 1427: header.AIDataEntry.intent:type_name -> header.AIIntent
 	450,  // 1428: header.AIDataEntry.condition:type_name -> header.WorkflowCondition
-	735,  // 1429: header.FacebookAdsFlow.ctx:type_name -> common.Context
+	736,  // 1429: header.FacebookAdsFlow.ctx:type_name -> common.Context
 	105,  // 1430: header.FacebookAdsFlow.welcome_message:type_name -> header.Message
-	735,  // 1431: header.RuleOrder.ctx:type_name -> common.Context
-	735,  // 1432: header.NotiSetting.ctx:type_name -> common.Context
+	736,  // 1431: header.RuleOrder.ctx:type_name -> common.Context
+	736,  // 1432: header.NotiSetting.ctx:type_name -> common.Context
 	578,  // 1433: header.NotiSetting.web:type_name -> header.NotiSubscription
 	578,  // 1434: header.NotiSetting.email:type_name -> header.NotiSubscription
 	578,  // 1435: header.NotiSetting.instant:type_name -> header.NotiSubscription
 	579,  // 1436: header.NotiSetting.ticket_types:type_name -> header.TicketTypeSubscription
 	581,  // 1437: header.NotiSetting.do_not_disturb:type_name -> header.DoNotDisturb
-	735,  // 1438: header.PushToken.ctx:type_name -> common.Context
+	736,  // 1438: header.PushToken.ctx:type_name -> common.Context
 	585,  // 1439: header.ZNSTemplateLayoutComponentButtons.items:type_name -> header.ZNSTemplateLayoutComponentButton
 	587,  // 1440: header.ZNSTemplateLayoutComponentTable.rows:type_name -> header.ZNSTemplateLayoutComponentTableRow
 	589,  // 1441: header.ZNSTemplateLayoutComponentImages.items:type_name -> header.ZNSTemplateLayoutComponentImageItem
@@ -94563,132 +94654,133 @@ var file_header_proto_depIdxs = []int32{
 	593,  // 1456: header.ZNSTemplateLayout.footer:type_name -> header.ZNSTemplateComponents
 	594,  // 1457: header.ZNSTemplateRequest.layout:type_name -> header.ZNSTemplateLayout
 	583,  // 1458: header.ZNSTemplateRequest.params:type_name -> header.ZNSTemplateParam
-	735,  // 1459: header.ZNSTemplate.ctx:type_name -> common.Context
+	736,  // 1459: header.ZNSTemplate.ctx:type_name -> common.Context
 	595,  // 1460: header.ZNSTemplate.request:type_name -> header.ZNSTemplateRequest
 	598,  // 1461: header.ZNSTemplate.template:type_name -> header.ZnsTemplate
 	600,  // 1462: header.ZnsTemplate.listParams:type_name -> header.ZNSParamDefinition
 	599,  // 1463: header.ZnsTemplate.listButtons:type_name -> header.ZNSButton
-	735,  // 1464: header.ZNSMedia.ctx:type_name -> common.Context
+	736,  // 1464: header.ZNSMedia.ctx:type_name -> common.Context
 	229,  // 1465: header.ZNSMedia.file:type_name -> header.File
-	735,  // 1466: header.EmailSignature.ctx:type_name -> common.Context
+	736,  // 1466: header.EmailSignature.ctx:type_name -> common.Context
 	489,  // 1467: header.EmailSignature.block:type_name -> header.Block
-	735,  // 1468: header.TestMessageRequest.ctx:type_name -> common.Context
+	736,  // 1468: header.TestMessageRequest.ctx:type_name -> common.Context
 	366,  // 1469: header.TestMessageRequest.message:type_name -> header.MarketingMessage
-	735,  // 1470: header.CreditUsage.ctx:type_name -> common.Context
+	736,  // 1470: header.CreditUsage.ctx:type_name -> common.Context
 	583,  // 1471: header.SendSubizZNSTestRequest.params:type_name -> header.ZNSTemplateParam
-	735,  // 1472: header.MetaAdAccount.ctx:type_name -> common.Context
+	736,  // 1472: header.MetaAdAccount.ctx:type_name -> common.Context
 	607,  // 1473: header.MetaAdAccount.business:type_name -> header.MetaBusiness
-	735,  // 1474: header.ListAvaiableDiscountsRequest.ctx:type_name -> common.Context
+	736,  // 1474: header.ListAvaiableDiscountsRequest.ctx:type_name -> common.Context
 	275,  // 1475: header.ListAvaiableDiscountsRequest.order:type_name -> header.Order
-	735,  // 1476: header.ListDiscountRequest.ctx:type_name -> common.Context
-	735,  // 1477: header.ZaloFriendRequest.ctx:type_name -> common.Context
-	735,  // 1478: header.ZaloGroup.ctx:type_name -> common.Context
+	736,  // 1476: header.ListDiscountRequest.ctx:type_name -> common.Context
+	736,  // 1477: header.ZaloFriendRequest.ctx:type_name -> common.Context
+	736,  // 1478: header.ZaloGroup.ctx:type_name -> common.Context
 	229,  // 1479: header.ZaloGroup.avatar:type_name -> header.File
 	229,  // 1480: header.ZaloGroup.full_avatar:type_name -> header.File
 	612,  // 1481: header.ZaloGroup.setting:type_name -> header.ZaloGroupSetting
-	735,  // 1482: header.ZaloPhoneLookupRequest.ctx:type_name -> common.Context
+	736,  // 1482: header.ZaloPhoneLookupRequest.ctx:type_name -> common.Context
 	616,  // 1483: header.ZaloPersonalAccount.fReqInfo:type_name -> header.ZaloFriendRequestInfo
 	614,  // 1484: header.ZaloPersonalAccount.biz_pkg:type_name -> header.ZaloBusinessPackage
 	615,  // 1485: header.ZaloPersonalAccount.recomm_info:type_name -> header.ZaloRecommendInformation
-	732,  // 1486: header.ZaloPersonalAccount.last_queue_action_ids:type_name -> header.ZaloPersonalAccount.LastQueueActionIdsEntry
-	735,  // 1487: header.ZaloLoginStatus.ctx:type_name -> common.Context
-	735,  // 1488: header.Link.ctx:type_name -> common.Context
-	754,  // 1489: header.Plan.limit:type_name -> common.Limit
+	733,  // 1486: header.ZaloPersonalAccount.last_queue_action_ids:type_name -> header.ZaloPersonalAccount.LastQueueActionIdsEntry
+	736,  // 1487: header.ZaloLoginStatus.ctx:type_name -> common.Context
+	736,  // 1488: header.Link.ctx:type_name -> common.Context
+	755,  // 1489: header.Plan.limit:type_name -> common.Limit
 	625,  // 1490: header.FacebookCall.session:type_name -> header.FacebookCallSession
-	735,  // 1491: header.FacebookCallSession.ctx:type_name -> common.Context
+	736,  // 1491: header.FacebookCallSession.ctx:type_name -> common.Context
 	624,  // 1492: header.FacebookCallSession.sdp_renegotiation:type_name -> header.FacebookSdp
 	624,  // 1493: header.FacebookCallSession.sdp_response:type_name -> header.FacebookSdp
-	735,  // 1494: header.FacebookCallRequest.ctx:type_name -> common.Context
-	735,  // 1495: header.FacebookLabel.ctx:type_name -> common.Context
-	735,  // 1496: header.SetMessengerCallRoutingRequest.ctx:type_name -> common.Context
-	735,  // 1497: header.TiktokVideo.ctx:type_name -> common.Context
-	735,  // 1498: header.RecordFilter.ctx:type_name -> common.Context
+	736,  // 1494: header.FacebookCallRequest.ctx:type_name -> common.Context
+	736,  // 1495: header.FacebookLabel.ctx:type_name -> common.Context
+	736,  // 1496: header.SetMessengerCallRoutingRequest.ctx:type_name -> common.Context
+	736,  // 1497: header.TiktokVideo.ctx:type_name -> common.Context
+	736,  // 1498: header.RecordFilter.ctx:type_name -> common.Context
 	640,  // 1499: header.RecordFilter.conditions:type_name -> header.RecordFilterCondition
-	735,  // 1500: header.ListRecordTypeActivitiesRequest.ctx:type_name -> common.Context
-	735,  // 1501: header.RecordReportRequest.ctx:type_name -> common.Context
+	736,  // 1500: header.ListRecordTypeActivitiesRequest.ctx:type_name -> common.Context
+	736,  // 1501: header.RecordReportRequest.ctx:type_name -> common.Context
 	640,  // 1502: header.RecordReportRequest.conditions:type_name -> header.RecordFilterCondition
 	638,  // 1503: header.RecordReport.values:type_name -> header.RecordReportValueCount
 	637,  // 1504: header.RecordReport.buckets:type_name -> header.RecordReportBucket
 	638,  // 1505: header.RecordReportBucket.values:type_name -> header.RecordReportValueCount
 	50,   // 1506: header.RecordFilterCondition.touchpoint:type_name -> header.Touchpoint
-	733,  // 1507: header.CreateUploadResponse.required_headers:type_name -> header.CreateUploadResponse.RequiredHeadersEntry
+	734,  // 1507: header.CreateUploadResponse.required_headers:type_name -> header.CreateUploadResponse.RequiredHeadersEntry
 	309,  // 1508: header.CreateUploadResponse.error:type_name -> header.Error
-	735,  // 1509: header.StartOAuthAuthorizationRequest.ctx:type_name -> common.Context
-	735,  // 1510: header.OAuthAuthorization.ctx:type_name -> common.Context
+	736,  // 1509: header.StartOAuthAuthorizationRequest.ctx:type_name -> common.Context
+	736,  // 1510: header.OAuthAuthorization.ctx:type_name -> common.Context
 	233,  // 1511: header.OAuthAuthorization.client:type_name -> header.OAuthClient
-	735,  // 1512: header.ApproveOAuthAuthorizationRequest.ctx:type_name -> common.Context
-	735,  // 1513: header.ApproveOAuthAuthorizationResponse.ctx:type_name -> common.Context
-	735,  // 1514: header.ExchangeOAuthTokenRequest.ctx:type_name -> common.Context
+	736,  // 1512: header.ApproveOAuthAuthorizationRequest.ctx:type_name -> common.Context
+	736,  // 1513: header.ApproveOAuthAuthorizationResponse.ctx:type_name -> common.Context
+	736,  // 1514: header.ExchangeOAuthTokenRequest.ctx:type_name -> common.Context
 	647,  // 1515: header.ExchangeOAuthTokenRequest.client:type_name -> header.OAuthClientAuthentication
-	735,  // 1516: header.LookupMetaConversationIdRequest.ctx:type_name -> common.Context
-	735,  // 1517: header.ZaloPersonalCallSignalRequest.ctx:type_name -> common.Context
-	735,  // 1518: header.CheckCampaignResponse.ctx:type_name -> common.Context
+	736,  // 1516: header.LookupMetaConversationIdRequest.ctx:type_name -> common.Context
+	736,  // 1517: header.ZaloPersonalCallSignalRequest.ctx:type_name -> common.Context
+	736,  // 1518: header.CheckCampaignResponse.ctx:type_name -> common.Context
 	49,   // 1519: header.CheckCampaignResponse.valid_users:type_name -> header.User
 	49,   // 1520: header.CheckCampaignResponse.invalid_users:type_name -> header.User
-	735,  // 1521: header.AirbnbBooking.ctx:type_name -> common.Context
+	736,  // 1521: header.AirbnbBooking.ctx:type_name -> common.Context
 	655,  // 1522: header.BlockStep.splice_text:type_name -> header.BlockTextSplice
 	656,  // 1523: header.BlockStep.splice_content:type_name -> header.BlockContentSplice
 	657,  // 1524: header.BlockStep.set_properties:type_name -> header.BlockProperties
 	489,  // 1525: header.BlockContentSplice.blocks:type_name -> header.Block
 	489,  // 1526: header.BlockProperties.values:type_name -> header.Block
 	654,  // 1527: header.BlockStepBatch.steps:type_name -> header.BlockStep
-	735,  // 1528: header.ChromeExtensionCommand.ctx:type_name -> common.Context
+	736,  // 1528: header.ChromeExtensionCommand.ctx:type_name -> common.Context
 	661,  // 1529: header.ObjectUpdate.sets:type_name -> header.ObjectFieldSet
-	735,  // 1530: header.Company.ctx:type_name -> common.Context
+	736,  // 1530: header.Company.ctx:type_name -> common.Context
 	43,   // 1531: header.Company.attributes:type_name -> header.Attribute
 	52,   // 1532: header.Company.labels:type_name -> header.UserLabel
 	309,  // 1533: header.Company.error:type_name -> header.Error
-	735,  // 1534: header.UserCompany.ctx:type_name -> common.Context
-	735,  // 1535: header.PersistRecordDescriptionRequest.ctx:type_name -> common.Context
-	658,  // 1536: header.PersistRecordDescriptionRequest.batch:type_name -> header.BlockStepBatch
-	737,  // 1537: header.AuditEvent.device:type_name -> common.Device
-	734,  // 1538: header.AuditEvent.details:type_name -> header.AuditEvent.DetailsEntry
-	735,  // 1539: header.AgentSession.ctx:type_name -> common.Context
-	669,  // 1540: header.AgentSession.plan:type_name -> header.AgentPlanItem
-	309,  // 1541: header.AgentSession.error:type_name -> header.Error
-	670,  // 1542: header.AgentSession.activities:type_name -> header.AgentActivity
-	735,  // 1543: header.AgentActivity.ctx:type_name -> common.Context
-	735,  // 1544: header.StopAgentSessionRequest.ctx:type_name -> common.Context
-	735,  // 1545: header.ListAgentSessionsRequest.ctx:type_name -> common.Context
-	735,  // 1546: header.AgentWebhookEvent.ctx:type_name -> common.Context
-	674,  // 1547: header.AgentWebhookEvent.data:type_name -> header.AgentWebhookData
-	668,  // 1548: header.AgentWebhookData.session:type_name -> header.AgentSession
-	38,   // 1549: header.AgentWebhookData.caller:type_name -> header.NotiActor
-	469,  // 1550: header.AgentWebhookData.record:type_name -> header.Record
-	75,   // 1551: header.AgentWebhookData.trigger_comment:type_name -> header.Event
-	75,   // 1552: header.AgentWebhookData.previous_comments:type_name -> header.Event
-	670,  // 1553: header.AgentWebhookData.prompt:type_name -> header.AgentActivity
-	38,   // 1554: header.AgentWebhookData.caller_of_prompt:type_name -> header.NotiActor
-	38,   // 1555: header.AgentWebhookData.by:type_name -> header.NotiActor
-	489,  // 1556: header.Message.I18nBlockEntry.value:type_name -> header.Block
-	489,  // 1557: header.TextComponent.I18nBlockEntry.value:type_name -> header.Block
-	489,  // 1558: header.I18nBlock.I18nEntry.value:type_name -> header.Block
-	489,  // 1559: header.Notif.I18nTitleBlockEntry.value:type_name -> header.Block
-	184,  // 1560: header.ContactComponent.ContactButton.zalo:type_name -> header.ZaloContactComponent
-	183,  // 1561: header.ContactComponent.ContactButton.facebook:type_name -> header.FacebookContactComponent
-	185,  // 1562: header.ContactComponent.ContactButton.call:type_name -> header.CallContactComponent
-	186,  // 1563: header.ContactComponent.ContactButton.chat:type_name -> header.ChatContactComponent
-	187,  // 1564: header.ContactComponent.ContactButton.map:type_name -> header.MapContactComponent
-	736,  // 1565: header.FormField.FormFieldOption.i18n_label:type_name -> header.I18nString
-	489,  // 1566: header.Product.I18nDescriptionBlockEntry.value:type_name -> header.Block
-	559,  // 1567: header.ProductCategory.AttributesEntry.value:type_name -> header.JSONSchema
-	308,  // 1568: header.Error.AttrsEntry.value:type_name -> header.ErrorAttribute
-	308,  // 1569: header.Error.HiddenAttrsEntry.value:type_name -> header.ErrorAttribute
-	382,  // 1570: header.Workflow.ActionsEntry.value:type_name -> header.WorkflowAction
-	382,  // 1571: header.Workflow.ComputedActionsEntry.value:type_name -> header.WorkflowAction
-	92,   // 1572: header.Ticket.MemberMEntry.value:type_name -> header.ConversationMember
-	474,  // 1573: header.LiveUserView.MetricsEntry.value:type_name -> header.LiveViewMetric
-	489,  // 1574: header.Article.I18nContentEntry.value:type_name -> header.Block
-	598,  // 1575: header.CountRecipientsRequest.ZNSValidation.template:type_name -> header.ZnsTemplate
-	727,  // 1576: header.CountRecipientsRequest.ZNSValidation.zns_template_data_field:type_name -> header.CountRecipientsRequest.ZNSValidation.ZnsTemplateDataFieldEntry
-	728,  // 1577: header.CountRecipientsRequest.ZNSValidation.zns_template_default_data:type_name -> header.CountRecipientsRequest.ZNSValidation.ZnsTemplateDefaultDataEntry
-	559,  // 1578: header.JSONSchema.PropertiesEntry.value:type_name -> header.JSONSchema
-	382,  // 1579: header.AutomationFunction.ActionsEntry.value:type_name -> header.WorkflowAction
-	1580, // [1580:1580] is the sub-list for method output_type
-	1580, // [1580:1580] is the sub-list for method input_type
-	1580, // [1580:1580] is the sub-list for extension type_name
-	1580, // [1580:1580] is the sub-list for extension extendee
-	0,    // [0:1580] is the sub-list for field type_name
+	736,  // 1534: header.UserCompany.ctx:type_name -> common.Context
+	736,  // 1535: header.MoveRecordsRequest.ctx:type_name -> common.Context
+	736,  // 1536: header.PersistRecordDescriptionRequest.ctx:type_name -> common.Context
+	658,  // 1537: header.PersistRecordDescriptionRequest.batch:type_name -> header.BlockStepBatch
+	738,  // 1538: header.AuditEvent.device:type_name -> common.Device
+	735,  // 1539: header.AuditEvent.details:type_name -> header.AuditEvent.DetailsEntry
+	736,  // 1540: header.AgentSession.ctx:type_name -> common.Context
+	670,  // 1541: header.AgentSession.plan:type_name -> header.AgentPlanItem
+	309,  // 1542: header.AgentSession.error:type_name -> header.Error
+	671,  // 1543: header.AgentSession.activities:type_name -> header.AgentActivity
+	736,  // 1544: header.AgentActivity.ctx:type_name -> common.Context
+	736,  // 1545: header.StopAgentSessionRequest.ctx:type_name -> common.Context
+	736,  // 1546: header.ListAgentSessionsRequest.ctx:type_name -> common.Context
+	736,  // 1547: header.AgentWebhookEvent.ctx:type_name -> common.Context
+	675,  // 1548: header.AgentWebhookEvent.data:type_name -> header.AgentWebhookData
+	669,  // 1549: header.AgentWebhookData.session:type_name -> header.AgentSession
+	38,   // 1550: header.AgentWebhookData.caller:type_name -> header.NotiActor
+	469,  // 1551: header.AgentWebhookData.record:type_name -> header.Record
+	75,   // 1552: header.AgentWebhookData.trigger_comment:type_name -> header.Event
+	75,   // 1553: header.AgentWebhookData.previous_comments:type_name -> header.Event
+	671,  // 1554: header.AgentWebhookData.prompt:type_name -> header.AgentActivity
+	38,   // 1555: header.AgentWebhookData.caller_of_prompt:type_name -> header.NotiActor
+	38,   // 1556: header.AgentWebhookData.by:type_name -> header.NotiActor
+	489,  // 1557: header.Message.I18nBlockEntry.value:type_name -> header.Block
+	489,  // 1558: header.TextComponent.I18nBlockEntry.value:type_name -> header.Block
+	489,  // 1559: header.I18nBlock.I18nEntry.value:type_name -> header.Block
+	489,  // 1560: header.Notif.I18nTitleBlockEntry.value:type_name -> header.Block
+	184,  // 1561: header.ContactComponent.ContactButton.zalo:type_name -> header.ZaloContactComponent
+	183,  // 1562: header.ContactComponent.ContactButton.facebook:type_name -> header.FacebookContactComponent
+	185,  // 1563: header.ContactComponent.ContactButton.call:type_name -> header.CallContactComponent
+	186,  // 1564: header.ContactComponent.ContactButton.chat:type_name -> header.ChatContactComponent
+	187,  // 1565: header.ContactComponent.ContactButton.map:type_name -> header.MapContactComponent
+	737,  // 1566: header.FormField.FormFieldOption.i18n_label:type_name -> header.I18nString
+	489,  // 1567: header.Product.I18nDescriptionBlockEntry.value:type_name -> header.Block
+	559,  // 1568: header.ProductCategory.AttributesEntry.value:type_name -> header.JSONSchema
+	308,  // 1569: header.Error.AttrsEntry.value:type_name -> header.ErrorAttribute
+	308,  // 1570: header.Error.HiddenAttrsEntry.value:type_name -> header.ErrorAttribute
+	382,  // 1571: header.Workflow.ActionsEntry.value:type_name -> header.WorkflowAction
+	382,  // 1572: header.Workflow.ComputedActionsEntry.value:type_name -> header.WorkflowAction
+	92,   // 1573: header.Ticket.MemberMEntry.value:type_name -> header.ConversationMember
+	474,  // 1574: header.LiveUserView.MetricsEntry.value:type_name -> header.LiveViewMetric
+	489,  // 1575: header.Article.I18nContentEntry.value:type_name -> header.Block
+	598,  // 1576: header.CountRecipientsRequest.ZNSValidation.template:type_name -> header.ZnsTemplate
+	728,  // 1577: header.CountRecipientsRequest.ZNSValidation.zns_template_data_field:type_name -> header.CountRecipientsRequest.ZNSValidation.ZnsTemplateDataFieldEntry
+	729,  // 1578: header.CountRecipientsRequest.ZNSValidation.zns_template_default_data:type_name -> header.CountRecipientsRequest.ZNSValidation.ZnsTemplateDefaultDataEntry
+	559,  // 1579: header.JSONSchema.PropertiesEntry.value:type_name -> header.JSONSchema
+	382,  // 1580: header.AutomationFunction.ActionsEntry.value:type_name -> header.WorkflowAction
+	1581, // [1581:1581] is the sub-list for method output_type
+	1581, // [1581:1581] is the sub-list for method input_type
+	1581, // [1581:1581] is the sub-list for extension type_name
+	1581, // [1581:1581] is the sub-list for extension extendee
+	0,    // [0:1581] is the sub-list for field type_name
 }
 
 func init() { file_header_proto_init() }
@@ -94706,7 +94798,7 @@ func file_header_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_header_proto_rawDesc), len(file_header_proto_rawDesc)),
 			NumEnums:      33,
-			NumMessages:   702,
+			NumMessages:   703,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

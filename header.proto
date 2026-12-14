@@ -11805,6 +11805,21 @@ message UserCompany {
 	int64 created = 6;
 }
 
+// RecordMgr.MoveRecords: move records to another record type, one by one (an error on a record does not stop the
+// others). The caller needs to update the record in its type and to create records in the target type. A moved
+// record keeps its id, history, comments, fields (keys the target type lacks stay, hidden), contacts and form_id; it
+// loses its assignee when that agent is not a member of the target type. Each move is a record_type_changed
+// history event.
+message MoveRecordsRequest {
+	common.Context ctx = 1;
+	string account_id = 2;
+	repeated string ids = 3; // at most 100
+	string type_id = 4; // target record type
+	// Stage of the target type's pipeline. Empty: the stage with the record's stage id, else with its name
+	// (ignoring case), else the first stage; always among the stages of the same state (open or closed).
+	string stage = 5;
+}
+
 message PersistRecordDescriptionRequest {
 	common.Context ctx = 1;
 	string account_id = 2;

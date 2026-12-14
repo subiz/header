@@ -619,6 +619,9 @@ service RecordMgr {
 	rpc UpdateRecord(Record) returns (Response);
 	rpc DeleteRecord(Id) returns (Empty);
 	rpc RecoverRecord(Id) returns (Empty);
+	// Moves records to another record type (see MoveRecordsRequest). Response.records in request order: the moved
+	// record, or only the id and error for a record that could not be moved.
+	rpc MoveRecords(MoveRecordsRequest) returns (Response);
 	rpc GetRecord(Id) returns (Response); // full record, with description
 	rpc ListRecords(RecordFilter) returns (Response); // summaries: no description
 	rpc MatchRecords(Ids) returns (Response); // summaries: no description; at most 100 ids
