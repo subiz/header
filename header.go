@@ -1570,15 +1570,6 @@ func GetConversationIdFromEv(e *Event) string {
 	}
 
 	switch e.GetType() {
-	case "task_created", "task_updated":
-		if e.GetData().GetConversation().GetId() != "" {
-			return e.GetData().GetConversation().GetId()
-		}
-		task := e.GetData().GetTask()
-		if len(task.GetAssociatedConversations()) > 0 {
-			return task.AssociatedConversations[0]
-		}
-		return ""
 	case RealtimeType_call_answered.String(),
 		RealtimeType_call_rang.String(),
 		RealtimeType_call_transferred.String():

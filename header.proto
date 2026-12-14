@@ -568,8 +568,8 @@ message Key {
 	string product_id = 4;
 	string bill_id = 5;
 	string order_comment_id = 6;
-	string task_id = 7;
-	string task_comment_id = 8;
+	// string task_id = 7;
+	// string task_comment_id = 8;
 }
 
 message UserReportEntry {
@@ -11873,8 +11873,10 @@ message AgentActivity {
 	string session_id = 4;
 	string record_id = 5; // read-only, copied from the session
 
-	// prompt (user), thought, action, elicitation, response, error.
+	// prompt (user), thought, action, elicitation, response, error, reaction.
 	// elicitation, response and error become an internal comment of the agent in the session thread.
+	// reaction adds (or removes) the agent's emoji on a comment of the session record: no comment,
+	// no state change, no notification.
 	string type = 6;
 	string body = 7; // markdown, max 20000 chars. thought, elicitation, response, error, prompt
 
@@ -11885,12 +11887,19 @@ message AgentActivity {
 
 	bool ephemeral = 11; // thought and action only: replaced in the UI by the next activity
 
-	string comment_id = 12; // read-only: comment created from (or, for prompt, routed into) this activity
+	// read-only: comment created from (or, for prompt, routed into) this activity.
+	// type=reaction: the comment reacted to, set by the agent; empty = the comment that called the agent.
+	string comment_id = 12;
 	string by = 13; // read-only: agent id of the AI agent, or of the user for prompt
 	string routing = 14; // prompt only: mention, thread_reply, follow_up_window
 
 	// Agent side request key (Idempotency-Key header), remembered 24h. Same key + same body = same activity.
 	string idempotency_key = 15;
+
+	// type=reaction
+	string emoji = 16; // e.g. "👀", required
+	bool remove = 17; // true: remove the agent's emoji instead of adding it
+
 	int64 created = 20; // ms
 }
 
