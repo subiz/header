@@ -665,6 +665,9 @@ message CreateAgentRequest {
 	// DashboardAgent dashboard_setting = 40;
 	repeated string scopes = 41; // owner, supervisor
 	int64 extension = 43; // 2343 3442
+
+	string type = 44; // "" = agent; aiagent: no email/password/invitation, requires ai_setting.webhook_url
+	account.AIAgentSetting ai_setting = 45; // type=aiagent only
 }
 
 message ListConversationsRequest {

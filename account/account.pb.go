@@ -84,10 +84,11 @@ func (Agent_Gender) EnumDescriptor() ([]byte, []int) {
 type Agent_AgentState int32
 
 const (
-	Agent_pending  Agent_AgentState = 0 // waiting for invitation response
-	Agent_active   Agent_AgentState = 1
-	Agent_inactive Agent_AgentState = 2
-	Agent_deleted  Agent_AgentState = 3
+	Agent_pending   Agent_AgentState = 0 // waiting for invitation response
+	Agent_active    Agent_AgentState = 1
+	Agent_inactive  Agent_AgentState = 2
+	Agent_deleted   Agent_AgentState = 3
+	Agent_suspended Agent_AgentState = 4 // type=aiagent only: webhook failing (>=95% failed deliveries in 1 hour), admin must re-enable
 )
 
 // Enum value maps for Agent_AgentState.
@@ -97,12 +98,14 @@ var (
 		1: "active",
 		2: "inactive",
 		3: "deleted",
+		4: "suspended",
 	}
 	Agent_AgentState_value = map[string]int32{
-		"pending":  0,
-		"active":   1,
-		"inactive": 2,
-		"deleted":  3,
+		"pending":   0,
+		"active":    1,
+		"inactive":  2,
+		"deleted":   3,
+		"suspended": 4,
 	}
 )
 
@@ -199,7 +202,7 @@ func (x *Account_State) UnmarshalJSON(b []byte) error {
 
 // Deprecated: Use Account_State.Descriptor instead.
 func (Account_State) EnumDescriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{5, 0}
+	return file_account_proto_rawDescGZIP(), []int{6, 0}
 }
 
 type Invoice_State int32
@@ -268,7 +271,7 @@ func (x *Invoice_State) UnmarshalJSON(b []byte) error {
 
 // Deprecated: Use Invoice_State.Descriptor instead.
 func (Invoice_State) EnumDescriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{30, 0}
+	return file_account_proto_rawDescGZIP(), []int{31, 0}
 }
 
 type Log_Action int32
@@ -378,7 +381,7 @@ func (x *Log_Action) UnmarshalJSON(b []byte) error {
 
 // Deprecated: Use Log_Action.Descriptor instead.
 func (Log_Action) EnumDescriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{43, 0}
+	return file_account_proto_rawDescGZIP(), []int{44, 0}
 }
 
 type DashboardAgent struct {
@@ -1093,13 +1096,17 @@ type Agent struct {
 	PasswordChanged  *int64                 `protobuf:"varint,23,opt,name=password_changed,json=passwordChanged" json:"password_changed,omitempty"` // reflect from agent profile
 	Modified         *int64                 `protobuf:"varint,25,opt,name=modified" json:"modified,omitempty"`
 	Account          *Account               `protobuf:"bytes,28,opt,name=account" json:"account,omitempty"`
-	Type             *string                `protobuf:"bytes,33,opt,name=type" json:"type,omitempty"`                         // bot or agent (default is agent)
+	Type             *string                `protobuf:"bytes,33,opt,name=type" json:"type,omitempty"`                         // agent (default), bot, aiagent (AI agent reached via webhook, e.g. Subot)
 	ClientId         *string                `protobuf:"bytes,34,opt,name=client_id,json=clientId" json:"client_id,omitempty"` // ID of bot
 	LastSeen         *Presence              `protobuf:"bytes,38,opt,name=last_seen,json=lastSeen" json:"last_seen,omitempty"`
 	DashboardSetting *DashboardAgent        `protobuf:"bytes,40,opt,name=dashboard_setting,json=dashboardSetting" json:"dashboard_setting,omitempty"`
 	Scopes           []string               `protobuf:"bytes,41,rep,name=scopes" json:"scopes,omitempty"` // owner, supervisor
 	// optional string internal_name = 42;
-	Extension     *int64 `protobuf:"varint,43,opt,name=extension" json:"extension,omitempty"` // 2343 3442
+	Extension *int64 `protobuf:"varint,43,opt,name=extension" json:"extension,omitempty"` // 2343 3442
+	// type=aiagent only. An AI agent is a normal agent (mentionable, assignable as delegate, member of groups)
+	// that does not log in: Subiz sends it webhooks and it answers through the Agent Interaction API.
+	// It does not count toward license seats and receives no notifications.
+	AiSetting     *AIAgentSetting `protobuf:"bytes,44,opt,name=ai_setting,json=aiSetting" json:"ai_setting,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1309,6 +1316,189 @@ func (x *Agent) GetExtension() int64 {
 	return 0
 }
 
+func (x *Agent) GetAiSetting() *AIAgentSetting {
+	if x != nil {
+		return x.AiSetting
+	}
+	return nil
+}
+
+// AIAgentSetting is the integration part of an agent with type=aiagent (see Agent.ai_setting).
+type AIAgentSetting struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// HTTPS endpoint receiving every webhook (agent_session.*, record.delegate_removed, agent.*, webhook.ping).
+	// Changing it sends webhook.ping to the new url first; the change is rejected unless it answers 2xx.
+	WebhookUrl *string `protobuf:"bytes,2,opt,name=webhook_url,json=webhookUrl" json:"webhook_url,omitempty"`
+	// whsec_...: HMAC-SHA256 key, signature = hex(HMAC(secret, timestamp + "." + raw_body)).
+	// Write-only: returned once on create and on RotateAgentWebhookSecret, empty in every other read.
+	WebhookSecret *string `protobuf:"bytes,3,opt,name=webhook_secret,json=webhookSecret" json:"webhook_secret,omitempty"`
+	// Previous secret after a rotation, still signed alongside the new one (v1=..,v1=..) until it expires (24h).
+	OldWebhookSecret        *string `protobuf:"bytes,4,opt,name=old_webhook_secret,json=oldWebhookSecret" json:"old_webhook_secret,omitempty"`                         // write-only like webhook_secret
+	OldWebhookSecretExpired *int64  `protobuf:"varint,5,opt,name=old_webhook_secret_expired,json=oldWebhookSecretExpired" json:"old_webhook_secret_expired,omitempty"` // ms
+	// Agent Interaction API scopes: records:read, conversations:read, customers:read, sessions:write, mention,
+	// delegate, records:write, draft_reply, sessions:create. No scope ever allows messaging the end customer.
+	ApiScopes []string `protobuf:"bytes,6,rep,name=api_scopes,json=apiScopes" json:"api_scopes,omitempty"`
+	// Account-level guidance written by admins, sent as data.guidance in agent_session.created. Max 4000 chars.
+	Guidance   *string `protobuf:"bytes,7,opt,name=guidance" json:"guidance,omitempty"`
+	ApiVersion *string `protobuf:"bytes,8,opt,name=api_version,json=apiVersion" json:"api_version,omitempty"` // e.g. 2026-12-01, payload version used for this agent's webhooks
+	// Agent token (agt_...) for calls outside a session (step 3: POST /sessions). Never sent by webhook.
+	// Write-only: shown once to the admin on create and on RotateAgentApiToken, stored hashed, empty in reads.
+	ApiToken *string `protobuf:"bytes,9,opt,name=api_token,json=apiToken" json:"api_token,omitempty"`
+	// read-only, delivery health
+	WebhookVerified          *int64  `protobuf:"varint,10,opt,name=webhook_verified,json=webhookVerified" json:"webhook_verified,omitempty"`                       // ms, last webhook.ping answered 2xx
+	LastDeliveryAt           *int64  `protobuf:"varint,11,opt,name=last_delivery_at,json=lastDeliveryAt" json:"last_delivery_at,omitempty"`                        // ms
+	LastSuccessDeliveryAt    *int64  `protobuf:"varint,12,opt,name=last_success_delivery_at,json=lastSuccessDeliveryAt" json:"last_success_delivery_at,omitempty"` // ms
+	TotalDeliveries_1H       *int64  `protobuf:"varint,13,opt,name=total_deliveries_1h,json=totalDeliveries1h" json:"total_deliveries_1h,omitempty"`
+	TotalFailedDeliveries_1H *int64  `protobuf:"varint,14,opt,name=total_failed_deliveries_1h,json=totalFailedDeliveries1h" json:"total_failed_deliveries_1h,omitempty"`
+	SuspendedReason          *string `protobuf:"bytes,15,opt,name=suspended_reason,json=suspendedReason" json:"suspended_reason,omitempty"` // webhook_failing, when Agent.state=suspended
+	Updated                  *int64  `protobuf:"varint,20,opt,name=updated" json:"updated,omitempty"`                                       // ms
+	UpdatedBy                *string `protobuf:"bytes,21,opt,name=updated_by,json=updatedBy" json:"updated_by,omitempty"`
+	unknownFields            protoimpl.UnknownFields
+	sizeCache                protoimpl.SizeCache
+}
+
+func (x *AIAgentSetting) Reset() {
+	*x = AIAgentSetting{}
+	mi := &file_account_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AIAgentSetting) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AIAgentSetting) ProtoMessage() {}
+
+func (x *AIAgentSetting) ProtoReflect() protoreflect.Message {
+	mi := &file_account_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AIAgentSetting.ProtoReflect.Descriptor instead.
+func (*AIAgentSetting) Descriptor() ([]byte, []int) {
+	return file_account_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *AIAgentSetting) GetWebhookUrl() string {
+	if x != nil && x.WebhookUrl != nil {
+		return *x.WebhookUrl
+	}
+	return ""
+}
+
+func (x *AIAgentSetting) GetWebhookSecret() string {
+	if x != nil && x.WebhookSecret != nil {
+		return *x.WebhookSecret
+	}
+	return ""
+}
+
+func (x *AIAgentSetting) GetOldWebhookSecret() string {
+	if x != nil && x.OldWebhookSecret != nil {
+		return *x.OldWebhookSecret
+	}
+	return ""
+}
+
+func (x *AIAgentSetting) GetOldWebhookSecretExpired() int64 {
+	if x != nil && x.OldWebhookSecretExpired != nil {
+		return *x.OldWebhookSecretExpired
+	}
+	return 0
+}
+
+func (x *AIAgentSetting) GetApiScopes() []string {
+	if x != nil {
+		return x.ApiScopes
+	}
+	return nil
+}
+
+func (x *AIAgentSetting) GetGuidance() string {
+	if x != nil && x.Guidance != nil {
+		return *x.Guidance
+	}
+	return ""
+}
+
+func (x *AIAgentSetting) GetApiVersion() string {
+	if x != nil && x.ApiVersion != nil {
+		return *x.ApiVersion
+	}
+	return ""
+}
+
+func (x *AIAgentSetting) GetApiToken() string {
+	if x != nil && x.ApiToken != nil {
+		return *x.ApiToken
+	}
+	return ""
+}
+
+func (x *AIAgentSetting) GetWebhookVerified() int64 {
+	if x != nil && x.WebhookVerified != nil {
+		return *x.WebhookVerified
+	}
+	return 0
+}
+
+func (x *AIAgentSetting) GetLastDeliveryAt() int64 {
+	if x != nil && x.LastDeliveryAt != nil {
+		return *x.LastDeliveryAt
+	}
+	return 0
+}
+
+func (x *AIAgentSetting) GetLastSuccessDeliveryAt() int64 {
+	if x != nil && x.LastSuccessDeliveryAt != nil {
+		return *x.LastSuccessDeliveryAt
+	}
+	return 0
+}
+
+func (x *AIAgentSetting) GetTotalDeliveries_1H() int64 {
+	if x != nil && x.TotalDeliveries_1H != nil {
+		return *x.TotalDeliveries_1H
+	}
+	return 0
+}
+
+func (x *AIAgentSetting) GetTotalFailedDeliveries_1H() int64 {
+	if x != nil && x.TotalFailedDeliveries_1H != nil {
+		return *x.TotalFailedDeliveries_1H
+	}
+	return 0
+}
+
+func (x *AIAgentSetting) GetSuspendedReason() string {
+	if x != nil && x.SuspendedReason != nil {
+		return *x.SuspendedReason
+	}
+	return ""
+}
+
+func (x *AIAgentSetting) GetUpdated() int64 {
+	if x != nil && x.Updated != nil {
+		return *x.Updated
+	}
+	return 0
+}
+
+func (x *AIAgentSetting) GetUpdatedBy() string {
+	if x != nil && x.UpdatedBy != nil {
+		return *x.UpdatedBy
+	}
+	return ""
+}
+
 type Account struct {
 	state       protoimpl.MessageState `protogen:"open.v1"`
 	Ctx         *common.Context        `protobuf:"bytes,1,opt,name=ctx" json:"ctx,omitempty"`
@@ -1355,7 +1545,7 @@ type Account struct {
 
 func (x *Account) Reset() {
 	*x = Account{}
-	mi := &file_account_proto_msgTypes[5]
+	mi := &file_account_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1367,7 +1557,7 @@ func (x *Account) String() string {
 func (*Account) ProtoMessage() {}
 
 func (x *Account) ProtoReflect() protoreflect.Message {
-	mi := &file_account_proto_msgTypes[5]
+	mi := &file_account_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1380,7 +1570,7 @@ func (x *Account) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Account.ProtoReflect.Descriptor instead.
 func (*Account) Descriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{5}
+	return file_account_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *Account) GetCtx() *common.Context {
@@ -1662,7 +1852,7 @@ type InvoiceInfo struct {
 
 func (x *InvoiceInfo) Reset() {
 	*x = InvoiceInfo{}
-	mi := &file_account_proto_msgTypes[6]
+	mi := &file_account_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1674,7 +1864,7 @@ func (x *InvoiceInfo) String() string {
 func (*InvoiceInfo) ProtoMessage() {}
 
 func (x *InvoiceInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_account_proto_msgTypes[6]
+	mi := &file_account_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1687,7 +1877,7 @@ func (x *InvoiceInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InvoiceInfo.ProtoReflect.Descriptor instead.
 func (*InvoiceInfo) Descriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{6}
+	return file_account_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *InvoiceInfo) GetCtx() *common.Context {
@@ -1786,7 +1976,7 @@ type LeadSetting struct {
 
 func (x *LeadSetting) Reset() {
 	*x = LeadSetting{}
-	mi := &file_account_proto_msgTypes[7]
+	mi := &file_account_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1798,7 +1988,7 @@ func (x *LeadSetting) String() string {
 func (*LeadSetting) ProtoMessage() {}
 
 func (x *LeadSetting) ProtoReflect() protoreflect.Message {
-	mi := &file_account_proto_msgTypes[7]
+	mi := &file_account_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1811,7 +2001,7 @@ func (x *LeadSetting) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LeadSetting.ProtoReflect.Descriptor instead.
 func (*LeadSetting) Descriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{7}
+	return file_account_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *LeadSetting) GetAssignConversationAsLead() string {
@@ -1856,7 +2046,7 @@ type InvoiceEmail struct {
 
 func (x *InvoiceEmail) Reset() {
 	*x = InvoiceEmail{}
-	mi := &file_account_proto_msgTypes[8]
+	mi := &file_account_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1868,7 +2058,7 @@ func (x *InvoiceEmail) String() string {
 func (*InvoiceEmail) ProtoMessage() {}
 
 func (x *InvoiceEmail) ProtoReflect() protoreflect.Message {
-	mi := &file_account_proto_msgTypes[8]
+	mi := &file_account_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1881,7 +2071,7 @@ func (x *InvoiceEmail) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InvoiceEmail.ProtoReflect.Descriptor instead.
 func (*InvoiceEmail) Descriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{8}
+	return file_account_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *InvoiceEmail) GetCtx() *common.Context {
@@ -1938,7 +2128,7 @@ type TrialEndingEmail struct {
 
 func (x *TrialEndingEmail) Reset() {
 	*x = TrialEndingEmail{}
-	mi := &file_account_proto_msgTypes[9]
+	mi := &file_account_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1950,7 +2140,7 @@ func (x *TrialEndingEmail) String() string {
 func (*TrialEndingEmail) ProtoMessage() {}
 
 func (x *TrialEndingEmail) ProtoReflect() protoreflect.Message {
-	mi := &file_account_proto_msgTypes[9]
+	mi := &file_account_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1963,7 +2153,7 @@ func (x *TrialEndingEmail) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TrialEndingEmail.ProtoReflect.Descriptor instead.
 func (*TrialEndingEmail) Descriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{9}
+	return file_account_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *TrialEndingEmail) GetCtx() *common.Context {
@@ -2007,7 +2197,7 @@ type BusinessHours struct {
 
 func (x *BusinessHours) Reset() {
 	*x = BusinessHours{}
-	mi := &file_account_proto_msgTypes[10]
+	mi := &file_account_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2019,7 +2209,7 @@ func (x *BusinessHours) String() string {
 func (*BusinessHours) ProtoMessage() {}
 
 func (x *BusinessHours) ProtoReflect() protoreflect.Message {
-	mi := &file_account_proto_msgTypes[10]
+	mi := &file_account_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2032,7 +2222,7 @@ func (x *BusinessHours) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BusinessHours.ProtoReflect.Descriptor instead.
 func (*BusinessHours) Descriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{10}
+	return file_account_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *BusinessHours) GetCtx() *common.Context {
@@ -2082,7 +2272,7 @@ type SyncPublicHolidaysRequest struct {
 
 func (x *SyncPublicHolidaysRequest) Reset() {
 	*x = SyncPublicHolidaysRequest{}
-	mi := &file_account_proto_msgTypes[11]
+	mi := &file_account_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2094,7 +2284,7 @@ func (x *SyncPublicHolidaysRequest) String() string {
 func (*SyncPublicHolidaysRequest) ProtoMessage() {}
 
 func (x *SyncPublicHolidaysRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_account_proto_msgTypes[11]
+	mi := &file_account_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2107,7 +2297,7 @@ func (x *SyncPublicHolidaysRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SyncPublicHolidaysRequest.ProtoReflect.Descriptor instead.
 func (*SyncPublicHolidaysRequest) Descriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{11}
+	return file_account_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *SyncPublicHolidaysRequest) GetCtx() *common.Context {
@@ -2155,7 +2345,7 @@ type SearchSubRequest struct {
 
 func (x *SearchSubRequest) Reset() {
 	*x = SearchSubRequest{}
-	mi := &file_account_proto_msgTypes[12]
+	mi := &file_account_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2167,7 +2357,7 @@ func (x *SearchSubRequest) String() string {
 func (*SearchSubRequest) ProtoMessage() {}
 
 func (x *SearchSubRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_account_proto_msgTypes[12]
+	mi := &file_account_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2180,7 +2370,7 @@ func (x *SearchSubRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SearchSubRequest.ProtoReflect.Descriptor instead.
 func (*SearchSubRequest) Descriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{12}
+	return file_account_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *SearchSubRequest) GetCtx() *common.Context {
@@ -2250,7 +2440,7 @@ type Presences struct {
 
 func (x *Presences) Reset() {
 	*x = Presences{}
-	mi := &file_account_proto_msgTypes[13]
+	mi := &file_account_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2262,7 +2452,7 @@ func (x *Presences) String() string {
 func (*Presences) ProtoMessage() {}
 
 func (x *Presences) ProtoReflect() protoreflect.Message {
-	mi := &file_account_proto_msgTypes[13]
+	mi := &file_account_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2275,7 +2465,7 @@ func (x *Presences) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Presences.ProtoReflect.Descriptor instead.
 func (*Presences) Descriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{13}
+	return file_account_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *Presences) GetCtx() *common.Context {
@@ -2321,7 +2511,7 @@ type Presence struct {
 
 func (x *Presence) Reset() {
 	*x = Presence{}
-	mi := &file_account_proto_msgTypes[14]
+	mi := &file_account_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2333,7 +2523,7 @@ func (x *Presence) String() string {
 func (*Presence) ProtoMessage() {}
 
 func (x *Presence) ProtoReflect() protoreflect.Message {
-	mi := &file_account_proto_msgTypes[14]
+	mi := &file_account_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2346,7 +2536,7 @@ func (x *Presence) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Presence.ProtoReflect.Descriptor instead.
 func (*Presence) Descriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{14}
+	return file_account_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *Presence) GetCtx() *common.Context {
@@ -2469,7 +2659,7 @@ type ReferrerPayoutBill struct {
 
 func (x *ReferrerPayoutBill) Reset() {
 	*x = ReferrerPayoutBill{}
-	mi := &file_account_proto_msgTypes[15]
+	mi := &file_account_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2481,7 +2671,7 @@ func (x *ReferrerPayoutBill) String() string {
 func (*ReferrerPayoutBill) ProtoMessage() {}
 
 func (x *ReferrerPayoutBill) ProtoReflect() protoreflect.Message {
-	mi := &file_account_proto_msgTypes[15]
+	mi := &file_account_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2494,7 +2684,7 @@ func (x *ReferrerPayoutBill) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReferrerPayoutBill.ProtoReflect.Descriptor instead.
 func (*ReferrerPayoutBill) Descriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{15}
+	return file_account_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *ReferrerPayoutBill) GetCtx() *common.Context {
@@ -2606,7 +2796,7 @@ type ReferrerPayoutBills struct {
 
 func (x *ReferrerPayoutBills) Reset() {
 	*x = ReferrerPayoutBills{}
-	mi := &file_account_proto_msgTypes[16]
+	mi := &file_account_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2618,7 +2808,7 @@ func (x *ReferrerPayoutBills) String() string {
 func (*ReferrerPayoutBills) ProtoMessage() {}
 
 func (x *ReferrerPayoutBills) ProtoReflect() protoreflect.Message {
-	mi := &file_account_proto_msgTypes[16]
+	mi := &file_account_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2631,7 +2821,7 @@ func (x *ReferrerPayoutBills) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReferrerPayoutBills.ProtoReflect.Descriptor instead.
 func (*ReferrerPayoutBills) Descriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{16}
+	return file_account_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *ReferrerPayoutBills) GetCtx() *common.Context {
@@ -2675,7 +2865,7 @@ type ReferredCustomer struct {
 
 func (x *ReferredCustomer) Reset() {
 	*x = ReferredCustomer{}
-	mi := &file_account_proto_msgTypes[17]
+	mi := &file_account_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2687,7 +2877,7 @@ func (x *ReferredCustomer) String() string {
 func (*ReferredCustomer) ProtoMessage() {}
 
 func (x *ReferredCustomer) ProtoReflect() protoreflect.Message {
-	mi := &file_account_proto_msgTypes[17]
+	mi := &file_account_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2700,7 +2890,7 @@ func (x *ReferredCustomer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReferredCustomer.ProtoReflect.Descriptor instead.
 func (*ReferredCustomer) Descriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{17}
+	return file_account_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *ReferredCustomer) GetCtx() *common.Context {
@@ -2791,7 +2981,7 @@ type ReferredCustomers struct {
 
 func (x *ReferredCustomers) Reset() {
 	*x = ReferredCustomers{}
-	mi := &file_account_proto_msgTypes[18]
+	mi := &file_account_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2803,7 +2993,7 @@ func (x *ReferredCustomers) String() string {
 func (*ReferredCustomers) ProtoMessage() {}
 
 func (x *ReferredCustomers) ProtoReflect() protoreflect.Message {
-	mi := &file_account_proto_msgTypes[18]
+	mi := &file_account_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2816,7 +3006,7 @@ func (x *ReferredCustomers) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReferredCustomers.ProtoReflect.Descriptor instead.
 func (*ReferredCustomers) Descriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{18}
+	return file_account_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *ReferredCustomers) GetCtx() *common.Context {
@@ -2861,7 +3051,7 @@ type ReferredBill struct {
 
 func (x *ReferredBill) Reset() {
 	*x = ReferredBill{}
-	mi := &file_account_proto_msgTypes[19]
+	mi := &file_account_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2873,7 +3063,7 @@ func (x *ReferredBill) String() string {
 func (*ReferredBill) ProtoMessage() {}
 
 func (x *ReferredBill) ProtoReflect() protoreflect.Message {
-	mi := &file_account_proto_msgTypes[19]
+	mi := &file_account_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2886,7 +3076,7 @@ func (x *ReferredBill) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReferredBill.ProtoReflect.Descriptor instead.
 func (*ReferredBill) Descriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{19}
+	return file_account_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *ReferredBill) GetCtx() *common.Context {
@@ -2991,7 +3181,7 @@ type ReferredBills struct {
 
 func (x *ReferredBills) Reset() {
 	*x = ReferredBills{}
-	mi := &file_account_proto_msgTypes[20]
+	mi := &file_account_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3003,7 +3193,7 @@ func (x *ReferredBills) String() string {
 func (*ReferredBills) ProtoMessage() {}
 
 func (x *ReferredBills) ProtoReflect() protoreflect.Message {
-	mi := &file_account_proto_msgTypes[20]
+	mi := &file_account_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3016,7 +3206,7 @@ func (x *ReferredBills) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReferredBills.ProtoReflect.Descriptor instead.
 func (*ReferredBills) Descriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{20}
+	return file_account_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *ReferredBills) GetCtx() *common.Context {
@@ -3068,7 +3258,7 @@ type ReferrerAgent struct {
 
 func (x *ReferrerAgent) Reset() {
 	*x = ReferrerAgent{}
-	mi := &file_account_proto_msgTypes[21]
+	mi := &file_account_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3080,7 +3270,7 @@ func (x *ReferrerAgent) String() string {
 func (*ReferrerAgent) ProtoMessage() {}
 
 func (x *ReferrerAgent) ProtoReflect() protoreflect.Message {
-	mi := &file_account_proto_msgTypes[21]
+	mi := &file_account_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3093,7 +3283,7 @@ func (x *ReferrerAgent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReferrerAgent.ProtoReflect.Descriptor instead.
 func (*ReferrerAgent) Descriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{21}
+	return file_account_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *ReferrerAgent) GetCtx() *common.Context {
@@ -3232,7 +3422,7 @@ type ReferrerAgents struct {
 
 func (x *ReferrerAgents) Reset() {
 	*x = ReferrerAgents{}
-	mi := &file_account_proto_msgTypes[22]
+	mi := &file_account_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3244,7 +3434,7 @@ func (x *ReferrerAgents) String() string {
 func (*ReferrerAgents) ProtoMessage() {}
 
 func (x *ReferrerAgents) ProtoReflect() protoreflect.Message {
-	mi := &file_account_proto_msgTypes[22]
+	mi := &file_account_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3257,7 +3447,7 @@ func (x *ReferrerAgents) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReferrerAgents.ProtoReflect.Descriptor instead.
 func (*ReferrerAgents) Descriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{22}
+	return file_account_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *ReferrerAgents) GetCtx() *common.Context {
@@ -3285,7 +3475,7 @@ type Comments struct {
 
 func (x *Comments) Reset() {
 	*x = Comments{}
-	mi := &file_account_proto_msgTypes[23]
+	mi := &file_account_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3297,7 +3487,7 @@ func (x *Comments) String() string {
 func (*Comments) ProtoMessage() {}
 
 func (x *Comments) ProtoReflect() protoreflect.Message {
-	mi := &file_account_proto_msgTypes[23]
+	mi := &file_account_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3310,7 +3500,7 @@ func (x *Comments) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Comments.ProtoReflect.Descriptor instead.
 func (*Comments) Descriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{23}
+	return file_account_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *Comments) GetCtx() *common.Context {
@@ -3352,7 +3542,7 @@ type Comment struct {
 
 func (x *Comment) Reset() {
 	*x = Comment{}
-	mi := &file_account_proto_msgTypes[24]
+	mi := &file_account_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3364,7 +3554,7 @@ func (x *Comment) String() string {
 func (*Comment) ProtoMessage() {}
 
 func (x *Comment) ProtoReflect() protoreflect.Message {
-	mi := &file_account_proto_msgTypes[24]
+	mi := &file_account_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3377,7 +3567,7 @@ func (x *Comment) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Comment.ProtoReflect.Descriptor instead.
 func (*Comment) Descriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{24}
+	return file_account_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *Comment) GetCtx() *common.Context {
@@ -3488,7 +3678,7 @@ type Subscription struct {
 
 func (x *Subscription) Reset() {
 	*x = Subscription{}
-	mi := &file_account_proto_msgTypes[25]
+	mi := &file_account_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3500,7 +3690,7 @@ func (x *Subscription) String() string {
 func (*Subscription) ProtoMessage() {}
 
 func (x *Subscription) ProtoReflect() protoreflect.Message {
-	mi := &file_account_proto_msgTypes[25]
+	mi := &file_account_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3513,7 +3703,7 @@ func (x *Subscription) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Subscription.ProtoReflect.Descriptor instead.
 func (*Subscription) Descriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{25}
+	return file_account_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *Subscription) GetCtx() *common.Context {
@@ -3719,7 +3909,7 @@ type Bill struct {
 
 func (x *Bill) Reset() {
 	*x = Bill{}
-	mi := &file_account_proto_msgTypes[26]
+	mi := &file_account_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3731,7 +3921,7 @@ func (x *Bill) String() string {
 func (*Bill) ProtoMessage() {}
 
 func (x *Bill) ProtoReflect() protoreflect.Message {
-	mi := &file_account_proto_msgTypes[26]
+	mi := &file_account_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3744,7 +3934,7 @@ func (x *Bill) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Bill.ProtoReflect.Descriptor instead.
 func (*Bill) Descriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{26}
+	return file_account_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *Bill) GetCtx() *common.Context {
@@ -3863,7 +4053,7 @@ type Bills struct {
 
 func (x *Bills) Reset() {
 	*x = Bills{}
-	mi := &file_account_proto_msgTypes[27]
+	mi := &file_account_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3875,7 +4065,7 @@ func (x *Bills) String() string {
 func (*Bills) ProtoMessage() {}
 
 func (x *Bills) ProtoReflect() protoreflect.Message {
-	mi := &file_account_proto_msgTypes[27]
+	mi := &file_account_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3888,7 +4078,7 @@ func (x *Bills) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Bills.ProtoReflect.Descriptor instead.
 func (*Bills) Descriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{27}
+	return file_account_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *Bills) GetCtx() *common.Context {
@@ -3924,7 +4114,7 @@ type Invoices struct {
 
 func (x *Invoices) Reset() {
 	*x = Invoices{}
-	mi := &file_account_proto_msgTypes[28]
+	mi := &file_account_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3936,7 +4126,7 @@ func (x *Invoices) String() string {
 func (*Invoices) ProtoMessage() {}
 
 func (x *Invoices) ProtoReflect() protoreflect.Message {
-	mi := &file_account_proto_msgTypes[28]
+	mi := &file_account_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3949,7 +4139,7 @@ func (x *Invoices) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Invoices.ProtoReflect.Descriptor instead.
 func (*Invoices) Descriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{28}
+	return file_account_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *Invoices) GetCtx() *common.Context {
@@ -3992,7 +4182,7 @@ type ListInvoiceRequest struct {
 
 func (x *ListInvoiceRequest) Reset() {
 	*x = ListInvoiceRequest{}
-	mi := &file_account_proto_msgTypes[29]
+	mi := &file_account_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4004,7 +4194,7 @@ func (x *ListInvoiceRequest) String() string {
 func (*ListInvoiceRequest) ProtoMessage() {}
 
 func (x *ListInvoiceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_account_proto_msgTypes[29]
+	mi := &file_account_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4017,7 +4207,7 @@ func (x *ListInvoiceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListInvoiceRequest.ProtoReflect.Descriptor instead.
 func (*ListInvoiceRequest) Descriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{29}
+	return file_account_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *ListInvoiceRequest) GetCtx() *common.Context {
@@ -4101,7 +4291,7 @@ type Invoice struct {
 
 func (x *Invoice) Reset() {
 	*x = Invoice{}
-	mi := &file_account_proto_msgTypes[30]
+	mi := &file_account_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4113,7 +4303,7 @@ func (x *Invoice) String() string {
 func (*Invoice) ProtoMessage() {}
 
 func (x *Invoice) ProtoReflect() protoreflect.Message {
-	mi := &file_account_proto_msgTypes[30]
+	mi := &file_account_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4126,7 +4316,7 @@ func (x *Invoice) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Invoice.ProtoReflect.Descriptor instead.
 func (*Invoice) Descriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{30}
+	return file_account_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *Invoice) GetCtx() *common.Context {
@@ -4395,7 +4585,7 @@ type FanpagesInvoiceItem struct {
 
 func (x *FanpagesInvoiceItem) Reset() {
 	*x = FanpagesInvoiceItem{}
-	mi := &file_account_proto_msgTypes[31]
+	mi := &file_account_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4407,7 +4597,7 @@ func (x *FanpagesInvoiceItem) String() string {
 func (*FanpagesInvoiceItem) ProtoMessage() {}
 
 func (x *FanpagesInvoiceItem) ProtoReflect() protoreflect.Message {
-	mi := &file_account_proto_msgTypes[31]
+	mi := &file_account_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4420,7 +4610,7 @@ func (x *FanpagesInvoiceItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FanpagesInvoiceItem.ProtoReflect.Descriptor instead.
 func (*FanpagesInvoiceItem) Descriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{31}
+	return file_account_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *FanpagesInvoiceItem) GetPackSize() int64 {
@@ -4465,7 +4655,7 @@ type TiktoksInvoiceItem struct {
 
 func (x *TiktoksInvoiceItem) Reset() {
 	*x = TiktoksInvoiceItem{}
-	mi := &file_account_proto_msgTypes[32]
+	mi := &file_account_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4477,7 +4667,7 @@ func (x *TiktoksInvoiceItem) String() string {
 func (*TiktoksInvoiceItem) ProtoMessage() {}
 
 func (x *TiktoksInvoiceItem) ProtoReflect() protoreflect.Message {
-	mi := &file_account_proto_msgTypes[32]
+	mi := &file_account_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4490,7 +4680,7 @@ func (x *TiktoksInvoiceItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TiktoksInvoiceItem.ProtoReflect.Descriptor instead.
 func (*TiktoksInvoiceItem) Descriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{32}
+	return file_account_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *TiktoksInvoiceItem) GetPackSize() int64 {
@@ -4535,7 +4725,7 @@ type WhatsappsInvoiceItem struct {
 
 func (x *WhatsappsInvoiceItem) Reset() {
 	*x = WhatsappsInvoiceItem{}
-	mi := &file_account_proto_msgTypes[33]
+	mi := &file_account_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4547,7 +4737,7 @@ func (x *WhatsappsInvoiceItem) String() string {
 func (*WhatsappsInvoiceItem) ProtoMessage() {}
 
 func (x *WhatsappsInvoiceItem) ProtoReflect() protoreflect.Message {
-	mi := &file_account_proto_msgTypes[33]
+	mi := &file_account_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4560,7 +4750,7 @@ func (x *WhatsappsInvoiceItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WhatsappsInvoiceItem.ProtoReflect.Descriptor instead.
 func (*WhatsappsInvoiceItem) Descriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{33}
+	return file_account_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *WhatsappsInvoiceItem) GetPackSize() int64 {
@@ -4604,7 +4794,7 @@ type ZaloPersonalsInvoiceItem struct {
 
 func (x *ZaloPersonalsInvoiceItem) Reset() {
 	*x = ZaloPersonalsInvoiceItem{}
-	mi := &file_account_proto_msgTypes[34]
+	mi := &file_account_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4616,7 +4806,7 @@ func (x *ZaloPersonalsInvoiceItem) String() string {
 func (*ZaloPersonalsInvoiceItem) ProtoMessage() {}
 
 func (x *ZaloPersonalsInvoiceItem) ProtoReflect() protoreflect.Message {
-	mi := &file_account_proto_msgTypes[34]
+	mi := &file_account_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4629,7 +4819,7 @@ func (x *ZaloPersonalsInvoiceItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ZaloPersonalsInvoiceItem.ProtoReflect.Descriptor instead.
 func (*ZaloPersonalsInvoiceItem) Descriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{34}
+	return file_account_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *ZaloPersonalsInvoiceItem) GetPackSize() int32 {
@@ -4673,7 +4863,7 @@ type AgentInvoiceItem struct {
 
 func (x *AgentInvoiceItem) Reset() {
 	*x = AgentInvoiceItem{}
-	mi := &file_account_proto_msgTypes[35]
+	mi := &file_account_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4685,7 +4875,7 @@ func (x *AgentInvoiceItem) String() string {
 func (*AgentInvoiceItem) ProtoMessage() {}
 
 func (x *AgentInvoiceItem) ProtoReflect() protoreflect.Message {
-	mi := &file_account_proto_msgTypes[35]
+	mi := &file_account_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4698,7 +4888,7 @@ func (x *AgentInvoiceItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentInvoiceItem.ProtoReflect.Descriptor instead.
 func (*AgentInvoiceItem) Descriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{35}
+	return file_account_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *AgentInvoiceItem) GetPlan() string {
@@ -4749,7 +4939,7 @@ type RenewInvoiceItem struct {
 
 func (x *RenewInvoiceItem) Reset() {
 	*x = RenewInvoiceItem{}
-	mi := &file_account_proto_msgTypes[36]
+	mi := &file_account_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4761,7 +4951,7 @@ func (x *RenewInvoiceItem) String() string {
 func (*RenewInvoiceItem) ProtoMessage() {}
 
 func (x *RenewInvoiceItem) ProtoReflect() protoreflect.Message {
-	mi := &file_account_proto_msgTypes[36]
+	mi := &file_account_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4774,7 +4964,7 @@ func (x *RenewInvoiceItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RenewInvoiceItem.ProtoReflect.Descriptor instead.
 func (*RenewInvoiceItem) Descriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{36}
+	return file_account_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *RenewInvoiceItem) GetPlan() string {
@@ -4829,7 +5019,7 @@ type ReservedInvoiceItem struct {
 
 func (x *ReservedInvoiceItem) Reset() {
 	*x = ReservedInvoiceItem{}
-	mi := &file_account_proto_msgTypes[37]
+	mi := &file_account_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4841,7 +5031,7 @@ func (x *ReservedInvoiceItem) String() string {
 func (*ReservedInvoiceItem) ProtoMessage() {}
 
 func (x *ReservedInvoiceItem) ProtoReflect() protoreflect.Message {
-	mi := &file_account_proto_msgTypes[37]
+	mi := &file_account_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4854,7 +5044,7 @@ func (x *ReservedInvoiceItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReservedInvoiceItem.ProtoReflect.Descriptor instead.
 func (*ReservedInvoiceItem) Descriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{37}
+	return file_account_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *ReservedInvoiceItem) GetOldPlan() string {
@@ -4925,7 +5115,7 @@ type PlanInvoiceItem struct {
 
 func (x *PlanInvoiceItem) Reset() {
 	*x = PlanInvoiceItem{}
-	mi := &file_account_proto_msgTypes[38]
+	mi := &file_account_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4937,7 +5127,7 @@ func (x *PlanInvoiceItem) String() string {
 func (*PlanInvoiceItem) ProtoMessage() {}
 
 func (x *PlanInvoiceItem) ProtoReflect() protoreflect.Message {
-	mi := &file_account_proto_msgTypes[38]
+	mi := &file_account_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4950,7 +5140,7 @@ func (x *PlanInvoiceItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PlanInvoiceItem.ProtoReflect.Descriptor instead.
 func (*PlanInvoiceItem) Descriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{38}
+	return file_account_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *PlanInvoiceItem) GetAgentCount() uint32 {
@@ -5039,7 +5229,7 @@ type MarketingInvoiceItem struct {
 
 func (x *MarketingInvoiceItem) Reset() {
 	*x = MarketingInvoiceItem{}
-	mi := &file_account_proto_msgTypes[39]
+	mi := &file_account_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5051,7 +5241,7 @@ func (x *MarketingInvoiceItem) String() string {
 func (*MarketingInvoiceItem) ProtoMessage() {}
 
 func (x *MarketingInvoiceItem) ProtoReflect() protoreflect.Message {
-	mi := &file_account_proto_msgTypes[39]
+	mi := &file_account_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5064,7 +5254,7 @@ func (x *MarketingInvoiceItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MarketingInvoiceItem.ProtoReflect.Descriptor instead.
 func (*MarketingInvoiceItem) Descriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{39}
+	return file_account_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *MarketingInvoiceItem) GetExpired() int64 {
@@ -5083,7 +5273,7 @@ type NoVATInvoiceItem struct {
 
 func (x *NoVATInvoiceItem) Reset() {
 	*x = NoVATInvoiceItem{}
-	mi := &file_account_proto_msgTypes[40]
+	mi := &file_account_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5095,7 +5285,7 @@ func (x *NoVATInvoiceItem) String() string {
 func (*NoVATInvoiceItem) ProtoMessage() {}
 
 func (x *NoVATInvoiceItem) ProtoReflect() protoreflect.Message {
-	mi := &file_account_proto_msgTypes[40]
+	mi := &file_account_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5108,7 +5298,7 @@ func (x *NoVATInvoiceItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NoVATInvoiceItem.ProtoReflect.Descriptor instead.
 func (*NoVATInvoiceItem) Descriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{40}
+	return file_account_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *NoVATInvoiceItem) GetExpired() int64 {
@@ -5140,7 +5330,7 @@ type InvoiceItem struct {
 
 func (x *InvoiceItem) Reset() {
 	*x = InvoiceItem{}
-	mi := &file_account_proto_msgTypes[41]
+	mi := &file_account_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5152,7 +5342,7 @@ func (x *InvoiceItem) String() string {
 func (*InvoiceItem) ProtoMessage() {}
 
 func (x *InvoiceItem) ProtoReflect() protoreflect.Message {
-	mi := &file_account_proto_msgTypes[41]
+	mi := &file_account_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5165,7 +5355,7 @@ func (x *InvoiceItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InvoiceItem.ProtoReflect.Descriptor instead.
 func (*InvoiceItem) Descriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{41}
+	return file_account_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *InvoiceItem) GetHeadline() string {
@@ -5270,7 +5460,7 @@ type Logs struct {
 
 func (x *Logs) Reset() {
 	*x = Logs{}
-	mi := &file_account_proto_msgTypes[42]
+	mi := &file_account_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5282,7 +5472,7 @@ func (x *Logs) String() string {
 func (*Logs) ProtoMessage() {}
 
 func (x *Logs) ProtoReflect() protoreflect.Message {
-	mi := &file_account_proto_msgTypes[42]
+	mi := &file_account_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5295,7 +5485,7 @@ func (x *Logs) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Logs.ProtoReflect.Descriptor instead.
 func (*Logs) Descriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{42}
+	return file_account_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *Logs) GetCtx() *common.Context {
@@ -5336,7 +5526,7 @@ type Log struct {
 
 func (x *Log) Reset() {
 	*x = Log{}
-	mi := &file_account_proto_msgTypes[43]
+	mi := &file_account_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5348,7 +5538,7 @@ func (x *Log) String() string {
 func (*Log) ProtoMessage() {}
 
 func (x *Log) ProtoReflect() protoreflect.Message {
-	mi := &file_account_proto_msgTypes[43]
+	mi := &file_account_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5361,7 +5551,7 @@ func (x *Log) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Log.ProtoReflect.Descriptor instead.
 func (*Log) Descriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{43}
+	return file_account_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *Log) GetCtx() *common.Context {
@@ -5437,7 +5627,7 @@ type String struct {
 
 func (x *String) Reset() {
 	*x = String{}
-	mi := &file_account_proto_msgTypes[44]
+	mi := &file_account_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5449,7 +5639,7 @@ func (x *String) String() string {
 func (*String) ProtoMessage() {}
 
 func (x *String) ProtoReflect() protoreflect.Message {
-	mi := &file_account_proto_msgTypes[44]
+	mi := &file_account_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5462,7 +5652,7 @@ func (x *String) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use String.ProtoReflect.Descriptor instead.
 func (*String) Descriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{44}
+	return file_account_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *String) GetCtx() *common.Context {
@@ -5494,7 +5684,7 @@ type InvoiceCreatedEmail struct {
 
 func (x *InvoiceCreatedEmail) Reset() {
 	*x = InvoiceCreatedEmail{}
-	mi := &file_account_proto_msgTypes[45]
+	mi := &file_account_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5506,7 +5696,7 @@ func (x *InvoiceCreatedEmail) String() string {
 func (*InvoiceCreatedEmail) ProtoMessage() {}
 
 func (x *InvoiceCreatedEmail) ProtoReflect() protoreflect.Message {
-	mi := &file_account_proto_msgTypes[45]
+	mi := &file_account_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5519,7 +5709,7 @@ func (x *InvoiceCreatedEmail) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InvoiceCreatedEmail.ProtoReflect.Descriptor instead.
 func (*InvoiceCreatedEmail) Descriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{45}
+	return file_account_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *InvoiceCreatedEmail) GetCtx() *common.Context {
@@ -5584,7 +5774,7 @@ type UpdateSubscriptionRequest struct {
 
 func (x *UpdateSubscriptionRequest) Reset() {
 	*x = UpdateSubscriptionRequest{}
-	mi := &file_account_proto_msgTypes[46]
+	mi := &file_account_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5596,7 +5786,7 @@ func (x *UpdateSubscriptionRequest) String() string {
 func (*UpdateSubscriptionRequest) ProtoMessage() {}
 
 func (x *UpdateSubscriptionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_account_proto_msgTypes[46]
+	mi := &file_account_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5609,7 +5799,7 @@ func (x *UpdateSubscriptionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateSubscriptionRequest.ProtoReflect.Descriptor instead.
 func (*UpdateSubscriptionRequest) Descriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{46}
+	return file_account_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *UpdateSubscriptionRequest) GetCtx() *common.Context {
@@ -5658,7 +5848,7 @@ type BusinessHours_WorkingDay struct {
 
 func (x *BusinessHours_WorkingDay) Reset() {
 	*x = BusinessHours_WorkingDay{}
-	mi := &file_account_proto_msgTypes[50]
+	mi := &file_account_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5670,7 +5860,7 @@ func (x *BusinessHours_WorkingDay) String() string {
 func (*BusinessHours_WorkingDay) ProtoMessage() {}
 
 func (x *BusinessHours_WorkingDay) ProtoReflect() protoreflect.Message {
-	mi := &file_account_proto_msgTypes[50]
+	mi := &file_account_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5683,7 +5873,7 @@ func (x *BusinessHours_WorkingDay) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BusinessHours_WorkingDay.ProtoReflect.Descriptor instead.
 func (*BusinessHours_WorkingDay) Descriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{10, 0}
+	return file_account_proto_rawDescGZIP(), []int{11, 0}
 }
 
 func (x *BusinessHours_WorkingDay) GetWeekday() string {
@@ -5722,7 +5912,7 @@ type BusinessHours_Holiday struct {
 
 func (x *BusinessHours_Holiday) Reset() {
 	*x = BusinessHours_Holiday{}
-	mi := &file_account_proto_msgTypes[51]
+	mi := &file_account_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5734,7 +5924,7 @@ func (x *BusinessHours_Holiday) String() string {
 func (*BusinessHours_Holiday) ProtoMessage() {}
 
 func (x *BusinessHours_Holiday) ProtoReflect() protoreflect.Message {
-	mi := &file_account_proto_msgTypes[51]
+	mi := &file_account_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5747,7 +5937,7 @@ func (x *BusinessHours_Holiday) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BusinessHours_Holiday.ProtoReflect.Descriptor instead.
 func (*BusinessHours_Holiday) Descriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{10, 1}
+	return file_account_proto_rawDescGZIP(), []int{11, 1}
 }
 
 func (x *BusinessHours_Holiday) GetYear() int32 {
@@ -5819,7 +6009,7 @@ type InvoiceItem_Data struct {
 
 func (x *InvoiceItem_Data) Reset() {
 	*x = InvoiceItem_Data{}
-	mi := &file_account_proto_msgTypes[52]
+	mi := &file_account_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5831,7 +6021,7 @@ func (x *InvoiceItem_Data) String() string {
 func (*InvoiceItem_Data) ProtoMessage() {}
 
 func (x *InvoiceItem_Data) ProtoReflect() protoreflect.Message {
-	mi := &file_account_proto_msgTypes[52]
+	mi := &file_account_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5844,7 +6034,7 @@ func (x *InvoiceItem_Data) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InvoiceItem_Data.ProtoReflect.Descriptor instead.
 func (*InvoiceItem_Data) Descriptor() ([]byte, []int) {
-	return file_account_proto_rawDescGZIP(), []int{41, 0}
+	return file_account_proto_rawDescGZIP(), []int{42, 0}
 }
 
 func (x *InvoiceItem_Data) GetRenew() *RenewInvoiceItem {
@@ -6025,7 +6215,7 @@ const file_account_proto_rawDesc = "" +
 	"\vfb_post_ids\x18\x11 \x03(\tR\tfbPostIds\x12!\n" +
 	"\fis_dismissed\x18\x12 \x01(\bR\visDismissed\x12\x1b\n" +
 	"\tis_missed\x18\x13 \x01(\bR\bisMissed\x12\x1c\n" +
-	"\tdirection\x18\x14 \x01(\tR\tdirection\"\xfe\x06\n" +
+	"\tdirection\x18\x14 \x01(\tR\tdirection\"\xc5\a\n" +
 	"\x05Agent\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x0e\n" +
 	"\x02id\x18\x02 \x01(\tR\x02id\x12\x1d\n" +
@@ -6055,19 +6245,44 @@ const file_account_proto_rawDesc = "" +
 	"\tlast_seen\x18& \x01(\v2\x11.account.PresenceR\blastSeen\x12D\n" +
 	"\x11dashboard_setting\x18( \x01(\v2\x17.account.DashboardAgentR\x10dashboardSetting\x12\x16\n" +
 	"\x06scopes\x18) \x03(\tR\x06scopes\x12\x1c\n" +
-	"\textension\x18+ \x01(\x03R\textension\")\n" +
+	"\textension\x18+ \x01(\x03R\textension\x126\n" +
+	"\n" +
+	"ai_setting\x18, \x01(\v2\x17.account.AIAgentSettingR\taiSetting\")\n" +
 	"\x06Gender\x12\t\n" +
 	"\x05unset\x10\x00\x12\b\n" +
 	"\x04male\x10\x01\x12\n" +
 	"\n" +
-	"\x06female\x10\x02\"@\n" +
+	"\x06female\x10\x02\"O\n" +
 	"\n" +
 	"AgentState\x12\v\n" +
 	"\apending\x10\x00\x12\n" +
 	"\n" +
 	"\x06active\x10\x01\x12\f\n" +
 	"\binactive\x10\x02\x12\v\n" +
-	"\adeleted\x10\x03\"\xd7\t\n" +
+	"\adeleted\x10\x03\x12\r\n" +
+	"\tsuspended\x10\x04\"\x9b\x05\n" +
+	"\x0eAIAgentSetting\x12\x1f\n" +
+	"\vwebhook_url\x18\x02 \x01(\tR\n" +
+	"webhookUrl\x12%\n" +
+	"\x0ewebhook_secret\x18\x03 \x01(\tR\rwebhookSecret\x12,\n" +
+	"\x12old_webhook_secret\x18\x04 \x01(\tR\x10oldWebhookSecret\x12;\n" +
+	"\x1aold_webhook_secret_expired\x18\x05 \x01(\x03R\x17oldWebhookSecretExpired\x12\x1d\n" +
+	"\n" +
+	"api_scopes\x18\x06 \x03(\tR\tapiScopes\x12\x1a\n" +
+	"\bguidance\x18\a \x01(\tR\bguidance\x12\x1f\n" +
+	"\vapi_version\x18\b \x01(\tR\n" +
+	"apiVersion\x12\x1b\n" +
+	"\tapi_token\x18\t \x01(\tR\bapiToken\x12)\n" +
+	"\x10webhook_verified\x18\n" +
+	" \x01(\x03R\x0fwebhookVerified\x12(\n" +
+	"\x10last_delivery_at\x18\v \x01(\x03R\x0elastDeliveryAt\x127\n" +
+	"\x18last_success_delivery_at\x18\f \x01(\x03R\x15lastSuccessDeliveryAt\x12.\n" +
+	"\x13total_deliveries_1h\x18\r \x01(\x03R\x11totalDeliveries1h\x12;\n" +
+	"\x1atotal_failed_deliveries_1h\x18\x0e \x01(\x03R\x17totalFailedDeliveries1h\x12)\n" +
+	"\x10suspended_reason\x18\x0f \x01(\tR\x0fsuspendedReason\x12\x18\n" +
+	"\aupdated\x18\x14 \x01(\x03R\aupdated\x12\x1d\n" +
+	"\n" +
+	"updated_by\x18\x15 \x01(\tR\tupdatedBy\"\xd7\t\n" +
 	"\aAccount\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x0e\n" +
 	"\x02id\x18\x02 \x01(\tR\x02id\x12\x12\n" +
@@ -6613,7 +6828,7 @@ func file_account_proto_rawDescGZIP() []byte {
 }
 
 var file_account_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
-var file_account_proto_msgTypes = make([]protoimpl.MessageInfo, 53)
+var file_account_proto_msgTypes = make([]protoimpl.MessageInfo, 54)
 var file_account_proto_goTypes = []any{
 	(Agent_Gender)(0),                 // 0: account.Agent.Gender
 	(Agent_AgentState)(0),             // 1: account.Agent.AgentState
@@ -6625,140 +6840,142 @@ var file_account_proto_goTypes = []any{
 	(*ConvoFilter)(nil),               // 7: account.ConvoFilter
 	(*ConvoFilterCondition)(nil),      // 8: account.ConvoFilterCondition
 	(*Agent)(nil),                     // 9: account.Agent
-	(*Account)(nil),                   // 10: account.Account
-	(*InvoiceInfo)(nil),               // 11: account.InvoiceInfo
-	(*LeadSetting)(nil),               // 12: account.LeadSetting
-	(*InvoiceEmail)(nil),              // 13: account.InvoiceEmail
-	(*TrialEndingEmail)(nil),          // 14: account.TrialEndingEmail
-	(*BusinessHours)(nil),             // 15: account.BusinessHours
-	(*SyncPublicHolidaysRequest)(nil), // 16: account.SyncPublicHolidaysRequest
-	(*SearchSubRequest)(nil),          // 17: account.SearchSubRequest
-	(*Presences)(nil),                 // 18: account.Presences
-	(*Presence)(nil),                  // 19: account.Presence
-	(*ReferrerPayoutBill)(nil),        // 20: account.ReferrerPayoutBill
-	(*ReferrerPayoutBills)(nil),       // 21: account.ReferrerPayoutBills
-	(*ReferredCustomer)(nil),          // 22: account.ReferredCustomer
-	(*ReferredCustomers)(nil),         // 23: account.ReferredCustomers
-	(*ReferredBill)(nil),              // 24: account.ReferredBill
-	(*ReferredBills)(nil),             // 25: account.ReferredBills
-	(*ReferrerAgent)(nil),             // 26: account.ReferrerAgent
-	(*ReferrerAgents)(nil),            // 27: account.ReferrerAgents
-	(*Comments)(nil),                  // 28: account.Comments
-	(*Comment)(nil),                   // 29: account.Comment
-	(*Subscription)(nil),              // 30: account.Subscription
-	(*Bill)(nil),                      // 31: account.Bill
-	(*Bills)(nil),                     // 32: account.Bills
-	(*Invoices)(nil),                  // 33: account.Invoices
-	(*ListInvoiceRequest)(nil),        // 34: account.ListInvoiceRequest
-	(*Invoice)(nil),                   // 35: account.Invoice
-	(*FanpagesInvoiceItem)(nil),       // 36: account.FanpagesInvoiceItem
-	(*TiktoksInvoiceItem)(nil),        // 37: account.TiktoksInvoiceItem
-	(*WhatsappsInvoiceItem)(nil),      // 38: account.WhatsappsInvoiceItem
-	(*ZaloPersonalsInvoiceItem)(nil),  // 39: account.ZaloPersonalsInvoiceItem
-	(*AgentInvoiceItem)(nil),          // 40: account.AgentInvoiceItem
-	(*RenewInvoiceItem)(nil),          // 41: account.RenewInvoiceItem
-	(*ReservedInvoiceItem)(nil),       // 42: account.ReservedInvoiceItem
-	(*PlanInvoiceItem)(nil),           // 43: account.PlanInvoiceItem
-	(*MarketingInvoiceItem)(nil),      // 44: account.MarketingInvoiceItem
-	(*NoVATInvoiceItem)(nil),          // 45: account.NoVATInvoiceItem
-	(*InvoiceItem)(nil),               // 46: account.InvoiceItem
-	(*Logs)(nil),                      // 47: account.Logs
-	(*Log)(nil),                       // 48: account.Log
-	(*String)(nil),                    // 49: account.String
-	(*InvoiceCreatedEmail)(nil),       // 50: account.InvoiceCreatedEmail
-	(*UpdateSubscriptionRequest)(nil), // 51: account.UpdateSubscriptionRequest
-	nil,                               // 52: account.DashboardAgent.SegmentOrderByEntry
-	nil,                               // 53: account.DashboardAgent.UserViewDisplayFieldEntry
-	nil,                               // 54: account.DashboardAgent.SegmentUserViewsOrderEntry
-	(*BusinessHours_WorkingDay)(nil),  // 55: account.BusinessHours.WorkingDay
-	(*BusinessHours_Holiday)(nil),     // 56: account.BusinessHours.Holiday
-	(*InvoiceItem_Data)(nil),          // 57: account.InvoiceItem.Data
-	(*common.Context)(nil),            // 58: common.Context
-	(*common.Limit)(nil),              // 59: common.Limit
+	(*AIAgentSetting)(nil),            // 10: account.AIAgentSetting
+	(*Account)(nil),                   // 11: account.Account
+	(*InvoiceInfo)(nil),               // 12: account.InvoiceInfo
+	(*LeadSetting)(nil),               // 13: account.LeadSetting
+	(*InvoiceEmail)(nil),              // 14: account.InvoiceEmail
+	(*TrialEndingEmail)(nil),          // 15: account.TrialEndingEmail
+	(*BusinessHours)(nil),             // 16: account.BusinessHours
+	(*SyncPublicHolidaysRequest)(nil), // 17: account.SyncPublicHolidaysRequest
+	(*SearchSubRequest)(nil),          // 18: account.SearchSubRequest
+	(*Presences)(nil),                 // 19: account.Presences
+	(*Presence)(nil),                  // 20: account.Presence
+	(*ReferrerPayoutBill)(nil),        // 21: account.ReferrerPayoutBill
+	(*ReferrerPayoutBills)(nil),       // 22: account.ReferrerPayoutBills
+	(*ReferredCustomer)(nil),          // 23: account.ReferredCustomer
+	(*ReferredCustomers)(nil),         // 24: account.ReferredCustomers
+	(*ReferredBill)(nil),              // 25: account.ReferredBill
+	(*ReferredBills)(nil),             // 26: account.ReferredBills
+	(*ReferrerAgent)(nil),             // 27: account.ReferrerAgent
+	(*ReferrerAgents)(nil),            // 28: account.ReferrerAgents
+	(*Comments)(nil),                  // 29: account.Comments
+	(*Comment)(nil),                   // 30: account.Comment
+	(*Subscription)(nil),              // 31: account.Subscription
+	(*Bill)(nil),                      // 32: account.Bill
+	(*Bills)(nil),                     // 33: account.Bills
+	(*Invoices)(nil),                  // 34: account.Invoices
+	(*ListInvoiceRequest)(nil),        // 35: account.ListInvoiceRequest
+	(*Invoice)(nil),                   // 36: account.Invoice
+	(*FanpagesInvoiceItem)(nil),       // 37: account.FanpagesInvoiceItem
+	(*TiktoksInvoiceItem)(nil),        // 38: account.TiktoksInvoiceItem
+	(*WhatsappsInvoiceItem)(nil),      // 39: account.WhatsappsInvoiceItem
+	(*ZaloPersonalsInvoiceItem)(nil),  // 40: account.ZaloPersonalsInvoiceItem
+	(*AgentInvoiceItem)(nil),          // 41: account.AgentInvoiceItem
+	(*RenewInvoiceItem)(nil),          // 42: account.RenewInvoiceItem
+	(*ReservedInvoiceItem)(nil),       // 43: account.ReservedInvoiceItem
+	(*PlanInvoiceItem)(nil),           // 44: account.PlanInvoiceItem
+	(*MarketingInvoiceItem)(nil),      // 45: account.MarketingInvoiceItem
+	(*NoVATInvoiceItem)(nil),          // 46: account.NoVATInvoiceItem
+	(*InvoiceItem)(nil),               // 47: account.InvoiceItem
+	(*Logs)(nil),                      // 48: account.Logs
+	(*Log)(nil),                       // 49: account.Log
+	(*String)(nil),                    // 50: account.String
+	(*InvoiceCreatedEmail)(nil),       // 51: account.InvoiceCreatedEmail
+	(*UpdateSubscriptionRequest)(nil), // 52: account.UpdateSubscriptionRequest
+	nil,                               // 53: account.DashboardAgent.SegmentOrderByEntry
+	nil,                               // 54: account.DashboardAgent.UserViewDisplayFieldEntry
+	nil,                               // 55: account.DashboardAgent.SegmentUserViewsOrderEntry
+	(*BusinessHours_WorkingDay)(nil),  // 56: account.BusinessHours.WorkingDay
+	(*BusinessHours_Holiday)(nil),     // 57: account.BusinessHours.Holiday
+	(*InvoiceItem_Data)(nil),          // 58: account.InvoiceItem.Data
+	(*common.Context)(nil),            // 59: common.Context
+	(*common.Limit)(nil),              // 60: common.Limit
 }
 var file_account_proto_depIdxs = []int32{
-	52, // 0: account.DashboardAgent.segment_order_by:type_name -> account.DashboardAgent.SegmentOrderByEntry
-	53, // 1: account.DashboardAgent.user_view_display_field:type_name -> account.DashboardAgent.UserViewDisplayFieldEntry
-	54, // 2: account.DashboardAgent.segment_user_views_order:type_name -> account.DashboardAgent.SegmentUserViewsOrderEntry
+	53, // 0: account.DashboardAgent.segment_order_by:type_name -> account.DashboardAgent.SegmentOrderByEntry
+	54, // 1: account.DashboardAgent.user_view_display_field:type_name -> account.DashboardAgent.UserViewDisplayFieldEntry
+	55, // 2: account.DashboardAgent.segment_user_views_order:type_name -> account.DashboardAgent.SegmentUserViewsOrderEntry
 	7,  // 3: account.DashboardAgent.convo_filters:type_name -> account.ConvoFilter
-	58, // 4: account.ConvoFilters.ctx:type_name -> common.Context
+	59, // 4: account.ConvoFilters.ctx:type_name -> common.Context
 	7,  // 5: account.ConvoFilters.filters:type_name -> account.ConvoFilter
-	58, // 6: account.ConvoFilter.ctx:type_name -> common.Context
+	59, // 6: account.ConvoFilter.ctx:type_name -> common.Context
 	8,  // 7: account.ConvoFilter.conditions:type_name -> account.ConvoFilterCondition
-	58, // 8: account.Agent.ctx:type_name -> common.Context
-	10, // 9: account.Agent.account:type_name -> account.Account
-	19, // 10: account.Agent.last_seen:type_name -> account.Presence
+	59, // 8: account.Agent.ctx:type_name -> common.Context
+	11, // 9: account.Agent.account:type_name -> account.Account
+	20, // 10: account.Agent.last_seen:type_name -> account.Presence
 	5,  // 11: account.Agent.dashboard_setting:type_name -> account.DashboardAgent
-	58, // 12: account.Account.ctx:type_name -> common.Context
-	15, // 13: account.Account.business_hours:type_name -> account.BusinessHours
-	12, // 14: account.Account.lead_setting:type_name -> account.LeadSetting
-	11, // 15: account.Account.invoice_info:type_name -> account.InvoiceInfo
-	58, // 16: account.InvoiceInfo.ctx:type_name -> common.Context
-	58, // 17: account.InvoiceEmail.ctx:type_name -> common.Context
-	58, // 18: account.TrialEndingEmail.ctx:type_name -> common.Context
-	58, // 19: account.BusinessHours.ctx:type_name -> common.Context
-	55, // 20: account.BusinessHours.working_days:type_name -> account.BusinessHours.WorkingDay
-	56, // 21: account.BusinessHours.holidays:type_name -> account.BusinessHours.Holiday
-	58, // 22: account.SyncPublicHolidaysRequest.ctx:type_name -> common.Context
-	58, // 23: account.SearchSubRequest.ctx:type_name -> common.Context
-	58, // 24: account.Presences.ctx:type_name -> common.Context
-	19, // 25: account.Presences.presences:type_name -> account.Presence
-	58, // 26: account.Presence.ctx:type_name -> common.Context
-	58, // 27: account.ReferrerPayoutBill.ctx:type_name -> common.Context
-	58, // 28: account.ReferrerPayoutBills.ctx:type_name -> common.Context
-	20, // 29: account.ReferrerPayoutBills.referrer_payout_bills:type_name -> account.ReferrerPayoutBill
-	58, // 30: account.ReferredCustomer.ctx:type_name -> common.Context
-	58, // 31: account.ReferredCustomers.ctx:type_name -> common.Context
-	22, // 32: account.ReferredCustomers.referred_customers:type_name -> account.ReferredCustomer
-	58, // 33: account.ReferredBill.ctx:type_name -> common.Context
-	58, // 34: account.ReferredBills.ctx:type_name -> common.Context
-	24, // 35: account.ReferredBills.bills:type_name -> account.ReferredBill
-	58, // 36: account.ReferrerAgent.ctx:type_name -> common.Context
-	9,  // 37: account.ReferrerAgent.agent:type_name -> account.Agent
-	58, // 38: account.ReferrerAgents.ctx:type_name -> common.Context
-	26, // 39: account.ReferrerAgents.referrer_agents:type_name -> account.ReferrerAgent
-	58, // 40: account.Comments.ctx:type_name -> common.Context
-	29, // 41: account.Comments.comments:type_name -> account.Comment
-	58, // 42: account.Comment.ctx:type_name -> common.Context
-	58, // 43: account.Subscription.ctx:type_name -> common.Context
-	59, // 44: account.Subscription.limit:type_name -> common.Limit
-	59, // 45: account.Subscription.purchased:type_name -> common.Limit
-	58, // 46: account.Bill.ctx:type_name -> common.Context
-	58, // 47: account.Bills.ctx:type_name -> common.Context
-	31, // 48: account.Bills.bills:type_name -> account.Bill
-	58, // 49: account.Invoices.ctx:type_name -> common.Context
-	35, // 50: account.Invoices.invoices:type_name -> account.Invoice
-	58, // 51: account.ListInvoiceRequest.ctx:type_name -> common.Context
-	58, // 52: account.Invoice.ctx:type_name -> common.Context
-	46, // 53: account.Invoice.items:type_name -> account.InvoiceItem
-	30, // 54: account.Invoice.current_sub:type_name -> account.Subscription
-	30, // 55: account.Invoice.sub:type_name -> account.Subscription
-	11, // 56: account.Invoice.invoice_info:type_name -> account.InvoiceInfo
-	57, // 57: account.InvoiceItem.data:type_name -> account.InvoiceItem.Data
-	58, // 58: account.Logs.ctx:type_name -> common.Context
-	48, // 59: account.Logs.logs:type_name -> account.Log
-	58, // 60: account.Log.ctx:type_name -> common.Context
-	58, // 61: account.String.ctx:type_name -> common.Context
-	58, // 62: account.InvoiceCreatedEmail.ctx:type_name -> common.Context
-	58, // 63: account.UpdateSubscriptionRequest.ctx:type_name -> common.Context
-	30, // 64: account.UpdateSubscriptionRequest.subscription:type_name -> account.Subscription
-	41, // 65: account.InvoiceItem.Data.renew:type_name -> account.RenewInvoiceItem
-	40, // 66: account.InvoiceItem.Data.agent:type_name -> account.AgentInvoiceItem
-	43, // 67: account.InvoiceItem.Data.plan:type_name -> account.PlanInvoiceItem
-	44, // 68: account.InvoiceItem.Data.marketing:type_name -> account.MarketingInvoiceItem
-	42, // 69: account.InvoiceItem.Data.reserved_plan:type_name -> account.ReservedInvoiceItem
-	45, // 70: account.InvoiceItem.Data.novat:type_name -> account.NoVATInvoiceItem
-	36, // 71: account.InvoiceItem.Data.fanpages:type_name -> account.FanpagesInvoiceItem
-	39, // 72: account.InvoiceItem.Data.zalo_personals:type_name -> account.ZaloPersonalsInvoiceItem
-	42, // 73: account.InvoiceItem.Data.reserved_fanpages:type_name -> account.ReservedInvoiceItem
-	42, // 74: account.InvoiceItem.Data.reserved_zalo_personals:type_name -> account.ReservedInvoiceItem
-	37, // 75: account.InvoiceItem.Data.tiktoks:type_name -> account.TiktoksInvoiceItem
-	38, // 76: account.InvoiceItem.Data.whatsapps:type_name -> account.WhatsappsInvoiceItem
-	77, // [77:77] is the sub-list for method output_type
-	77, // [77:77] is the sub-list for method input_type
-	77, // [77:77] is the sub-list for extension type_name
-	77, // [77:77] is the sub-list for extension extendee
-	0,  // [0:77] is the sub-list for field type_name
+	10, // 12: account.Agent.ai_setting:type_name -> account.AIAgentSetting
+	59, // 13: account.Account.ctx:type_name -> common.Context
+	16, // 14: account.Account.business_hours:type_name -> account.BusinessHours
+	13, // 15: account.Account.lead_setting:type_name -> account.LeadSetting
+	12, // 16: account.Account.invoice_info:type_name -> account.InvoiceInfo
+	59, // 17: account.InvoiceInfo.ctx:type_name -> common.Context
+	59, // 18: account.InvoiceEmail.ctx:type_name -> common.Context
+	59, // 19: account.TrialEndingEmail.ctx:type_name -> common.Context
+	59, // 20: account.BusinessHours.ctx:type_name -> common.Context
+	56, // 21: account.BusinessHours.working_days:type_name -> account.BusinessHours.WorkingDay
+	57, // 22: account.BusinessHours.holidays:type_name -> account.BusinessHours.Holiday
+	59, // 23: account.SyncPublicHolidaysRequest.ctx:type_name -> common.Context
+	59, // 24: account.SearchSubRequest.ctx:type_name -> common.Context
+	59, // 25: account.Presences.ctx:type_name -> common.Context
+	20, // 26: account.Presences.presences:type_name -> account.Presence
+	59, // 27: account.Presence.ctx:type_name -> common.Context
+	59, // 28: account.ReferrerPayoutBill.ctx:type_name -> common.Context
+	59, // 29: account.ReferrerPayoutBills.ctx:type_name -> common.Context
+	21, // 30: account.ReferrerPayoutBills.referrer_payout_bills:type_name -> account.ReferrerPayoutBill
+	59, // 31: account.ReferredCustomer.ctx:type_name -> common.Context
+	59, // 32: account.ReferredCustomers.ctx:type_name -> common.Context
+	23, // 33: account.ReferredCustomers.referred_customers:type_name -> account.ReferredCustomer
+	59, // 34: account.ReferredBill.ctx:type_name -> common.Context
+	59, // 35: account.ReferredBills.ctx:type_name -> common.Context
+	25, // 36: account.ReferredBills.bills:type_name -> account.ReferredBill
+	59, // 37: account.ReferrerAgent.ctx:type_name -> common.Context
+	9,  // 38: account.ReferrerAgent.agent:type_name -> account.Agent
+	59, // 39: account.ReferrerAgents.ctx:type_name -> common.Context
+	27, // 40: account.ReferrerAgents.referrer_agents:type_name -> account.ReferrerAgent
+	59, // 41: account.Comments.ctx:type_name -> common.Context
+	30, // 42: account.Comments.comments:type_name -> account.Comment
+	59, // 43: account.Comment.ctx:type_name -> common.Context
+	59, // 44: account.Subscription.ctx:type_name -> common.Context
+	60, // 45: account.Subscription.limit:type_name -> common.Limit
+	60, // 46: account.Subscription.purchased:type_name -> common.Limit
+	59, // 47: account.Bill.ctx:type_name -> common.Context
+	59, // 48: account.Bills.ctx:type_name -> common.Context
+	32, // 49: account.Bills.bills:type_name -> account.Bill
+	59, // 50: account.Invoices.ctx:type_name -> common.Context
+	36, // 51: account.Invoices.invoices:type_name -> account.Invoice
+	59, // 52: account.ListInvoiceRequest.ctx:type_name -> common.Context
+	59, // 53: account.Invoice.ctx:type_name -> common.Context
+	47, // 54: account.Invoice.items:type_name -> account.InvoiceItem
+	31, // 55: account.Invoice.current_sub:type_name -> account.Subscription
+	31, // 56: account.Invoice.sub:type_name -> account.Subscription
+	12, // 57: account.Invoice.invoice_info:type_name -> account.InvoiceInfo
+	58, // 58: account.InvoiceItem.data:type_name -> account.InvoiceItem.Data
+	59, // 59: account.Logs.ctx:type_name -> common.Context
+	49, // 60: account.Logs.logs:type_name -> account.Log
+	59, // 61: account.Log.ctx:type_name -> common.Context
+	59, // 62: account.String.ctx:type_name -> common.Context
+	59, // 63: account.InvoiceCreatedEmail.ctx:type_name -> common.Context
+	59, // 64: account.UpdateSubscriptionRequest.ctx:type_name -> common.Context
+	31, // 65: account.UpdateSubscriptionRequest.subscription:type_name -> account.Subscription
+	42, // 66: account.InvoiceItem.Data.renew:type_name -> account.RenewInvoiceItem
+	41, // 67: account.InvoiceItem.Data.agent:type_name -> account.AgentInvoiceItem
+	44, // 68: account.InvoiceItem.Data.plan:type_name -> account.PlanInvoiceItem
+	45, // 69: account.InvoiceItem.Data.marketing:type_name -> account.MarketingInvoiceItem
+	43, // 70: account.InvoiceItem.Data.reserved_plan:type_name -> account.ReservedInvoiceItem
+	46, // 71: account.InvoiceItem.Data.novat:type_name -> account.NoVATInvoiceItem
+	37, // 72: account.InvoiceItem.Data.fanpages:type_name -> account.FanpagesInvoiceItem
+	40, // 73: account.InvoiceItem.Data.zalo_personals:type_name -> account.ZaloPersonalsInvoiceItem
+	43, // 74: account.InvoiceItem.Data.reserved_fanpages:type_name -> account.ReservedInvoiceItem
+	43, // 75: account.InvoiceItem.Data.reserved_zalo_personals:type_name -> account.ReservedInvoiceItem
+	38, // 76: account.InvoiceItem.Data.tiktoks:type_name -> account.TiktoksInvoiceItem
+	39, // 77: account.InvoiceItem.Data.whatsapps:type_name -> account.WhatsappsInvoiceItem
+	78, // [78:78] is the sub-list for method output_type
+	78, // [78:78] is the sub-list for method input_type
+	78, // [78:78] is the sub-list for extension type_name
+	78, // [78:78] is the sub-list for extension extendee
+	0,  // [0:78] is the sub-list for field type_name
 }
 
 func init() { file_account_proto_init() }
@@ -6772,7 +6989,7 @@ func file_account_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_account_proto_rawDesc), len(file_account_proto_rawDesc)),
 			NumEnums:      5,
-			NumMessages:   53,
+			NumMessages:   54,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

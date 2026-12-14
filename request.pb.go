@@ -5254,8 +5254,10 @@ type CreateAgentRequest struct {
 	State           string                 `protobuf:"bytes,22,opt,name=state,proto3" json:"state,omitempty"` // active default
 	InitialPassword string                 `protobuf:"bytes,23,opt,name=initial_password,json=initialPassword,proto3" json:"initial_password,omitempty"`
 	// DashboardAgent dashboard_setting = 40;
-	Scopes        []string `protobuf:"bytes,41,rep,name=scopes,proto3" json:"scopes,omitempty"`        // owner, supervisor
-	Extension     int64    `protobuf:"varint,43,opt,name=extension,proto3" json:"extension,omitempty"` // 2343 3442
+	Scopes        []string                `protobuf:"bytes,41,rep,name=scopes,proto3" json:"scopes,omitempty"`                        // owner, supervisor
+	Extension     int64                   `protobuf:"varint,43,opt,name=extension,proto3" json:"extension,omitempty"`                 // 2343 3442
+	Type          string                  `protobuf:"bytes,44,opt,name=type,proto3" json:"type,omitempty"`                            // "" = agent; aiagent: no email/password/invitation, requires ai_setting.webhook_url
+	AiSetting     *account.AIAgentSetting `protobuf:"bytes,45,opt,name=ai_setting,json=aiSetting,proto3" json:"ai_setting,omitempty"` // type=aiagent only
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -5379,6 +5381,20 @@ func (x *CreateAgentRequest) GetExtension() int64 {
 		return x.Extension
 	}
 	return 0
+}
+
+func (x *CreateAgentRequest) GetType() string {
+	if x != nil {
+		return x.Type
+	}
+	return ""
+}
+
+func (x *CreateAgentRequest) GetAiSetting() *account.AIAgentSetting {
+	if x != nil {
+		return x.AiSetting
+	}
+	return nil
 }
 
 type ListConversationsRequest struct {
@@ -10751,7 +10767,7 @@ const file_request_proto_rawDesc = "" +
 	"\adoc_ids\x18\x15 \x03(\tR\x06docIds\x12\x16\n" +
 	"\x06vector\x18\x11 \x03(\x02R\x06vector\x12\x12\n" +
 	"\x04tags\x18\x12 \x03(\tR\x04tags\x12\x12\n" +
-	"\x04type\x18\x14 \x01(\tR\x04type\"\x8a\x03\n" +
+	"\x04type\x18\x14 \x01(\tR\x04type\"\xd6\x03\n" +
 	"\x12CreateAgentRequest\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
 	"\n" +
@@ -10767,7 +10783,10 @@ const file_request_proto_rawDesc = "" +
 	"\x05state\x18\x16 \x01(\tR\x05state\x12)\n" +
 	"\x10initial_password\x18\x17 \x01(\tR\x0finitialPassword\x12\x16\n" +
 	"\x06scopes\x18) \x03(\tR\x06scopes\x12\x1c\n" +
-	"\textension\x18+ \x01(\x03R\textension\"\x80\x05\n" +
+	"\textension\x18+ \x01(\x03R\textension\x12\x12\n" +
+	"\x04type\x18, \x01(\tR\x04type\x126\n" +
+	"\n" +
+	"ai_setting\x18- \x01(\v2\x17.account.AIAgentSettingR\taiSetting\"\x80\x05\n" +
 	"\x18ListConversationsRequest\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
 	"\n" +
@@ -11436,8 +11455,9 @@ var file_request_proto_goTypes = []any{
 	(*common.Context)(nil),                           // 96: common.Context
 	(*account.BusinessHours)(nil),                    // 97: account.BusinessHours
 	(*NumberCondition)(nil),                          // 98: header.NumberCondition
-	(*account.Subscription)(nil),                     // 99: account.Subscription
-	(*account.Invoice)(nil),                          // 100: account.Invoice
+	(*account.AIAgentSetting)(nil),                   // 99: account.AIAgentSetting
+	(*account.Subscription)(nil),                     // 100: account.Subscription
+	(*account.Invoice)(nil),                          // 101: account.Invoice
 }
 var file_request_proto_depIdxs = []int32{
 	96,  // 0: header.TagRequest.ctx:type_name -> common.Context
@@ -11489,58 +11509,59 @@ var file_request_proto_depIdxs = []int32{
 	96,  // 46: header.DocIndexRequest.ctx:type_name -> common.Context
 	96,  // 47: header.DocSearchRequest.ctx:type_name -> common.Context
 	96,  // 48: header.CreateAgentRequest.ctx:type_name -> common.Context
-	96,  // 49: header.ListConversationsRequest.ctx:type_name -> common.Context
-	96,  // 50: header.ListConversationEventsRequest.ctx:type_name -> common.Context
-	96,  // 51: header.ListWorkflowSessionRequest.ctx:type_name -> common.Context
-	96,  // 52: header.RedeemRequest.ctx:type_name -> common.Context
-	96,  // 53: header.ListVersions.ctx:type_name -> common.Context
-	96,  // 54: header.ReportCountRequest.ctx:type_name -> common.Context
-	96,  // 55: header.CounterReportRequest.ctx:type_name -> common.Context
-	96,  // 56: header.CreateAccountRequest.ctx:type_name -> common.Context
-	96,  // 57: header.NewPassword.ctx:type_name -> common.Context
-	96,  // 58: header.CrawlUrlRequest.ctx:type_name -> common.Context
-	96,  // 59: header.ListAIDataFoldersRequest.ctx:type_name -> common.Context
-	96,  // 60: header.ListAIDataEntryRequest.ctx:type_name -> common.Context
-	96,  // 61: header.PollChromeExtensionCommandRequest.ctx:type_name -> common.Context
-	96,  // 62: header.ReportChromeExtensionCommandRequest.ctx:type_name -> common.Context
-	3,   // 63: header.ReportChromeExtensionCommandRequest.outcome:type_name -> header.ReportChromeExtensionCommandRequest.Outcome
-	96,  // 64: header.CampaignSendLogRequest.ctx:type_name -> common.Context
-	96,  // 65: header.BroadcastCampaignTimeseriesRequest.ctx:type_name -> common.Context
-	96,  // 66: header.AiQnaSuggestionRequest.ctx:type_name -> common.Context
-	96,  // 67: header.AiResponseSourceRequest.ctx:type_name -> common.Context
-	96,  // 68: header.FacebookPostRequest.ctx:type_name -> common.Context
-	96,  // 69: header.TiktokVideoRequest.ctx:type_name -> common.Context
-	96,  // 70: header.YoutubeVideoRequest.ctx:type_name -> common.Context
-	96,  // 71: header.ListRuleRequest.ctx:type_name -> common.Context
-	96,  // 72: header.ListZNSTemplateRequest.ctx:type_name -> common.Context
-	96,  // 73: header.ListEmailSignatureRequest.ctx:type_name -> common.Context
-	96,  // 74: header.CreditSpendReportRequest.ctx:type_name -> common.Context
-	96,  // 75: header.CreditSpendLogRequest.ctx:type_name -> common.Context
-	96,  // 76: header.LLMSpansRequest2.ctx:type_name -> common.Context
-	96,  // 77: header.AIAgentTraceRequest.ctx:type_name -> common.Context
-	96,  // 78: header.LLMTracesRequest.ctx:type_name -> common.Context
-	96,  // 79: header.SuggestAIDataEntryRequest.ctx:type_name -> common.Context
-	96,  // 80: header.ListAgentOnlineRequest.ctx:type_name -> common.Context
-	96,  // 81: header.GenerateFormTokenRequest.ctx:type_name -> common.Context
-	96,  // 82: header.ConvertProductRequest.ctx:type_name -> common.Context
-	96,  // 83: header.FilterProductRequest.ctx:type_name -> common.Context
-	96,  // 84: header.SegmentUsersRequest.ctx:type_name -> common.Context
-	96,  // 85: header.UserSegmentSyncStatusCheck.ctx:type_name -> common.Context
-	96,  // 86: header.ListPageSettingRequest.ctx:type_name -> common.Context
-	96,  // 87: header.AIAgentDataEntryRequest.ctx:type_name -> common.Context
-	96,  // 88: header.WidgetSettingRequest.ctx:type_name -> common.Context
-	96,  // 89: header.AutoPayRequest.ctx:type_name -> common.Context
-	96,  // 90: header.CollectionDocumentsRequest.ctx:type_name -> common.Context
-	96,  // 91: header.PayRequest.ctx:type_name -> common.Context
-	99,  // 92: header.PayRequest.subscription:type_name -> account.Subscription
-	100, // 93: header.PayRequest.invoice:type_name -> account.Invoice
-	96,  // 94: header.UploadRequest.ctx:type_name -> common.Context
-	96,  // 95: header.ResizeImageRequest.ctx:type_name -> common.Context
-	96,  // [96:96] is the sub-list for method output_type
-	96,  // [96:96] is the sub-list for method input_type
-	96,  // [96:96] is the sub-list for extension type_name
-	96,  // [96:96] is the sub-list for extension extendee
-	0,   // [0:96] is the sub-list for field type_name
+	99,  // 49: header.CreateAgentRequest.ai_setting:type_name -> account.AIAgentSetting
+	96,  // 50: header.ListConversationsRequest.ctx:type_name -> common.Context
+	96,  // 51: header.ListConversationEventsRequest.ctx:type_name -> common.Context
+	96,  // 52: header.ListWorkflowSessionRequest.ctx:type_name -> common.Context
+	96,  // 53: header.RedeemRequest.ctx:type_name -> common.Context
+	96,  // 54: header.ListVersions.ctx:type_name -> common.Context
+	96,  // 55: header.ReportCountRequest.ctx:type_name -> common.Context
+	96,  // 56: header.CounterReportRequest.ctx:type_name -> common.Context
+	96,  // 57: header.CreateAccountRequest.ctx:type_name -> common.Context
+	96,  // 58: header.NewPassword.ctx:type_name -> common.Context
+	96,  // 59: header.CrawlUrlRequest.ctx:type_name -> common.Context
+	96,  // 60: header.ListAIDataFoldersRequest.ctx:type_name -> common.Context
+	96,  // 61: header.ListAIDataEntryRequest.ctx:type_name -> common.Context
+	96,  // 62: header.PollChromeExtensionCommandRequest.ctx:type_name -> common.Context
+	96,  // 63: header.ReportChromeExtensionCommandRequest.ctx:type_name -> common.Context
+	3,   // 64: header.ReportChromeExtensionCommandRequest.outcome:type_name -> header.ReportChromeExtensionCommandRequest.Outcome
+	96,  // 65: header.CampaignSendLogRequest.ctx:type_name -> common.Context
+	96,  // 66: header.BroadcastCampaignTimeseriesRequest.ctx:type_name -> common.Context
+	96,  // 67: header.AiQnaSuggestionRequest.ctx:type_name -> common.Context
+	96,  // 68: header.AiResponseSourceRequest.ctx:type_name -> common.Context
+	96,  // 69: header.FacebookPostRequest.ctx:type_name -> common.Context
+	96,  // 70: header.TiktokVideoRequest.ctx:type_name -> common.Context
+	96,  // 71: header.YoutubeVideoRequest.ctx:type_name -> common.Context
+	96,  // 72: header.ListRuleRequest.ctx:type_name -> common.Context
+	96,  // 73: header.ListZNSTemplateRequest.ctx:type_name -> common.Context
+	96,  // 74: header.ListEmailSignatureRequest.ctx:type_name -> common.Context
+	96,  // 75: header.CreditSpendReportRequest.ctx:type_name -> common.Context
+	96,  // 76: header.CreditSpendLogRequest.ctx:type_name -> common.Context
+	96,  // 77: header.LLMSpansRequest2.ctx:type_name -> common.Context
+	96,  // 78: header.AIAgentTraceRequest.ctx:type_name -> common.Context
+	96,  // 79: header.LLMTracesRequest.ctx:type_name -> common.Context
+	96,  // 80: header.SuggestAIDataEntryRequest.ctx:type_name -> common.Context
+	96,  // 81: header.ListAgentOnlineRequest.ctx:type_name -> common.Context
+	96,  // 82: header.GenerateFormTokenRequest.ctx:type_name -> common.Context
+	96,  // 83: header.ConvertProductRequest.ctx:type_name -> common.Context
+	96,  // 84: header.FilterProductRequest.ctx:type_name -> common.Context
+	96,  // 85: header.SegmentUsersRequest.ctx:type_name -> common.Context
+	96,  // 86: header.UserSegmentSyncStatusCheck.ctx:type_name -> common.Context
+	96,  // 87: header.ListPageSettingRequest.ctx:type_name -> common.Context
+	96,  // 88: header.AIAgentDataEntryRequest.ctx:type_name -> common.Context
+	96,  // 89: header.WidgetSettingRequest.ctx:type_name -> common.Context
+	96,  // 90: header.AutoPayRequest.ctx:type_name -> common.Context
+	96,  // 91: header.CollectionDocumentsRequest.ctx:type_name -> common.Context
+	96,  // 92: header.PayRequest.ctx:type_name -> common.Context
+	100, // 93: header.PayRequest.subscription:type_name -> account.Subscription
+	101, // 94: header.PayRequest.invoice:type_name -> account.Invoice
+	96,  // 95: header.UploadRequest.ctx:type_name -> common.Context
+	96,  // 96: header.ResizeImageRequest.ctx:type_name -> common.Context
+	97,  // [97:97] is the sub-list for method output_type
+	97,  // [97:97] is the sub-list for method input_type
+	97,  // [97:97] is the sub-list for extension type_name
+	97,  // [97:97] is the sub-list for extension extendee
+	0,   // [0:97] is the sub-list for field type_name
 }
 
 func init() { file_request_proto_init() }

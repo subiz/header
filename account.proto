@@ -128,6 +128,7 @@ message Agent {
 		active = 1;
 		inactive = 2;
 		deleted = 3;
+		suspended = 4; // type=aiagent only: webhook failing (>=95% failed deliveries in 1 hour), admin must re-enable
 	}
 
 	optional string state = 22;
@@ -135,7 +136,7 @@ message Agent {
 	optional int64 modified = 25;
 
 	optional Account account = 28;
-	optional string type = 33; // bot or agent (default is agent)
+	optional string type = 33; // agent (default), bot, aiagent (AI agent reached via webhook, e.g. Subot)
 	optional string client_id = 34; // ID of bot
 
 	optional Presence last_seen = 38;
@@ -144,6 +145,45 @@ message Agent {
 	repeated string scopes = 41; // owner, supervisor
 	// optional string internal_name = 42;
 	optional int64 extension = 43; // 2343 3442
+
+	// type=aiagent only. An AI agent is a normal agent (mentionable, assignable as delegate, member of groups)
+	// that does not log in: Subiz sends it webhooks and it answers through the Agent Interaction API.
+	// It does not count toward license seats and receives no notifications.
+	optional AIAgentSetting ai_setting = 44;
+}
+
+// AIAgentSetting is the integration part of an agent with type=aiagent (see Agent.ai_setting).
+message AIAgentSetting {
+	// HTTPS endpoint receiving every webhook (agent_session.*, record.delegate_removed, agent.*, webhook.ping).
+	// Changing it sends webhook.ping to the new url first; the change is rejected unless it answers 2xx.
+	optional string webhook_url = 2;
+	// whsec_...: HMAC-SHA256 key, signature = hex(HMAC(secret, timestamp + "." + raw_body)).
+	// Write-only: returned once on create and on RotateAgentWebhookSecret, empty in every other read.
+	optional string webhook_secret = 3;
+	// Previous secret after a rotation, still signed alongside the new one (v1=..,v1=..) until it expires (24h).
+	optional string old_webhook_secret = 4; // write-only like webhook_secret
+	optional int64 old_webhook_secret_expired = 5; // ms
+
+	// Agent Interaction API scopes: records:read, conversations:read, customers:read, sessions:write, mention,
+	// delegate, records:write, draft_reply, sessions:create. No scope ever allows messaging the end customer.
+	repeated string api_scopes = 6;
+	// Account-level guidance written by admins, sent as data.guidance in agent_session.created. Max 4000 chars.
+	optional string guidance = 7;
+	optional string api_version = 8; // e.g. 2026-12-01, payload version used for this agent's webhooks
+	// Agent token (agt_...) for calls outside a session (step 3: POST /sessions). Never sent by webhook.
+	// Write-only: shown once to the admin on create and on RotateAgentApiToken, stored hashed, empty in reads.
+	optional string api_token = 9;
+
+	// read-only, delivery health
+	optional int64 webhook_verified = 10; // ms, last webhook.ping answered 2xx
+	optional int64 last_delivery_at = 11; // ms
+	optional int64 last_success_delivery_at = 12; // ms
+	optional int64 total_deliveries_1h = 13;
+	optional int64 total_failed_deliveries_1h = 14;
+	optional string suspended_reason = 15; // webhook_failing, when Agent.state=suspended
+
+	optional int64 updated = 20; // ms
+	optional string updated_by = 21;
 }
 
 message Account {

@@ -81,6 +81,7 @@ message NotiEvent {
 	string id = 2; // event id, used to drop duplicates
 	string account_id = 3;
 	string action = 4; // mentioned, assigned, unassigned, commented, status_updated, returned, opened, visited...
+	// AI agent sessions: agent_responded (response), agent_asked (elicitation, is_priority), agent_failed (error); to the caller
 	NotiObject object = 5;
 	NotiActor actor = 6;
 	repeated string to_agent_ids = 7; // recipients, computed by the source service
@@ -837,6 +838,8 @@ message Data {
 	InboxNoti inbox_noti = 157; // inbox_noti_updated, inbox_noti_read, inbox_noti_deleted
 	repeated RecordCount record_counts = 158; // record_counts_updated: only the record types whose numbers changed
 	ResourceGroupMember resource_group_member = 159; // record_type_member_added/updated/removed
+	AgentSession agent_session = 160; // agent_session_created, agent_session_updated (realtime to dashboard)
+	AgentActivity agent_activity = 161; // agent_activity_created; an ephemeral one is replaced by the next
 }
 
 message ConversationMeta {
@@ -1677,6 +1680,14 @@ message Message {
 	string source_event_id = 57; // for pong
 
 	int64 sentiment_score = 60;
+
+	// Record comments only.
+	// reply_to_id: id of the root comment of the thread this comment replies in; "" = top-level comment.
+	string reply_to_id = 61;
+	// Set on comments created by an AI agent from an activity (elicitation, response, error), and on user
+	// comments routed to a session (the prompt). Lets the UI group them under the session box.
+	string agent_session_id = 62;
+	string agent_activity_id = 63;
 }
 
 message MessageReferral {
@@ -7352,6 +7363,11 @@ message Response {
 	repeated GoogleConnection google_connections = 347;
 	GoogleSpreadsheet google_spreadsheet = 348;
 	repeated GoogleSpreadsheet google_spreadsheets = 349;
+	AgentSession agent_session = 350;
+	repeated AgentSession agent_sessions = 351;
+	AgentActivity agent_activity = 352;
+	repeated AgentActivity agent_activities = 353;
+	WebhookTestResult webhook_test_result = 354; // AccountMgr.PingAgentWebhook
 }
 
 message ReportCount {
@@ -8326,6 +8342,13 @@ message Record {
 	// utm: indexed as utm_source, utm_medium, utm_campaign (not term/content). Each value at most 200 bytes.
 	common.SessionCampaign utm = 145;
 
+	// Delegation to an AI agent (account.Agent type=aiagent). The assignee stays the person responsible; the
+	// delegate only works on the record. Set or cleared with UpdateRecord. Choosing an aiagent in the assignee
+	// picker of the UI writes delegate and keeps the caller as assignee. Clearing it, closing or deleting the
+	// record sends record.delegate_removed to the agent and stops its open sessions on the record.
+	string delegate = 146;
+	string delegated_by = 147; // agent id of who delegated
+	int64 delegated_at = 148; // ms
 }
 
 // @deprecated
@@ -11854,4 +11877,163 @@ message AuditFileFooter {
 	string sha256 = 9;       // hex, trên toàn bộ phần trước footer
 	int64 packed = 10;       // ms, lúc cronjob đóng file
 	string packer_host = 11;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Agent Interaction: AI agents (account.Agent type=aiagent, e.g. Subot) working on records.
+// Spec: "Subot: Đặc tả tích hợp cho đối tác". Times are Unix ms like the rest of Subiz.
+// ---------------------------------------------------------------------------------------------------------------
+
+// AgentSession is one piece of work of an AI agent on one record: created when the agent is @mentioned in a
+// comment or description, delegated the record, or by an auto rule. Follow-ups continue in the same session.
+message AgentSession {
+	common.Context ctx = 1;
+	string account_id = 2;
+	string id = 3; // as...
+	string agent_id = 4; // the AI agent (account.Agent type=aiagent)
+	string record_id = 5;
+	string record_type = 6; // RecordType.kind of the record: ticket, deal, order, request, task...
+
+	// Computed by Subiz from the last activity, never set by the agent:
+	// pending (no activity yet), active (thought/action/prompt), awaiting_input (elicitation),
+	// complete (response, or stopped), error (error activity, or webhook not delivered),
+	// stale (no first activity within 10s of created/prompted, or 30 min without activity while active)
+	string state = 7;
+	string trigger = 8; // mention, delegate, auto_rule
+	string caller_id = 9; // agent who mentioned or delegated; "" when trigger=auto_rule
+	string trigger_comment_id = 10; // "" when delegate or auto_rule
+	// Root comment of the session thread: activities become replies under it, and replies in it are prompts.
+	string thread_id = 11;
+	int64 seq = 12; // +1 for every webhook of this session; agents drop events with a lower seq than handled
+
+	// Session token (ast_...), only filled in the agent_session.created/prompted webhook and never stored in
+	// clear. Rights = agent api_scopes AND the caller's permissions, limited to this record and its associations.
+	// A new one is issued on each prompt; all are revoked on stop, undelegate, close or delete.
+	string token = 13;
+	int64 token_expires_at = 14; // ms, 60 minutes after issue
+	int64 respond_by = 15; // ms, deadline of the first activity after the last created/prompted (10s)
+	string url = 16; // dashboard link to the session on the record
+
+	// Set by the agent with UpdateAgentSession
+	string external_url = 17; // e.g. run page on the agent side
+	repeated AgentPlanItem plan = 18; // replaced as a whole on each update, max 20 items
+
+	string previous_session_id = 19; // last finished session on the same record, summarized in prompt_context
+
+	string stop_reason = 20; // user_stop, not_for_agent, unassigned, record_closed, record_deleted, agent_uninstalled
+	string stopped_by = 21;
+	int64 stopped = 22; // ms
+
+	string last_activity_id = 23;
+	string last_activity_type = 24;
+	int64 last_activity_at = 25; // ms
+	// Last response or elicitation: opens the 10 minute follow-up window for the caller (routing=follow_up_window)
+	int64 last_reply_at = 26; // ms
+
+	int64 created = 30; // ms
+	int64 updated = 31; // ms
+
+	Error error = 40;
+	repeated AgentActivity activities = 41; // GetAgentSession only, oldest first
+}
+
+message AgentPlanItem {
+	string content = 2;
+	string status = 3; // pending, in_progress, completed, canceled
+}
+
+// AgentActivity is one step of a session. The agent creates every type except prompt, which comes from users.
+message AgentActivity {
+	common.Context ctx = 1;
+	string account_id = 2;
+	string id = 3; // aa...
+	string session_id = 4;
+	string record_id = 5; // read-only, copied from the session
+
+	// prompt (user), thought, action, elicitation, response, error.
+	// elicitation, response and error become an internal comment of the agent in the session thread.
+	string type = 6;
+	string body = 7; // markdown, max 20000 chars. thought, elicitation, response, error, prompt
+
+	// type=action
+	string action = 8; // e.g. "Tìm log gửi tin Zalo"
+	string parameter = 9;
+	string result = 10;
+
+	bool ephemeral = 11; // thought and action only: replaced in the UI by the next activity
+
+	string comment_id = 12; // read-only: comment created from (or, for prompt, routed into) this activity
+	string by = 13; // read-only: agent id of the AI agent, or of the user for prompt
+	string routing = 14; // prompt only: mention, thread_reply, follow_up_window
+
+	// Agent side request key (Idempotency-Key header), remembered 24h. Same key + same body = same activity.
+	string idempotency_key = 15;
+	int64 created = 20; // ms
+}
+
+// RecordMgr.StopAgentSession
+message StopAgentSessionRequest {
+	common.Context ctx = 1;
+	string account_id = 2;
+	string session_id = 3;
+	string reason = 4; // user_stop (Stop button), not_for_agent ("Không phải cho Subot" on a routed comment)
+	string activity_id = 5; // not_for_agent: the prompt activity to cancel
+}
+
+// RecordMgr.ListAgentSessions: sessions of a record, newest first
+message ListAgentSessionsRequest {
+	common.Context ctx = 1;
+	string account_id = 2;
+	string record_id = 3;
+	string agent_id = 4; // "" = every AI agent
+	string state = 5; // "" = every state
+	string anchor = 6;
+	int32 limit = 7; // max 100
+}
+
+// AgentWebhookEvent is the body Subiz POSTs to account.AIAgentSetting.webhook_url.
+// Headers: X-Subiz-Event-Id, X-Subiz-Event-Type, X-Subiz-Timestamp, X-Subiz-Signature (v1=hex), X-Subiz-Delivery-Attempt.
+// Types:
+//   webhook.ping
+//   agent_session.created       data: session, caller, record, trigger_comment, previous_comments, guidance, prompt_context
+//   agent_session.prompted      data: session, record, prompt
+//   agent_session.stop_requested data: session, record, by, reason (user_stop, not_for_agent)
+//   record.delegate_removed     data: record, reason (unassigned, record_closed, record_deleted), affected_session_ids
+//   agent.installed             data: by, scopes (the agent token is shown once to the admin, never sent here)
+//   agent.uninstalled           data: by
+//   agent.scopes_updated        data: by, scopes
+//   agent.guidance_updated      data: by, guidance
+// Retries: created/prompted 2s, 5s, 15s; stop_requested/delegate_removed 2s, 5s, 15s, 1m, 5m;
+// agent.* 1m, 5m, 30m, 2h, 6h, 12h. 401, 404, 410 are not retried. Order is not guaranteed: use session.seq.
+message AgentWebhookEvent {
+	common.Context ctx = 1;
+	string event_id = 2; // evt_..., same across retries, idempotency key for the agent
+	string type = 3;
+	int64 created = 4; // ms
+	string api_version = 5;
+	string account_id = 6;
+	string agent_id = 7;
+	AgentWebhookData data = 8;
+}
+
+message AgentWebhookData {
+	AgentSession session = 2;
+	NotiActor caller = 3; // created: who mentioned or delegated; empty when trigger=auto_rule
+	Record record = 4; // created: full record (description, associations); other events: id and type_id only
+
+	Event trigger_comment = 5; // created by mention: the record_comment_added event that mentioned the agent
+	repeated Event previous_comments = 6; // created: up to 50 comments before the trigger, oldest first
+	bool previous_comments_truncated = 7;
+	string guidance = 8; // created, agent.guidance_updated: account.AIAgentSetting.guidance
+	string prompt_context = 9; // created: whole context formatted for an LLM, max 32000 chars
+
+	AgentActivity prompt = 10; // prompted: the user prompt (type=prompt, with comment_id, by, body, routing)
+	NotiActor caller_of_prompt = 11; // prompted: author of the prompt
+
+	NotiActor by = 12; // stop_requested, agent.*: who did it
+	string reason = 13; // stop_requested, record.delegate_removed
+	repeated string affected_session_ids = 14; // record.delegate_removed
+
+	repeated string scopes = 15; // agent.installed, agent.scopes_updated
+	reserved 16; // was agent_token: the agent token never travels by webhook (account.AIAgentSetting.api_token)
 }

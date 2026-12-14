@@ -126,6 +126,13 @@ service AccountMgr {
 	rpc SyncPublicHolidays(account.SyncPublicHolidaysRequest) returns (account.BusinessHours);
 	rpc TransferOwner(Id) returns (account.Agent);
 
+	// AI agents (Agent.type=aiagent). Create with CreateAgent, edit webhook_url/api_scopes/guidance with UpdateAgent,
+	// uninstall with DeleteAgent. Each change sends the matching agent.* webhook. Owners and admins only.
+	rpc RotateAgentWebhookSecret(Id) returns (account.Agent); // Id.id = agent id; new secret returned once
+	rpc PingAgentWebhook(Id) returns (header.Response); // sends webhook.ping, Response.webhook_test_result
+	// New agent token in ai_setting.api_token, returned once; the old one stops working at once.
+	rpc RotateAgentApiToken(Id) returns (account.Agent);
+
 	rpc CheckLoginSession(LoginSession) returns (LoginSession);
 	rpc ListLoginSessions(LoginSession) returns (Response); // .login_sessions, list login session, api keys or oauth session
 	rpc LogoutSession(LoginSession) returns (Empty); // can use id or access-token
@@ -628,6 +635,20 @@ service RecordMgr {
 	rpc ListRecordTypeActivities(ListRecordTypeActivitiesRequest) returns (Response);
 
 	rpc PongRecordEvent(header.Event) returns (header.Event);
+
+	// Agent Interaction: sessions of AI agents on records (see AgentSession). Sessions from mention or delegation
+	// are created by the record service itself when it handles the comment or UpdateRecord; CreateAgentSession is
+	// for an AI agent calling with its agent token (scope sessions:create, step 3 of the roadmap).
+	rpc CreateAgentSession(AgentSession) returns (Response); // Response.agent_session
+	rpc GetAgentSession(Id) returns (Response); // Response.agent_session with activities
+	rpc ListAgentSessions(ListAgentSessionsRequest) returns (Response); // Response.agent_sessions
+	rpc UpdateAgentSession(AgentSession) returns (Response); // agent only: external_url, plan
+	// Agent only (session token). Errors: session_stopped, activity_type_not_allowed, idempotency_conflict,
+	// body_too_long. Response.agent_activity, Response.agent_session (new state).
+	rpc CreateAgentActivity(AgentActivity) returns (Response);
+	// Users: Stop button or "Không phải cho Subot". Revokes the session tokens, then sends stop_requested.
+	rpc StopAgentSession(StopAgentSessionRequest) returns (Response);
+	rpc RetryAgentSession(Id) returns (Response); // stale or error session: send the last created/prompted again
 
 	rpc TagRecord(header.TagRequest) returns (Empty);
 	rpc UntagRecord(header.TagRequest) returns (Empty);

@@ -2321,6 +2321,9 @@ const (
 	AccountMgr_SbzChangeEmail_FullMethodName                = "/header.AccountMgr/SbzChangeEmail"
 	AccountMgr_SyncPublicHolidays_FullMethodName            = "/header.AccountMgr/SyncPublicHolidays"
 	AccountMgr_TransferOwner_FullMethodName                 = "/header.AccountMgr/TransferOwner"
+	AccountMgr_RotateAgentWebhookSecret_FullMethodName      = "/header.AccountMgr/RotateAgentWebhookSecret"
+	AccountMgr_PingAgentWebhook_FullMethodName              = "/header.AccountMgr/PingAgentWebhook"
+	AccountMgr_RotateAgentApiToken_FullMethodName           = "/header.AccountMgr/RotateAgentApiToken"
 	AccountMgr_CheckLoginSession_FullMethodName             = "/header.AccountMgr/CheckLoginSession"
 	AccountMgr_ListLoginSessions_FullMethodName             = "/header.AccountMgr/ListLoginSessions"
 	AccountMgr_LogoutSession_FullMethodName                 = "/header.AccountMgr/LogoutSession"
@@ -2427,6 +2430,12 @@ type AccountMgrClient interface {
 	SbzChangeEmail(ctx context.Context, in *AgentProfile, opts ...grpc.CallOption) (*AgentProfile, error)
 	SyncPublicHolidays(ctx context.Context, in *account.SyncPublicHolidaysRequest, opts ...grpc.CallOption) (*account.BusinessHours, error)
 	TransferOwner(ctx context.Context, in *Id, opts ...grpc.CallOption) (*account.Agent, error)
+	// AI agents (Agent.type=aiagent). Create with CreateAgent, edit webhook_url/api_scopes/guidance with UpdateAgent,
+	// uninstall with DeleteAgent. Each change sends the matching agent.* webhook. Owners and admins only.
+	RotateAgentWebhookSecret(ctx context.Context, in *Id, opts ...grpc.CallOption) (*account.Agent, error)
+	PingAgentWebhook(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error)
+	// New agent token in ai_setting.api_token, returned once; the old one stops working at once.
+	RotateAgentApiToken(ctx context.Context, in *Id, opts ...grpc.CallOption) (*account.Agent, error)
 	CheckLoginSession(ctx context.Context, in *LoginSession, opts ...grpc.CallOption) (*LoginSession, error)
 	ListLoginSessions(ctx context.Context, in *LoginSession, opts ...grpc.CallOption) (*Response, error)
 	LogoutSession(ctx context.Context, in *LoginSession, opts ...grpc.CallOption) (*Empty, error)
@@ -2850,6 +2859,36 @@ func (c *accountMgrClient) TransferOwner(ctx context.Context, in *Id, opts ...gr
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(account.Agent)
 	err := c.cc.Invoke(ctx, AccountMgr_TransferOwner_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountMgrClient) RotateAgentWebhookSecret(ctx context.Context, in *Id, opts ...grpc.CallOption) (*account.Agent, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(account.Agent)
+	err := c.cc.Invoke(ctx, AccountMgr_RotateAgentWebhookSecret_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountMgrClient) PingAgentWebhook(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Response)
+	err := c.cc.Invoke(ctx, AccountMgr_PingAgentWebhook_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountMgrClient) RotateAgentApiToken(ctx context.Context, in *Id, opts ...grpc.CallOption) (*account.Agent, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(account.Agent)
+	err := c.cc.Invoke(ctx, AccountMgr_RotateAgentApiToken_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -3545,6 +3584,12 @@ type AccountMgrServer interface {
 	SbzChangeEmail(context.Context, *AgentProfile) (*AgentProfile, error)
 	SyncPublicHolidays(context.Context, *account.SyncPublicHolidaysRequest) (*account.BusinessHours, error)
 	TransferOwner(context.Context, *Id) (*account.Agent, error)
+	// AI agents (Agent.type=aiagent). Create with CreateAgent, edit webhook_url/api_scopes/guidance with UpdateAgent,
+	// uninstall with DeleteAgent. Each change sends the matching agent.* webhook. Owners and admins only.
+	RotateAgentWebhookSecret(context.Context, *Id) (*account.Agent, error)
+	PingAgentWebhook(context.Context, *Id) (*Response, error)
+	// New agent token in ai_setting.api_token, returned once; the old one stops working at once.
+	RotateAgentApiToken(context.Context, *Id) (*account.Agent, error)
 	CheckLoginSession(context.Context, *LoginSession) (*LoginSession, error)
 	ListLoginSessions(context.Context, *LoginSession) (*Response, error)
 	LogoutSession(context.Context, *LoginSession) (*Empty, error)
@@ -3728,6 +3773,15 @@ func (UnimplementedAccountMgrServer) SyncPublicHolidays(context.Context, *accoun
 }
 func (UnimplementedAccountMgrServer) TransferOwner(context.Context, *Id) (*account.Agent, error) {
 	return nil, status.Error(codes.Unimplemented, "method TransferOwner not implemented")
+}
+func (UnimplementedAccountMgrServer) RotateAgentWebhookSecret(context.Context, *Id) (*account.Agent, error) {
+	return nil, status.Error(codes.Unimplemented, "method RotateAgentWebhookSecret not implemented")
+}
+func (UnimplementedAccountMgrServer) PingAgentWebhook(context.Context, *Id) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method PingAgentWebhook not implemented")
+}
+func (UnimplementedAccountMgrServer) RotateAgentApiToken(context.Context, *Id) (*account.Agent, error) {
+	return nil, status.Error(codes.Unimplemented, "method RotateAgentApiToken not implemented")
 }
 func (UnimplementedAccountMgrServer) CheckLoginSession(context.Context, *LoginSession) (*LoginSession, error) {
 	return nil, status.Error(codes.Unimplemented, "method CheckLoginSession not implemented")
@@ -4571,6 +4625,60 @@ func _AccountMgr_TransferOwner_Handler(srv interface{}, ctx context.Context, dec
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(AccountMgrServer).TransferOwner(ctx, req.(*Id))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AccountMgr_RotateAgentWebhookSecret_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Id)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountMgrServer).RotateAgentWebhookSecret(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AccountMgr_RotateAgentWebhookSecret_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountMgrServer).RotateAgentWebhookSecret(ctx, req.(*Id))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AccountMgr_PingAgentWebhook_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Id)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountMgrServer).PingAgentWebhook(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AccountMgr_PingAgentWebhook_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountMgrServer).PingAgentWebhook(ctx, req.(*Id))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AccountMgr_RotateAgentApiToken_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Id)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountMgrServer).RotateAgentApiToken(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AccountMgr_RotateAgentApiToken_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountMgrServer).RotateAgentApiToken(ctx, req.(*Id))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -5891,6 +5999,18 @@ var AccountMgr_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "TransferOwner",
 			Handler:    _AccountMgr_TransferOwner_Handler,
+		},
+		{
+			MethodName: "RotateAgentWebhookSecret",
+			Handler:    _AccountMgr_RotateAgentWebhookSecret_Handler,
+		},
+		{
+			MethodName: "PingAgentWebhook",
+			Handler:    _AccountMgr_PingAgentWebhook_Handler,
+		},
+		{
+			MethodName: "RotateAgentApiToken",
+			Handler:    _AccountMgr_RotateAgentApiToken_Handler,
 		},
 		{
 			MethodName: "CheckLoginSession",
@@ -16756,6 +16876,13 @@ const (
 	RecordMgr_ReportRecords_FullMethodName                  = "/header.RecordMgr/ReportRecords"
 	RecordMgr_ListRecordTypeActivities_FullMethodName       = "/header.RecordMgr/ListRecordTypeActivities"
 	RecordMgr_PongRecordEvent_FullMethodName                = "/header.RecordMgr/PongRecordEvent"
+	RecordMgr_CreateAgentSession_FullMethodName             = "/header.RecordMgr/CreateAgentSession"
+	RecordMgr_GetAgentSession_FullMethodName                = "/header.RecordMgr/GetAgentSession"
+	RecordMgr_ListAgentSessions_FullMethodName              = "/header.RecordMgr/ListAgentSessions"
+	RecordMgr_UpdateAgentSession_FullMethodName             = "/header.RecordMgr/UpdateAgentSession"
+	RecordMgr_CreateAgentActivity_FullMethodName            = "/header.RecordMgr/CreateAgentActivity"
+	RecordMgr_StopAgentSession_FullMethodName               = "/header.RecordMgr/StopAgentSession"
+	RecordMgr_RetryAgentSession_FullMethodName              = "/header.RecordMgr/RetryAgentSession"
 	RecordMgr_TagRecord_FullMethodName                      = "/header.RecordMgr/TagRecord"
 	RecordMgr_UntagRecord_FullMethodName                    = "/header.RecordMgr/UntagRecord"
 	RecordMgr_JoinRecord_FullMethodName                     = "/header.RecordMgr/JoinRecord"
@@ -16832,6 +16959,19 @@ type RecordMgrClient interface {
 	// History tab of a record type (see ListRecordTypeActivitiesRequest): Response.events, Response.next_anchor.
 	ListRecordTypeActivities(ctx context.Context, in *ListRecordTypeActivitiesRequest, opts ...grpc.CallOption) (*Response, error)
 	PongRecordEvent(ctx context.Context, in *Event, opts ...grpc.CallOption) (*Event, error)
+	// Agent Interaction: sessions of AI agents on records (see AgentSession). Sessions from mention or delegation
+	// are created by the record service itself when it handles the comment or UpdateRecord; CreateAgentSession is
+	// for an AI agent calling with its agent token (scope sessions:create, step 3 of the roadmap).
+	CreateAgentSession(ctx context.Context, in *AgentSession, opts ...grpc.CallOption) (*Response, error)
+	GetAgentSession(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error)
+	ListAgentSessions(ctx context.Context, in *ListAgentSessionsRequest, opts ...grpc.CallOption) (*Response, error)
+	UpdateAgentSession(ctx context.Context, in *AgentSession, opts ...grpc.CallOption) (*Response, error)
+	// Agent only (session token). Errors: session_stopped, activity_type_not_allowed, idempotency_conflict,
+	// body_too_long. Response.agent_activity, Response.agent_session (new state).
+	CreateAgentActivity(ctx context.Context, in *AgentActivity, opts ...grpc.CallOption) (*Response, error)
+	// Users: Stop button or "Không phải cho Subot". Revokes the session tokens, then sends stop_requested.
+	StopAgentSession(ctx context.Context, in *StopAgentSessionRequest, opts ...grpc.CallOption) (*Response, error)
+	RetryAgentSession(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error)
 	TagRecord(ctx context.Context, in *TagRequest, opts ...grpc.CallOption) (*Empty, error)
 	UntagRecord(ctx context.Context, in *TagRequest, opts ...grpc.CallOption) (*Empty, error)
 	JoinRecord(ctx context.Context, in *ConversationMember, opts ...grpc.CallOption) (*Empty, error)
@@ -17070,6 +17210,76 @@ func (c *recordMgrClient) PongRecordEvent(ctx context.Context, in *Event, opts .
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Event)
 	err := c.cc.Invoke(ctx, RecordMgr_PongRecordEvent_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *recordMgrClient) CreateAgentSession(ctx context.Context, in *AgentSession, opts ...grpc.CallOption) (*Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Response)
+	err := c.cc.Invoke(ctx, RecordMgr_CreateAgentSession_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *recordMgrClient) GetAgentSession(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Response)
+	err := c.cc.Invoke(ctx, RecordMgr_GetAgentSession_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *recordMgrClient) ListAgentSessions(ctx context.Context, in *ListAgentSessionsRequest, opts ...grpc.CallOption) (*Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Response)
+	err := c.cc.Invoke(ctx, RecordMgr_ListAgentSessions_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *recordMgrClient) UpdateAgentSession(ctx context.Context, in *AgentSession, opts ...grpc.CallOption) (*Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Response)
+	err := c.cc.Invoke(ctx, RecordMgr_UpdateAgentSession_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *recordMgrClient) CreateAgentActivity(ctx context.Context, in *AgentActivity, opts ...grpc.CallOption) (*Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Response)
+	err := c.cc.Invoke(ctx, RecordMgr_CreateAgentActivity_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *recordMgrClient) StopAgentSession(ctx context.Context, in *StopAgentSessionRequest, opts ...grpc.CallOption) (*Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Response)
+	err := c.cc.Invoke(ctx, RecordMgr_StopAgentSession_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *recordMgrClient) RetryAgentSession(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Response)
+	err := c.cc.Invoke(ctx, RecordMgr_RetryAgentSession_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -17555,6 +17765,19 @@ type RecordMgrServer interface {
 	// History tab of a record type (see ListRecordTypeActivitiesRequest): Response.events, Response.next_anchor.
 	ListRecordTypeActivities(context.Context, *ListRecordTypeActivitiesRequest) (*Response, error)
 	PongRecordEvent(context.Context, *Event) (*Event, error)
+	// Agent Interaction: sessions of AI agents on records (see AgentSession). Sessions from mention or delegation
+	// are created by the record service itself when it handles the comment or UpdateRecord; CreateAgentSession is
+	// for an AI agent calling with its agent token (scope sessions:create, step 3 of the roadmap).
+	CreateAgentSession(context.Context, *AgentSession) (*Response, error)
+	GetAgentSession(context.Context, *Id) (*Response, error)
+	ListAgentSessions(context.Context, *ListAgentSessionsRequest) (*Response, error)
+	UpdateAgentSession(context.Context, *AgentSession) (*Response, error)
+	// Agent only (session token). Errors: session_stopped, activity_type_not_allowed, idempotency_conflict,
+	// body_too_long. Response.agent_activity, Response.agent_session (new state).
+	CreateAgentActivity(context.Context, *AgentActivity) (*Response, error)
+	// Users: Stop button or "Không phải cho Subot". Revokes the session tokens, then sends stop_requested.
+	StopAgentSession(context.Context, *StopAgentSessionRequest) (*Response, error)
+	RetryAgentSession(context.Context, *Id) (*Response, error)
 	TagRecord(context.Context, *TagRequest) (*Empty, error)
 	UntagRecord(context.Context, *TagRequest) (*Empty, error)
 	JoinRecord(context.Context, *ConversationMember) (*Empty, error)
@@ -17672,6 +17895,27 @@ func (UnimplementedRecordMgrServer) ListRecordTypeActivities(context.Context, *L
 }
 func (UnimplementedRecordMgrServer) PongRecordEvent(context.Context, *Event) (*Event, error) {
 	return nil, status.Error(codes.Unimplemented, "method PongRecordEvent not implemented")
+}
+func (UnimplementedRecordMgrServer) CreateAgentSession(context.Context, *AgentSession) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateAgentSession not implemented")
+}
+func (UnimplementedRecordMgrServer) GetAgentSession(context.Context, *Id) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetAgentSession not implemented")
+}
+func (UnimplementedRecordMgrServer) ListAgentSessions(context.Context, *ListAgentSessionsRequest) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListAgentSessions not implemented")
+}
+func (UnimplementedRecordMgrServer) UpdateAgentSession(context.Context, *AgentSession) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateAgentSession not implemented")
+}
+func (UnimplementedRecordMgrServer) CreateAgentActivity(context.Context, *AgentActivity) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateAgentActivity not implemented")
+}
+func (UnimplementedRecordMgrServer) StopAgentSession(context.Context, *StopAgentSessionRequest) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method StopAgentSession not implemented")
+}
+func (UnimplementedRecordMgrServer) RetryAgentSession(context.Context, *Id) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method RetryAgentSession not implemented")
 }
 func (UnimplementedRecordMgrServer) TagRecord(context.Context, *TagRequest) (*Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method TagRecord not implemented")
@@ -18149,6 +18393,132 @@ func _RecordMgr_PongRecordEvent_Handler(srv interface{}, ctx context.Context, de
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(RecordMgrServer).PongRecordEvent(ctx, req.(*Event))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _RecordMgr_CreateAgentSession_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AgentSession)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RecordMgrServer).CreateAgentSession(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RecordMgr_CreateAgentSession_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RecordMgrServer).CreateAgentSession(ctx, req.(*AgentSession))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _RecordMgr_GetAgentSession_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Id)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RecordMgrServer).GetAgentSession(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RecordMgr_GetAgentSession_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RecordMgrServer).GetAgentSession(ctx, req.(*Id))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _RecordMgr_ListAgentSessions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListAgentSessionsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RecordMgrServer).ListAgentSessions(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RecordMgr_ListAgentSessions_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RecordMgrServer).ListAgentSessions(ctx, req.(*ListAgentSessionsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _RecordMgr_UpdateAgentSession_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AgentSession)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RecordMgrServer).UpdateAgentSession(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RecordMgr_UpdateAgentSession_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RecordMgrServer).UpdateAgentSession(ctx, req.(*AgentSession))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _RecordMgr_CreateAgentActivity_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AgentActivity)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RecordMgrServer).CreateAgentActivity(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RecordMgr_CreateAgentActivity_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RecordMgrServer).CreateAgentActivity(ctx, req.(*AgentActivity))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _RecordMgr_StopAgentSession_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(StopAgentSessionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RecordMgrServer).StopAgentSession(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RecordMgr_StopAgentSession_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RecordMgrServer).StopAgentSession(ctx, req.(*StopAgentSessionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _RecordMgr_RetryAgentSession_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Id)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RecordMgrServer).RetryAgentSession(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RecordMgr_RetryAgentSession_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RecordMgrServer).RetryAgentSession(ctx, req.(*Id))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -19041,6 +19411,34 @@ var RecordMgr_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "PongRecordEvent",
 			Handler:    _RecordMgr_PongRecordEvent_Handler,
+		},
+		{
+			MethodName: "CreateAgentSession",
+			Handler:    _RecordMgr_CreateAgentSession_Handler,
+		},
+		{
+			MethodName: "GetAgentSession",
+			Handler:    _RecordMgr_GetAgentSession_Handler,
+		},
+		{
+			MethodName: "ListAgentSessions",
+			Handler:    _RecordMgr_ListAgentSessions_Handler,
+		},
+		{
+			MethodName: "UpdateAgentSession",
+			Handler:    _RecordMgr_UpdateAgentSession_Handler,
+		},
+		{
+			MethodName: "CreateAgentActivity",
+			Handler:    _RecordMgr_CreateAgentActivity_Handler,
+		},
+		{
+			MethodName: "StopAgentSession",
+			Handler:    _RecordMgr_StopAgentSession_Handler,
+		},
+		{
+			MethodName: "RetryAgentSession",
+			Handler:    _RecordMgr_RetryAgentSession_Handler,
 		},
 		{
 			MethodName: "TagRecord",
