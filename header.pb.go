@@ -5819,8 +5819,6 @@ type Key struct {
 	ProductId      string                 `protobuf:"bytes,4,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
 	BillId         string                 `protobuf:"bytes,5,opt,name=bill_id,json=billId,proto3" json:"bill_id,omitempty"`
 	OrderCommentId string                 `protobuf:"bytes,6,opt,name=order_comment_id,json=orderCommentId,proto3" json:"order_comment_id,omitempty"`
-	TaskId         string                 `protobuf:"bytes,7,opt,name=task_id,json=taskId,proto3" json:"task_id,omitempty"`
-	TaskCommentId  string                 `protobuf:"bytes,8,opt,name=task_comment_id,json=taskCommentId,proto3" json:"task_comment_id,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -5886,20 +5884,6 @@ func (x *Key) GetBillId() string {
 func (x *Key) GetOrderCommentId() string {
 	if x != nil {
 		return x.OrderCommentId
-	}
-	return ""
-}
-
-func (x *Key) GetTaskId() string {
-	if x != nil {
-		return x.TaskId
-	}
-	return ""
-}
-
-func (x *Key) GetTaskCommentId() string {
-	if x != nil {
-		return x.TaskCommentId
 	}
 	return ""
 }
@@ -80671,23 +80655,30 @@ type AgentActivity struct {
 	Id        string                 `protobuf:"bytes,3,opt,name=id,proto3" json:"id,omitempty"` // aa...
 	SessionId string                 `protobuf:"bytes,4,opt,name=session_id,json=sessionId,proto3" json:"session_id,omitempty"`
 	RecordId  string                 `protobuf:"bytes,5,opt,name=record_id,json=recordId,proto3" json:"record_id,omitempty"` // read-only, copied from the session
-	// prompt (user), thought, action, elicitation, response, error.
+	// prompt (user), thought, action, elicitation, response, error, reaction.
 	// elicitation, response and error become an internal comment of the agent in the session thread.
+	// reaction adds (or removes) the agent's emoji on a comment of the session record: no comment,
+	// no state change, no notification.
 	Type string `protobuf:"bytes,6,opt,name=type,proto3" json:"type,omitempty"`
 	Body string `protobuf:"bytes,7,opt,name=body,proto3" json:"body,omitempty"` // markdown, max 20000 chars. thought, elicitation, response, error, prompt
 	// type=action
 	Action    string `protobuf:"bytes,8,opt,name=action,proto3" json:"action,omitempty"` // e.g. "Tìm log gửi tin Zalo"
 	Parameter string `protobuf:"bytes,9,opt,name=parameter,proto3" json:"parameter,omitempty"`
 	Result    string `protobuf:"bytes,10,opt,name=result,proto3" json:"result,omitempty"`
-	Ephemeral bool   `protobuf:"varint,11,opt,name=ephemeral,proto3" json:"ephemeral,omitempty"`                 // thought and action only: replaced in the UI by the next activity
-	CommentId string `protobuf:"bytes,12,opt,name=comment_id,json=commentId,proto3" json:"comment_id,omitempty"` // read-only: comment created from (or, for prompt, routed into) this activity
-	By        string `protobuf:"bytes,13,opt,name=by,proto3" json:"by,omitempty"`                                // read-only: agent id of the AI agent, or of the user for prompt
-	Routing   string `protobuf:"bytes,14,opt,name=routing,proto3" json:"routing,omitempty"`                      // prompt only: mention, thread_reply, follow_up_window
+	Ephemeral bool   `protobuf:"varint,11,opt,name=ephemeral,proto3" json:"ephemeral,omitempty"` // thought and action only: replaced in the UI by the next activity
+	// read-only: comment created from (or, for prompt, routed into) this activity.
+	// type=reaction: the comment reacted to, set by the agent; empty = the comment that called the agent.
+	CommentId string `protobuf:"bytes,12,opt,name=comment_id,json=commentId,proto3" json:"comment_id,omitempty"`
+	By        string `protobuf:"bytes,13,opt,name=by,proto3" json:"by,omitempty"`           // read-only: agent id of the AI agent, or of the user for prompt
+	Routing   string `protobuf:"bytes,14,opt,name=routing,proto3" json:"routing,omitempty"` // prompt only: mention, thread_reply, follow_up_window
 	// Agent side request key (Idempotency-Key header), remembered 24h. Same key + same body = same activity.
 	IdempotencyKey string `protobuf:"bytes,15,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"`
-	Created        int64  `protobuf:"varint,20,opt,name=created,proto3" json:"created,omitempty"` // ms
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// type=reaction
+	Emoji         string `protobuf:"bytes,16,opt,name=emoji,proto3" json:"emoji,omitempty"`      // e.g. "👀", required
+	Remove        bool   `protobuf:"varint,17,opt,name=remove,proto3" json:"remove,omitempty"`   // true: remove the agent's emoji instead of adding it
+	Created       int64  `protobuf:"varint,20,opt,name=created,proto3" json:"created,omitempty"` // ms
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *AgentActivity) Reset() {
@@ -80823,6 +80814,20 @@ func (x *AgentActivity) GetIdempotencyKey() string {
 		return x.IdempotencyKey
 	}
 	return ""
+}
+
+func (x *AgentActivity) GetEmoji() string {
+	if x != nil {
+		return x.Emoji
+	}
+	return ""
+}
+
+func (x *AgentActivity) GetRemove() bool {
+	if x != nil {
+		return x.Remove
+	}
+	return false
 }
 
 func (x *AgentActivity) GetCreated() int64 {
@@ -82487,7 +82492,7 @@ const file_header_proto_rawDesc = "" +
 	" \x01(\x02R\tlongitude\x12\x1f\n" +
 	"\vpostal_code\x18\v \x01(\tR\n" +
 	"postalCode\x12\x0e\n" +
-	"\x02ip\x18\f \x01(\tR\x02ip\"\xe2\x01\n" +
+	"\x02ip\x18\f \x01(\tR\x02ip\"\xa1\x01\n" +
 	"\x03Key\x12\x1d\n" +
 	"\n" +
 	"account_id\x18\x02 \x01(\tR\taccountId\x12\x19\n" +
@@ -82495,9 +82500,7 @@ const file_header_proto_rawDesc = "" +
 	"\n" +
 	"product_id\x18\x04 \x01(\tR\tproductId\x12\x17\n" +
 	"\abill_id\x18\x05 \x01(\tR\x06billId\x12(\n" +
-	"\x10order_comment_id\x18\x06 \x01(\tR\x0eorderCommentId\x12\x17\n" +
-	"\atask_id\x18\a \x01(\tR\x06taskId\x12&\n" +
-	"\x0ftask_comment_id\x18\b \x01(\tR\rtaskCommentId\"\xea\x01\n" +
+	"\x10order_comment_id\x18\x06 \x01(\tR\x0eorderCommentId\"\xea\x01\n" +
 	"\x0fUserReportEntry\x12\x1c\n" +
 	"\tdatapoint\x18\a \x03(\x03R\tdatapoint\x12\x14\n" +
 	"\x05count\x18\b \x01(\x03R\x05count\x12K\n" +
@@ -91546,7 +91549,7 @@ const file_header_proto_rawDesc = "" +
 	"activities\"A\n" +
 	"\rAgentPlanItem\x12\x18\n" +
 	"\acontent\x18\x02 \x01(\tR\acontent\x12\x16\n" +
-	"\x06status\x18\x03 \x01(\tR\x06status\"\xbd\x03\n" +
+	"\x06status\x18\x03 \x01(\tR\x06status\"\xeb\x03\n" +
 	"\rAgentActivity\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
 	"\n" +
@@ -91566,7 +91569,9 @@ const file_header_proto_rawDesc = "" +
 	"comment_id\x18\f \x01(\tR\tcommentId\x12\x0e\n" +
 	"\x02by\x18\r \x01(\tR\x02by\x12\x18\n" +
 	"\arouting\x18\x0e \x01(\tR\arouting\x12'\n" +
-	"\x0fidempotency_key\x18\x0f \x01(\tR\x0eidempotencyKey\x12\x18\n" +
+	"\x0fidempotency_key\x18\x0f \x01(\tR\x0eidempotencyKey\x12\x14\n" +
+	"\x05emoji\x18\x10 \x01(\tR\x05emoji\x12\x16\n" +
+	"\x06remove\x18\x11 \x01(\bR\x06remove\x12\x18\n" +
 	"\acreated\x18\x14 \x01(\x03R\acreated\"\xb3\x01\n" +
 	"\x17StopAgentSessionRequest\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
