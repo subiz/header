@@ -1955,7 +1955,7 @@ func (x AgentProfile_ProfileState) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use AgentProfile_ProfileState.Descriptor instead.
 func (AgentProfile_ProfileState) EnumDescriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{461, 0}
+	return file_header_proto_rawDescGZIP(), []int{462, 0}
 }
 
 type SetupFeatureStatus_Status int32
@@ -2004,7 +2004,7 @@ func (x SetupFeatureStatus_Status) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use SetupFeatureStatus_Status.Descriptor instead.
 func (SetupFeatureStatus_Status) EnumDescriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{489, 0}
+	return file_header_proto_rawDescGZIP(), []int{490, 0}
 }
 
 type PushToken_Platform int32
@@ -2053,7 +2053,7 @@ func (x PushToken_Platform) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use PushToken_Platform.Descriptor instead.
 func (PushToken_Platform) EnumDescriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{549, 0}
+	return file_header_proto_rawDescGZIP(), []int{550, 0}
 }
 
 // cho phep renew
@@ -2112,7 +2112,7 @@ func (x Plan_Type) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Plan_Type.Descriptor instead.
 func (Plan_Type) EnumDescriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{588, 0}
+	return file_header_proto_rawDescGZIP(), []int{589, 0}
 }
 
 type Empty struct {
@@ -7210,6 +7210,7 @@ type Data struct {
 	ResourceGroupMember   *ResourceGroupMember `protobuf:"bytes,159,opt,name=resource_group_member,json=resourceGroupMember,proto3" json:"resource_group_member,omitempty"` // record_type_member_added/updated/removed
 	AgentSession          *AgentSession        `protobuf:"bytes,160,opt,name=agent_session,json=agentSession,proto3" json:"agent_session,omitempty"`                        // agent_session_created, agent_session_updated (realtime to dashboard)
 	AgentActivity         *AgentActivity       `protobuf:"bytes,161,opt,name=agent_activity,json=agentActivity,proto3" json:"agent_activity,omitempty"`                     // agent_activity_created; an ephemeral one is replaced by the next
+	RecordTemplate        *RecordTemplate      `protobuf:"bytes,162,opt,name=record_template,json=recordTemplate,proto3" json:"record_template,omitempty"`                  // record_template_created, record_template_updated, record_template_deleted
 	unknownFields         protoimpl.UnknownFields
 	sizeCache             protoimpl.SizeCache
 }
@@ -7961,6 +7962,13 @@ func (x *Data) GetAgentSession() *AgentSession {
 func (x *Data) GetAgentActivity() *AgentActivity {
 	if x != nil {
 		return x.AgentActivity
+	}
+	return nil
+}
+
+func (x *Data) GetRecordTemplate() *RecordTemplate {
+	if x != nil {
+		return x.RecordTemplate
 	}
 	return nil
 }
@@ -48895,6 +48903,7 @@ type Response struct {
 	AgentActivity          *AgentActivity          `protobuf:"bytes,352,opt,name=agent_activity,json=agentActivity,proto3" json:"agent_activity,omitempty"`
 	AgentActivities        []*AgentActivity        `protobuf:"bytes,353,rep,name=agent_activities,json=agentActivities,proto3" json:"agent_activities,omitempty"`
 	WebhookTestResult      *WebhookTestResult      `protobuf:"bytes,354,opt,name=webhook_test_result,json=webhookTestResult,proto3" json:"webhook_test_result,omitempty"` // AccountMgr.PingAgentWebhook
+	RecordTemplate         *RecordTemplate         `protobuf:"bytes,355,opt,name=record_template,json=recordTemplate,proto3" json:"record_template,omitempty"`            // RecordMgr.Read/Create/UpdateRecordTemplate
 	unknownFields          protoimpl.UnknownFields
 	sizeCache              protoimpl.SizeCache
 }
@@ -50381,6 +50390,13 @@ func (x *Response) GetAgentActivities() []*AgentActivity {
 func (x *Response) GetWebhookTestResult() *WebhookTestResult {
 	if x != nil {
 		return x.WebhookTestResult
+	}
+	return nil
+}
+
+func (x *Response) GetRecordTemplate() *RecordTemplate {
+	if x != nil {
+		return x.RecordTemplate
 	}
 	return nil
 }
@@ -56024,29 +56040,35 @@ func (x *TicketTemplate) GetError() *Error {
 	return nil
 }
 
+// A record template prefills the dashboard's create-record form; the client applies it (the server only stores
+// it): title, description, priority, stage, assignee, tags and fields, then creates one child task per tasks entry.
+// Managed (RecordMgr.Create/Update/DeleteRecordTemplate) by account owners, admins and managers; read by agents who
+// can create records in one of its types. See record README "Record template".
 type RecordTemplate struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
 	Ctx       *common.Context        `protobuf:"bytes,1,opt,name=ctx,proto3" json:"ctx,omitempty"`
 	AccountId string                 `protobuf:"bytes,2,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
 	Id        string                 `protobuf:"bytes,3,opt,name=id,proto3" json:"id,omitempty"`
-	Types     []string               `protobuf:"bytes,4,rep,name=types,proto3" json:"types,omitempty"` // visible with those record-types, empty -> all types
-	Title     string                 `protobuf:"bytes,10,opt,name=title,proto3" json:"title,omitempty"`
+	Types     []string               `protobuf:"bytes,4,rep,name=types,proto3" json:"types,omitempty"`       // record types it applies to; empty = every type
+	Name      string                 `protobuf:"bytes,27,opt,name=name,proto3" json:"name,omitempty"`        // required: the template's own name in pickers
+	Title     string                 `protobuf:"bytes,10,opt,name=title,proto3" json:"title,omitempty"`      // record title to prefill
 	Created   int64                  `protobuf:"varint,11,opt,name=created,proto3" json:"created,omitempty"` // ms
 	CreatedBy string                 `protobuf:"bytes,12,opt,name=created_by,json=createdBy,proto3" json:"created_by,omitempty"`
 	Updated   int64                  `protobuf:"varint,13,opt,name=updated,proto3" json:"updated,omitempty"` // ms
 	UpdatedBy string                 `protobuf:"bytes,14,opt,name=updated_by,json=updatedBy,proto3" json:"updated_by,omitempty"`
 	// template data
-	Description   *Block               `protobuf:"bytes,15,opt,name=description,proto3" json:"description,omitempty"`
-	Form          *Form                `protobuf:"bytes,16,opt,name=form,proto3" json:"form,omitempty"`
-	IntputType    string               `protobuf:"bytes,17,opt,name=intput_type,json=intputType,proto3" json:"intput_type,omitempty"` // desc | form
-	Priority      string               `protobuf:"bytes,19,opt,name=priority,proto3" json:"priority,omitempty"`
-	Stage         string               `protobuf:"bytes,20,opt,name=stage,proto3" json:"stage,omitempty"`
-	Assignee      string               `protobuf:"bytes,21,opt,name=assignee,proto3" json:"assignee,omitempty"`
-	Tags          []*Tag               `protobuf:"bytes,22,rep,name=tags,proto3" json:"tags,omitempty"`
-	Associations  []*RecordAssociation `protobuf:"bytes,23,rep,name=associations,proto3" json:"associations,omitempty"` // task
-	Items         []*OrderItem         `protobuf:"bytes,24,rep,name=items,proto3" json:"items,omitempty"`
-	Fields        []*KV                `protobuf:"bytes,25,rep,name=fields,proto3" json:"fields,omitempty"`
-	Error         *Error               `protobuf:"bytes,50,opt,name=error,proto3" json:"error,omitempty"`
+	Description   *Block                `protobuf:"bytes,15,opt,name=description,proto3" json:"description,omitempty"`
+	Form          *Form                 `protobuf:"bytes,16,opt,name=form,proto3" json:"form,omitempty"`                               // unused, cleared by the server
+	IntputType    string                `protobuf:"bytes,17,opt,name=intput_type,json=intputType,proto3" json:"intput_type,omitempty"` // unused, cleared by the server
+	Priority      string                `protobuf:"bytes,19,opt,name=priority,proto3" json:"priority,omitempty"`                       // low | medium | high | urgent | ""
+	Stage         string                `protobuf:"bytes,20,opt,name=stage,proto3" json:"stage,omitempty"`                             // a stage id; skipped when the type being created has no such stage
+	Assignee      string                `protobuf:"bytes,21,opt,name=assignee,proto3" json:"assignee,omitempty"`
+	Tags          []*Tag                `protobuf:"bytes,22,rep,name=tags,proto3" json:"tags,omitempty"`
+	Associations  []*RecordAssociation  `protobuf:"bytes,23,rep,name=associations,proto3" json:"associations,omitempty"` // unused, cleared by the server
+	Items         []*OrderItem          `protobuf:"bytes,24,rep,name=items,proto3" json:"items,omitempty"`               // unused, cleared by the server
+	Fields        []*KV                 `protobuf:"bytes,25,rep,name=fields,proto3" json:"fields,omitempty"`
+	Tasks         []*RecordTemplateTask `protobuf:"bytes,26,rep,name=tasks,proto3" json:"tasks,omitempty"` // child tasks created with the record, at most 50
+	Error         *Error                `protobuf:"bytes,50,opt,name=error,proto3" json:"error,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -56107,6 +56129,13 @@ func (x *RecordTemplate) GetTypes() []string {
 		return x.Types
 	}
 	return nil
+}
+
+func (x *RecordTemplate) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
 }
 
 func (x *RecordTemplate) GetTitle() string {
@@ -56214,11 +56243,87 @@ func (x *RecordTemplate) GetFields() []*KV {
 	return nil
 }
 
+func (x *RecordTemplate) GetTasks() []*RecordTemplateTask {
+	if x != nil {
+		return x.Tasks
+	}
+	return nil
+}
+
 func (x *RecordTemplate) GetError() *Error {
 	if x != nil {
 		return x.Error
 	}
 	return nil
+}
+
+// One child task of a RecordTemplate: a task (record type Task) linked as a child of the created record.
+type RecordTemplateTask struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Title         string                 `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"` // required
+	Assignee      string                 `protobuf:"bytes,3,opt,name=assignee,proto3" json:"assignee,omitempty"`
+	Priority      string                 `protobuf:"bytes,4,opt,name=priority,proto3" json:"priority,omitempty"`                             // low | medium | high | urgent | ""
+	DueAfterSec   int64                  `protobuf:"varint,5,opt,name=due_after_sec,json=dueAfterSec,proto3" json:"due_after_sec,omitempty"` // due_at = creation time + due_after_sec; 0 = no due date
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RecordTemplateTask) Reset() {
+	*x = RecordTemplateTask{}
+	mi := &file_header_proto_msgTypes[433]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RecordTemplateTask) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RecordTemplateTask) ProtoMessage() {}
+
+func (x *RecordTemplateTask) ProtoReflect() protoreflect.Message {
+	mi := &file_header_proto_msgTypes[433]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RecordTemplateTask.ProtoReflect.Descriptor instead.
+func (*RecordTemplateTask) Descriptor() ([]byte, []int) {
+	return file_header_proto_rawDescGZIP(), []int{433}
+}
+
+func (x *RecordTemplateTask) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
+func (x *RecordTemplateTask) GetAssignee() string {
+	if x != nil {
+		return x.Assignee
+	}
+	return ""
+}
+
+func (x *RecordTemplateTask) GetPriority() string {
+	if x != nil {
+		return x.Priority
+	}
+	return ""
+}
+
+func (x *RecordTemplateTask) GetDueAfterSec() int64 {
+	if x != nil {
+		return x.DueAfterSec
+	}
+	return 0
 }
 
 type RecordType struct {
@@ -56262,7 +56367,7 @@ type RecordType struct {
 
 func (x *RecordType) Reset() {
 	*x = RecordType{}
-	mi := &file_header_proto_msgTypes[433]
+	mi := &file_header_proto_msgTypes[434]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -56274,7 +56379,7 @@ func (x *RecordType) String() string {
 func (*RecordType) ProtoMessage() {}
 
 func (x *RecordType) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[433]
+	mi := &file_header_proto_msgTypes[434]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -56287,7 +56392,7 @@ func (x *RecordType) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RecordType.ProtoReflect.Descriptor instead.
 func (*RecordType) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{433}
+	return file_header_proto_rawDescGZIP(), []int{434}
 }
 
 func (x *RecordType) GetCtx() *common.Context {
@@ -56490,7 +56595,7 @@ type RecordPipeline struct {
 
 func (x *RecordPipeline) Reset() {
 	*x = RecordPipeline{}
-	mi := &file_header_proto_msgTypes[434]
+	mi := &file_header_proto_msgTypes[435]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -56502,7 +56607,7 @@ func (x *RecordPipeline) String() string {
 func (*RecordPipeline) ProtoMessage() {}
 
 func (x *RecordPipeline) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[434]
+	mi := &file_header_proto_msgTypes[435]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -56515,7 +56620,7 @@ func (x *RecordPipeline) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RecordPipeline.ProtoReflect.Descriptor instead.
 func (*RecordPipeline) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{434}
+	return file_header_proto_rawDescGZIP(), []int{435}
 }
 
 func (x *RecordPipeline) GetCtx() *common.Context {
@@ -56603,7 +56708,7 @@ type RecordAssociation struct {
 
 func (x *RecordAssociation) Reset() {
 	*x = RecordAssociation{}
-	mi := &file_header_proto_msgTypes[435]
+	mi := &file_header_proto_msgTypes[436]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -56615,7 +56720,7 @@ func (x *RecordAssociation) String() string {
 func (*RecordAssociation) ProtoMessage() {}
 
 func (x *RecordAssociation) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[435]
+	mi := &file_header_proto_msgTypes[436]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -56628,7 +56733,7 @@ func (x *RecordAssociation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RecordAssociation.ProtoReflect.Descriptor instead.
 func (*RecordAssociation) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{435}
+	return file_header_proto_rawDescGZIP(), []int{436}
 }
 
 func (x *RecordAssociation) GetCtx() *common.Context {
@@ -56763,7 +56868,7 @@ type Record struct {
 
 func (x *Record) Reset() {
 	*x = Record{}
-	mi := &file_header_proto_msgTypes[436]
+	mi := &file_header_proto_msgTypes[437]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -56775,7 +56880,7 @@ func (x *Record) String() string {
 func (*Record) ProtoMessage() {}
 
 func (x *Record) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[436]
+	mi := &file_header_proto_msgTypes[437]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -56788,7 +56893,7 @@ func (x *Record) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Record.ProtoReflect.Descriptor instead.
 func (*Record) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{436}
+	return file_header_proto_rawDescGZIP(), []int{437}
 }
 
 func (x *Record) GetCtx() *common.Context {
@@ -57322,7 +57427,7 @@ type Ticket struct {
 
 func (x *Ticket) Reset() {
 	*x = Ticket{}
-	mi := &file_header_proto_msgTypes[437]
+	mi := &file_header_proto_msgTypes[438]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -57334,7 +57439,7 @@ func (x *Ticket) String() string {
 func (*Ticket) ProtoMessage() {}
 
 func (x *Ticket) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[437]
+	mi := &file_header_proto_msgTypes[438]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -57347,7 +57452,7 @@ func (x *Ticket) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Ticket.ProtoReflect.Descriptor instead.
 func (*Ticket) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{437}
+	return file_header_proto_rawDescGZIP(), []int{438}
 }
 
 func (x *Ticket) GetCtx() *common.Context {
@@ -57856,7 +57961,7 @@ type ReceiptMember struct {
 
 func (x *ReceiptMember) Reset() {
 	*x = ReceiptMember{}
-	mi := &file_header_proto_msgTypes[438]
+	mi := &file_header_proto_msgTypes[439]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -57868,7 +57973,7 @@ func (x *ReceiptMember) String() string {
 func (*ReceiptMember) ProtoMessage() {}
 
 func (x *ReceiptMember) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[438]
+	mi := &file_header_proto_msgTypes[439]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -57881,7 +57986,7 @@ func (x *ReceiptMember) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReceiptMember.ProtoReflect.Descriptor instead.
 func (*ReceiptMember) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{438}
+	return file_header_proto_rawDescGZIP(), []int{439}
 }
 
 func (x *ReceiptMember) GetCtx() *common.Context {
@@ -57944,7 +58049,7 @@ type TicketHistoryEntry struct {
 
 func (x *TicketHistoryEntry) Reset() {
 	*x = TicketHistoryEntry{}
-	mi := &file_header_proto_msgTypes[439]
+	mi := &file_header_proto_msgTypes[440]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -57956,7 +58061,7 @@ func (x *TicketHistoryEntry) String() string {
 func (*TicketHistoryEntry) ProtoMessage() {}
 
 func (x *TicketHistoryEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[439]
+	mi := &file_header_proto_msgTypes[440]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -57969,7 +58074,7 @@ func (x *TicketHistoryEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TicketHistoryEntry.ProtoReflect.Descriptor instead.
 func (*TicketHistoryEntry) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{439}
+	return file_header_proto_rawDescGZIP(), []int{440}
 }
 
 func (x *TicketHistoryEntry) GetEvent() *Event {
@@ -58017,7 +58122,7 @@ type ListTicketRequest struct {
 
 func (x *ListTicketRequest) Reset() {
 	*x = ListTicketRequest{}
-	mi := &file_header_proto_msgTypes[440]
+	mi := &file_header_proto_msgTypes[441]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -58029,7 +58134,7 @@ func (x *ListTicketRequest) String() string {
 func (*ListTicketRequest) ProtoMessage() {}
 
 func (x *ListTicketRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[440]
+	mi := &file_header_proto_msgTypes[441]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -58042,7 +58147,7 @@ func (x *ListTicketRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTicketRequest.ProtoReflect.Descriptor instead.
 func (*ListTicketRequest) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{440}
+	return file_header_proto_rawDescGZIP(), []int{441}
 }
 
 func (x *ListTicketRequest) GetCtx() *common.Context {
@@ -58170,7 +58275,7 @@ type LiveViewMetric struct {
 
 func (x *LiveViewMetric) Reset() {
 	*x = LiveViewMetric{}
-	mi := &file_header_proto_msgTypes[441]
+	mi := &file_header_proto_msgTypes[442]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -58182,7 +58287,7 @@ func (x *LiveViewMetric) String() string {
 func (*LiveViewMetric) ProtoMessage() {}
 
 func (x *LiveViewMetric) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[441]
+	mi := &file_header_proto_msgTypes[442]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -58195,7 +58300,7 @@ func (x *LiveViewMetric) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LiveViewMetric.ProtoReflect.Descriptor instead.
 func (*LiveViewMetric) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{441}
+	return file_header_proto_rawDescGZIP(), []int{442}
 }
 
 func (x *LiveViewMetric) GetCount() int64 {
@@ -58254,7 +58359,7 @@ type LiveUserView struct {
 
 func (x *LiveUserView) Reset() {
 	*x = LiveUserView{}
-	mi := &file_header_proto_msgTypes[442]
+	mi := &file_header_proto_msgTypes[443]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -58266,7 +58371,7 @@ func (x *LiveUserView) String() string {
 func (*LiveUserView) ProtoMessage() {}
 
 func (x *LiveUserView) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[442]
+	mi := &file_header_proto_msgTypes[443]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -58279,7 +58384,7 @@ func (x *LiveUserView) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LiveUserView.ProtoReflect.Descriptor instead.
 func (*LiveUserView) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{442}
+	return file_header_proto_rawDescGZIP(), []int{443}
 }
 
 func (x *LiveUserView) GetCtx() *common.Context {
@@ -58395,7 +58500,7 @@ type BotTemplate struct {
 
 func (x *BotTemplate) Reset() {
 	*x = BotTemplate{}
-	mi := &file_header_proto_msgTypes[443]
+	mi := &file_header_proto_msgTypes[444]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -58407,7 +58512,7 @@ func (x *BotTemplate) String() string {
 func (*BotTemplate) ProtoMessage() {}
 
 func (x *BotTemplate) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[443]
+	mi := &file_header_proto_msgTypes[444]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -58420,7 +58525,7 @@ func (x *BotTemplate) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BotTemplate.ProtoReflect.Descriptor instead.
 func (*BotTemplate) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{443}
+	return file_header_proto_rawDescGZIP(), []int{444}
 }
 
 func (x *BotTemplate) GetCtx() *common.Context {
@@ -58545,7 +58650,7 @@ type ResourceGroupMember struct {
 
 func (x *ResourceGroupMember) Reset() {
 	*x = ResourceGroupMember{}
-	mi := &file_header_proto_msgTypes[444]
+	mi := &file_header_proto_msgTypes[445]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -58557,7 +58662,7 @@ func (x *ResourceGroupMember) String() string {
 func (*ResourceGroupMember) ProtoMessage() {}
 
 func (x *ResourceGroupMember) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[444]
+	mi := &file_header_proto_msgTypes[445]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -58570,7 +58675,7 @@ func (x *ResourceGroupMember) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResourceGroupMember.ProtoReflect.Descriptor instead.
 func (*ResourceGroupMember) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{444}
+	return file_header_proto_rawDescGZIP(), []int{445}
 }
 
 func (x *ResourceGroupMember) GetCtx() *common.Context {
@@ -58683,7 +58788,7 @@ type SLAPolicy struct {
 
 func (x *SLAPolicy) Reset() {
 	*x = SLAPolicy{}
-	mi := &file_header_proto_msgTypes[445]
+	mi := &file_header_proto_msgTypes[446]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -58695,7 +58800,7 @@ func (x *SLAPolicy) String() string {
 func (*SLAPolicy) ProtoMessage() {}
 
 func (x *SLAPolicy) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[445]
+	mi := &file_header_proto_msgTypes[446]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -58708,7 +58813,7 @@ func (x *SLAPolicy) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SLAPolicy.ProtoReflect.Descriptor instead.
 func (*SLAPolicy) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{445}
+	return file_header_proto_rawDescGZIP(), []int{446}
 }
 
 func (x *SLAPolicy) GetCtx() *common.Context {
@@ -58898,7 +59003,7 @@ type ArticleSEOSetting struct {
 
 func (x *ArticleSEOSetting) Reset() {
 	*x = ArticleSEOSetting{}
-	mi := &file_header_proto_msgTypes[446]
+	mi := &file_header_proto_msgTypes[447]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -58910,7 +59015,7 @@ func (x *ArticleSEOSetting) String() string {
 func (*ArticleSEOSetting) ProtoMessage() {}
 
 func (x *ArticleSEOSetting) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[446]
+	mi := &file_header_proto_msgTypes[447]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -58923,7 +59028,7 @@ func (x *ArticleSEOSetting) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArticleSEOSetting.ProtoReflect.Descriptor instead.
 func (*ArticleSEOSetting) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{446}
+	return file_header_proto_rawDescGZIP(), []int{447}
 }
 
 func (x *ArticleSEOSetting) GetPageTitle() map[string]string {
@@ -59015,7 +59120,7 @@ type Article struct {
 
 func (x *Article) Reset() {
 	*x = Article{}
-	mi := &file_header_proto_msgTypes[447]
+	mi := &file_header_proto_msgTypes[448]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -59027,7 +59132,7 @@ func (x *Article) String() string {
 func (*Article) ProtoMessage() {}
 
 func (x *Article) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[447]
+	mi := &file_header_proto_msgTypes[448]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -59040,7 +59145,7 @@ func (x *Article) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Article.ProtoReflect.Descriptor instead.
 func (*Article) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{447}
+	return file_header_proto_rawDescGZIP(), []int{448}
 }
 
 func (x *Article) GetCtx() *common.Context {
@@ -59281,7 +59386,7 @@ type ArticleCategory struct {
 
 func (x *ArticleCategory) Reset() {
 	*x = ArticleCategory{}
-	mi := &file_header_proto_msgTypes[448]
+	mi := &file_header_proto_msgTypes[449]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -59293,7 +59398,7 @@ func (x *ArticleCategory) String() string {
 func (*ArticleCategory) ProtoMessage() {}
 
 func (x *ArticleCategory) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[448]
+	mi := &file_header_proto_msgTypes[449]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -59306,7 +59411,7 @@ func (x *ArticleCategory) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArticleCategory.ProtoReflect.Descriptor instead.
 func (*ArticleCategory) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{448}
+	return file_header_proto_rawDescGZIP(), []int{449}
 }
 
 func (x *ArticleCategory) GetCtx() *common.Context {
@@ -59446,7 +59551,7 @@ type ArticleTopic struct {
 
 func (x *ArticleTopic) Reset() {
 	*x = ArticleTopic{}
-	mi := &file_header_proto_msgTypes[449]
+	mi := &file_header_proto_msgTypes[450]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -59458,7 +59563,7 @@ func (x *ArticleTopic) String() string {
 func (*ArticleTopic) ProtoMessage() {}
 
 func (x *ArticleTopic) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[449]
+	mi := &file_header_proto_msgTypes[450]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -59471,7 +59576,7 @@ func (x *ArticleTopic) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArticleTopic.ProtoReflect.Descriptor instead.
 func (*ArticleTopic) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{449}
+	return file_header_proto_rawDescGZIP(), []int{450}
 }
 
 func (x *ArticleTopic) GetCtx() *common.Context {
@@ -59554,7 +59659,7 @@ type ArticleTopics struct {
 
 func (x *ArticleTopics) Reset() {
 	*x = ArticleTopics{}
-	mi := &file_header_proto_msgTypes[450]
+	mi := &file_header_proto_msgTypes[451]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -59566,7 +59671,7 @@ func (x *ArticleTopics) String() string {
 func (*ArticleTopics) ProtoMessage() {}
 
 func (x *ArticleTopics) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[450]
+	mi := &file_header_proto_msgTypes[451]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -59579,7 +59684,7 @@ func (x *ArticleTopics) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArticleTopics.ProtoReflect.Descriptor instead.
 func (*ArticleTopics) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{450}
+	return file_header_proto_rawDescGZIP(), []int{451}
 }
 
 func (x *ArticleTopics) GetCtx() *common.Context {
@@ -59608,7 +59713,7 @@ type ArticleTopicRequest struct {
 
 func (x *ArticleTopicRequest) Reset() {
 	*x = ArticleTopicRequest{}
-	mi := &file_header_proto_msgTypes[451]
+	mi := &file_header_proto_msgTypes[452]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -59620,7 +59725,7 @@ func (x *ArticleTopicRequest) String() string {
 func (*ArticleTopicRequest) ProtoMessage() {}
 
 func (x *ArticleTopicRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[451]
+	mi := &file_header_proto_msgTypes[452]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -59633,7 +59738,7 @@ func (x *ArticleTopicRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArticleTopicRequest.ProtoReflect.Descriptor instead.
 func (*ArticleTopicRequest) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{451}
+	return file_header_proto_rawDescGZIP(), []int{452}
 }
 
 func (x *ArticleTopicRequest) GetCtx() *common.Context {
@@ -59711,7 +59816,7 @@ type KnowledgeBase struct {
 
 func (x *KnowledgeBase) Reset() {
 	*x = KnowledgeBase{}
-	mi := &file_header_proto_msgTypes[452]
+	mi := &file_header_proto_msgTypes[453]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -59723,7 +59828,7 @@ func (x *KnowledgeBase) String() string {
 func (*KnowledgeBase) ProtoMessage() {}
 
 func (x *KnowledgeBase) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[452]
+	mi := &file_header_proto_msgTypes[453]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -59736,7 +59841,7 @@ func (x *KnowledgeBase) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KnowledgeBase.ProtoReflect.Descriptor instead.
 func (*KnowledgeBase) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{452}
+	return file_header_proto_rawDescGZIP(), []int{453}
 }
 
 func (x *KnowledgeBase) GetCtx() *common.Context {
@@ -60024,7 +60129,7 @@ type KnowledgeBaseArticlePageSetting struct {
 
 func (x *KnowledgeBaseArticlePageSetting) Reset() {
 	*x = KnowledgeBaseArticlePageSetting{}
-	mi := &file_header_proto_msgTypes[453]
+	mi := &file_header_proto_msgTypes[454]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -60036,7 +60141,7 @@ func (x *KnowledgeBaseArticlePageSetting) String() string {
 func (*KnowledgeBaseArticlePageSetting) ProtoMessage() {}
 
 func (x *KnowledgeBaseArticlePageSetting) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[453]
+	mi := &file_header_proto_msgTypes[454]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -60049,7 +60154,7 @@ func (x *KnowledgeBaseArticlePageSetting) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KnowledgeBaseArticlePageSetting.ProtoReflect.Descriptor instead.
 func (*KnowledgeBaseArticlePageSetting) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{453}
+	return file_header_proto_rawDescGZIP(), []int{454}
 }
 
 func (x *KnowledgeBaseArticlePageSetting) GetStyle() *KnowledgeBasePageStyle {
@@ -60094,7 +60199,7 @@ type KnowledgeBasePageStyle struct {
 
 func (x *KnowledgeBasePageStyle) Reset() {
 	*x = KnowledgeBasePageStyle{}
-	mi := &file_header_proto_msgTypes[454]
+	mi := &file_header_proto_msgTypes[455]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -60106,7 +60211,7 @@ func (x *KnowledgeBasePageStyle) String() string {
 func (*KnowledgeBasePageStyle) ProtoMessage() {}
 
 func (x *KnowledgeBasePageStyle) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[454]
+	mi := &file_header_proto_msgTypes[455]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -60119,7 +60224,7 @@ func (x *KnowledgeBasePageStyle) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KnowledgeBasePageStyle.ProtoReflect.Descriptor instead.
 func (*KnowledgeBasePageStyle) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{454}
+	return file_header_proto_rawDescGZIP(), []int{455}
 }
 
 func (x *KnowledgeBasePageStyle) GetSiteFontFamily() string {
@@ -60186,7 +60291,7 @@ type Job struct {
 
 func (x *Job) Reset() {
 	*x = Job{}
-	mi := &file_header_proto_msgTypes[455]
+	mi := &file_header_proto_msgTypes[456]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -60198,7 +60303,7 @@ func (x *Job) String() string {
 func (*Job) ProtoMessage() {}
 
 func (x *Job) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[455]
+	mi := &file_header_proto_msgTypes[456]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -60211,7 +60316,7 @@ func (x *Job) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Job.ProtoReflect.Descriptor instead.
 func (*Job) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{455}
+	return file_header_proto_rawDescGZIP(), []int{456}
 }
 
 func (x *Job) GetCtx() *common.Context {
@@ -60373,7 +60478,7 @@ type Block struct {
 
 func (x *Block) Reset() {
 	*x = Block{}
-	mi := &file_header_proto_msgTypes[456]
+	mi := &file_header_proto_msgTypes[457]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -60385,7 +60490,7 @@ func (x *Block) String() string {
 func (*Block) ProtoMessage() {}
 
 func (x *Block) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[456]
+	mi := &file_header_proto_msgTypes[457]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -60398,7 +60503,7 @@ func (x *Block) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Block.ProtoReflect.Descriptor instead.
 func (*Block) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{456}
+	return file_header_proto_rawDescGZIP(), []int{457}
 }
 
 func (x *Block) GetId() string {
@@ -60691,7 +60796,7 @@ type LLMInputRetryPolicy struct {
 
 func (x *LLMInputRetryPolicy) Reset() {
 	*x = LLMInputRetryPolicy{}
-	mi := &file_header_proto_msgTypes[457]
+	mi := &file_header_proto_msgTypes[458]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -60703,7 +60808,7 @@ func (x *LLMInputRetryPolicy) String() string {
 func (*LLMInputRetryPolicy) ProtoMessage() {}
 
 func (x *LLMInputRetryPolicy) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[457]
+	mi := &file_header_proto_msgTypes[458]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -60716,7 +60821,7 @@ func (x *LLMInputRetryPolicy) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LLMInputRetryPolicy.ProtoReflect.Descriptor instead.
 func (*LLMInputRetryPolicy) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{457}
+	return file_header_proto_rawDescGZIP(), []int{458}
 }
 
 func (x *LLMInputRetryPolicy) GetMaxAttempts() int64 {
@@ -60754,7 +60859,7 @@ type TicketUpdatedNotiEmail struct {
 
 func (x *TicketUpdatedNotiEmail) Reset() {
 	*x = TicketUpdatedNotiEmail{}
-	mi := &file_header_proto_msgTypes[458]
+	mi := &file_header_proto_msgTypes[459]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -60766,7 +60871,7 @@ func (x *TicketUpdatedNotiEmail) String() string {
 func (*TicketUpdatedNotiEmail) ProtoMessage() {}
 
 func (x *TicketUpdatedNotiEmail) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[458]
+	mi := &file_header_proto_msgTypes[459]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -60779,7 +60884,7 @@ func (x *TicketUpdatedNotiEmail) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TicketUpdatedNotiEmail.ProtoReflect.Descriptor instead.
 func (*TicketUpdatedNotiEmail) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{458}
+	return file_header_proto_rawDescGZIP(), []int{459}
 }
 
 func (x *TicketUpdatedNotiEmail) GetCtx() *common.Context {
@@ -60890,7 +60995,7 @@ type ResetPasswordEmail struct {
 
 func (x *ResetPasswordEmail) Reset() {
 	*x = ResetPasswordEmail{}
-	mi := &file_header_proto_msgTypes[459]
+	mi := &file_header_proto_msgTypes[460]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -60902,7 +61007,7 @@ func (x *ResetPasswordEmail) String() string {
 func (*ResetPasswordEmail) ProtoMessage() {}
 
 func (x *ResetPasswordEmail) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[459]
+	mi := &file_header_proto_msgTypes[460]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -60915,7 +61020,7 @@ func (x *ResetPasswordEmail) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResetPasswordEmail.ProtoReflect.Descriptor instead.
 func (*ResetPasswordEmail) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{459}
+	return file_header_proto_rawDescGZIP(), []int{460}
 }
 
 func (x *ResetPasswordEmail) GetCtx() *common.Context {
@@ -60984,7 +61089,7 @@ type LoginRequest struct {
 
 func (x *LoginRequest) Reset() {
 	*x = LoginRequest{}
-	mi := &file_header_proto_msgTypes[460]
+	mi := &file_header_proto_msgTypes[461]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -60996,7 +61101,7 @@ func (x *LoginRequest) String() string {
 func (*LoginRequest) ProtoMessage() {}
 
 func (x *LoginRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[460]
+	mi := &file_header_proto_msgTypes[461]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -61009,7 +61114,7 @@ func (x *LoginRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LoginRequest.ProtoReflect.Descriptor instead.
 func (*LoginRequest) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{460}
+	return file_header_proto_rawDescGZIP(), []int{461}
 }
 
 func (x *LoginRequest) GetUsername() string {
@@ -61055,7 +61160,7 @@ type AgentProfile struct {
 
 func (x *AgentProfile) Reset() {
 	*x = AgentProfile{}
-	mi := &file_header_proto_msgTypes[461]
+	mi := &file_header_proto_msgTypes[462]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -61067,7 +61172,7 @@ func (x *AgentProfile) String() string {
 func (*AgentProfile) ProtoMessage() {}
 
 func (x *AgentProfile) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[461]
+	mi := &file_header_proto_msgTypes[462]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -61080,7 +61185,7 @@ func (x *AgentProfile) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentProfile.ProtoReflect.Descriptor instead.
 func (*AgentProfile) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{461}
+	return file_header_proto_rawDescGZIP(), []int{462}
 }
 
 func (x *AgentProfile) GetCtx() *common.Context {
@@ -61244,7 +61349,7 @@ type AgentAccount struct {
 
 func (x *AgentAccount) Reset() {
 	*x = AgentAccount{}
-	mi := &file_header_proto_msgTypes[462]
+	mi := &file_header_proto_msgTypes[463]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -61256,7 +61361,7 @@ func (x *AgentAccount) String() string {
 func (*AgentAccount) ProtoMessage() {}
 
 func (x *AgentAccount) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[462]
+	mi := &file_header_proto_msgTypes[463]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -61269,7 +61374,7 @@ func (x *AgentAccount) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentAccount.ProtoReflect.Descriptor instead.
 func (*AgentAccount) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{462}
+	return file_header_proto_rawDescGZIP(), []int{463}
 }
 
 func (x *AgentAccount) GetCtx() *common.Context {
@@ -61380,7 +61485,7 @@ type InvitationLink struct {
 
 func (x *InvitationLink) Reset() {
 	*x = InvitationLink{}
-	mi := &file_header_proto_msgTypes[463]
+	mi := &file_header_proto_msgTypes[464]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -61392,7 +61497,7 @@ func (x *InvitationLink) String() string {
 func (*InvitationLink) ProtoMessage() {}
 
 func (x *InvitationLink) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[463]
+	mi := &file_header_proto_msgTypes[464]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -61405,7 +61510,7 @@ func (x *InvitationLink) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InvitationLink.ProtoReflect.Descriptor instead.
 func (*InvitationLink) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{463}
+	return file_header_proto_rawDescGZIP(), []int{464}
 }
 
 func (x *InvitationLink) GetCtx() *common.Context {
@@ -61483,7 +61588,7 @@ type ProfileEmailUsage struct {
 
 func (x *ProfileEmailUsage) Reset() {
 	*x = ProfileEmailUsage{}
-	mi := &file_header_proto_msgTypes[464]
+	mi := &file_header_proto_msgTypes[465]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -61495,7 +61600,7 @@ func (x *ProfileEmailUsage) String() string {
 func (*ProfileEmailUsage) ProtoMessage() {}
 
 func (x *ProfileEmailUsage) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[464]
+	mi := &file_header_proto_msgTypes[465]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -61508,7 +61613,7 @@ func (x *ProfileEmailUsage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProfileEmailUsage.ProtoReflect.Descriptor instead.
 func (*ProfileEmailUsage) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{464}
+	return file_header_proto_rawDescGZIP(), []int{465}
 }
 
 func (x *ProfileEmailUsage) GetCtx() *common.Context {
@@ -61551,7 +61656,7 @@ type InviteRequest struct {
 
 func (x *InviteRequest) Reset() {
 	*x = InviteRequest{}
-	mi := &file_header_proto_msgTypes[465]
+	mi := &file_header_proto_msgTypes[466]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -61563,7 +61668,7 @@ func (x *InviteRequest) String() string {
 func (*InviteRequest) ProtoMessage() {}
 
 func (x *InviteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[465]
+	mi := &file_header_proto_msgTypes[466]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -61576,7 +61681,7 @@ func (x *InviteRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InviteRequest.ProtoReflect.Descriptor instead.
 func (*InviteRequest) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{465}
+	return file_header_proto_rawDescGZIP(), []int{466}
 }
 
 func (x *InviteRequest) GetCtx() *common.Context {
@@ -61624,7 +61729,7 @@ type JoinAccountRequest struct {
 
 func (x *JoinAccountRequest) Reset() {
 	*x = JoinAccountRequest{}
-	mi := &file_header_proto_msgTypes[466]
+	mi := &file_header_proto_msgTypes[467]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -61636,7 +61741,7 @@ func (x *JoinAccountRequest) String() string {
 func (*JoinAccountRequest) ProtoMessage() {}
 
 func (x *JoinAccountRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[466]
+	mi := &file_header_proto_msgTypes[467]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -61649,7 +61754,7 @@ func (x *JoinAccountRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use JoinAccountRequest.ProtoReflect.Descriptor instead.
 func (*JoinAccountRequest) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{466}
+	return file_header_proto_rawDescGZIP(), []int{467}
 }
 
 func (x *JoinAccountRequest) GetCtx() *common.Context {
@@ -61756,7 +61861,7 @@ type PromotionCode struct {
 
 func (x *PromotionCode) Reset() {
 	*x = PromotionCode{}
-	mi := &file_header_proto_msgTypes[467]
+	mi := &file_header_proto_msgTypes[468]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -61768,7 +61873,7 @@ func (x *PromotionCode) String() string {
 func (*PromotionCode) ProtoMessage() {}
 
 func (x *PromotionCode) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[467]
+	mi := &file_header_proto_msgTypes[468]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -61781,7 +61886,7 @@ func (x *PromotionCode) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PromotionCode.ProtoReflect.Descriptor instead.
 func (*PromotionCode) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{467}
+	return file_header_proto_rawDescGZIP(), []int{468}
 }
 
 func (x *PromotionCode) GetCtx() *common.Context {
@@ -62003,7 +62108,7 @@ type SubizPromotionProgram struct {
 
 func (x *SubizPromotionProgram) Reset() {
 	*x = SubizPromotionProgram{}
-	mi := &file_header_proto_msgTypes[468]
+	mi := &file_header_proto_msgTypes[469]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -62015,7 +62120,7 @@ func (x *SubizPromotionProgram) String() string {
 func (*SubizPromotionProgram) ProtoMessage() {}
 
 func (x *SubizPromotionProgram) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[468]
+	mi := &file_header_proto_msgTypes[469]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -62028,7 +62133,7 @@ func (x *SubizPromotionProgram) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SubizPromotionProgram.ProtoReflect.Descriptor instead.
 func (*SubizPromotionProgram) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{468}
+	return file_header_proto_rawDescGZIP(), []int{469}
 }
 
 func (x *SubizPromotionProgram) GetCtx() *common.Context {
@@ -62269,7 +62374,7 @@ type PromotionCheckResult struct {
 
 func (x *PromotionCheckResult) Reset() {
 	*x = PromotionCheckResult{}
-	mi := &file_header_proto_msgTypes[469]
+	mi := &file_header_proto_msgTypes[470]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -62281,7 +62386,7 @@ func (x *PromotionCheckResult) String() string {
 func (*PromotionCheckResult) ProtoMessage() {}
 
 func (x *PromotionCheckResult) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[469]
+	mi := &file_header_proto_msgTypes[470]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -62294,7 +62399,7 @@ func (x *PromotionCheckResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PromotionCheckResult.ProtoReflect.Descriptor instead.
 func (*PromotionCheckResult) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{469}
+	return file_header_proto_rawDescGZIP(), []int{470}
 }
 
 func (x *PromotionCheckResult) GetValid() bool {
@@ -62350,7 +62455,7 @@ type PromotionCodeUsage struct {
 
 func (x *PromotionCodeUsage) Reset() {
 	*x = PromotionCodeUsage{}
-	mi := &file_header_proto_msgTypes[470]
+	mi := &file_header_proto_msgTypes[471]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -62362,7 +62467,7 @@ func (x *PromotionCodeUsage) String() string {
 func (*PromotionCodeUsage) ProtoMessage() {}
 
 func (x *PromotionCodeUsage) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[470]
+	mi := &file_header_proto_msgTypes[471]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -62375,7 +62480,7 @@ func (x *PromotionCodeUsage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PromotionCodeUsage.ProtoReflect.Descriptor instead.
 func (*PromotionCodeUsage) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{470}
+	return file_header_proto_rawDescGZIP(), []int{471}
 }
 
 func (x *PromotionCodeUsage) GetCtx() *common.Context {
@@ -62433,7 +62538,7 @@ type SubizPaymentMethod struct {
 
 func (x *SubizPaymentMethod) Reset() {
 	*x = SubizPaymentMethod{}
-	mi := &file_header_proto_msgTypes[471]
+	mi := &file_header_proto_msgTypes[472]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -62445,7 +62550,7 @@ func (x *SubizPaymentMethod) String() string {
 func (*SubizPaymentMethod) ProtoMessage() {}
 
 func (x *SubizPaymentMethod) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[471]
+	mi := &file_header_proto_msgTypes[472]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -62458,7 +62563,7 @@ func (x *SubizPaymentMethod) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SubizPaymentMethod.ProtoReflect.Descriptor instead.
 func (*SubizPaymentMethod) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{471}
+	return file_header_proto_rawDescGZIP(), []int{472}
 }
 
 func (x *SubizPaymentMethod) GetCtx() *common.Context {
@@ -62655,7 +62760,7 @@ type StripeWebhookEvent struct {
 
 func (x *StripeWebhookEvent) Reset() {
 	*x = StripeWebhookEvent{}
-	mi := &file_header_proto_msgTypes[472]
+	mi := &file_header_proto_msgTypes[473]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -62667,7 +62772,7 @@ func (x *StripeWebhookEvent) String() string {
 func (*StripeWebhookEvent) ProtoMessage() {}
 
 func (x *StripeWebhookEvent) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[472]
+	mi := &file_header_proto_msgTypes[473]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -62680,7 +62785,7 @@ func (x *StripeWebhookEvent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StripeWebhookEvent.ProtoReflect.Descriptor instead.
 func (*StripeWebhookEvent) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{472}
+	return file_header_proto_rawDescGZIP(), []int{473}
 }
 
 func (x *StripeWebhookEvent) GetCreated() int64 {
@@ -62729,7 +62834,7 @@ type WorkflowPulse struct {
 
 func (x *WorkflowPulse) Reset() {
 	*x = WorkflowPulse{}
-	mi := &file_header_proto_msgTypes[473]
+	mi := &file_header_proto_msgTypes[474]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -62741,7 +62846,7 @@ func (x *WorkflowPulse) String() string {
 func (*WorkflowPulse) ProtoMessage() {}
 
 func (x *WorkflowPulse) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[473]
+	mi := &file_header_proto_msgTypes[474]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -62754,7 +62859,7 @@ func (x *WorkflowPulse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkflowPulse.ProtoReflect.Descriptor instead.
 func (*WorkflowPulse) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{473}
+	return file_header_proto_rawDescGZIP(), []int{474}
 }
 
 func (x *WorkflowPulse) GetAccountId() string {
@@ -62844,7 +62949,7 @@ type WorkflowTimeup struct {
 
 func (x *WorkflowTimeup) Reset() {
 	*x = WorkflowTimeup{}
-	mi := &file_header_proto_msgTypes[474]
+	mi := &file_header_proto_msgTypes[475]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -62856,7 +62961,7 @@ func (x *WorkflowTimeup) String() string {
 func (*WorkflowTimeup) ProtoMessage() {}
 
 func (x *WorkflowTimeup) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[474]
+	mi := &file_header_proto_msgTypes[475]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -62869,7 +62974,7 @@ func (x *WorkflowTimeup) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkflowTimeup.ProtoReflect.Descriptor instead.
 func (*WorkflowTimeup) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{474}
+	return file_header_proto_rawDescGZIP(), []int{475}
 }
 
 func (x *WorkflowTimeup) GetWorkflowId() string {
@@ -62960,7 +63065,7 @@ type BankAccount struct {
 
 func (x *BankAccount) Reset() {
 	*x = BankAccount{}
-	mi := &file_header_proto_msgTypes[475]
+	mi := &file_header_proto_msgTypes[476]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -62972,7 +63077,7 @@ func (x *BankAccount) String() string {
 func (*BankAccount) ProtoMessage() {}
 
 func (x *BankAccount) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[475]
+	mi := &file_header_proto_msgTypes[476]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -62985,7 +63090,7 @@ func (x *BankAccount) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BankAccount.ProtoReflect.Descriptor instead.
 func (*BankAccount) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{475}
+	return file_header_proto_rawDescGZIP(), []int{476}
 }
 
 func (x *BankAccount) GetCtx() *common.Context {
@@ -63119,7 +63224,7 @@ type WorkflowCount struct {
 
 func (x *WorkflowCount) Reset() {
 	*x = WorkflowCount{}
-	mi := &file_header_proto_msgTypes[476]
+	mi := &file_header_proto_msgTypes[477]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -63131,7 +63236,7 @@ func (x *WorkflowCount) String() string {
 func (*WorkflowCount) ProtoMessage() {}
 
 func (x *WorkflowCount) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[476]
+	mi := &file_header_proto_msgTypes[477]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -63144,7 +63249,7 @@ func (x *WorkflowCount) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkflowCount.ProtoReflect.Descriptor instead.
 func (*WorkflowCount) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{476}
+	return file_header_proto_rawDescGZIP(), []int{477}
 }
 
 func (x *WorkflowCount) GetRange() string {
@@ -63188,7 +63293,7 @@ type SuggestLeadFieldRequest struct {
 
 func (x *SuggestLeadFieldRequest) Reset() {
 	*x = SuggestLeadFieldRequest{}
-	mi := &file_header_proto_msgTypes[477]
+	mi := &file_header_proto_msgTypes[478]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -63200,7 +63305,7 @@ func (x *SuggestLeadFieldRequest) String() string {
 func (*SuggestLeadFieldRequest) ProtoMessage() {}
 
 func (x *SuggestLeadFieldRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[477]
+	mi := &file_header_proto_msgTypes[478]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -63213,7 +63318,7 @@ func (x *SuggestLeadFieldRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SuggestLeadFieldRequest.ProtoReflect.Descriptor instead.
 func (*SuggestLeadFieldRequest) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{477}
+	return file_header_proto_rawDescGZIP(), []int{478}
 }
 
 func (x *SuggestLeadFieldRequest) GetCtx() *common.Context {
@@ -63265,7 +63370,7 @@ type UsersRequest struct {
 
 func (x *UsersRequest) Reset() {
 	*x = UsersRequest{}
-	mi := &file_header_proto_msgTypes[478]
+	mi := &file_header_proto_msgTypes[479]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -63277,7 +63382,7 @@ func (x *UsersRequest) String() string {
 func (*UsersRequest) ProtoMessage() {}
 
 func (x *UsersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[478]
+	mi := &file_header_proto_msgTypes[479]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -63290,7 +63395,7 @@ func (x *UsersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UsersRequest.ProtoReflect.Descriptor instead.
 func (*UsersRequest) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{478}
+	return file_header_proto_rawDescGZIP(), []int{479}
 }
 
 func (x *UsersRequest) GetCtx() *common.Context {
@@ -63348,7 +63453,7 @@ type CountRecipientsRequest struct {
 
 func (x *CountRecipientsRequest) Reset() {
 	*x = CountRecipientsRequest{}
-	mi := &file_header_proto_msgTypes[479]
+	mi := &file_header_proto_msgTypes[480]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -63360,7 +63465,7 @@ func (x *CountRecipientsRequest) String() string {
 func (*CountRecipientsRequest) ProtoMessage() {}
 
 func (x *CountRecipientsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[479]
+	mi := &file_header_proto_msgTypes[480]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -63373,7 +63478,7 @@ func (x *CountRecipientsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CountRecipientsRequest.ProtoReflect.Descriptor instead.
 func (*CountRecipientsRequest) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{479}
+	return file_header_proto_rawDescGZIP(), []int{480}
 }
 
 func (x *CountRecipientsRequest) GetAccountId() string {
@@ -63429,7 +63534,7 @@ type CountRecipientsResponse struct {
 
 func (x *CountRecipientsResponse) Reset() {
 	*x = CountRecipientsResponse{}
-	mi := &file_header_proto_msgTypes[480]
+	mi := &file_header_proto_msgTypes[481]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -63441,7 +63546,7 @@ func (x *CountRecipientsResponse) String() string {
 func (*CountRecipientsResponse) ProtoMessage() {}
 
 func (x *CountRecipientsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[480]
+	mi := &file_header_proto_msgTypes[481]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -63454,7 +63559,7 @@ func (x *CountRecipientsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CountRecipientsResponse.ProtoReflect.Descriptor instead.
 func (*CountRecipientsResponse) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{480}
+	return file_header_proto_rawDescGZIP(), []int{481}
 }
 
 func (x *CountRecipientsResponse) GetTotalUsers() int64 {
@@ -63541,7 +63646,7 @@ type BankTransferRequest struct {
 
 func (x *BankTransferRequest) Reset() {
 	*x = BankTransferRequest{}
-	mi := &file_header_proto_msgTypes[481]
+	mi := &file_header_proto_msgTypes[482]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -63553,7 +63658,7 @@ func (x *BankTransferRequest) String() string {
 func (*BankTransferRequest) ProtoMessage() {}
 
 func (x *BankTransferRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[481]
+	mi := &file_header_proto_msgTypes[482]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -63566,7 +63671,7 @@ func (x *BankTransferRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BankTransferRequest.ProtoReflect.Descriptor instead.
 func (*BankTransferRequest) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{481}
+	return file_header_proto_rawDescGZIP(), []int{482}
 }
 
 func (x *BankTransferRequest) GetCtx() *common.Context {
@@ -63720,7 +63825,7 @@ type ReportUserEventEntry struct {
 
 func (x *ReportUserEventEntry) Reset() {
 	*x = ReportUserEventEntry{}
-	mi := &file_header_proto_msgTypes[482]
+	mi := &file_header_proto_msgTypes[483]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -63732,7 +63837,7 @@ func (x *ReportUserEventEntry) String() string {
 func (*ReportUserEventEntry) ProtoMessage() {}
 
 func (x *ReportUserEventEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[482]
+	mi := &file_header_proto_msgTypes[483]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -63745,7 +63850,7 @@ func (x *ReportUserEventEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReportUserEventEntry.ProtoReflect.Descriptor instead.
 func (*ReportUserEventEntry) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{482}
+	return file_header_proto_rawDescGZIP(), []int{483}
 }
 
 func (x *ReportUserEventEntry) GetTimestamp() string {
@@ -63782,7 +63887,7 @@ type ReportUserEventRequest struct {
 
 func (x *ReportUserEventRequest) Reset() {
 	*x = ReportUserEventRequest{}
-	mi := &file_header_proto_msgTypes[483]
+	mi := &file_header_proto_msgTypes[484]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -63794,7 +63899,7 @@ func (x *ReportUserEventRequest) String() string {
 func (*ReportUserEventRequest) ProtoMessage() {}
 
 func (x *ReportUserEventRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[483]
+	mi := &file_header_proto_msgTypes[484]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -63807,7 +63912,7 @@ func (x *ReportUserEventRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReportUserEventRequest.ProtoReflect.Descriptor instead.
 func (*ReportUserEventRequest) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{483}
+	return file_header_proto_rawDescGZIP(), []int{484}
 }
 
 func (x *ReportUserEventRequest) GetCtx() *common.Context {
@@ -63857,7 +63962,7 @@ type ReportUserEventResponse struct {
 
 func (x *ReportUserEventResponse) Reset() {
 	*x = ReportUserEventResponse{}
-	mi := &file_header_proto_msgTypes[484]
+	mi := &file_header_proto_msgTypes[485]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -63869,7 +63974,7 @@ func (x *ReportUserEventResponse) String() string {
 func (*ReportUserEventResponse) ProtoMessage() {}
 
 func (x *ReportUserEventResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[484]
+	mi := &file_header_proto_msgTypes[485]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -63882,7 +63987,7 @@ func (x *ReportUserEventResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReportUserEventResponse.ProtoReflect.Descriptor instead.
 func (*ReportUserEventResponse) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{484}
+	return file_header_proto_rawDescGZIP(), []int{485}
 }
 
 func (x *ReportUserEventResponse) GetCtx() *common.Context {
@@ -63923,7 +64028,7 @@ type CounterReportResponseData struct {
 
 func (x *CounterReportResponseData) Reset() {
 	*x = CounterReportResponseData{}
-	mi := &file_header_proto_msgTypes[485]
+	mi := &file_header_proto_msgTypes[486]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -63935,7 +64040,7 @@ func (x *CounterReportResponseData) String() string {
 func (*CounterReportResponseData) ProtoMessage() {}
 
 func (x *CounterReportResponseData) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[485]
+	mi := &file_header_proto_msgTypes[486]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -63948,7 +64053,7 @@ func (x *CounterReportResponseData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CounterReportResponseData.ProtoReflect.Descriptor instead.
 func (*CounterReportResponseData) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{485}
+	return file_header_proto_rawDescGZIP(), []int{486}
 }
 
 func (x *CounterReportResponseData) GetLabel() string {
@@ -63978,7 +64083,7 @@ type CounterReportResponse struct {
 
 func (x *CounterReportResponse) Reset() {
 	*x = CounterReportResponse{}
-	mi := &file_header_proto_msgTypes[486]
+	mi := &file_header_proto_msgTypes[487]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -63990,7 +64095,7 @@ func (x *CounterReportResponse) String() string {
 func (*CounterReportResponse) ProtoMessage() {}
 
 func (x *CounterReportResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[486]
+	mi := &file_header_proto_msgTypes[487]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -64003,7 +64108,7 @@ func (x *CounterReportResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CounterReportResponse.ProtoReflect.Descriptor instead.
 func (*CounterReportResponse) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{486}
+	return file_header_proto_rawDescGZIP(), []int{487}
 }
 
 func (x *CounterReportResponse) GetCtx() *common.Context {
@@ -64053,7 +64158,7 @@ type CounterDataPoints struct {
 
 func (x *CounterDataPoints) Reset() {
 	*x = CounterDataPoints{}
-	mi := &file_header_proto_msgTypes[487]
+	mi := &file_header_proto_msgTypes[488]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -64065,7 +64170,7 @@ func (x *CounterDataPoints) String() string {
 func (*CounterDataPoints) ProtoMessage() {}
 
 func (x *CounterDataPoints) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[487]
+	mi := &file_header_proto_msgTypes[488]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -64078,7 +64183,7 @@ func (x *CounterDataPoints) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CounterDataPoints.ProtoReflect.Descriptor instead.
 func (*CounterDataPoints) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{487}
+	return file_header_proto_rawDescGZIP(), []int{488}
 }
 
 func (x *CounterDataPoints) GetCtx() *common.Context {
@@ -64125,7 +64230,7 @@ type CounterDataPoint struct {
 
 func (x *CounterDataPoint) Reset() {
 	*x = CounterDataPoint{}
-	mi := &file_header_proto_msgTypes[488]
+	mi := &file_header_proto_msgTypes[489]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -64137,7 +64242,7 @@ func (x *CounterDataPoint) String() string {
 func (*CounterDataPoint) ProtoMessage() {}
 
 func (x *CounterDataPoint) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[488]
+	mi := &file_header_proto_msgTypes[489]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -64150,7 +64255,7 @@ func (x *CounterDataPoint) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CounterDataPoint.ProtoReflect.Descriptor instead.
 func (*CounterDataPoint) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{488}
+	return file_header_proto_rawDescGZIP(), []int{489}
 }
 
 func (x *CounterDataPoint) GetCtx() *common.Context {
@@ -64229,7 +64334,7 @@ type SetupFeatureStatus struct {
 
 func (x *SetupFeatureStatus) Reset() {
 	*x = SetupFeatureStatus{}
-	mi := &file_header_proto_msgTypes[489]
+	mi := &file_header_proto_msgTypes[490]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -64241,7 +64346,7 @@ func (x *SetupFeatureStatus) String() string {
 func (*SetupFeatureStatus) ProtoMessage() {}
 
 func (x *SetupFeatureStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[489]
+	mi := &file_header_proto_msgTypes[490]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -64254,7 +64359,7 @@ func (x *SetupFeatureStatus) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetupFeatureStatus.ProtoReflect.Descriptor instead.
 func (*SetupFeatureStatus) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{489}
+	return file_header_proto_rawDescGZIP(), []int{490}
 }
 
 func (x *SetupFeatureStatus) GetCtx() *common.Context {
@@ -64356,7 +64461,7 @@ type ArticleNode struct {
 
 func (x *ArticleNode) Reset() {
 	*x = ArticleNode{}
-	mi := &file_header_proto_msgTypes[490]
+	mi := &file_header_proto_msgTypes[491]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -64368,7 +64473,7 @@ func (x *ArticleNode) String() string {
 func (*ArticleNode) ProtoMessage() {}
 
 func (x *ArticleNode) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[490]
+	mi := &file_header_proto_msgTypes[491]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -64381,7 +64486,7 @@ func (x *ArticleNode) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArticleNode.ProtoReflect.Descriptor instead.
 func (*ArticleNode) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{490}
+	return file_header_proto_rawDescGZIP(), []int{491}
 }
 
 func (x *ArticleNode) GetCtx() *common.Context {
@@ -64447,7 +64552,7 @@ type AIAgentGuardrail struct {
 
 func (x *AIAgentGuardrail) Reset() {
 	*x = AIAgentGuardrail{}
-	mi := &file_header_proto_msgTypes[491]
+	mi := &file_header_proto_msgTypes[492]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -64459,7 +64564,7 @@ func (x *AIAgentGuardrail) String() string {
 func (*AIAgentGuardrail) ProtoMessage() {}
 
 func (x *AIAgentGuardrail) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[491]
+	mi := &file_header_proto_msgTypes[492]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -64472,7 +64577,7 @@ func (x *AIAgentGuardrail) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AIAgentGuardrail.ProtoReflect.Descriptor instead.
 func (*AIAgentGuardrail) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{491}
+	return file_header_proto_rawDescGZIP(), []int{492}
 }
 
 func (x *AIAgentGuardrail) GetId() string {
@@ -64537,7 +64642,7 @@ type AIAgentOverrideRule struct {
 
 func (x *AIAgentOverrideRule) Reset() {
 	*x = AIAgentOverrideRule{}
-	mi := &file_header_proto_msgTypes[492]
+	mi := &file_header_proto_msgTypes[493]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -64549,7 +64654,7 @@ func (x *AIAgentOverrideRule) String() string {
 func (*AIAgentOverrideRule) ProtoMessage() {}
 
 func (x *AIAgentOverrideRule) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[492]
+	mi := &file_header_proto_msgTypes[493]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -64562,7 +64667,7 @@ func (x *AIAgentOverrideRule) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AIAgentOverrideRule.ProtoReflect.Descriptor instead.
 func (*AIAgentOverrideRule) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{492}
+	return file_header_proto_rawDescGZIP(), []int{493}
 }
 
 func (x *AIAgentOverrideRule) GetId() string {
@@ -64661,7 +64766,7 @@ type SenAgentSessionListRequest struct {
 
 func (x *SenAgentSessionListRequest) Reset() {
 	*x = SenAgentSessionListRequest{}
-	mi := &file_header_proto_msgTypes[493]
+	mi := &file_header_proto_msgTypes[494]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -64673,7 +64778,7 @@ func (x *SenAgentSessionListRequest) String() string {
 func (*SenAgentSessionListRequest) ProtoMessage() {}
 
 func (x *SenAgentSessionListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[493]
+	mi := &file_header_proto_msgTypes[494]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -64686,7 +64791,7 @@ func (x *SenAgentSessionListRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SenAgentSessionListRequest.ProtoReflect.Descriptor instead.
 func (*SenAgentSessionListRequest) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{493}
+	return file_header_proto_rawDescGZIP(), []int{494}
 }
 
 func (x *SenAgentSessionListRequest) GetCtx() *common.Context {
@@ -64730,7 +64835,7 @@ type SenAgentRunListRequest struct {
 
 func (x *SenAgentRunListRequest) Reset() {
 	*x = SenAgentRunListRequest{}
-	mi := &file_header_proto_msgTypes[494]
+	mi := &file_header_proto_msgTypes[495]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -64742,7 +64847,7 @@ func (x *SenAgentRunListRequest) String() string {
 func (*SenAgentRunListRequest) ProtoMessage() {}
 
 func (x *SenAgentRunListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[494]
+	mi := &file_header_proto_msgTypes[495]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -64755,7 +64860,7 @@ func (x *SenAgentRunListRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SenAgentRunListRequest.ProtoReflect.Descriptor instead.
 func (*SenAgentRunListRequest) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{494}
+	return file_header_proto_rawDescGZIP(), []int{495}
 }
 
 func (x *SenAgentRunListRequest) GetCtx() *common.Context {
@@ -64809,7 +64914,7 @@ type SenPendingActionListRequest struct {
 
 func (x *SenPendingActionListRequest) Reset() {
 	*x = SenPendingActionListRequest{}
-	mi := &file_header_proto_msgTypes[495]
+	mi := &file_header_proto_msgTypes[496]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -64821,7 +64926,7 @@ func (x *SenPendingActionListRequest) String() string {
 func (*SenPendingActionListRequest) ProtoMessage() {}
 
 func (x *SenPendingActionListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[495]
+	mi := &file_header_proto_msgTypes[496]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -64834,7 +64939,7 @@ func (x *SenPendingActionListRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SenPendingActionListRequest.ProtoReflect.Descriptor instead.
 func (*SenPendingActionListRequest) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{495}
+	return file_header_proto_rawDescGZIP(), []int{496}
 }
 
 func (x *SenPendingActionListRequest) GetCtx() *common.Context {
@@ -64894,7 +64999,7 @@ type SenActionReviewRequest struct {
 
 func (x *SenActionReviewRequest) Reset() {
 	*x = SenActionReviewRequest{}
-	mi := &file_header_proto_msgTypes[496]
+	mi := &file_header_proto_msgTypes[497]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -64906,7 +65011,7 @@ func (x *SenActionReviewRequest) String() string {
 func (*SenActionReviewRequest) ProtoMessage() {}
 
 func (x *SenActionReviewRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[496]
+	mi := &file_header_proto_msgTypes[497]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -64919,7 +65024,7 @@ func (x *SenActionReviewRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SenActionReviewRequest.ProtoReflect.Descriptor instead.
 func (*SenActionReviewRequest) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{496}
+	return file_header_proto_rawDescGZIP(), []int{497}
 }
 
 func (x *SenActionReviewRequest) GetCtx() *common.Context {
@@ -64999,7 +65104,7 @@ type SenActivityListRequest struct {
 
 func (x *SenActivityListRequest) Reset() {
 	*x = SenActivityListRequest{}
-	mi := &file_header_proto_msgTypes[497]
+	mi := &file_header_proto_msgTypes[498]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -65011,7 +65116,7 @@ func (x *SenActivityListRequest) String() string {
 func (*SenActivityListRequest) ProtoMessage() {}
 
 func (x *SenActivityListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[497]
+	mi := &file_header_proto_msgTypes[498]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -65024,7 +65129,7 @@ func (x *SenActivityListRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SenActivityListRequest.ProtoReflect.Descriptor instead.
 func (*SenActivityListRequest) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{497}
+	return file_header_proto_rawDescGZIP(), []int{498}
 }
 
 func (x *SenActivityListRequest) GetCtx() *common.Context {
@@ -65081,7 +65186,7 @@ type SenActivityHttpResponse struct {
 
 func (x *SenActivityHttpResponse) Reset() {
 	*x = SenActivityHttpResponse{}
-	mi := &file_header_proto_msgTypes[498]
+	mi := &file_header_proto_msgTypes[499]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -65093,7 +65198,7 @@ func (x *SenActivityHttpResponse) String() string {
 func (*SenActivityHttpResponse) ProtoMessage() {}
 
 func (x *SenActivityHttpResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[498]
+	mi := &file_header_proto_msgTypes[499]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -65106,7 +65211,7 @@ func (x *SenActivityHttpResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SenActivityHttpResponse.ProtoReflect.Descriptor instead.
 func (*SenActivityHttpResponse) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{498}
+	return file_header_proto_rawDescGZIP(), []int{499}
 }
 
 func (x *SenActivityHttpResponse) GetStatusCode() int32 {
@@ -65185,7 +65290,7 @@ type SenActivity struct {
 
 func (x *SenActivity) Reset() {
 	*x = SenActivity{}
-	mi := &file_header_proto_msgTypes[499]
+	mi := &file_header_proto_msgTypes[500]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -65197,7 +65302,7 @@ func (x *SenActivity) String() string {
 func (*SenActivity) ProtoMessage() {}
 
 func (x *SenActivity) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[499]
+	mi := &file_header_proto_msgTypes[500]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -65210,7 +65315,7 @@ func (x *SenActivity) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SenActivity.ProtoReflect.Descriptor instead.
 func (*SenActivity) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{499}
+	return file_header_proto_rawDescGZIP(), []int{500}
 }
 
 func (x *SenActivity) GetCtx() *common.Context {
@@ -65438,7 +65543,7 @@ type SenActionPolicy struct {
 
 func (x *SenActionPolicy) Reset() {
 	*x = SenActionPolicy{}
-	mi := &file_header_proto_msgTypes[500]
+	mi := &file_header_proto_msgTypes[501]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -65450,7 +65555,7 @@ func (x *SenActionPolicy) String() string {
 func (*SenActionPolicy) ProtoMessage() {}
 
 func (x *SenActionPolicy) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[500]
+	mi := &file_header_proto_msgTypes[501]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -65463,7 +65568,7 @@ func (x *SenActionPolicy) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SenActionPolicy.ProtoReflect.Descriptor instead.
 func (*SenActionPolicy) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{500}
+	return file_header_proto_rawDescGZIP(), []int{501}
 }
 
 func (x *SenActionPolicy) GetActionType() string {
@@ -65500,7 +65605,7 @@ type SenSubscription struct {
 
 func (x *SenSubscription) Reset() {
 	*x = SenSubscription{}
-	mi := &file_header_proto_msgTypes[501]
+	mi := &file_header_proto_msgTypes[502]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -65512,7 +65617,7 @@ func (x *SenSubscription) String() string {
 func (*SenSubscription) ProtoMessage() {}
 
 func (x *SenSubscription) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[501]
+	mi := &file_header_proto_msgTypes[502]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -65525,7 +65630,7 @@ func (x *SenSubscription) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SenSubscription.ProtoReflect.Descriptor instead.
 func (*SenSubscription) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{501}
+	return file_header_proto_rawDescGZIP(), []int{502}
 }
 
 func (x *SenSubscription) GetSignal() string {
@@ -65553,7 +65658,7 @@ type SenMemoryItem struct {
 
 func (x *SenMemoryItem) Reset() {
 	*x = SenMemoryItem{}
-	mi := &file_header_proto_msgTypes[502]
+	mi := &file_header_proto_msgTypes[503]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -65565,7 +65670,7 @@ func (x *SenMemoryItem) String() string {
 func (*SenMemoryItem) ProtoMessage() {}
 
 func (x *SenMemoryItem) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[502]
+	mi := &file_header_proto_msgTypes[503]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -65578,7 +65683,7 @@ func (x *SenMemoryItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SenMemoryItem.ProtoReflect.Descriptor instead.
 func (*SenMemoryItem) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{502}
+	return file_header_proto_rawDescGZIP(), []int{503}
 }
 
 func (x *SenMemoryItem) GetContent() string {
@@ -65612,7 +65717,7 @@ type SenPlanItem struct {
 
 func (x *SenPlanItem) Reset() {
 	*x = SenPlanItem{}
-	mi := &file_header_proto_msgTypes[503]
+	mi := &file_header_proto_msgTypes[504]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -65624,7 +65729,7 @@ func (x *SenPlanItem) String() string {
 func (*SenPlanItem) ProtoMessage() {}
 
 func (x *SenPlanItem) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[503]
+	mi := &file_header_proto_msgTypes[504]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -65637,7 +65742,7 @@ func (x *SenPlanItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SenPlanItem.ProtoReflect.Descriptor instead.
 func (*SenPlanItem) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{503}
+	return file_header_proto_rawDescGZIP(), []int{504}
 }
 
 func (x *SenPlanItem) GetTarget() string {
@@ -65667,7 +65772,7 @@ type SenTimer struct {
 
 func (x *SenTimer) Reset() {
 	*x = SenTimer{}
-	mi := &file_header_proto_msgTypes[504]
+	mi := &file_header_proto_msgTypes[505]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -65679,7 +65784,7 @@ func (x *SenTimer) String() string {
 func (*SenTimer) ProtoMessage() {}
 
 func (x *SenTimer) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[504]
+	mi := &file_header_proto_msgTypes[505]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -65692,7 +65797,7 @@ func (x *SenTimer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SenTimer.ProtoReflect.Descriptor instead.
 func (*SenTimer) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{504}
+	return file_header_proto_rawDescGZIP(), []int{505}
 }
 
 func (x *SenTimer) GetId() string {
@@ -65763,7 +65868,7 @@ type SenAgentSession struct {
 
 func (x *SenAgentSession) Reset() {
 	*x = SenAgentSession{}
-	mi := &file_header_proto_msgTypes[505]
+	mi := &file_header_proto_msgTypes[506]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -65775,7 +65880,7 @@ func (x *SenAgentSession) String() string {
 func (*SenAgentSession) ProtoMessage() {}
 
 func (x *SenAgentSession) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[505]
+	mi := &file_header_proto_msgTypes[506]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -65788,7 +65893,7 @@ func (x *SenAgentSession) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SenAgentSession.ProtoReflect.Descriptor instead.
 func (*SenAgentSession) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{505}
+	return file_header_proto_rawDescGZIP(), []int{506}
 }
 
 func (x *SenAgentSession) GetCtx() *common.Context {
@@ -65982,7 +66087,7 @@ type SenAgentRun struct {
 
 func (x *SenAgentRun) Reset() {
 	*x = SenAgentRun{}
-	mi := &file_header_proto_msgTypes[506]
+	mi := &file_header_proto_msgTypes[507]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -65994,7 +66099,7 @@ func (x *SenAgentRun) String() string {
 func (*SenAgentRun) ProtoMessage() {}
 
 func (x *SenAgentRun) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[506]
+	mi := &file_header_proto_msgTypes[507]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -66007,7 +66112,7 @@ func (x *SenAgentRun) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SenAgentRun.ProtoReflect.Descriptor instead.
 func (*SenAgentRun) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{506}
+	return file_header_proto_rawDescGZIP(), []int{507}
 }
 
 func (x *SenAgentRun) GetCtx() *common.Context {
@@ -66186,7 +66291,7 @@ type AgentResponsibility struct {
 
 func (x *AgentResponsibility) Reset() {
 	*x = AgentResponsibility{}
-	mi := &file_header_proto_msgTypes[507]
+	mi := &file_header_proto_msgTypes[508]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -66198,7 +66303,7 @@ func (x *AgentResponsibility) String() string {
 func (*AgentResponsibility) ProtoMessage() {}
 
 func (x *AgentResponsibility) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[507]
+	mi := &file_header_proto_msgTypes[508]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -66211,7 +66316,7 @@ func (x *AgentResponsibility) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentResponsibility.ProtoReflect.Descriptor instead.
 func (*AgentResponsibility) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{507}
+	return file_header_proto_rawDescGZIP(), []int{508}
 }
 
 func (x *AgentResponsibility) GetId() string {
@@ -66532,7 +66637,7 @@ type SenAgent struct {
 
 func (x *SenAgent) Reset() {
 	*x = SenAgent{}
-	mi := &file_header_proto_msgTypes[508]
+	mi := &file_header_proto_msgTypes[509]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -66544,7 +66649,7 @@ func (x *SenAgent) String() string {
 func (*SenAgent) ProtoMessage() {}
 
 func (x *SenAgent) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[508]
+	mi := &file_header_proto_msgTypes[509]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -66557,7 +66662,7 @@ func (x *SenAgent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SenAgent.ProtoReflect.Descriptor instead.
 func (*SenAgent) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{508}
+	return file_header_proto_rawDescGZIP(), []int{509}
 }
 
 func (x *SenAgent) GetCtx() *common.Context {
@@ -66865,7 +66970,7 @@ type SenAction struct {
 
 func (x *SenAction) Reset() {
 	*x = SenAction{}
-	mi := &file_header_proto_msgTypes[509]
+	mi := &file_header_proto_msgTypes[510]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -66877,7 +66982,7 @@ func (x *SenAction) String() string {
 func (*SenAction) ProtoMessage() {}
 
 func (x *SenAction) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[509]
+	mi := &file_header_proto_msgTypes[510]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -66890,7 +66995,7 @@ func (x *SenAction) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SenAction.ProtoReflect.Descriptor instead.
 func (*SenAction) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{509}
+	return file_header_proto_rawDescGZIP(), []int{510}
 }
 
 func (x *SenAction) GetCtx() *common.Context {
@@ -67051,7 +67156,7 @@ type SenMcpServer struct {
 
 func (x *SenMcpServer) Reset() {
 	*x = SenMcpServer{}
-	mi := &file_header_proto_msgTypes[510]
+	mi := &file_header_proto_msgTypes[511]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -67063,7 +67168,7 @@ func (x *SenMcpServer) String() string {
 func (*SenMcpServer) ProtoMessage() {}
 
 func (x *SenMcpServer) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[510]
+	mi := &file_header_proto_msgTypes[511]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -67076,7 +67181,7 @@ func (x *SenMcpServer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SenMcpServer.ProtoReflect.Descriptor instead.
 func (*SenMcpServer) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{510}
+	return file_header_proto_rawDescGZIP(), []int{511}
 }
 
 func (x *SenMcpServer) GetCtx() *common.Context {
@@ -67181,7 +67286,7 @@ type SenEvidence struct {
 
 func (x *SenEvidence) Reset() {
 	*x = SenEvidence{}
-	mi := &file_header_proto_msgTypes[511]
+	mi := &file_header_proto_msgTypes[512]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -67193,7 +67298,7 @@ func (x *SenEvidence) String() string {
 func (*SenEvidence) ProtoMessage() {}
 
 func (x *SenEvidence) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[511]
+	mi := &file_header_proto_msgTypes[512]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -67206,7 +67311,7 @@ func (x *SenEvidence) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SenEvidence.ProtoReflect.Descriptor instead.
 func (*SenEvidence) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{511}
+	return file_header_proto_rawDescGZIP(), []int{512}
 }
 
 func (x *SenEvidence) GetType() string {
@@ -67272,7 +67377,7 @@ type SenSessionAction struct {
 
 func (x *SenSessionAction) Reset() {
 	*x = SenSessionAction{}
-	mi := &file_header_proto_msgTypes[512]
+	mi := &file_header_proto_msgTypes[513]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -67284,7 +67389,7 @@ func (x *SenSessionAction) String() string {
 func (*SenSessionAction) ProtoMessage() {}
 
 func (x *SenSessionAction) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[512]
+	mi := &file_header_proto_msgTypes[513]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -67297,7 +67402,7 @@ func (x *SenSessionAction) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SenSessionAction.ProtoReflect.Descriptor instead.
 func (*SenSessionAction) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{512}
+	return file_header_proto_rawDescGZIP(), []int{513}
 }
 
 func (x *SenSessionAction) GetCtx() *common.Context {
@@ -67484,7 +67589,7 @@ type SenApprovalRequest struct {
 
 func (x *SenApprovalRequest) Reset() {
 	*x = SenApprovalRequest{}
-	mi := &file_header_proto_msgTypes[513]
+	mi := &file_header_proto_msgTypes[514]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -67496,7 +67601,7 @@ func (x *SenApprovalRequest) String() string {
 func (*SenApprovalRequest) ProtoMessage() {}
 
 func (x *SenApprovalRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[513]
+	mi := &file_header_proto_msgTypes[514]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -67509,7 +67614,7 @@ func (x *SenApprovalRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SenApprovalRequest.ProtoReflect.Descriptor instead.
 func (*SenApprovalRequest) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{513}
+	return file_header_proto_rawDescGZIP(), []int{514}
 }
 
 func (x *SenApprovalRequest) GetCtx() *common.Context {
@@ -67618,7 +67723,7 @@ type SuggestSenAgentSpecRequest struct {
 
 func (x *SuggestSenAgentSpecRequest) Reset() {
 	*x = SuggestSenAgentSpecRequest{}
-	mi := &file_header_proto_msgTypes[514]
+	mi := &file_header_proto_msgTypes[515]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -67630,7 +67735,7 @@ func (x *SuggestSenAgentSpecRequest) String() string {
 func (*SuggestSenAgentSpecRequest) ProtoMessage() {}
 
 func (x *SuggestSenAgentSpecRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[514]
+	mi := &file_header_proto_msgTypes[515]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -67643,7 +67748,7 @@ func (x *SuggestSenAgentSpecRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SuggestSenAgentSpecRequest.ProtoReflect.Descriptor instead.
 func (*SuggestSenAgentSpecRequest) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{514}
+	return file_header_proto_rawDescGZIP(), []int{515}
 }
 
 func (x *SuggestSenAgentSpecRequest) GetCtx() *common.Context {
@@ -67702,7 +67807,7 @@ type SenFeasibilityIssue struct {
 
 func (x *SenFeasibilityIssue) Reset() {
 	*x = SenFeasibilityIssue{}
-	mi := &file_header_proto_msgTypes[515]
+	mi := &file_header_proto_msgTypes[516]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -67714,7 +67819,7 @@ func (x *SenFeasibilityIssue) String() string {
 func (*SenFeasibilityIssue) ProtoMessage() {}
 
 func (x *SenFeasibilityIssue) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[515]
+	mi := &file_header_proto_msgTypes[516]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -67727,7 +67832,7 @@ func (x *SenFeasibilityIssue) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SenFeasibilityIssue.ProtoReflect.Descriptor instead.
 func (*SenFeasibilityIssue) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{515}
+	return file_header_proto_rawDescGZIP(), []int{516}
 }
 
 func (x *SenFeasibilityIssue) GetSeverity() string {
@@ -67782,7 +67887,7 @@ type TestSenAgentRequest struct {
 
 func (x *TestSenAgentRequest) Reset() {
 	*x = TestSenAgentRequest{}
-	mi := &file_header_proto_msgTypes[516]
+	mi := &file_header_proto_msgTypes[517]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -67794,7 +67899,7 @@ func (x *TestSenAgentRequest) String() string {
 func (*TestSenAgentRequest) ProtoMessage() {}
 
 func (x *TestSenAgentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[516]
+	mi := &file_header_proto_msgTypes[517]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -67807,7 +67912,7 @@ func (x *TestSenAgentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TestSenAgentRequest.ProtoReflect.Descriptor instead.
 func (*TestSenAgentRequest) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{516}
+	return file_header_proto_rawDescGZIP(), []int{517}
 }
 
 func (x *TestSenAgentRequest) GetCtx() *common.Context {
@@ -67860,7 +67965,7 @@ type SenAgentRunControlRequest struct {
 
 func (x *SenAgentRunControlRequest) Reset() {
 	*x = SenAgentRunControlRequest{}
-	mi := &file_header_proto_msgTypes[517]
+	mi := &file_header_proto_msgTypes[518]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -67872,7 +67977,7 @@ func (x *SenAgentRunControlRequest) String() string {
 func (*SenAgentRunControlRequest) ProtoMessage() {}
 
 func (x *SenAgentRunControlRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[517]
+	mi := &file_header_proto_msgTypes[518]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -67885,7 +67990,7 @@ func (x *SenAgentRunControlRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SenAgentRunControlRequest.ProtoReflect.Descriptor instead.
 func (*SenAgentRunControlRequest) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{517}
+	return file_header_proto_rawDescGZIP(), []int{518}
 }
 
 func (x *SenAgentRunControlRequest) GetCtx() *common.Context {
@@ -67946,7 +68051,7 @@ type AIAgentBrand struct {
 
 func (x *AIAgentBrand) Reset() {
 	*x = AIAgentBrand{}
-	mi := &file_header_proto_msgTypes[518]
+	mi := &file_header_proto_msgTypes[519]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -67958,7 +68063,7 @@ func (x *AIAgentBrand) String() string {
 func (*AIAgentBrand) ProtoMessage() {}
 
 func (x *AIAgentBrand) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[518]
+	mi := &file_header_proto_msgTypes[519]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -67971,7 +68076,7 @@ func (x *AIAgentBrand) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AIAgentBrand.ProtoReflect.Descriptor instead.
 func (*AIAgentBrand) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{518}
+	return file_header_proto_rawDescGZIP(), []int{519}
 }
 
 func (x *AIAgentBrand) GetName() string {
@@ -68101,7 +68206,7 @@ type AIAgent struct {
 
 func (x *AIAgent) Reset() {
 	*x = AIAgent{}
-	mi := &file_header_proto_msgTypes[519]
+	mi := &file_header_proto_msgTypes[520]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -68113,7 +68218,7 @@ func (x *AIAgent) String() string {
 func (*AIAgent) ProtoMessage() {}
 
 func (x *AIAgent) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[519]
+	mi := &file_header_proto_msgTypes[520]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -68126,7 +68231,7 @@ func (x *AIAgent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AIAgent.ProtoReflect.Descriptor instead.
 func (*AIAgent) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{519}
+	return file_header_proto_rawDescGZIP(), []int{520}
 }
 
 func (x *AIAgent) GetCtx() *common.Context {
@@ -68560,7 +68665,7 @@ type AIAgentWebhook struct {
 
 func (x *AIAgentWebhook) Reset() {
 	*x = AIAgentWebhook{}
-	mi := &file_header_proto_msgTypes[520]
+	mi := &file_header_proto_msgTypes[521]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -68572,7 +68677,7 @@ func (x *AIAgentWebhook) String() string {
 func (*AIAgentWebhook) ProtoMessage() {}
 
 func (x *AIAgentWebhook) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[520]
+	mi := &file_header_proto_msgTypes[521]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -68585,7 +68690,7 @@ func (x *AIAgentWebhook) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AIAgentWebhook.ProtoReflect.Descriptor instead.
 func (*AIAgentWebhook) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{520}
+	return file_header_proto_rawDescGZIP(), []int{521}
 }
 
 func (x *AIAgentWebhook) GetUrl() string {
@@ -68656,7 +68761,7 @@ type AIAgentTestcase struct {
 
 func (x *AIAgentTestcase) Reset() {
 	*x = AIAgentTestcase{}
-	mi := &file_header_proto_msgTypes[521]
+	mi := &file_header_proto_msgTypes[522]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -68668,7 +68773,7 @@ func (x *AIAgentTestcase) String() string {
 func (*AIAgentTestcase) ProtoMessage() {}
 
 func (x *AIAgentTestcase) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[521]
+	mi := &file_header_proto_msgTypes[522]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -68681,7 +68786,7 @@ func (x *AIAgentTestcase) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AIAgentTestcase.ProtoReflect.Descriptor instead.
 func (*AIAgentTestcase) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{521}
+	return file_header_proto_rawDescGZIP(), []int{522}
 }
 
 func (x *AIAgentTestcase) GetCtx() *common.Context {
@@ -68893,7 +68998,7 @@ type AIAgentTestResult struct {
 
 func (x *AIAgentTestResult) Reset() {
 	*x = AIAgentTestResult{}
-	mi := &file_header_proto_msgTypes[522]
+	mi := &file_header_proto_msgTypes[523]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -68905,7 +69010,7 @@ func (x *AIAgentTestResult) String() string {
 func (*AIAgentTestResult) ProtoMessage() {}
 
 func (x *AIAgentTestResult) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[522]
+	mi := &file_header_proto_msgTypes[523]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -68918,7 +69023,7 @@ func (x *AIAgentTestResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AIAgentTestResult.ProtoReflect.Descriptor instead.
 func (*AIAgentTestResult) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{522}
+	return file_header_proto_rawDescGZIP(), []int{523}
 }
 
 func (x *AIAgentTestResult) GetCtx() *common.Context {
@@ -69113,7 +69218,7 @@ type AIAgentUsageLimit struct {
 
 func (x *AIAgentUsageLimit) Reset() {
 	*x = AIAgentUsageLimit{}
-	mi := &file_header_proto_msgTypes[523]
+	mi := &file_header_proto_msgTypes[524]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -69125,7 +69230,7 @@ func (x *AIAgentUsageLimit) String() string {
 func (*AIAgentUsageLimit) ProtoMessage() {}
 
 func (x *AIAgentUsageLimit) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[523]
+	mi := &file_header_proto_msgTypes[524]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -69138,7 +69243,7 @@ func (x *AIAgentUsageLimit) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AIAgentUsageLimit.ProtoReflect.Descriptor instead.
 func (*AIAgentUsageLimit) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{523}
+	return file_header_proto_rawDescGZIP(), []int{524}
 }
 
 func (x *AIAgentUsageLimit) GetEnabled() int64 {
@@ -69210,7 +69315,7 @@ type InitFlow struct {
 
 func (x *InitFlow) Reset() {
 	*x = InitFlow{}
-	mi := &file_header_proto_msgTypes[524]
+	mi := &file_header_proto_msgTypes[525]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -69222,7 +69327,7 @@ func (x *InitFlow) String() string {
 func (*InitFlow) ProtoMessage() {}
 
 func (x *InitFlow) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[524]
+	mi := &file_header_proto_msgTypes[525]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -69235,7 +69340,7 @@ func (x *InitFlow) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InitFlow.ProtoReflect.Descriptor instead.
 func (*InitFlow) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{524}
+	return file_header_proto_rawDescGZIP(), []int{525}
 }
 
 func (x *InitFlow) GetDisabled() int64 {
@@ -69326,7 +69431,7 @@ type AIDataStore struct {
 
 func (x *AIDataStore) Reset() {
 	*x = AIDataStore{}
-	mi := &file_header_proto_msgTypes[525]
+	mi := &file_header_proto_msgTypes[526]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -69338,7 +69443,7 @@ func (x *AIDataStore) String() string {
 func (*AIDataStore) ProtoMessage() {}
 
 func (x *AIDataStore) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[525]
+	mi := &file_header_proto_msgTypes[526]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -69351,7 +69456,7 @@ func (x *AIDataStore) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AIDataStore.ProtoReflect.Descriptor instead.
 func (*AIDataStore) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{525}
+	return file_header_proto_rawDescGZIP(), []int{526}
 }
 
 func (x *AIDataStore) GetAgentId() string {
@@ -69429,7 +69534,7 @@ type JSONSchema struct {
 
 func (x *JSONSchema) Reset() {
 	*x = JSONSchema{}
-	mi := &file_header_proto_msgTypes[526]
+	mi := &file_header_proto_msgTypes[527]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -69441,7 +69546,7 @@ func (x *JSONSchema) String() string {
 func (*JSONSchema) ProtoMessage() {}
 
 func (x *JSONSchema) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[526]
+	mi := &file_header_proto_msgTypes[527]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -69454,7 +69559,7 @@ func (x *JSONSchema) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use JSONSchema.ProtoReflect.Descriptor instead.
 func (*JSONSchema) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{526}
+	return file_header_proto_rawDescGZIP(), []int{527}
 }
 
 func (x *JSONSchema) GetTitle() string {
@@ -69586,7 +69691,7 @@ type AIFunction struct {
 
 func (x *AIFunction) Reset() {
 	*x = AIFunction{}
-	mi := &file_header_proto_msgTypes[527]
+	mi := &file_header_proto_msgTypes[528]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -69598,7 +69703,7 @@ func (x *AIFunction) String() string {
 func (*AIFunction) ProtoMessage() {}
 
 func (x *AIFunction) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[527]
+	mi := &file_header_proto_msgTypes[528]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -69611,7 +69716,7 @@ func (x *AIFunction) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AIFunction.ProtoReflect.Descriptor instead.
 func (*AIFunction) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{527}
+	return file_header_proto_rawDescGZIP(), []int{528}
 }
 
 func (x *AIFunction) GetName() string {
@@ -69883,7 +69988,7 @@ type UnlockKnowledge struct {
 
 func (x *UnlockKnowledge) Reset() {
 	*x = UnlockKnowledge{}
-	mi := &file_header_proto_msgTypes[528]
+	mi := &file_header_proto_msgTypes[529]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -69895,7 +70000,7 @@ func (x *UnlockKnowledge) String() string {
 func (*UnlockKnowledge) ProtoMessage() {}
 
 func (x *UnlockKnowledge) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[528]
+	mi := &file_header_proto_msgTypes[529]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -69908,7 +70013,7 @@ func (x *UnlockKnowledge) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UnlockKnowledge.ProtoReflect.Descriptor instead.
 func (*UnlockKnowledge) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{528}
+	return file_header_proto_rawDescGZIP(), []int{529}
 }
 
 func (x *UnlockKnowledge) GetEntryTags() []string {
@@ -69935,7 +70040,7 @@ type CollectInfomationAttribute struct {
 
 func (x *CollectInfomationAttribute) Reset() {
 	*x = CollectInfomationAttribute{}
-	mi := &file_header_proto_msgTypes[529]
+	mi := &file_header_proto_msgTypes[530]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -69947,7 +70052,7 @@ func (x *CollectInfomationAttribute) String() string {
 func (*CollectInfomationAttribute) ProtoMessage() {}
 
 func (x *CollectInfomationAttribute) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[529]
+	mi := &file_header_proto_msgTypes[530]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -69960,7 +70065,7 @@ func (x *CollectInfomationAttribute) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CollectInfomationAttribute.ProtoReflect.Descriptor instead.
 func (*CollectInfomationAttribute) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{529}
+	return file_header_proto_rawDescGZIP(), []int{530}
 }
 
 func (x *CollectInfomationAttribute) GetAttributeKey() string {
@@ -69986,7 +70091,7 @@ type CollectUserInformation struct {
 
 func (x *CollectUserInformation) Reset() {
 	*x = CollectUserInformation{}
-	mi := &file_header_proto_msgTypes[530]
+	mi := &file_header_proto_msgTypes[531]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -69998,7 +70103,7 @@ func (x *CollectUserInformation) String() string {
 func (*CollectUserInformation) ProtoMessage() {}
 
 func (x *CollectUserInformation) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[530]
+	mi := &file_header_proto_msgTypes[531]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -70011,7 +70116,7 @@ func (x *CollectUserInformation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CollectUserInformation.ProtoReflect.Descriptor instead.
 func (*CollectUserInformation) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{530}
+	return file_header_proto_rawDescGZIP(), []int{531}
 }
 
 func (x *CollectUserInformation) GetAttributes() []*CollectInfomationAttribute {
@@ -70031,7 +70136,7 @@ type UpdateUserInformation struct {
 
 func (x *UpdateUserInformation) Reset() {
 	*x = UpdateUserInformation{}
-	mi := &file_header_proto_msgTypes[531]
+	mi := &file_header_proto_msgTypes[532]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -70043,7 +70148,7 @@ func (x *UpdateUserInformation) String() string {
 func (*UpdateUserInformation) ProtoMessage() {}
 
 func (x *UpdateUserInformation) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[531]
+	mi := &file_header_proto_msgTypes[532]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -70056,7 +70161,7 @@ func (x *UpdateUserInformation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateUserInformation.ProtoReflect.Descriptor instead.
 func (*UpdateUserInformation) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{531}
+	return file_header_proto_rawDescGZIP(), []int{532}
 }
 
 func (x *UpdateUserInformation) GetAttributeKey() string {
@@ -70084,7 +70189,7 @@ type AutomationFunction struct {
 
 func (x *AutomationFunction) Reset() {
 	*x = AutomationFunction{}
-	mi := &file_header_proto_msgTypes[532]
+	mi := &file_header_proto_msgTypes[533]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -70096,7 +70201,7 @@ func (x *AutomationFunction) String() string {
 func (*AutomationFunction) ProtoMessage() {}
 
 func (x *AutomationFunction) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[532]
+	mi := &file_header_proto_msgTypes[533]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -70109,7 +70214,7 @@ func (x *AutomationFunction) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AutomationFunction.ProtoReflect.Descriptor instead.
 func (*AutomationFunction) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{532}
+	return file_header_proto_rawDescGZIP(), []int{533}
 }
 
 func (x *AutomationFunction) GetCondition() *WorkflowCondition {
@@ -70145,7 +70250,7 @@ type CreateTicketFunction struct {
 
 func (x *CreateTicketFunction) Reset() {
 	*x = CreateTicketFunction{}
-	mi := &file_header_proto_msgTypes[533]
+	mi := &file_header_proto_msgTypes[534]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -70157,7 +70262,7 @@ func (x *CreateTicketFunction) String() string {
 func (*CreateTicketFunction) ProtoMessage() {}
 
 func (x *CreateTicketFunction) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[533]
+	mi := &file_header_proto_msgTypes[534]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -70170,7 +70275,7 @@ func (x *CreateTicketFunction) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateTicketFunction.ProtoReflect.Descriptor instead.
 func (*CreateTicketFunction) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{533}
+	return file_header_proto_rawDescGZIP(), []int{534}
 }
 
 func (x *CreateTicketFunction) GetTitle() string {
@@ -70210,7 +70315,7 @@ type UpdateUserRecordFunction struct {
 
 func (x *UpdateUserRecordFunction) Reset() {
 	*x = UpdateUserRecordFunction{}
-	mi := &file_header_proto_msgTypes[534]
+	mi := &file_header_proto_msgTypes[535]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -70222,7 +70327,7 @@ func (x *UpdateUserRecordFunction) String() string {
 func (*UpdateUserRecordFunction) ProtoMessage() {}
 
 func (x *UpdateUserRecordFunction) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[534]
+	mi := &file_header_proto_msgTypes[535]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -70235,7 +70340,7 @@ func (x *UpdateUserRecordFunction) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateUserRecordFunction.ProtoReflect.Descriptor instead.
 func (*UpdateUserRecordFunction) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{534}
+	return file_header_proto_rawDescGZIP(), []int{535}
 }
 
 func (x *UpdateUserRecordFunction) GetTypeId() string {
@@ -70254,7 +70359,7 @@ type CreateUserRecordFunction struct {
 
 func (x *CreateUserRecordFunction) Reset() {
 	*x = CreateUserRecordFunction{}
-	mi := &file_header_proto_msgTypes[535]
+	mi := &file_header_proto_msgTypes[536]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -70266,7 +70371,7 @@ func (x *CreateUserRecordFunction) String() string {
 func (*CreateUserRecordFunction) ProtoMessage() {}
 
 func (x *CreateUserRecordFunction) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[535]
+	mi := &file_header_proto_msgTypes[536]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -70279,7 +70384,7 @@ func (x *CreateUserRecordFunction) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateUserRecordFunction.ProtoReflect.Descriptor instead.
 func (*CreateUserRecordFunction) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{535}
+	return file_header_proto_rawDescGZIP(), []int{536}
 }
 
 func (x *CreateUserRecordFunction) GetTypeId() string {
@@ -70298,7 +70403,7 @@ type ListUserRecordsFunction struct {
 
 func (x *ListUserRecordsFunction) Reset() {
 	*x = ListUserRecordsFunction{}
-	mi := &file_header_proto_msgTypes[536]
+	mi := &file_header_proto_msgTypes[537]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -70310,7 +70415,7 @@ func (x *ListUserRecordsFunction) String() string {
 func (*ListUserRecordsFunction) ProtoMessage() {}
 
 func (x *ListUserRecordsFunction) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[536]
+	mi := &file_header_proto_msgTypes[537]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -70323,7 +70428,7 @@ func (x *ListUserRecordsFunction) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListUserRecordsFunction.ProtoReflect.Descriptor instead.
 func (*ListUserRecordsFunction) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{536}
+	return file_header_proto_rawDescGZIP(), []int{537}
 }
 
 func (x *ListUserRecordsFunction) GetTypeId() string {
@@ -70346,7 +70451,7 @@ type AIIntent struct {
 
 func (x *AIIntent) Reset() {
 	*x = AIIntent{}
-	mi := &file_header_proto_msgTypes[537]
+	mi := &file_header_proto_msgTypes[538]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -70358,7 +70463,7 @@ func (x *AIIntent) String() string {
 func (*AIIntent) ProtoMessage() {}
 
 func (x *AIIntent) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[537]
+	mi := &file_header_proto_msgTypes[538]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -70371,7 +70476,7 @@ func (x *AIIntent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AIIntent.ProtoReflect.Descriptor instead.
 func (*AIIntent) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{537}
+	return file_header_proto_rawDescGZIP(), []int{538}
 }
 
 func (x *AIIntent) GetName() string {
@@ -70439,7 +70544,7 @@ type CrawlResponse struct {
 
 func (x *CrawlResponse) Reset() {
 	*x = CrawlResponse{}
-	mi := &file_header_proto_msgTypes[538]
+	mi := &file_header_proto_msgTypes[539]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -70451,7 +70556,7 @@ func (x *CrawlResponse) String() string {
 func (*CrawlResponse) ProtoMessage() {}
 
 func (x *CrawlResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[538]
+	mi := &file_header_proto_msgTypes[539]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -70464,7 +70569,7 @@ func (x *CrawlResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CrawlResponse.ProtoReflect.Descriptor instead.
 func (*CrawlResponse) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{538}
+	return file_header_proto_rawDescGZIP(), []int{539}
 }
 
 func (x *CrawlResponse) GetUrl() string {
@@ -70651,7 +70756,7 @@ type AIDataChunk struct {
 
 func (x *AIDataChunk) Reset() {
 	*x = AIDataChunk{}
-	mi := &file_header_proto_msgTypes[539]
+	mi := &file_header_proto_msgTypes[540]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -70663,7 +70768,7 @@ func (x *AIDataChunk) String() string {
 func (*AIDataChunk) ProtoMessage() {}
 
 func (x *AIDataChunk) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[539]
+	mi := &file_header_proto_msgTypes[540]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -70676,7 +70781,7 @@ func (x *AIDataChunk) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AIDataChunk.ProtoReflect.Descriptor instead.
 func (*AIDataChunk) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{539}
+	return file_header_proto_rawDescGZIP(), []int{540}
 }
 
 func (x *AIDataChunk) GetCtx() *common.Context {
@@ -70820,7 +70925,7 @@ type PersistAIDataEntryDocumentRequest struct {
 
 func (x *PersistAIDataEntryDocumentRequest) Reset() {
 	*x = PersistAIDataEntryDocumentRequest{}
-	mi := &file_header_proto_msgTypes[540]
+	mi := &file_header_proto_msgTypes[541]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -70832,7 +70937,7 @@ func (x *PersistAIDataEntryDocumentRequest) String() string {
 func (*PersistAIDataEntryDocumentRequest) ProtoMessage() {}
 
 func (x *PersistAIDataEntryDocumentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[540]
+	mi := &file_header_proto_msgTypes[541]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -70845,7 +70950,7 @@ func (x *PersistAIDataEntryDocumentRequest) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use PersistAIDataEntryDocumentRequest.ProtoReflect.Descriptor instead.
 func (*PersistAIDataEntryDocumentRequest) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{540}
+	return file_header_proto_rawDescGZIP(), []int{541}
 }
 
 func (x *PersistAIDataEntryDocumentRequest) GetCtx() *common.Context {
@@ -70894,7 +70999,7 @@ type AIDataFolder struct {
 
 func (x *AIDataFolder) Reset() {
 	*x = AIDataFolder{}
-	mi := &file_header_proto_msgTypes[541]
+	mi := &file_header_proto_msgTypes[542]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -70906,7 +71011,7 @@ func (x *AIDataFolder) String() string {
 func (*AIDataFolder) ProtoMessage() {}
 
 func (x *AIDataFolder) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[541]
+	mi := &file_header_proto_msgTypes[542]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -70919,7 +71024,7 @@ func (x *AIDataFolder) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AIDataFolder.ProtoReflect.Descriptor instead.
 func (*AIDataFolder) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{541}
+	return file_header_proto_rawDescGZIP(), []int{542}
 }
 
 func (x *AIDataFolder) GetCtx() *common.Context {
@@ -71091,7 +71196,7 @@ type AIDataEntry struct {
 
 func (x *AIDataEntry) Reset() {
 	*x = AIDataEntry{}
-	mi := &file_header_proto_msgTypes[542]
+	mi := &file_header_proto_msgTypes[543]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -71103,7 +71208,7 @@ func (x *AIDataEntry) String() string {
 func (*AIDataEntry) ProtoMessage() {}
 
 func (x *AIDataEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[542]
+	mi := &file_header_proto_msgTypes[543]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -71116,7 +71221,7 @@ func (x *AIDataEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AIDataEntry.ProtoReflect.Descriptor instead.
 func (*AIDataEntry) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{542}
+	return file_header_proto_rawDescGZIP(), []int{543}
 }
 
 func (x *AIDataEntry) GetCtx() *common.Context {
@@ -71549,7 +71654,7 @@ type FacebookAdsFlow struct {
 
 func (x *FacebookAdsFlow) Reset() {
 	*x = FacebookAdsFlow{}
-	mi := &file_header_proto_msgTypes[543]
+	mi := &file_header_proto_msgTypes[544]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -71561,7 +71666,7 @@ func (x *FacebookAdsFlow) String() string {
 func (*FacebookAdsFlow) ProtoMessage() {}
 
 func (x *FacebookAdsFlow) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[543]
+	mi := &file_header_proto_msgTypes[544]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -71574,7 +71679,7 @@ func (x *FacebookAdsFlow) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FacebookAdsFlow.ProtoReflect.Descriptor instead.
 func (*FacebookAdsFlow) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{543}
+	return file_header_proto_rawDescGZIP(), []int{544}
 }
 
 func (x *FacebookAdsFlow) GetCtx() *common.Context {
@@ -71652,7 +71757,7 @@ type RuleOrder struct {
 
 func (x *RuleOrder) Reset() {
 	*x = RuleOrder{}
-	mi := &file_header_proto_msgTypes[544]
+	mi := &file_header_proto_msgTypes[545]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -71664,7 +71769,7 @@ func (x *RuleOrder) String() string {
 func (*RuleOrder) ProtoMessage() {}
 
 func (x *RuleOrder) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[544]
+	mi := &file_header_proto_msgTypes[545]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -71677,7 +71782,7 @@ func (x *RuleOrder) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RuleOrder.ProtoReflect.Descriptor instead.
 func (*RuleOrder) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{544}
+	return file_header_proto_rawDescGZIP(), []int{545}
 }
 
 func (x *RuleOrder) GetCtx() *common.Context {
@@ -71735,7 +71840,7 @@ type NotiSubscription struct {
 
 func (x *NotiSubscription) Reset() {
 	*x = NotiSubscription{}
-	mi := &file_header_proto_msgTypes[545]
+	mi := &file_header_proto_msgTypes[546]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -71747,7 +71852,7 @@ func (x *NotiSubscription) String() string {
 func (*NotiSubscription) ProtoMessage() {}
 
 func (x *NotiSubscription) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[545]
+	mi := &file_header_proto_msgTypes[546]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -71760,7 +71865,7 @@ func (x *NotiSubscription) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NotiSubscription.ProtoReflect.Descriptor instead.
 func (*NotiSubscription) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{545}
+	return file_header_proto_rawDescGZIP(), []int{546}
 }
 
 func (x *NotiSubscription) GetNewMessage() bool {
@@ -71892,7 +71997,7 @@ type TicketTypeSubscription struct {
 
 func (x *TicketTypeSubscription) Reset() {
 	*x = TicketTypeSubscription{}
-	mi := &file_header_proto_msgTypes[546]
+	mi := &file_header_proto_msgTypes[547]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -71904,7 +72009,7 @@ func (x *TicketTypeSubscription) String() string {
 func (*TicketTypeSubscription) ProtoMessage() {}
 
 func (x *TicketTypeSubscription) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[546]
+	mi := &file_header_proto_msgTypes[547]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -71917,7 +72022,7 @@ func (x *TicketTypeSubscription) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TicketTypeSubscription.ProtoReflect.Descriptor instead.
 func (*TicketTypeSubscription) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{546}
+	return file_header_proto_rawDescGZIP(), []int{547}
 }
 
 func (x *TicketTypeSubscription) GetTicketType() string {
@@ -71954,7 +72059,7 @@ type NotiSetting struct {
 
 func (x *NotiSetting) Reset() {
 	*x = NotiSetting{}
-	mi := &file_header_proto_msgTypes[547]
+	mi := &file_header_proto_msgTypes[548]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -71966,7 +72071,7 @@ func (x *NotiSetting) String() string {
 func (*NotiSetting) ProtoMessage() {}
 
 func (x *NotiSetting) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[547]
+	mi := &file_header_proto_msgTypes[548]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -71979,7 +72084,7 @@ func (x *NotiSetting) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NotiSetting.ProtoReflect.Descriptor instead.
 func (*NotiSetting) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{547}
+	return file_header_proto_rawDescGZIP(), []int{548}
 }
 
 func (x *NotiSetting) GetCtx() *common.Context {
@@ -72071,7 +72176,7 @@ type DoNotDisturb struct {
 
 func (x *DoNotDisturb) Reset() {
 	*x = DoNotDisturb{}
-	mi := &file_header_proto_msgTypes[548]
+	mi := &file_header_proto_msgTypes[549]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -72083,7 +72188,7 @@ func (x *DoNotDisturb) String() string {
 func (*DoNotDisturb) ProtoMessage() {}
 
 func (x *DoNotDisturb) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[548]
+	mi := &file_header_proto_msgTypes[549]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -72096,7 +72201,7 @@ func (x *DoNotDisturb) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DoNotDisturb.ProtoReflect.Descriptor instead.
 func (*DoNotDisturb) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{548}
+	return file_header_proto_rawDescGZIP(), []int{549}
 }
 
 func (x *DoNotDisturb) GetDailyFrom() int64 {
@@ -72145,7 +72250,7 @@ type PushToken struct {
 
 func (x *PushToken) Reset() {
 	*x = PushToken{}
-	mi := &file_header_proto_msgTypes[549]
+	mi := &file_header_proto_msgTypes[550]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -72157,7 +72262,7 @@ func (x *PushToken) String() string {
 func (*PushToken) ProtoMessage() {}
 
 func (x *PushToken) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[549]
+	mi := &file_header_proto_msgTypes[550]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -72170,7 +72275,7 @@ func (x *PushToken) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PushToken.ProtoReflect.Descriptor instead.
 func (*PushToken) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{549}
+	return file_header_proto_rawDescGZIP(), []int{550}
 }
 
 func (x *PushToken) GetCtx() *common.Context {
@@ -72254,7 +72359,7 @@ type ZNSTemplateParam struct {
 
 func (x *ZNSTemplateParam) Reset() {
 	*x = ZNSTemplateParam{}
-	mi := &file_header_proto_msgTypes[550]
+	mi := &file_header_proto_msgTypes[551]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -72266,7 +72371,7 @@ func (x *ZNSTemplateParam) String() string {
 func (*ZNSTemplateParam) ProtoMessage() {}
 
 func (x *ZNSTemplateParam) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[550]
+	mi := &file_header_proto_msgTypes[551]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -72279,7 +72384,7 @@ func (x *ZNSTemplateParam) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ZNSTemplateParam.ProtoReflect.Descriptor instead.
 func (*ZNSTemplateParam) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{550}
+	return file_header_proto_rawDescGZIP(), []int{551}
 }
 
 func (x *ZNSTemplateParam) GetType() string {
@@ -72325,7 +72430,7 @@ type ZNSTemplateLayoutComponentItem struct {
 
 func (x *ZNSTemplateLayoutComponentItem) Reset() {
 	*x = ZNSTemplateLayoutComponentItem{}
-	mi := &file_header_proto_msgTypes[551]
+	mi := &file_header_proto_msgTypes[552]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -72337,7 +72442,7 @@ func (x *ZNSTemplateLayoutComponentItem) String() string {
 func (*ZNSTemplateLayoutComponentItem) ProtoMessage() {}
 
 func (x *ZNSTemplateLayoutComponentItem) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[551]
+	mi := &file_header_proto_msgTypes[552]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -72350,7 +72455,7 @@ func (x *ZNSTemplateLayoutComponentItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ZNSTemplateLayoutComponentItem.ProtoReflect.Descriptor instead.
 func (*ZNSTemplateLayoutComponentItem) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{551}
+	return file_header_proto_rawDescGZIP(), []int{552}
 }
 
 func (x *ZNSTemplateLayoutComponentItem) GetBankCode() string {
@@ -72462,7 +72567,7 @@ type ZNSTemplateLayoutComponentButton struct {
 
 func (x *ZNSTemplateLayoutComponentButton) Reset() {
 	*x = ZNSTemplateLayoutComponentButton{}
-	mi := &file_header_proto_msgTypes[552]
+	mi := &file_header_proto_msgTypes[553]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -72474,7 +72579,7 @@ func (x *ZNSTemplateLayoutComponentButton) String() string {
 func (*ZNSTemplateLayoutComponentButton) ProtoMessage() {}
 
 func (x *ZNSTemplateLayoutComponentButton) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[552]
+	mi := &file_header_proto_msgTypes[553]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -72487,7 +72592,7 @@ func (x *ZNSTemplateLayoutComponentButton) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ZNSTemplateLayoutComponentButton.ProtoReflect.Descriptor instead.
 func (*ZNSTemplateLayoutComponentButton) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{552}
+	return file_header_proto_rawDescGZIP(), []int{553}
 }
 
 func (x *ZNSTemplateLayoutComponentButton) GetContent() string {
@@ -72520,7 +72625,7 @@ type ZNSTemplateLayoutComponentButtons struct {
 
 func (x *ZNSTemplateLayoutComponentButtons) Reset() {
 	*x = ZNSTemplateLayoutComponentButtons{}
-	mi := &file_header_proto_msgTypes[553]
+	mi := &file_header_proto_msgTypes[554]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -72532,7 +72637,7 @@ func (x *ZNSTemplateLayoutComponentButtons) String() string {
 func (*ZNSTemplateLayoutComponentButtons) ProtoMessage() {}
 
 func (x *ZNSTemplateLayoutComponentButtons) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[553]
+	mi := &file_header_proto_msgTypes[554]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -72545,7 +72650,7 @@ func (x *ZNSTemplateLayoutComponentButtons) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use ZNSTemplateLayoutComponentButtons.ProtoReflect.Descriptor instead.
 func (*ZNSTemplateLayoutComponentButtons) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{553}
+	return file_header_proto_rawDescGZIP(), []int{554}
 }
 
 func (x *ZNSTemplateLayoutComponentButtons) GetItems() []*ZNSTemplateLayoutComponentButton {
@@ -72566,7 +72671,7 @@ type ZNSTemplateLayoutComponentTableRow struct {
 
 func (x *ZNSTemplateLayoutComponentTableRow) Reset() {
 	*x = ZNSTemplateLayoutComponentTableRow{}
-	mi := &file_header_proto_msgTypes[554]
+	mi := &file_header_proto_msgTypes[555]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -72578,7 +72683,7 @@ func (x *ZNSTemplateLayoutComponentTableRow) String() string {
 func (*ZNSTemplateLayoutComponentTableRow) ProtoMessage() {}
 
 func (x *ZNSTemplateLayoutComponentTableRow) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[554]
+	mi := &file_header_proto_msgTypes[555]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -72591,7 +72696,7 @@ func (x *ZNSTemplateLayoutComponentTableRow) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use ZNSTemplateLayoutComponentTableRow.ProtoReflect.Descriptor instead.
 func (*ZNSTemplateLayoutComponentTableRow) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{554}
+	return file_header_proto_rawDescGZIP(), []int{555}
 }
 
 func (x *ZNSTemplateLayoutComponentTableRow) GetTitle() string {
@@ -72624,7 +72729,7 @@ type ZNSTemplateLayoutComponentTable struct {
 
 func (x *ZNSTemplateLayoutComponentTable) Reset() {
 	*x = ZNSTemplateLayoutComponentTable{}
-	mi := &file_header_proto_msgTypes[555]
+	mi := &file_header_proto_msgTypes[556]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -72636,7 +72741,7 @@ func (x *ZNSTemplateLayoutComponentTable) String() string {
 func (*ZNSTemplateLayoutComponentTable) ProtoMessage() {}
 
 func (x *ZNSTemplateLayoutComponentTable) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[555]
+	mi := &file_header_proto_msgTypes[556]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -72649,7 +72754,7 @@ func (x *ZNSTemplateLayoutComponentTable) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ZNSTemplateLayoutComponentTable.ProtoReflect.Descriptor instead.
 func (*ZNSTemplateLayoutComponentTable) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{555}
+	return file_header_proto_rawDescGZIP(), []int{556}
 }
 
 func (x *ZNSTemplateLayoutComponentTable) GetRows() []*ZNSTemplateLayoutComponentTableRow {
@@ -72669,7 +72774,7 @@ type ZNSTemplateLayoutComponentImageItem struct {
 
 func (x *ZNSTemplateLayoutComponentImageItem) Reset() {
 	*x = ZNSTemplateLayoutComponentImageItem{}
-	mi := &file_header_proto_msgTypes[556]
+	mi := &file_header_proto_msgTypes[557]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -72681,7 +72786,7 @@ func (x *ZNSTemplateLayoutComponentImageItem) String() string {
 func (*ZNSTemplateLayoutComponentImageItem) ProtoMessage() {}
 
 func (x *ZNSTemplateLayoutComponentImageItem) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[556]
+	mi := &file_header_proto_msgTypes[557]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -72694,7 +72799,7 @@ func (x *ZNSTemplateLayoutComponentImageItem) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use ZNSTemplateLayoutComponentImageItem.ProtoReflect.Descriptor instead.
 func (*ZNSTemplateLayoutComponentImageItem) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{556}
+	return file_header_proto_rawDescGZIP(), []int{557}
 }
 
 func (x *ZNSTemplateLayoutComponentImageItem) GetType() string {
@@ -72720,7 +72825,7 @@ type ZNSTemplateLayoutComponentImages struct {
 
 func (x *ZNSTemplateLayoutComponentImages) Reset() {
 	*x = ZNSTemplateLayoutComponentImages{}
-	mi := &file_header_proto_msgTypes[557]
+	mi := &file_header_proto_msgTypes[558]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -72732,7 +72837,7 @@ func (x *ZNSTemplateLayoutComponentImages) String() string {
 func (*ZNSTemplateLayoutComponentImages) ProtoMessage() {}
 
 func (x *ZNSTemplateLayoutComponentImages) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[557]
+	mi := &file_header_proto_msgTypes[558]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -72745,7 +72850,7 @@ func (x *ZNSTemplateLayoutComponentImages) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ZNSTemplateLayoutComponentImages.ProtoReflect.Descriptor instead.
 func (*ZNSTemplateLayoutComponentImages) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{557}
+	return file_header_proto_rawDescGZIP(), []int{558}
 }
 
 func (x *ZNSTemplateLayoutComponentImages) GetItems() []*ZNSTemplateLayoutComponentImageItem {
@@ -72765,7 +72870,7 @@ type ZNSTemplateLayoutComponentLogo struct {
 
 func (x *ZNSTemplateLayoutComponentLogo) Reset() {
 	*x = ZNSTemplateLayoutComponentLogo{}
-	mi := &file_header_proto_msgTypes[558]
+	mi := &file_header_proto_msgTypes[559]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -72777,7 +72882,7 @@ func (x *ZNSTemplateLayoutComponentLogo) String() string {
 func (*ZNSTemplateLayoutComponentLogo) ProtoMessage() {}
 
 func (x *ZNSTemplateLayoutComponentLogo) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[558]
+	mi := &file_header_proto_msgTypes[559]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -72790,7 +72895,7 @@ func (x *ZNSTemplateLayoutComponentLogo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ZNSTemplateLayoutComponentLogo.ProtoReflect.Descriptor instead.
 func (*ZNSTemplateLayoutComponentLogo) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{558}
+	return file_header_proto_rawDescGZIP(), []int{559}
 }
 
 func (x *ZNSTemplateLayoutComponentLogo) GetLight() *ZNSTemplateLayoutComponentImageItem {
@@ -72824,7 +72929,7 @@ type ZNSTemplateLayoutComponent struct {
 
 func (x *ZNSTemplateLayoutComponent) Reset() {
 	*x = ZNSTemplateLayoutComponent{}
-	mi := &file_header_proto_msgTypes[559]
+	mi := &file_header_proto_msgTypes[560]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -72836,7 +72941,7 @@ func (x *ZNSTemplateLayoutComponent) String() string {
 func (*ZNSTemplateLayoutComponent) ProtoMessage() {}
 
 func (x *ZNSTemplateLayoutComponent) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[559]
+	mi := &file_header_proto_msgTypes[560]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -72849,7 +72954,7 @@ func (x *ZNSTemplateLayoutComponent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ZNSTemplateLayoutComponent.ProtoReflect.Descriptor instead.
 func (*ZNSTemplateLayoutComponent) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{559}
+	return file_header_proto_rawDescGZIP(), []int{560}
 }
 
 func (x *ZNSTemplateLayoutComponent) GetIMAGES() *ZNSTemplateLayoutComponentImages {
@@ -72924,7 +73029,7 @@ type ZNSTemplateComponents struct {
 
 func (x *ZNSTemplateComponents) Reset() {
 	*x = ZNSTemplateComponents{}
-	mi := &file_header_proto_msgTypes[560]
+	mi := &file_header_proto_msgTypes[561]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -72936,7 +73041,7 @@ func (x *ZNSTemplateComponents) String() string {
 func (*ZNSTemplateComponents) ProtoMessage() {}
 
 func (x *ZNSTemplateComponents) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[560]
+	mi := &file_header_proto_msgTypes[561]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -72949,7 +73054,7 @@ func (x *ZNSTemplateComponents) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ZNSTemplateComponents.ProtoReflect.Descriptor instead.
 func (*ZNSTemplateComponents) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{560}
+	return file_header_proto_rawDescGZIP(), []int{561}
 }
 
 func (x *ZNSTemplateComponents) GetComponents() []*ZNSTemplateLayoutComponent {
@@ -72970,7 +73075,7 @@ type ZNSTemplateLayout struct {
 
 func (x *ZNSTemplateLayout) Reset() {
 	*x = ZNSTemplateLayout{}
-	mi := &file_header_proto_msgTypes[561]
+	mi := &file_header_proto_msgTypes[562]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -72982,7 +73087,7 @@ func (x *ZNSTemplateLayout) String() string {
 func (*ZNSTemplateLayout) ProtoMessage() {}
 
 func (x *ZNSTemplateLayout) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[561]
+	mi := &file_header_proto_msgTypes[562]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -72995,7 +73100,7 @@ func (x *ZNSTemplateLayout) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ZNSTemplateLayout.ProtoReflect.Descriptor instead.
 func (*ZNSTemplateLayout) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{561}
+	return file_header_proto_rawDescGZIP(), []int{562}
 }
 
 func (x *ZNSTemplateLayout) GetHeader() *ZNSTemplateComponents {
@@ -73035,7 +73140,7 @@ type ZNSTemplateRequest struct {
 
 func (x *ZNSTemplateRequest) Reset() {
 	*x = ZNSTemplateRequest{}
-	mi := &file_header_proto_msgTypes[562]
+	mi := &file_header_proto_msgTypes[563]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -73047,7 +73152,7 @@ func (x *ZNSTemplateRequest) String() string {
 func (*ZNSTemplateRequest) ProtoMessage() {}
 
 func (x *ZNSTemplateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[562]
+	mi := &file_header_proto_msgTypes[563]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -73060,7 +73165,7 @@ func (x *ZNSTemplateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ZNSTemplateRequest.ProtoReflect.Descriptor instead.
 func (*ZNSTemplateRequest) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{562}
+	return file_header_proto_rawDescGZIP(), []int{563}
 }
 
 func (x *ZNSTemplateRequest) GetTemplateId() string {
@@ -73134,7 +73239,7 @@ type ZaloOAZNSQuota struct {
 
 func (x *ZaloOAZNSQuota) Reset() {
 	*x = ZaloOAZNSQuota{}
-	mi := &file_header_proto_msgTypes[563]
+	mi := &file_header_proto_msgTypes[564]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -73146,7 +73251,7 @@ func (x *ZaloOAZNSQuota) String() string {
 func (*ZaloOAZNSQuota) ProtoMessage() {}
 
 func (x *ZaloOAZNSQuota) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[563]
+	mi := &file_header_proto_msgTypes[564]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -73159,7 +73264,7 @@ func (x *ZaloOAZNSQuota) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ZaloOAZNSQuota.ProtoReflect.Descriptor instead.
 func (*ZaloOAZNSQuota) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{563}
+	return file_header_proto_rawDescGZIP(), []int{564}
 }
 
 func (x *ZaloOAZNSQuota) GetDailyQuota() int64 {
@@ -73237,7 +73342,7 @@ type ZNSTemplate struct {
 
 func (x *ZNSTemplate) Reset() {
 	*x = ZNSTemplate{}
-	mi := &file_header_proto_msgTypes[564]
+	mi := &file_header_proto_msgTypes[565]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -73249,7 +73354,7 @@ func (x *ZNSTemplate) String() string {
 func (*ZNSTemplate) ProtoMessage() {}
 
 func (x *ZNSTemplate) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[564]
+	mi := &file_header_proto_msgTypes[565]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -73262,7 +73367,7 @@ func (x *ZNSTemplate) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ZNSTemplate.ProtoReflect.Descriptor instead.
 func (*ZNSTemplate) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{564}
+	return file_header_proto_rawDescGZIP(), []int{565}
 }
 
 func (x *ZNSTemplate) GetCtx() *common.Context {
@@ -73415,7 +73520,7 @@ type ZnsTemplate struct {
 
 func (x *ZnsTemplate) Reset() {
 	*x = ZnsTemplate{}
-	mi := &file_header_proto_msgTypes[565]
+	mi := &file_header_proto_msgTypes[566]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -73427,7 +73532,7 @@ func (x *ZnsTemplate) String() string {
 func (*ZnsTemplate) ProtoMessage() {}
 
 func (x *ZnsTemplate) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[565]
+	mi := &file_header_proto_msgTypes[566]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -73440,7 +73545,7 @@ func (x *ZnsTemplate) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ZnsTemplate.ProtoReflect.Descriptor instead.
 func (*ZnsTemplate) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{565}
+	return file_header_proto_rawDescGZIP(), []int{566}
 }
 
 func (x *ZnsTemplate) GetTemplateId() int64 {
@@ -73566,7 +73671,7 @@ type ZNSButton struct {
 
 func (x *ZNSButton) Reset() {
 	*x = ZNSButton{}
-	mi := &file_header_proto_msgTypes[566]
+	mi := &file_header_proto_msgTypes[567]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -73578,7 +73683,7 @@ func (x *ZNSButton) String() string {
 func (*ZNSButton) ProtoMessage() {}
 
 func (x *ZNSButton) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[566]
+	mi := &file_header_proto_msgTypes[567]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -73591,7 +73696,7 @@ func (x *ZNSButton) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ZNSButton.ProtoReflect.Descriptor instead.
 func (*ZNSButton) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{566}
+	return file_header_proto_rawDescGZIP(), []int{567}
 }
 
 func (x *ZNSButton) GetType() int64 {
@@ -73629,7 +73734,7 @@ type ZNSParamDefinition struct {
 
 func (x *ZNSParamDefinition) Reset() {
 	*x = ZNSParamDefinition{}
-	mi := &file_header_proto_msgTypes[567]
+	mi := &file_header_proto_msgTypes[568]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -73641,7 +73746,7 @@ func (x *ZNSParamDefinition) String() string {
 func (*ZNSParamDefinition) ProtoMessage() {}
 
 func (x *ZNSParamDefinition) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[567]
+	mi := &file_header_proto_msgTypes[568]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -73654,7 +73759,7 @@ func (x *ZNSParamDefinition) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ZNSParamDefinition.ProtoReflect.Descriptor instead.
 func (*ZNSParamDefinition) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{567}
+	return file_header_proto_rawDescGZIP(), []int{568}
 }
 
 func (x *ZNSParamDefinition) GetName() string {
@@ -73723,7 +73828,7 @@ type ZNSMedia struct {
 
 func (x *ZNSMedia) Reset() {
 	*x = ZNSMedia{}
-	mi := &file_header_proto_msgTypes[568]
+	mi := &file_header_proto_msgTypes[569]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -73735,7 +73840,7 @@ func (x *ZNSMedia) String() string {
 func (*ZNSMedia) ProtoMessage() {}
 
 func (x *ZNSMedia) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[568]
+	mi := &file_header_proto_msgTypes[569]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -73748,7 +73853,7 @@ func (x *ZNSMedia) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ZNSMedia.ProtoReflect.Descriptor instead.
 func (*ZNSMedia) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{568}
+	return file_header_proto_rawDescGZIP(), []int{569}
 }
 
 func (x *ZNSMedia) GetCtx() *common.Context {
@@ -73828,7 +73933,7 @@ type EmailSignature struct {
 
 func (x *EmailSignature) Reset() {
 	*x = EmailSignature{}
-	mi := &file_header_proto_msgTypes[569]
+	mi := &file_header_proto_msgTypes[570]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -73840,7 +73945,7 @@ func (x *EmailSignature) String() string {
 func (*EmailSignature) ProtoMessage() {}
 
 func (x *EmailSignature) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[569]
+	mi := &file_header_proto_msgTypes[570]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -73853,7 +73958,7 @@ func (x *EmailSignature) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EmailSignature.ProtoReflect.Descriptor instead.
 func (*EmailSignature) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{569}
+	return file_header_proto_rawDescGZIP(), []int{570}
 }
 
 func (x *EmailSignature) GetCtx() *common.Context {
@@ -73963,7 +74068,7 @@ type TestMessageRequest struct {
 
 func (x *TestMessageRequest) Reset() {
 	*x = TestMessageRequest{}
-	mi := &file_header_proto_msgTypes[570]
+	mi := &file_header_proto_msgTypes[571]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -73975,7 +74080,7 @@ func (x *TestMessageRequest) String() string {
 func (*TestMessageRequest) ProtoMessage() {}
 
 func (x *TestMessageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[570]
+	mi := &file_header_proto_msgTypes[571]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -73988,7 +74093,7 @@ func (x *TestMessageRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TestMessageRequest.ProtoReflect.Descriptor instead.
 func (*TestMessageRequest) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{570}
+	return file_header_proto_rawDescGZIP(), []int{571}
 }
 
 func (x *TestMessageRequest) GetCtx() *common.Context {
@@ -74060,7 +74165,7 @@ type CreditUsage struct {
 
 func (x *CreditUsage) Reset() {
 	*x = CreditUsage{}
-	mi := &file_header_proto_msgTypes[571]
+	mi := &file_header_proto_msgTypes[572]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -74072,7 +74177,7 @@ func (x *CreditUsage) String() string {
 func (*CreditUsage) ProtoMessage() {}
 
 func (x *CreditUsage) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[571]
+	mi := &file_header_proto_msgTypes[572]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -74085,7 +74190,7 @@ func (x *CreditUsage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreditUsage.ProtoReflect.Descriptor instead.
 func (*CreditUsage) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{571}
+	return file_header_proto_rawDescGZIP(), []int{572}
 }
 
 func (x *CreditUsage) GetCtx() *common.Context {
@@ -74135,7 +74240,7 @@ type SendSubizZNSTestRequest struct {
 
 func (x *SendSubizZNSTestRequest) Reset() {
 	*x = SendSubizZNSTestRequest{}
-	mi := &file_header_proto_msgTypes[572]
+	mi := &file_header_proto_msgTypes[573]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -74147,7 +74252,7 @@ func (x *SendSubizZNSTestRequest) String() string {
 func (*SendSubizZNSTestRequest) ProtoMessage() {}
 
 func (x *SendSubizZNSTestRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[572]
+	mi := &file_header_proto_msgTypes[573]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -74160,7 +74265,7 @@ func (x *SendSubizZNSTestRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SendSubizZNSTestRequest.ProtoReflect.Descriptor instead.
 func (*SendSubizZNSTestRequest) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{572}
+	return file_header_proto_rawDescGZIP(), []int{573}
 }
 
 func (x *SendSubizZNSTestRequest) GetAccountId() string {
@@ -74199,7 +74304,7 @@ type UserDataSource struct {
 
 func (x *UserDataSource) Reset() {
 	*x = UserDataSource{}
-	mi := &file_header_proto_msgTypes[573]
+	mi := &file_header_proto_msgTypes[574]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -74211,7 +74316,7 @@ func (x *UserDataSource) String() string {
 func (*UserDataSource) ProtoMessage() {}
 
 func (x *UserDataSource) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[573]
+	mi := &file_header_proto_msgTypes[574]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -74224,7 +74329,7 @@ func (x *UserDataSource) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserDataSource.ProtoReflect.Descriptor instead.
 func (*UserDataSource) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{573}
+	return file_header_proto_rawDescGZIP(), []int{574}
 }
 
 type MetaBusiness struct {
@@ -74237,7 +74342,7 @@ type MetaBusiness struct {
 
 func (x *MetaBusiness) Reset() {
 	*x = MetaBusiness{}
-	mi := &file_header_proto_msgTypes[574]
+	mi := &file_header_proto_msgTypes[575]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -74249,7 +74354,7 @@ func (x *MetaBusiness) String() string {
 func (*MetaBusiness) ProtoMessage() {}
 
 func (x *MetaBusiness) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[574]
+	mi := &file_header_proto_msgTypes[575]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -74262,7 +74367,7 @@ func (x *MetaBusiness) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MetaBusiness.ProtoReflect.Descriptor instead.
 func (*MetaBusiness) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{574}
+	return file_header_proto_rawDescGZIP(), []int{575}
 }
 
 func (x *MetaBusiness) GetId() string {
@@ -74305,7 +74410,7 @@ type MetaAdAccount struct {
 
 func (x *MetaAdAccount) Reset() {
 	*x = MetaAdAccount{}
-	mi := &file_header_proto_msgTypes[575]
+	mi := &file_header_proto_msgTypes[576]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -74317,7 +74422,7 @@ func (x *MetaAdAccount) String() string {
 func (*MetaAdAccount) ProtoMessage() {}
 
 func (x *MetaAdAccount) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[575]
+	mi := &file_header_proto_msgTypes[576]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -74330,7 +74435,7 @@ func (x *MetaAdAccount) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MetaAdAccount.ProtoReflect.Descriptor instead.
 func (*MetaAdAccount) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{575}
+	return file_header_proto_rawDescGZIP(), []int{576}
 }
 
 func (x *MetaAdAccount) GetCtx() *common.Context {
@@ -74474,7 +74579,7 @@ type ListAvaiableDiscountsRequest struct {
 
 func (x *ListAvaiableDiscountsRequest) Reset() {
 	*x = ListAvaiableDiscountsRequest{}
-	mi := &file_header_proto_msgTypes[576]
+	mi := &file_header_proto_msgTypes[577]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -74486,7 +74591,7 @@ func (x *ListAvaiableDiscountsRequest) String() string {
 func (*ListAvaiableDiscountsRequest) ProtoMessage() {}
 
 func (x *ListAvaiableDiscountsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[576]
+	mi := &file_header_proto_msgTypes[577]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -74499,7 +74604,7 @@ func (x *ListAvaiableDiscountsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAvaiableDiscountsRequest.ProtoReflect.Descriptor instead.
 func (*ListAvaiableDiscountsRequest) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{576}
+	return file_header_proto_rawDescGZIP(), []int{577}
 }
 
 func (x *ListAvaiableDiscountsRequest) GetCtx() *common.Context {
@@ -74563,7 +74668,7 @@ type ListDiscountRequest struct {
 
 func (x *ListDiscountRequest) Reset() {
 	*x = ListDiscountRequest{}
-	mi := &file_header_proto_msgTypes[577]
+	mi := &file_header_proto_msgTypes[578]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -74575,7 +74680,7 @@ func (x *ListDiscountRequest) String() string {
 func (*ListDiscountRequest) ProtoMessage() {}
 
 func (x *ListDiscountRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[577]
+	mi := &file_header_proto_msgTypes[578]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -74588,7 +74693,7 @@ func (x *ListDiscountRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDiscountRequest.ProtoReflect.Descriptor instead.
 func (*ListDiscountRequest) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{577}
+	return file_header_proto_rawDescGZIP(), []int{578}
 }
 
 func (x *ListDiscountRequest) GetCtx() *common.Context {
@@ -74633,7 +74738,7 @@ type ZaloFriendRequest struct {
 
 func (x *ZaloFriendRequest) Reset() {
 	*x = ZaloFriendRequest{}
-	mi := &file_header_proto_msgTypes[578]
+	mi := &file_header_proto_msgTypes[579]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -74645,7 +74750,7 @@ func (x *ZaloFriendRequest) String() string {
 func (*ZaloFriendRequest) ProtoMessage() {}
 
 func (x *ZaloFriendRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[578]
+	mi := &file_header_proto_msgTypes[579]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -74658,7 +74763,7 @@ func (x *ZaloFriendRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ZaloFriendRequest.ProtoReflect.Descriptor instead.
 func (*ZaloFriendRequest) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{578}
+	return file_header_proto_rawDescGZIP(), []int{579}
 }
 
 func (x *ZaloFriendRequest) GetCtx() *common.Context {
@@ -74724,7 +74829,7 @@ type ZaloGroupSetting struct {
 
 func (x *ZaloGroupSetting) Reset() {
 	*x = ZaloGroupSetting{}
-	mi := &file_header_proto_msgTypes[579]
+	mi := &file_header_proto_msgTypes[580]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -74736,7 +74841,7 @@ func (x *ZaloGroupSetting) String() string {
 func (*ZaloGroupSetting) ProtoMessage() {}
 
 func (x *ZaloGroupSetting) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[579]
+	mi := &file_header_proto_msgTypes[580]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -74749,7 +74854,7 @@ func (x *ZaloGroupSetting) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ZaloGroupSetting.ProtoReflect.Descriptor instead.
 func (*ZaloGroupSetting) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{579}
+	return file_header_proto_rawDescGZIP(), []int{580}
 }
 
 func (x *ZaloGroupSetting) GetBlockName() int64 {
@@ -74869,7 +74974,7 @@ type ZaloGroup struct {
 
 func (x *ZaloGroup) Reset() {
 	*x = ZaloGroup{}
-	mi := &file_header_proto_msgTypes[580]
+	mi := &file_header_proto_msgTypes[581]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -74881,7 +74986,7 @@ func (x *ZaloGroup) String() string {
 func (*ZaloGroup) ProtoMessage() {}
 
 func (x *ZaloGroup) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[580]
+	mi := &file_header_proto_msgTypes[581]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -74894,7 +74999,7 @@ func (x *ZaloGroup) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ZaloGroup.ProtoReflect.Descriptor instead.
 func (*ZaloGroup) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{580}
+	return file_header_proto_rawDescGZIP(), []int{581}
 }
 
 func (x *ZaloGroup) GetCtx() *common.Context {
@@ -75032,7 +75137,7 @@ type ZaloBusinessPackage struct {
 
 func (x *ZaloBusinessPackage) Reset() {
 	*x = ZaloBusinessPackage{}
-	mi := &file_header_proto_msgTypes[581]
+	mi := &file_header_proto_msgTypes[582]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -75044,7 +75149,7 @@ func (x *ZaloBusinessPackage) String() string {
 func (*ZaloBusinessPackage) ProtoMessage() {}
 
 func (x *ZaloBusinessPackage) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[581]
+	mi := &file_header_proto_msgTypes[582]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -75057,7 +75162,7 @@ func (x *ZaloBusinessPackage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ZaloBusinessPackage.ProtoReflect.Descriptor instead.
 func (*ZaloBusinessPackage) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{581}
+	return file_header_proto_rawDescGZIP(), []int{582}
 }
 
 func (x *ZaloBusinessPackage) GetPkgId() int64 {
@@ -75077,7 +75182,7 @@ type ZaloRecommendInformation struct {
 
 func (x *ZaloRecommendInformation) Reset() {
 	*x = ZaloRecommendInformation{}
-	mi := &file_header_proto_msgTypes[582]
+	mi := &file_header_proto_msgTypes[583]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -75089,7 +75194,7 @@ func (x *ZaloRecommendInformation) String() string {
 func (*ZaloRecommendInformation) ProtoMessage() {}
 
 func (x *ZaloRecommendInformation) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[582]
+	mi := &file_header_proto_msgTypes[583]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -75102,7 +75207,7 @@ func (x *ZaloRecommendInformation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ZaloRecommendInformation.ProtoReflect.Descriptor instead.
 func (*ZaloRecommendInformation) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{582}
+	return file_header_proto_rawDescGZIP(), []int{583}
 }
 
 func (x *ZaloRecommendInformation) GetSource() int64 {
@@ -75130,7 +75235,7 @@ type ZaloFriendRequestInfo struct {
 
 func (x *ZaloFriendRequestInfo) Reset() {
 	*x = ZaloFriendRequestInfo{}
-	mi := &file_header_proto_msgTypes[583]
+	mi := &file_header_proto_msgTypes[584]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -75142,7 +75247,7 @@ func (x *ZaloFriendRequestInfo) String() string {
 func (*ZaloFriendRequestInfo) ProtoMessage() {}
 
 func (x *ZaloFriendRequestInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[583]
+	mi := &file_header_proto_msgTypes[584]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -75155,7 +75260,7 @@ func (x *ZaloFriendRequestInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ZaloFriendRequestInfo.ProtoReflect.Descriptor instead.
 func (*ZaloFriendRequestInfo) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{583}
+	return file_header_proto_rawDescGZIP(), []int{584}
 }
 
 func (x *ZaloFriendRequestInfo) GetMessage() string {
@@ -75191,7 +75296,7 @@ type ZaloPhoneLookupRequest struct {
 
 func (x *ZaloPhoneLookupRequest) Reset() {
 	*x = ZaloPhoneLookupRequest{}
-	mi := &file_header_proto_msgTypes[584]
+	mi := &file_header_proto_msgTypes[585]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -75203,7 +75308,7 @@ func (x *ZaloPhoneLookupRequest) String() string {
 func (*ZaloPhoneLookupRequest) ProtoMessage() {}
 
 func (x *ZaloPhoneLookupRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[584]
+	mi := &file_header_proto_msgTypes[585]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -75216,7 +75321,7 @@ func (x *ZaloPhoneLookupRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ZaloPhoneLookupRequest.ProtoReflect.Descriptor instead.
 func (*ZaloPhoneLookupRequest) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{584}
+	return file_header_proto_rawDescGZIP(), []int{585}
 }
 
 func (x *ZaloPhoneLookupRequest) GetCtx() *common.Context {
@@ -75319,7 +75424,7 @@ type ZaloPersonalAccount struct {
 
 func (x *ZaloPersonalAccount) Reset() {
 	*x = ZaloPersonalAccount{}
-	mi := &file_header_proto_msgTypes[585]
+	mi := &file_header_proto_msgTypes[586]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -75331,7 +75436,7 @@ func (x *ZaloPersonalAccount) String() string {
 func (*ZaloPersonalAccount) ProtoMessage() {}
 
 func (x *ZaloPersonalAccount) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[585]
+	mi := &file_header_proto_msgTypes[586]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -75344,7 +75449,7 @@ func (x *ZaloPersonalAccount) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ZaloPersonalAccount.ProtoReflect.Descriptor instead.
 func (*ZaloPersonalAccount) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{585}
+	return file_header_proto_rawDescGZIP(), []int{586}
 }
 
 func (x *ZaloPersonalAccount) GetUserId() string {
@@ -75797,7 +75902,7 @@ type ZaloLoginStatus struct {
 
 func (x *ZaloLoginStatus) Reset() {
 	*x = ZaloLoginStatus{}
-	mi := &file_header_proto_msgTypes[586]
+	mi := &file_header_proto_msgTypes[587]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -75809,7 +75914,7 @@ func (x *ZaloLoginStatus) String() string {
 func (*ZaloLoginStatus) ProtoMessage() {}
 
 func (x *ZaloLoginStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[586]
+	mi := &file_header_proto_msgTypes[587]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -75822,7 +75927,7 @@ func (x *ZaloLoginStatus) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ZaloLoginStatus.ProtoReflect.Descriptor instead.
 func (*ZaloLoginStatus) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{586}
+	return file_header_proto_rawDescGZIP(), []int{587}
 }
 
 func (x *ZaloLoginStatus) GetCtx() *common.Context {
@@ -75894,7 +75999,7 @@ type Link struct {
 
 func (x *Link) Reset() {
 	*x = Link{}
-	mi := &file_header_proto_msgTypes[587]
+	mi := &file_header_proto_msgTypes[588]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -75906,7 +76011,7 @@ func (x *Link) String() string {
 func (*Link) ProtoMessage() {}
 
 func (x *Link) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[587]
+	mi := &file_header_proto_msgTypes[588]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -75919,7 +76024,7 @@ func (x *Link) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Link.ProtoReflect.Descriptor instead.
 func (*Link) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{587}
+	return file_header_proto_rawDescGZIP(), []int{588}
 }
 
 func (x *Link) GetCtx() *common.Context {
@@ -75973,7 +76078,7 @@ type Plan struct {
 
 func (x *Plan) Reset() {
 	*x = Plan{}
-	mi := &file_header_proto_msgTypes[588]
+	mi := &file_header_proto_msgTypes[589]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -75985,7 +76090,7 @@ func (x *Plan) String() string {
 func (*Plan) ProtoMessage() {}
 
 func (x *Plan) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[588]
+	mi := &file_header_proto_msgTypes[589]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -75998,7 +76103,7 @@ func (x *Plan) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Plan.ProtoReflect.Descriptor instead.
 func (*Plan) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{588}
+	return file_header_proto_rawDescGZIP(), []int{589}
 }
 
 func (x *Plan) GetName() string {
@@ -76069,7 +76174,7 @@ type EventAggregate struct {
 
 func (x *EventAggregate) Reset() {
 	*x = EventAggregate{}
-	mi := &file_header_proto_msgTypes[589]
+	mi := &file_header_proto_msgTypes[590]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -76081,7 +76186,7 @@ func (x *EventAggregate) String() string {
 func (*EventAggregate) ProtoMessage() {}
 
 func (x *EventAggregate) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[589]
+	mi := &file_header_proto_msgTypes[590]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -76094,7 +76199,7 @@ func (x *EventAggregate) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EventAggregate.ProtoReflect.Descriptor instead.
 func (*EventAggregate) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{589}
+	return file_header_proto_rawDescGZIP(), []int{590}
 }
 
 func (x *EventAggregate) GetFunction() string {
@@ -76159,7 +76264,7 @@ type FacebookCall struct {
 
 func (x *FacebookCall) Reset() {
 	*x = FacebookCall{}
-	mi := &file_header_proto_msgTypes[590]
+	mi := &file_header_proto_msgTypes[591]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -76171,7 +76276,7 @@ func (x *FacebookCall) String() string {
 func (*FacebookCall) ProtoMessage() {}
 
 func (x *FacebookCall) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[590]
+	mi := &file_header_proto_msgTypes[591]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -76184,7 +76289,7 @@ func (x *FacebookCall) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FacebookCall.ProtoReflect.Descriptor instead.
 func (*FacebookCall) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{590}
+	return file_header_proto_rawDescGZIP(), []int{591}
 }
 
 func (x *FacebookCall) GetPageId() string {
@@ -76302,7 +76407,7 @@ type FacebookSdp struct {
 
 func (x *FacebookSdp) Reset() {
 	*x = FacebookSdp{}
-	mi := &file_header_proto_msgTypes[591]
+	mi := &file_header_proto_msgTypes[592]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -76314,7 +76419,7 @@ func (x *FacebookSdp) String() string {
 func (*FacebookSdp) ProtoMessage() {}
 
 func (x *FacebookSdp) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[591]
+	mi := &file_header_proto_msgTypes[592]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -76327,7 +76432,7 @@ func (x *FacebookSdp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FacebookSdp.ProtoReflect.Descriptor instead.
 func (*FacebookSdp) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{591}
+	return file_header_proto_rawDescGZIP(), []int{592}
 }
 
 func (x *FacebookSdp) GetSdpType() string {
@@ -76363,7 +76468,7 @@ type FacebookCallSession struct {
 
 func (x *FacebookCallSession) Reset() {
 	*x = FacebookCallSession{}
-	mi := &file_header_proto_msgTypes[592]
+	mi := &file_header_proto_msgTypes[593]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -76375,7 +76480,7 @@ func (x *FacebookCallSession) String() string {
 func (*FacebookCallSession) ProtoMessage() {}
 
 func (x *FacebookCallSession) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[592]
+	mi := &file_header_proto_msgTypes[593]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -76388,7 +76493,7 @@ func (x *FacebookCallSession) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FacebookCallSession.ProtoReflect.Descriptor instead.
 func (*FacebookCallSession) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{592}
+	return file_header_proto_rawDescGZIP(), []int{593}
 }
 
 func (x *FacebookCallSession) GetCtx() *common.Context {
@@ -76457,7 +76562,7 @@ type FacebookCallPermissionReply struct {
 
 func (x *FacebookCallPermissionReply) Reset() {
 	*x = FacebookCallPermissionReply{}
-	mi := &file_header_proto_msgTypes[593]
+	mi := &file_header_proto_msgTypes[594]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -76469,7 +76574,7 @@ func (x *FacebookCallPermissionReply) String() string {
 func (*FacebookCallPermissionReply) ProtoMessage() {}
 
 func (x *FacebookCallPermissionReply) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[593]
+	mi := &file_header_proto_msgTypes[594]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -76482,7 +76587,7 @@ func (x *FacebookCallPermissionReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FacebookCallPermissionReply.ProtoReflect.Descriptor instead.
 func (*FacebookCallPermissionReply) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{593}
+	return file_header_proto_rawDescGZIP(), []int{594}
 }
 
 func (x *FacebookCallPermissionReply) GetResponse() string {
@@ -76513,7 +76618,7 @@ type FacebookCallRequest struct {
 
 func (x *FacebookCallRequest) Reset() {
 	*x = FacebookCallRequest{}
-	mi := &file_header_proto_msgTypes[594]
+	mi := &file_header_proto_msgTypes[595]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -76525,7 +76630,7 @@ func (x *FacebookCallRequest) String() string {
 func (*FacebookCallRequest) ProtoMessage() {}
 
 func (x *FacebookCallRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[594]
+	mi := &file_header_proto_msgTypes[595]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -76538,7 +76643,7 @@ func (x *FacebookCallRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FacebookCallRequest.ProtoReflect.Descriptor instead.
 func (*FacebookCallRequest) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{594}
+	return file_header_proto_rawDescGZIP(), []int{595}
 }
 
 func (x *FacebookCallRequest) GetCtx() *common.Context {
@@ -76596,7 +76701,7 @@ type FacebookLabel struct {
 
 func (x *FacebookLabel) Reset() {
 	*x = FacebookLabel{}
-	mi := &file_header_proto_msgTypes[595]
+	mi := &file_header_proto_msgTypes[596]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -76608,7 +76713,7 @@ func (x *FacebookLabel) String() string {
 func (*FacebookLabel) ProtoMessage() {}
 
 func (x *FacebookLabel) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[595]
+	mi := &file_header_proto_msgTypes[596]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -76621,7 +76726,7 @@ func (x *FacebookLabel) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FacebookLabel.ProtoReflect.Descriptor instead.
 func (*FacebookLabel) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{595}
+	return file_header_proto_rawDescGZIP(), []int{596}
 }
 
 func (x *FacebookLabel) GetCtx() *common.Context {
@@ -76671,7 +76776,7 @@ type SetMessengerCallRoutingRequest struct {
 
 func (x *SetMessengerCallRoutingRequest) Reset() {
 	*x = SetMessengerCallRoutingRequest{}
-	mi := &file_header_proto_msgTypes[596]
+	mi := &file_header_proto_msgTypes[597]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -76683,7 +76788,7 @@ func (x *SetMessengerCallRoutingRequest) String() string {
 func (*SetMessengerCallRoutingRequest) ProtoMessage() {}
 
 func (x *SetMessengerCallRoutingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[596]
+	mi := &file_header_proto_msgTypes[597]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -76696,7 +76801,7 @@ func (x *SetMessengerCallRoutingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetMessengerCallRoutingRequest.ProtoReflect.Descriptor instead.
 func (*SetMessengerCallRoutingRequest) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{596}
+	return file_header_proto_rawDescGZIP(), []int{597}
 }
 
 func (x *SetMessengerCallRoutingRequest) GetCtx() *common.Context {
@@ -76765,7 +76870,7 @@ type TiktokVideo struct {
 
 func (x *TiktokVideo) Reset() {
 	*x = TiktokVideo{}
-	mi := &file_header_proto_msgTypes[597]
+	mi := &file_header_proto_msgTypes[598]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -76777,7 +76882,7 @@ func (x *TiktokVideo) String() string {
 func (*TiktokVideo) ProtoMessage() {}
 
 func (x *TiktokVideo) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[597]
+	mi := &file_header_proto_msgTypes[598]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -76790,7 +76895,7 @@ func (x *TiktokVideo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TiktokVideo.ProtoReflect.Descriptor instead.
 func (*TiktokVideo) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{597}
+	return file_header_proto_rawDescGZIP(), []int{598}
 }
 
 func (x *TiktokVideo) GetCtx() *common.Context {
@@ -77035,7 +77140,7 @@ type RecordFilter struct {
 
 func (x *RecordFilter) Reset() {
 	*x = RecordFilter{}
-	mi := &file_header_proto_msgTypes[598]
+	mi := &file_header_proto_msgTypes[599]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -77047,7 +77152,7 @@ func (x *RecordFilter) String() string {
 func (*RecordFilter) ProtoMessage() {}
 
 func (x *RecordFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[598]
+	mi := &file_header_proto_msgTypes[599]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -77060,7 +77165,7 @@ func (x *RecordFilter) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RecordFilter.ProtoReflect.Descriptor instead.
 func (*RecordFilter) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{598}
+	return file_header_proto_rawDescGZIP(), []int{599}
 }
 
 func (x *RecordFilter) GetCtx() *common.Context {
@@ -77173,7 +77278,7 @@ type RecordFilterGroup struct {
 
 func (x *RecordFilterGroup) Reset() {
 	*x = RecordFilterGroup{}
-	mi := &file_header_proto_msgTypes[599]
+	mi := &file_header_proto_msgTypes[600]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -77185,7 +77290,7 @@ func (x *RecordFilterGroup) String() string {
 func (*RecordFilterGroup) ProtoMessage() {}
 
 func (x *RecordFilterGroup) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[599]
+	mi := &file_header_proto_msgTypes[600]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -77198,7 +77303,7 @@ func (x *RecordFilterGroup) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RecordFilterGroup.ProtoReflect.Descriptor instead.
 func (*RecordFilterGroup) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{599}
+	return file_header_proto_rawDescGZIP(), []int{600}
 }
 
 func (x *RecordFilterGroup) GetKey() string {
@@ -77249,7 +77354,7 @@ type RecordStats struct {
 
 func (x *RecordStats) Reset() {
 	*x = RecordStats{}
-	mi := &file_header_proto_msgTypes[600]
+	mi := &file_header_proto_msgTypes[601]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -77261,7 +77366,7 @@ func (x *RecordStats) String() string {
 func (*RecordStats) ProtoMessage() {}
 
 func (x *RecordStats) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[600]
+	mi := &file_header_proto_msgTypes[601]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -77274,7 +77379,7 @@ func (x *RecordStats) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RecordStats.ProtoReflect.Descriptor instead.
 func (*RecordStats) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{600}
+	return file_header_proto_rawDescGZIP(), []int{601}
 }
 
 func (x *RecordStats) GetTypeId() string {
@@ -77387,7 +77492,7 @@ type ListRecordTypeActivitiesRequest struct {
 
 func (x *ListRecordTypeActivitiesRequest) Reset() {
 	*x = ListRecordTypeActivitiesRequest{}
-	mi := &file_header_proto_msgTypes[601]
+	mi := &file_header_proto_msgTypes[602]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -77399,7 +77504,7 @@ func (x *ListRecordTypeActivitiesRequest) String() string {
 func (*ListRecordTypeActivitiesRequest) ProtoMessage() {}
 
 func (x *ListRecordTypeActivitiesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[601]
+	mi := &file_header_proto_msgTypes[602]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -77412,7 +77517,7 @@ func (x *ListRecordTypeActivitiesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRecordTypeActivitiesRequest.ProtoReflect.Descriptor instead.
 func (*ListRecordTypeActivitiesRequest) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{601}
+	return file_header_proto_rawDescGZIP(), []int{602}
 }
 
 func (x *ListRecordTypeActivitiesRequest) GetCtx() *common.Context {
@@ -77475,7 +77580,7 @@ type RecordReportRequest struct {
 
 func (x *RecordReportRequest) Reset() {
 	*x = RecordReportRequest{}
-	mi := &file_header_proto_msgTypes[602]
+	mi := &file_header_proto_msgTypes[603]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -77487,7 +77592,7 @@ func (x *RecordReportRequest) String() string {
 func (*RecordReportRequest) ProtoMessage() {}
 
 func (x *RecordReportRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[602]
+	mi := &file_header_proto_msgTypes[603]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -77500,7 +77605,7 @@ func (x *RecordReportRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RecordReportRequest.ProtoReflect.Descriptor instead.
 func (*RecordReportRequest) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{602}
+	return file_header_proto_rawDescGZIP(), []int{603}
 }
 
 func (x *RecordReportRequest) GetCtx() *common.Context {
@@ -77580,7 +77685,7 @@ type RecordReport struct {
 
 func (x *RecordReport) Reset() {
 	*x = RecordReport{}
-	mi := &file_header_proto_msgTypes[603]
+	mi := &file_header_proto_msgTypes[604]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -77592,7 +77697,7 @@ func (x *RecordReport) String() string {
 func (*RecordReport) ProtoMessage() {}
 
 func (x *RecordReport) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[603]
+	mi := &file_header_proto_msgTypes[604]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -77605,7 +77710,7 @@ func (x *RecordReport) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RecordReport.ProtoReflect.Descriptor instead.
 func (*RecordReport) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{603}
+	return file_header_proto_rawDescGZIP(), []int{604}
 }
 
 func (x *RecordReport) GetTotal() int64 {
@@ -77656,7 +77761,7 @@ type RecordReportBucket struct {
 
 func (x *RecordReportBucket) Reset() {
 	*x = RecordReportBucket{}
-	mi := &file_header_proto_msgTypes[604]
+	mi := &file_header_proto_msgTypes[605]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -77668,7 +77773,7 @@ func (x *RecordReportBucket) String() string {
 func (*RecordReportBucket) ProtoMessage() {}
 
 func (x *RecordReportBucket) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[604]
+	mi := &file_header_proto_msgTypes[605]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -77681,7 +77786,7 @@ func (x *RecordReportBucket) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RecordReportBucket.ProtoReflect.Descriptor instead.
 func (*RecordReportBucket) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{604}
+	return file_header_proto_rawDescGZIP(), []int{605}
 }
 
 func (x *RecordReportBucket) GetFrom() int64 {
@@ -77734,7 +77839,7 @@ type RecordReportValueCount struct {
 
 func (x *RecordReportValueCount) Reset() {
 	*x = RecordReportValueCount{}
-	mi := &file_header_proto_msgTypes[605]
+	mi := &file_header_proto_msgTypes[606]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -77746,7 +77851,7 @@ func (x *RecordReportValueCount) String() string {
 func (*RecordReportValueCount) ProtoMessage() {}
 
 func (x *RecordReportValueCount) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[605]
+	mi := &file_header_proto_msgTypes[606]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -77759,7 +77864,7 @@ func (x *RecordReportValueCount) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RecordReportValueCount.ProtoReflect.Descriptor instead.
 func (*RecordReportValueCount) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{605}
+	return file_header_proto_rawDescGZIP(), []int{606}
 }
 
 func (x *RecordReportValueCount) GetValue() string {
@@ -77795,7 +77900,7 @@ type RecordCount struct {
 
 func (x *RecordCount) Reset() {
 	*x = RecordCount{}
-	mi := &file_header_proto_msgTypes[606]
+	mi := &file_header_proto_msgTypes[607]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -77807,7 +77912,7 @@ func (x *RecordCount) String() string {
 func (*RecordCount) ProtoMessage() {}
 
 func (x *RecordCount) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[606]
+	mi := &file_header_proto_msgTypes[607]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -77820,7 +77925,7 @@ func (x *RecordCount) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RecordCount.ProtoReflect.Descriptor instead.
 func (*RecordCount) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{606}
+	return file_header_proto_rawDescGZIP(), []int{607}
 }
 
 func (x *RecordCount) GetTypeId() string {
@@ -77913,7 +78018,7 @@ type RecordFilterCondition struct {
 
 func (x *RecordFilterCondition) Reset() {
 	*x = RecordFilterCondition{}
-	mi := &file_header_proto_msgTypes[607]
+	mi := &file_header_proto_msgTypes[608]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -77925,7 +78030,7 @@ func (x *RecordFilterCondition) String() string {
 func (*RecordFilterCondition) ProtoMessage() {}
 
 func (x *RecordFilterCondition) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[607]
+	mi := &file_header_proto_msgTypes[608]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -77938,7 +78043,7 @@ func (x *RecordFilterCondition) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RecordFilterCondition.ProtoReflect.Descriptor instead.
 func (*RecordFilterCondition) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{607}
+	return file_header_proto_rawDescGZIP(), []int{608}
 }
 
 func (x *RecordFilterCondition) GetKey() string {
@@ -78227,7 +78332,7 @@ type RuleAICondition struct {
 
 func (x *RuleAICondition) Reset() {
 	*x = RuleAICondition{}
-	mi := &file_header_proto_msgTypes[608]
+	mi := &file_header_proto_msgTypes[609]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -78239,7 +78344,7 @@ func (x *RuleAICondition) String() string {
 func (*RuleAICondition) ProtoMessage() {}
 
 func (x *RuleAICondition) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[608]
+	mi := &file_header_proto_msgTypes[609]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -78252,7 +78357,7 @@ func (x *RuleAICondition) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RuleAICondition.ProtoReflect.Descriptor instead.
 func (*RuleAICondition) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{608}
+	return file_header_proto_rawDescGZIP(), []int{609}
 }
 
 func (x *RuleAICondition) GetSignal() string {
@@ -78305,7 +78410,7 @@ type CreateUploadResponse struct {
 
 func (x *CreateUploadResponse) Reset() {
 	*x = CreateUploadResponse{}
-	mi := &file_header_proto_msgTypes[609]
+	mi := &file_header_proto_msgTypes[610]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -78317,7 +78422,7 @@ func (x *CreateUploadResponse) String() string {
 func (*CreateUploadResponse) ProtoMessage() {}
 
 func (x *CreateUploadResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[609]
+	mi := &file_header_proto_msgTypes[610]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -78330,7 +78435,7 @@ func (x *CreateUploadResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateUploadResponse.ProtoReflect.Descriptor instead.
 func (*CreateUploadResponse) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{609}
+	return file_header_proto_rawDescGZIP(), []int{610}
 }
 
 func (x *CreateUploadResponse) GetAccountId() string {
@@ -78404,7 +78509,7 @@ type StartOAuthAuthorizationRequest struct {
 
 func (x *StartOAuthAuthorizationRequest) Reset() {
 	*x = StartOAuthAuthorizationRequest{}
-	mi := &file_header_proto_msgTypes[610]
+	mi := &file_header_proto_msgTypes[611]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -78416,7 +78521,7 @@ func (x *StartOAuthAuthorizationRequest) String() string {
 func (*StartOAuthAuthorizationRequest) ProtoMessage() {}
 
 func (x *StartOAuthAuthorizationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[610]
+	mi := &file_header_proto_msgTypes[611]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -78429,7 +78534,7 @@ func (x *StartOAuthAuthorizationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartOAuthAuthorizationRequest.ProtoReflect.Descriptor instead.
 func (*StartOAuthAuthorizationRequest) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{610}
+	return file_header_proto_rawDescGZIP(), []int{611}
 }
 
 func (x *StartOAuthAuthorizationRequest) GetCtx() *common.Context {
@@ -78519,7 +78624,7 @@ type OAuthAuthorization struct {
 
 func (x *OAuthAuthorization) Reset() {
 	*x = OAuthAuthorization{}
-	mi := &file_header_proto_msgTypes[611]
+	mi := &file_header_proto_msgTypes[612]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -78531,7 +78636,7 @@ func (x *OAuthAuthorization) String() string {
 func (*OAuthAuthorization) ProtoMessage() {}
 
 func (x *OAuthAuthorization) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[611]
+	mi := &file_header_proto_msgTypes[612]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -78544,7 +78649,7 @@ func (x *OAuthAuthorization) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OAuthAuthorization.ProtoReflect.Descriptor instead.
 func (*OAuthAuthorization) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{611}
+	return file_header_proto_rawDescGZIP(), []int{612}
 }
 
 func (x *OAuthAuthorization) GetCtx() *common.Context {
@@ -78608,7 +78713,7 @@ type ApproveOAuthAuthorizationRequest struct {
 
 func (x *ApproveOAuthAuthorizationRequest) Reset() {
 	*x = ApproveOAuthAuthorizationRequest{}
-	mi := &file_header_proto_msgTypes[612]
+	mi := &file_header_proto_msgTypes[613]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -78620,7 +78725,7 @@ func (x *ApproveOAuthAuthorizationRequest) String() string {
 func (*ApproveOAuthAuthorizationRequest) ProtoMessage() {}
 
 func (x *ApproveOAuthAuthorizationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[612]
+	mi := &file_header_proto_msgTypes[613]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -78633,7 +78738,7 @@ func (x *ApproveOAuthAuthorizationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApproveOAuthAuthorizationRequest.ProtoReflect.Descriptor instead.
 func (*ApproveOAuthAuthorizationRequest) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{612}
+	return file_header_proto_rawDescGZIP(), []int{613}
 }
 
 func (x *ApproveOAuthAuthorizationRequest) GetCtx() *common.Context {
@@ -78677,7 +78782,7 @@ type ApproveOAuthAuthorizationResponse struct {
 
 func (x *ApproveOAuthAuthorizationResponse) Reset() {
 	*x = ApproveOAuthAuthorizationResponse{}
-	mi := &file_header_proto_msgTypes[613]
+	mi := &file_header_proto_msgTypes[614]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -78689,7 +78794,7 @@ func (x *ApproveOAuthAuthorizationResponse) String() string {
 func (*ApproveOAuthAuthorizationResponse) ProtoMessage() {}
 
 func (x *ApproveOAuthAuthorizationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[613]
+	mi := &file_header_proto_msgTypes[614]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -78702,7 +78807,7 @@ func (x *ApproveOAuthAuthorizationResponse) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use ApproveOAuthAuthorizationResponse.ProtoReflect.Descriptor instead.
 func (*ApproveOAuthAuthorizationResponse) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{613}
+	return file_header_proto_rawDescGZIP(), []int{614}
 }
 
 func (x *ApproveOAuthAuthorizationResponse) GetCtx() *common.Context {
@@ -78737,7 +78842,7 @@ type OAuthClientAuthentication struct {
 
 func (x *OAuthClientAuthentication) Reset() {
 	*x = OAuthClientAuthentication{}
-	mi := &file_header_proto_msgTypes[614]
+	mi := &file_header_proto_msgTypes[615]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -78749,7 +78854,7 @@ func (x *OAuthClientAuthentication) String() string {
 func (*OAuthClientAuthentication) ProtoMessage() {}
 
 func (x *OAuthClientAuthentication) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[614]
+	mi := &file_header_proto_msgTypes[615]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -78762,7 +78867,7 @@ func (x *OAuthClientAuthentication) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OAuthClientAuthentication.ProtoReflect.Descriptor instead.
 func (*OAuthClientAuthentication) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{614}
+	return file_header_proto_rawDescGZIP(), []int{615}
 }
 
 func (x *OAuthClientAuthentication) GetClientId() string {
@@ -78804,7 +78909,7 @@ type ExchangeOAuthTokenRequest struct {
 
 func (x *ExchangeOAuthTokenRequest) Reset() {
 	*x = ExchangeOAuthTokenRequest{}
-	mi := &file_header_proto_msgTypes[615]
+	mi := &file_header_proto_msgTypes[616]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -78816,7 +78921,7 @@ func (x *ExchangeOAuthTokenRequest) String() string {
 func (*ExchangeOAuthTokenRequest) ProtoMessage() {}
 
 func (x *ExchangeOAuthTokenRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[615]
+	mi := &file_header_proto_msgTypes[616]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -78829,7 +78934,7 @@ func (x *ExchangeOAuthTokenRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExchangeOAuthTokenRequest.ProtoReflect.Descriptor instead.
 func (*ExchangeOAuthTokenRequest) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{615}
+	return file_header_proto_rawDescGZIP(), []int{616}
 }
 
 func (x *ExchangeOAuthTokenRequest) GetCtx() *common.Context {
@@ -78914,7 +79019,7 @@ type LookupMetaConversationIdRequest struct {
 
 func (x *LookupMetaConversationIdRequest) Reset() {
 	*x = LookupMetaConversationIdRequest{}
-	mi := &file_header_proto_msgTypes[616]
+	mi := &file_header_proto_msgTypes[617]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -78926,7 +79031,7 @@ func (x *LookupMetaConversationIdRequest) String() string {
 func (*LookupMetaConversationIdRequest) ProtoMessage() {}
 
 func (x *LookupMetaConversationIdRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[616]
+	mi := &file_header_proto_msgTypes[617]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -78939,7 +79044,7 @@ func (x *LookupMetaConversationIdRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LookupMetaConversationIdRequest.ProtoReflect.Descriptor instead.
 func (*LookupMetaConversationIdRequest) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{616}
+	return file_header_proto_rawDescGZIP(), []int{617}
 }
 
 func (x *LookupMetaConversationIdRequest) GetCtx() *common.Context {
@@ -78993,7 +79098,7 @@ type ZaloPersonalCallSignalRequest struct {
 
 func (x *ZaloPersonalCallSignalRequest) Reset() {
 	*x = ZaloPersonalCallSignalRequest{}
-	mi := &file_header_proto_msgTypes[617]
+	mi := &file_header_proto_msgTypes[618]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -79005,7 +79110,7 @@ func (x *ZaloPersonalCallSignalRequest) String() string {
 func (*ZaloPersonalCallSignalRequest) ProtoMessage() {}
 
 func (x *ZaloPersonalCallSignalRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[617]
+	mi := &file_header_proto_msgTypes[618]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -79018,7 +79123,7 @@ func (x *ZaloPersonalCallSignalRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ZaloPersonalCallSignalRequest.ProtoReflect.Descriptor instead.
 func (*ZaloPersonalCallSignalRequest) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{617}
+	return file_header_proto_rawDescGZIP(), []int{618}
 }
 
 func (x *ZaloPersonalCallSignalRequest) GetCtx() *common.Context {
@@ -79075,7 +79180,7 @@ type ZaloPersonalCallSignalResponse struct {
 
 func (x *ZaloPersonalCallSignalResponse) Reset() {
 	*x = ZaloPersonalCallSignalResponse{}
-	mi := &file_header_proto_msgTypes[618]
+	mi := &file_header_proto_msgTypes[619]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -79087,7 +79192,7 @@ func (x *ZaloPersonalCallSignalResponse) String() string {
 func (*ZaloPersonalCallSignalResponse) ProtoMessage() {}
 
 func (x *ZaloPersonalCallSignalResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[618]
+	mi := &file_header_proto_msgTypes[619]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -79100,7 +79205,7 @@ func (x *ZaloPersonalCallSignalResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ZaloPersonalCallSignalResponse.ProtoReflect.Descriptor instead.
 func (*ZaloPersonalCallSignalResponse) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{618}
+	return file_header_proto_rawDescGZIP(), []int{619}
 }
 
 func (x *ZaloPersonalCallSignalResponse) GetSessionId() string {
@@ -79136,7 +79241,7 @@ type CheckCampaignResponse struct {
 
 func (x *CheckCampaignResponse) Reset() {
 	*x = CheckCampaignResponse{}
-	mi := &file_header_proto_msgTypes[619]
+	mi := &file_header_proto_msgTypes[620]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -79148,7 +79253,7 @@ func (x *CheckCampaignResponse) String() string {
 func (*CheckCampaignResponse) ProtoMessage() {}
 
 func (x *CheckCampaignResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[619]
+	mi := &file_header_proto_msgTypes[620]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -79161,7 +79266,7 @@ func (x *CheckCampaignResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CheckCampaignResponse.ProtoReflect.Descriptor instead.
 func (*CheckCampaignResponse) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{619}
+	return file_header_proto_rawDescGZIP(), []int{620}
 }
 
 func (x *CheckCampaignResponse) GetCtx() *common.Context {
@@ -79285,7 +79390,7 @@ type AirbnbBooking struct {
 
 func (x *AirbnbBooking) Reset() {
 	*x = AirbnbBooking{}
-	mi := &file_header_proto_msgTypes[620]
+	mi := &file_header_proto_msgTypes[621]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -79297,7 +79402,7 @@ func (x *AirbnbBooking) String() string {
 func (*AirbnbBooking) ProtoMessage() {}
 
 func (x *AirbnbBooking) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[620]
+	mi := &file_header_proto_msgTypes[621]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -79310,7 +79415,7 @@ func (x *AirbnbBooking) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AirbnbBooking.ProtoReflect.Descriptor instead.
 func (*AirbnbBooking) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{620}
+	return file_header_proto_rawDescGZIP(), []int{621}
 }
 
 func (x *AirbnbBooking) GetCtx() *common.Context {
@@ -79496,7 +79601,7 @@ type BlockStep struct {
 
 func (x *BlockStep) Reset() {
 	*x = BlockStep{}
-	mi := &file_header_proto_msgTypes[621]
+	mi := &file_header_proto_msgTypes[622]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -79508,7 +79613,7 @@ func (x *BlockStep) String() string {
 func (*BlockStep) ProtoMessage() {}
 
 func (x *BlockStep) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[621]
+	mi := &file_header_proto_msgTypes[622]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -79521,7 +79626,7 @@ func (x *BlockStep) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BlockStep.ProtoReflect.Descriptor instead.
 func (*BlockStep) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{621}
+	return file_header_proto_rawDescGZIP(), []int{622}
 }
 
 func (x *BlockStep) GetPath() []uint32 {
@@ -79577,7 +79682,7 @@ type BlockTextSplice struct {
 
 func (x *BlockTextSplice) Reset() {
 	*x = BlockTextSplice{}
-	mi := &file_header_proto_msgTypes[622]
+	mi := &file_header_proto_msgTypes[623]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -79589,7 +79694,7 @@ func (x *BlockTextSplice) String() string {
 func (*BlockTextSplice) ProtoMessage() {}
 
 func (x *BlockTextSplice) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[622]
+	mi := &file_header_proto_msgTypes[623]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -79602,7 +79707,7 @@ func (x *BlockTextSplice) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BlockTextSplice.ProtoReflect.Descriptor instead.
 func (*BlockTextSplice) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{622}
+	return file_header_proto_rawDescGZIP(), []int{623}
 }
 
 func (x *BlockTextSplice) GetOffset() uint32 {
@@ -79643,7 +79748,7 @@ type BlockContentSplice struct {
 
 func (x *BlockContentSplice) Reset() {
 	*x = BlockContentSplice{}
-	mi := &file_header_proto_msgTypes[623]
+	mi := &file_header_proto_msgTypes[624]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -79655,7 +79760,7 @@ func (x *BlockContentSplice) String() string {
 func (*BlockContentSplice) ProtoMessage() {}
 
 func (x *BlockContentSplice) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[623]
+	mi := &file_header_proto_msgTypes[624]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -79668,7 +79773,7 @@ func (x *BlockContentSplice) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BlockContentSplice.ProtoReflect.Descriptor instead.
 func (*BlockContentSplice) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{623}
+	return file_header_proto_rawDescGZIP(), []int{624}
 }
 
 func (x *BlockContentSplice) GetIndex() uint32 {
@@ -79712,7 +79817,7 @@ type BlockProperties struct {
 
 func (x *BlockProperties) Reset() {
 	*x = BlockProperties{}
-	mi := &file_header_proto_msgTypes[624]
+	mi := &file_header_proto_msgTypes[625]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -79724,7 +79829,7 @@ func (x *BlockProperties) String() string {
 func (*BlockProperties) ProtoMessage() {}
 
 func (x *BlockProperties) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[624]
+	mi := &file_header_proto_msgTypes[625]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -79737,7 +79842,7 @@ func (x *BlockProperties) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BlockProperties.ProtoReflect.Descriptor instead.
 func (*BlockProperties) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{624}
+	return file_header_proto_rawDescGZIP(), []int{625}
 }
 
 func (x *BlockProperties) GetFields() []string {
@@ -79778,7 +79883,7 @@ type BlockStepBatch struct {
 
 func (x *BlockStepBatch) Reset() {
 	*x = BlockStepBatch{}
-	mi := &file_header_proto_msgTypes[625]
+	mi := &file_header_proto_msgTypes[626]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -79790,7 +79895,7 @@ func (x *BlockStepBatch) String() string {
 func (*BlockStepBatch) ProtoMessage() {}
 
 func (x *BlockStepBatch) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[625]
+	mi := &file_header_proto_msgTypes[626]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -79803,7 +79908,7 @@ func (x *BlockStepBatch) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BlockStepBatch.ProtoReflect.Descriptor instead.
 func (*BlockStepBatch) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{625}
+	return file_header_proto_rawDescGZIP(), []int{626}
 }
 
 func (x *BlockStepBatch) GetDocumentId() string {
@@ -79871,7 +79976,7 @@ type ChromeExtensionCommand struct {
 
 func (x *ChromeExtensionCommand) Reset() {
 	*x = ChromeExtensionCommand{}
-	mi := &file_header_proto_msgTypes[626]
+	mi := &file_header_proto_msgTypes[627]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -79883,7 +79988,7 @@ func (x *ChromeExtensionCommand) String() string {
 func (*ChromeExtensionCommand) ProtoMessage() {}
 
 func (x *ChromeExtensionCommand) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[626]
+	mi := &file_header_proto_msgTypes[627]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -79896,7 +80001,7 @@ func (x *ChromeExtensionCommand) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChromeExtensionCommand.ProtoReflect.Descriptor instead.
 func (*ChromeExtensionCommand) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{626}
+	return file_header_proto_rawDescGZIP(), []int{627}
 }
 
 func (x *ChromeExtensionCommand) GetCtx() *common.Context {
@@ -79972,7 +80077,7 @@ type ObjectUpdate struct {
 
 func (x *ObjectUpdate) Reset() {
 	*x = ObjectUpdate{}
-	mi := &file_header_proto_msgTypes[627]
+	mi := &file_header_proto_msgTypes[628]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -79984,7 +80089,7 @@ func (x *ObjectUpdate) String() string {
 func (*ObjectUpdate) ProtoMessage() {}
 
 func (x *ObjectUpdate) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[627]
+	mi := &file_header_proto_msgTypes[628]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -79997,7 +80102,7 @@ func (x *ObjectUpdate) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ObjectUpdate.ProtoReflect.Descriptor instead.
 func (*ObjectUpdate) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{627}
+	return file_header_proto_rawDescGZIP(), []int{628}
 }
 
 func (x *ObjectUpdate) GetObjectType() string {
@@ -80059,7 +80164,7 @@ type ObjectFieldSet struct {
 
 func (x *ObjectFieldSet) Reset() {
 	*x = ObjectFieldSet{}
-	mi := &file_header_proto_msgTypes[628]
+	mi := &file_header_proto_msgTypes[629]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -80071,7 +80176,7 @@ func (x *ObjectFieldSet) String() string {
 func (*ObjectFieldSet) ProtoMessage() {}
 
 func (x *ObjectFieldSet) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[628]
+	mi := &file_header_proto_msgTypes[629]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -80084,7 +80189,7 @@ func (x *ObjectFieldSet) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ObjectFieldSet.ProtoReflect.Descriptor instead.
 func (*ObjectFieldSet) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{628}
+	return file_header_proto_rawDescGZIP(), []int{629}
 }
 
 func (x *ObjectFieldSet) GetPath() string {
@@ -80114,7 +80219,7 @@ type CampaignRecipientPage struct {
 
 func (x *CampaignRecipientPage) Reset() {
 	*x = CampaignRecipientPage{}
-	mi := &file_header_proto_msgTypes[629]
+	mi := &file_header_proto_msgTypes[630]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -80126,7 +80231,7 @@ func (x *CampaignRecipientPage) String() string {
 func (*CampaignRecipientPage) ProtoMessage() {}
 
 func (x *CampaignRecipientPage) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[629]
+	mi := &file_header_proto_msgTypes[630]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -80139,7 +80244,7 @@ func (x *CampaignRecipientPage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CampaignRecipientPage.ProtoReflect.Descriptor instead.
 func (*CampaignRecipientPage) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{629}
+	return file_header_proto_rawDescGZIP(), []int{630}
 }
 
 func (x *CampaignRecipientPage) GetLimit() int32 {
@@ -80184,7 +80289,7 @@ type Company struct {
 
 func (x *Company) Reset() {
 	*x = Company{}
-	mi := &file_header_proto_msgTypes[630]
+	mi := &file_header_proto_msgTypes[631]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -80196,7 +80301,7 @@ func (x *Company) String() string {
 func (*Company) ProtoMessage() {}
 
 func (x *Company) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[630]
+	mi := &file_header_proto_msgTypes[631]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -80209,7 +80314,7 @@ func (x *Company) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Company.ProtoReflect.Descriptor instead.
 func (*Company) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{630}
+	return file_header_proto_rawDescGZIP(), []int{631}
 }
 
 func (x *Company) GetCtx() *common.Context {
@@ -80310,7 +80415,7 @@ type UserCompany struct {
 
 func (x *UserCompany) Reset() {
 	*x = UserCompany{}
-	mi := &file_header_proto_msgTypes[631]
+	mi := &file_header_proto_msgTypes[632]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -80322,7 +80427,7 @@ func (x *UserCompany) String() string {
 func (*UserCompany) ProtoMessage() {}
 
 func (x *UserCompany) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[631]
+	mi := &file_header_proto_msgTypes[632]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -80335,7 +80440,7 @@ func (x *UserCompany) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserCompany.ProtoReflect.Descriptor instead.
 func (*UserCompany) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{631}
+	return file_header_proto_rawDescGZIP(), []int{632}
 }
 
 func (x *UserCompany) GetCtx() *common.Context {
@@ -80400,7 +80505,7 @@ type MoveRecordsRequest struct {
 
 func (x *MoveRecordsRequest) Reset() {
 	*x = MoveRecordsRequest{}
-	mi := &file_header_proto_msgTypes[632]
+	mi := &file_header_proto_msgTypes[633]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -80412,7 +80517,7 @@ func (x *MoveRecordsRequest) String() string {
 func (*MoveRecordsRequest) ProtoMessage() {}
 
 func (x *MoveRecordsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[632]
+	mi := &file_header_proto_msgTypes[633]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -80425,7 +80530,7 @@ func (x *MoveRecordsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MoveRecordsRequest.ProtoReflect.Descriptor instead.
 func (*MoveRecordsRequest) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{632}
+	return file_header_proto_rawDescGZIP(), []int{633}
 }
 
 func (x *MoveRecordsRequest) GetCtx() *common.Context {
@@ -80474,7 +80579,7 @@ type PersistRecordDescriptionRequest struct {
 
 func (x *PersistRecordDescriptionRequest) Reset() {
 	*x = PersistRecordDescriptionRequest{}
-	mi := &file_header_proto_msgTypes[633]
+	mi := &file_header_proto_msgTypes[634]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -80486,7 +80591,7 @@ func (x *PersistRecordDescriptionRequest) String() string {
 func (*PersistRecordDescriptionRequest) ProtoMessage() {}
 
 func (x *PersistRecordDescriptionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[633]
+	mi := &file_header_proto_msgTypes[634]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -80499,7 +80604,7 @@ func (x *PersistRecordDescriptionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PersistRecordDescriptionRequest.ProtoReflect.Descriptor instead.
 func (*PersistRecordDescriptionRequest) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{633}
+	return file_header_proto_rawDescGZIP(), []int{634}
 }
 
 func (x *PersistRecordDescriptionRequest) GetCtx() *common.Context {
@@ -80574,7 +80679,7 @@ type AuditEvent struct {
 
 func (x *AuditEvent) Reset() {
 	*x = AuditEvent{}
-	mi := &file_header_proto_msgTypes[634]
+	mi := &file_header_proto_msgTypes[635]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -80586,7 +80691,7 @@ func (x *AuditEvent) String() string {
 func (*AuditEvent) ProtoMessage() {}
 
 func (x *AuditEvent) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[634]
+	mi := &file_header_proto_msgTypes[635]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -80599,7 +80704,7 @@ func (x *AuditEvent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuditEvent.ProtoReflect.Descriptor instead.
 func (*AuditEvent) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{634}
+	return file_header_proto_rawDescGZIP(), []int{635}
 }
 
 func (x *AuditEvent) GetAccountId() string {
@@ -80826,7 +80931,7 @@ type AuditFileFooter struct {
 
 func (x *AuditFileFooter) Reset() {
 	*x = AuditFileFooter{}
-	mi := &file_header_proto_msgTypes[635]
+	mi := &file_header_proto_msgTypes[636]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -80838,7 +80943,7 @@ func (x *AuditFileFooter) String() string {
 func (*AuditFileFooter) ProtoMessage() {}
 
 func (x *AuditFileFooter) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[635]
+	mi := &file_header_proto_msgTypes[636]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -80851,7 +80956,7 @@ func (x *AuditFileFooter) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuditFileFooter.ProtoReflect.Descriptor instead.
 func (*AuditFileFooter) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{635}
+	return file_header_proto_rawDescGZIP(), []int{636}
 }
 
 func (x *AuditFileFooter) GetAccountId() string {
@@ -80974,7 +81079,7 @@ type AgentSession struct {
 
 func (x *AgentSession) Reset() {
 	*x = AgentSession{}
-	mi := &file_header_proto_msgTypes[636]
+	mi := &file_header_proto_msgTypes[637]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -80986,7 +81091,7 @@ func (x *AgentSession) String() string {
 func (*AgentSession) ProtoMessage() {}
 
 func (x *AgentSession) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[636]
+	mi := &file_header_proto_msgTypes[637]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -80999,7 +81104,7 @@ func (x *AgentSession) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentSession.ProtoReflect.Descriptor instead.
 func (*AgentSession) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{636}
+	return file_header_proto_rawDescGZIP(), []int{637}
 }
 
 func (x *AgentSession) GetCtx() *common.Context {
@@ -81222,7 +81327,7 @@ type AgentPlanItem struct {
 
 func (x *AgentPlanItem) Reset() {
 	*x = AgentPlanItem{}
-	mi := &file_header_proto_msgTypes[637]
+	mi := &file_header_proto_msgTypes[638]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -81234,7 +81339,7 @@ func (x *AgentPlanItem) String() string {
 func (*AgentPlanItem) ProtoMessage() {}
 
 func (x *AgentPlanItem) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[637]
+	mi := &file_header_proto_msgTypes[638]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -81247,7 +81352,7 @@ func (x *AgentPlanItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentPlanItem.ProtoReflect.Descriptor instead.
 func (*AgentPlanItem) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{637}
+	return file_header_proto_rawDescGZIP(), []int{638}
 }
 
 func (x *AgentPlanItem) GetContent() string {
@@ -81293,7 +81398,7 @@ type AgentActivity struct {
 
 func (x *AgentActivity) Reset() {
 	*x = AgentActivity{}
-	mi := &file_header_proto_msgTypes[638]
+	mi := &file_header_proto_msgTypes[639]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -81305,7 +81410,7 @@ func (x *AgentActivity) String() string {
 func (*AgentActivity) ProtoMessage() {}
 
 func (x *AgentActivity) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[638]
+	mi := &file_header_proto_msgTypes[639]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -81318,7 +81423,7 @@ func (x *AgentActivity) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentActivity.ProtoReflect.Descriptor instead.
 func (*AgentActivity) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{638}
+	return file_header_proto_rawDescGZIP(), []int{639}
 }
 
 func (x *AgentActivity) GetCtx() *common.Context {
@@ -81447,7 +81552,7 @@ type StopAgentSessionRequest struct {
 
 func (x *StopAgentSessionRequest) Reset() {
 	*x = StopAgentSessionRequest{}
-	mi := &file_header_proto_msgTypes[639]
+	mi := &file_header_proto_msgTypes[640]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -81459,7 +81564,7 @@ func (x *StopAgentSessionRequest) String() string {
 func (*StopAgentSessionRequest) ProtoMessage() {}
 
 func (x *StopAgentSessionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[639]
+	mi := &file_header_proto_msgTypes[640]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -81472,7 +81577,7 @@ func (x *StopAgentSessionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StopAgentSessionRequest.ProtoReflect.Descriptor instead.
 func (*StopAgentSessionRequest) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{639}
+	return file_header_proto_rawDescGZIP(), []int{640}
 }
 
 func (x *StopAgentSessionRequest) GetCtx() *common.Context {
@@ -81526,7 +81631,7 @@ type ListAgentSessionsRequest struct {
 
 func (x *ListAgentSessionsRequest) Reset() {
 	*x = ListAgentSessionsRequest{}
-	mi := &file_header_proto_msgTypes[640]
+	mi := &file_header_proto_msgTypes[641]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -81538,7 +81643,7 @@ func (x *ListAgentSessionsRequest) String() string {
 func (*ListAgentSessionsRequest) ProtoMessage() {}
 
 func (x *ListAgentSessionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[640]
+	mi := &file_header_proto_msgTypes[641]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -81551,7 +81656,7 @@ func (x *ListAgentSessionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAgentSessionsRequest.ProtoReflect.Descriptor instead.
 func (*ListAgentSessionsRequest) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{640}
+	return file_header_proto_rawDescGZIP(), []int{641}
 }
 
 func (x *ListAgentSessionsRequest) GetCtx() *common.Context {
@@ -81635,7 +81740,7 @@ type AgentWebhookEvent struct {
 
 func (x *AgentWebhookEvent) Reset() {
 	*x = AgentWebhookEvent{}
-	mi := &file_header_proto_msgTypes[641]
+	mi := &file_header_proto_msgTypes[642]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -81647,7 +81752,7 @@ func (x *AgentWebhookEvent) String() string {
 func (*AgentWebhookEvent) ProtoMessage() {}
 
 func (x *AgentWebhookEvent) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[641]
+	mi := &file_header_proto_msgTypes[642]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -81660,7 +81765,7 @@ func (x *AgentWebhookEvent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentWebhookEvent.ProtoReflect.Descriptor instead.
 func (*AgentWebhookEvent) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{641}
+	return file_header_proto_rawDescGZIP(), []int{642}
 }
 
 func (x *AgentWebhookEvent) GetCtx() *common.Context {
@@ -81741,7 +81846,7 @@ type AgentWebhookData struct {
 
 func (x *AgentWebhookData) Reset() {
 	*x = AgentWebhookData{}
-	mi := &file_header_proto_msgTypes[642]
+	mi := &file_header_proto_msgTypes[643]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -81753,7 +81858,7 @@ func (x *AgentWebhookData) String() string {
 func (*AgentWebhookData) ProtoMessage() {}
 
 func (x *AgentWebhookData) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[642]
+	mi := &file_header_proto_msgTypes[643]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -81766,7 +81871,7 @@ func (x *AgentWebhookData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentWebhookData.ProtoReflect.Descriptor instead.
 func (*AgentWebhookData) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{642}
+	return file_header_proto_rawDescGZIP(), []int{643}
 }
 
 func (x *AgentWebhookData) GetSession() *AgentSession {
@@ -81881,7 +81986,7 @@ type ActionrunMetrics_ActionrunMetric struct {
 
 func (x *ActionrunMetrics_ActionrunMetric) Reset() {
 	*x = ActionrunMetrics_ActionrunMetric{}
-	mi := &file_header_proto_msgTypes[652]
+	mi := &file_header_proto_msgTypes[653]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -81893,7 +81998,7 @@ func (x *ActionrunMetrics_ActionrunMetric) String() string {
 func (*ActionrunMetrics_ActionrunMetric) ProtoMessage() {}
 
 func (x *ActionrunMetrics_ActionrunMetric) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[652]
+	mi := &file_header_proto_msgTypes[653]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -81966,7 +82071,7 @@ type ContactComponent_ContactButton struct {
 
 func (x *ContactComponent_ContactButton) Reset() {
 	*x = ContactComponent_ContactButton{}
-	mi := &file_header_proto_msgTypes[657]
+	mi := &file_header_proto_msgTypes[658]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -81978,7 +82083,7 @@ func (x *ContactComponent_ContactButton) String() string {
 func (*ContactComponent_ContactButton) ProtoMessage() {}
 
 func (x *ContactComponent_ContactButton) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[657]
+	mi := &file_header_proto_msgTypes[658]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -82054,7 +82159,7 @@ type CallContactComponent_Hotline struct {
 
 func (x *CallContactComponent_Hotline) Reset() {
 	*x = CallContactComponent_Hotline{}
-	mi := &file_header_proto_msgTypes[658]
+	mi := &file_header_proto_msgTypes[659]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -82066,7 +82171,7 @@ func (x *CallContactComponent_Hotline) String() string {
 func (*CallContactComponent_Hotline) ProtoMessage() {}
 
 func (x *CallContactComponent_Hotline) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[658]
+	mi := &file_header_proto_msgTypes[659]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -82115,7 +82220,7 @@ type MapContactComponent_Location struct {
 
 func (x *MapContactComponent_Location) Reset() {
 	*x = MapContactComponent_Location{}
-	mi := &file_header_proto_msgTypes[659]
+	mi := &file_header_proto_msgTypes[660]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -82127,7 +82232,7 @@ func (x *MapContactComponent_Location) String() string {
 func (*MapContactComponent_Location) ProtoMessage() {}
 
 func (x *MapContactComponent_Location) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[659]
+	mi := &file_header_proto_msgTypes[660]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -82182,7 +82287,7 @@ type FormField_FormFieldOption struct {
 
 func (x *FormField_FormFieldOption) Reset() {
 	*x = FormField_FormFieldOption{}
-	mi := &file_header_proto_msgTypes[660]
+	mi := &file_header_proto_msgTypes[661]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -82194,7 +82299,7 @@ func (x *FormField_FormFieldOption) String() string {
 func (*FormField_FormFieldOption) ProtoMessage() {}
 
 func (x *FormField_FormFieldOption) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[660]
+	mi := &file_header_proto_msgTypes[661]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -82259,7 +82364,7 @@ type BroadcastCampaignMetrics_BroadcastCampaignMetric struct {
 
 func (x *BroadcastCampaignMetrics_BroadcastCampaignMetric) Reset() {
 	*x = BroadcastCampaignMetrics_BroadcastCampaignMetric{}
-	mi := &file_header_proto_msgTypes[669]
+	mi := &file_header_proto_msgTypes[670]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -82271,7 +82376,7 @@ func (x *BroadcastCampaignMetrics_BroadcastCampaignMetric) String() string {
 func (*BroadcastCampaignMetrics_BroadcastCampaignMetric) ProtoMessage() {}
 
 func (x *BroadcastCampaignMetrics_BroadcastCampaignMetric) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[669]
+	mi := &file_header_proto_msgTypes[670]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -82439,7 +82544,7 @@ type BroadcastCampaignTimeseries_Bucket struct {
 
 func (x *BroadcastCampaignTimeseries_Bucket) Reset() {
 	*x = BroadcastCampaignTimeseries_Bucket{}
-	mi := &file_header_proto_msgTypes[670]
+	mi := &file_header_proto_msgTypes[671]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -82451,7 +82556,7 @@ func (x *BroadcastCampaignTimeseries_Bucket) String() string {
 func (*BroadcastCampaignTimeseries_Bucket) ProtoMessage() {}
 
 func (x *BroadcastCampaignTimeseries_Bucket) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[670]
+	mi := &file_header_proto_msgTypes[671]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -82506,7 +82611,7 @@ type Block_InputOption struct {
 
 func (x *Block_InputOption) Reset() {
 	*x = Block_InputOption{}
-	mi := &file_header_proto_msgTypes[692]
+	mi := &file_header_proto_msgTypes[693]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -82518,7 +82623,7 @@ func (x *Block_InputOption) String() string {
 func (*Block_InputOption) ProtoMessage() {}
 
 func (x *Block_InputOption) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[692]
+	mi := &file_header_proto_msgTypes[693]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -82531,7 +82636,7 @@ func (x *Block_InputOption) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Block_InputOption.ProtoReflect.Descriptor instead.
 func (*Block_InputOption) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{456, 0}
+	return file_header_proto_rawDescGZIP(), []int{457, 0}
 }
 
 func (x *Block_InputOption) GetLabel() string {
@@ -82567,7 +82672,7 @@ type CountRecipientsRequest_ZNSValidation struct {
 
 func (x *CountRecipientsRequest_ZNSValidation) Reset() {
 	*x = CountRecipientsRequest_ZNSValidation{}
-	mi := &file_header_proto_msgTypes[694]
+	mi := &file_header_proto_msgTypes[695]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -82579,7 +82684,7 @@ func (x *CountRecipientsRequest_ZNSValidation) String() string {
 func (*CountRecipientsRequest_ZNSValidation) ProtoMessage() {}
 
 func (x *CountRecipientsRequest_ZNSValidation) ProtoReflect() protoreflect.Message {
-	mi := &file_header_proto_msgTypes[694]
+	mi := &file_header_proto_msgTypes[695]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -82592,7 +82697,7 @@ func (x *CountRecipientsRequest_ZNSValidation) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use CountRecipientsRequest_ZNSValidation.ProtoReflect.Descriptor instead.
 func (*CountRecipientsRequest_ZNSValidation) Descriptor() ([]byte, []int) {
-	return file_header_proto_rawDescGZIP(), []int{479, 0}
+	return file_header_proto_rawDescGZIP(), []int{480, 0}
 }
 
 func (x *CountRecipientsRequest_ZNSValidation) GetTemplate() *ZnsTemplate {
@@ -83223,7 +83328,7 @@ const file_header_proto_rawDesc = "" +
 	"\n" +
 	"webhook_id\x188 \x01(\tR\twebhookId\x12&\n" +
 	"\x0fsource_event_id\x189 \x01(\tR\rsourceEventId\x122\n" +
-	"\apayload\x18\x96\x01 \x01(\v2\x17.google.protobuf.StructR\apayload\"\xa5,\n" +
+	"\apayload\x18\x96\x01 \x01(\v2\x17.google.protobuf.StructR\apayload\"\xe7,\n" +
 	"\x04Data\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12$\n" +
 	"\x05agent\x18\x02 \x01(\v2\x0e.account.AgentR\x05agent\x12)\n" +
@@ -83340,7 +83445,8 @@ const file_header_proto_rawDesc = "" +
 	"\rrecord_counts\x18\x9e\x01 \x03(\v2\x13.header.RecordCountR\frecordCounts\x12P\n" +
 	"\x15resource_group_member\x18\x9f\x01 \x01(\v2\x1b.header.ResourceGroupMemberR\x13resourceGroupMember\x12:\n" +
 	"\ragent_session\x18\xa0\x01 \x01(\v2\x14.header.AgentSessionR\fagentSession\x12=\n" +
-	"\x0eagent_activity\x18\xa1\x01 \x01(\v2\x15.header.AgentActivityR\ragentActivity\"\xa4\x04\n" +
+	"\x0eagent_activity\x18\xa1\x01 \x01(\v2\x15.header.AgentActivityR\ragentActivity\x12@\n" +
+	"\x0frecord_template\x18\xa2\x01 \x01(\v2\x16.header.RecordTemplateR\x0erecordTemplate\"\xa4\x04\n" +
 	"\x10ConversationMeta\x12\x0e\n" +
 	"\x02id\x18\x03 \x01(\tR\x02id\x12\x18\n" +
 	"\aactived\x18\x04 \x01(\x03R\aactived\x12\x1d\n" +
@@ -88323,7 +88429,7 @@ const file_header_proto_rawDesc = "" +
 	"created_by\x18\x06 \x01(\tR\tcreatedBy\x12\x1d\n" +
 	"\n" +
 	"email_type\x18\a \x01(\tR\temailType\x12!\n" +
-	"\flast_blocked\x18\b \x01(\x03R\vlastBlocked\"\xf2\\\n" +
+	"\flast_blocked\x18\b \x01(\x03R\vlastBlocked\"\xb4]\n" +
 	"\bResponse\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
 	"\n" +
@@ -88551,7 +88657,8 @@ const file_header_proto_rawDesc = "" +
 	"\x0eagent_sessions\x18\xdf\x02 \x03(\v2\x14.header.AgentSessionR\ragentSessions\x12=\n" +
 	"\x0eagent_activity\x18\xe0\x02 \x01(\v2\x15.header.AgentActivityR\ragentActivity\x12A\n" +
 	"\x10agent_activities\x18\xe1\x02 \x03(\v2\x15.header.AgentActivityR\x0fagentActivities\x12J\n" +
-	"\x13webhook_test_result\x18\xe2\x02 \x01(\v2\x19.header.WebhookTestResultR\x11webhookTestResult\"Y\n" +
+	"\x13webhook_test_result\x18\xe2\x02 \x01(\v2\x19.header.WebhookTestResultR\x11webhookTestResult\x12@\n" +
+	"\x0frecord_template\x18\xe3\x02 \x01(\v2\x16.header.RecordTemplateR\x0erecordTemplate\"Y\n" +
 	"\vReportCount\x12\x12\n" +
 	"\x04type\x18\a \x01(\tR\x04type\x12\x1e\n" +
 	"\n" +
@@ -89180,13 +89287,14 @@ const file_header_proto_rawDesc = "" +
 	"\bassignee\x18\f \x01(\tR\bassignee\x12\x1f\n" +
 	"\x04tags\x18\r \x03(\v2\v.header.TagR\x04tags\x12'\n" +
 	"\x05attrs\x18\x0e \x03(\v2\x11.header.AttributeR\x05attrs\x12#\n" +
-	"\x05error\x18\x0f \x01(\v2\r.header.ErrorR\x05error\"\x94\x05\n" +
+	"\x05error\x18\x0f \x01(\v2\r.header.ErrorR\x05error\"\xda\x05\n" +
 	"\x0eRecordTemplate\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
 	"\n" +
 	"account_id\x18\x02 \x01(\tR\taccountId\x12\x0e\n" +
 	"\x02id\x18\x03 \x01(\tR\x02id\x12\x14\n" +
-	"\x05types\x18\x04 \x03(\tR\x05types\x12\x14\n" +
+	"\x05types\x18\x04 \x03(\tR\x05types\x12\x12\n" +
+	"\x04name\x18\x1b \x01(\tR\x04name\x12\x14\n" +
 	"\x05title\x18\n" +
 	" \x01(\tR\x05title\x12\x18\n" +
 	"\acreated\x18\v \x01(\x03R\acreated\x12\x1d\n" +
@@ -89206,8 +89314,14 @@ const file_header_proto_rawDesc = "" +
 	"\fassociations\x18\x17 \x03(\v2\x19.header.RecordAssociationR\fassociations\x12'\n" +
 	"\x05items\x18\x18 \x03(\v2\x11.header.OrderItemR\x05items\x12\"\n" +
 	"\x06fields\x18\x19 \x03(\v2\n" +
-	".header.KVR\x06fields\x12#\n" +
-	"\x05error\x182 \x01(\v2\r.header.ErrorR\x05error\"\xe4\x06\n" +
+	".header.KVR\x06fields\x120\n" +
+	"\x05tasks\x18\x1a \x03(\v2\x1a.header.RecordTemplateTaskR\x05tasks\x12#\n" +
+	"\x05error\x182 \x01(\v2\r.header.ErrorR\x05error\"\x86\x01\n" +
+	"\x12RecordTemplateTask\x12\x14\n" +
+	"\x05title\x18\x02 \x01(\tR\x05title\x12\x1a\n" +
+	"\bassignee\x18\x03 \x01(\tR\bassignee\x12\x1a\n" +
+	"\bpriority\x18\x04 \x01(\tR\bpriority\x12\"\n" +
+	"\rdue_after_sec\x18\x05 \x01(\x03R\vdueAfterSec\"\xe4\x06\n" +
 	"\n" +
 	"RecordType\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
@@ -92435,7 +92549,7 @@ func file_header_proto_rawDescGZIP() []byte {
 }
 
 var file_header_proto_enumTypes = make([]protoimpl.EnumInfo, 33)
-var file_header_proto_msgTypes = make([]protoimpl.MessageInfo, 703)
+var file_header_proto_msgTypes = make([]protoimpl.MessageInfo, 704)
 var file_header_proto_goTypes = []any{
 	(ConvoState)(0),                                   // 0: header.ConvoState
 	(AttachmentType)(0),                               // 1: header.AttachmentType
@@ -92903,380 +93017,381 @@ var file_header_proto_goTypes = []any{
 	(*TicketType)(nil),                                // 463: header.TicketType
 	(*TicketTemplate)(nil),                            // 464: header.TicketTemplate
 	(*RecordTemplate)(nil),                            // 465: header.RecordTemplate
-	(*RecordType)(nil),                                // 466: header.RecordType
-	(*RecordPipeline)(nil),                            // 467: header.RecordPipeline
-	(*RecordAssociation)(nil),                         // 468: header.RecordAssociation
-	(*Record)(nil),                                    // 469: header.Record
-	(*Ticket)(nil),                                    // 470: header.Ticket
-	(*ReceiptMember)(nil),                             // 471: header.ReceiptMember
-	(*TicketHistoryEntry)(nil),                        // 472: header.TicketHistoryEntry
-	(*ListTicketRequest)(nil),                         // 473: header.ListTicketRequest
-	(*LiveViewMetric)(nil),                            // 474: header.LiveViewMetric
-	(*LiveUserView)(nil),                              // 475: header.LiveUserView
-	(*BotTemplate)(nil),                               // 476: header.BotTemplate
-	(*ResourceGroupMember)(nil),                       // 477: header.ResourceGroupMember
-	(*SLAPolicy)(nil),                                 // 478: header.SLAPolicy
-	(*ArticleSEOSetting)(nil),                         // 479: header.ArticleSEOSetting
-	(*Article)(nil),                                   // 480: header.Article
-	(*ArticleCategory)(nil),                           // 481: header.ArticleCategory
-	(*ArticleTopic)(nil),                              // 482: header.ArticleTopic
-	(*ArticleTopics)(nil),                             // 483: header.ArticleTopics
-	(*ArticleTopicRequest)(nil),                       // 484: header.ArticleTopicRequest
-	(*KnowledgeBase)(nil),                             // 485: header.KnowledgeBase
-	(*KnowledgeBaseArticlePageSetting)(nil),           // 486: header.KnowledgeBaseArticlePageSetting
-	(*KnowledgeBasePageStyle)(nil),                    // 487: header.KnowledgeBasePageStyle
-	(*Job)(nil),                                       // 488: header.Job
-	(*Block)(nil),                                     // 489: header.Block
-	(*LLMInputRetryPolicy)(nil),                       // 490: header.LLMInputRetryPolicy
-	(*TicketUpdatedNotiEmail)(nil),                    // 491: header.TicketUpdatedNotiEmail
-	(*ResetPasswordEmail)(nil),                        // 492: header.ResetPasswordEmail
-	(*LoginRequest)(nil),                              // 493: header.LoginRequest
-	(*AgentProfile)(nil),                              // 494: header.AgentProfile
-	(*AgentAccount)(nil),                              // 495: header.AgentAccount
-	(*InvitationLink)(nil),                            // 496: header.InvitationLink
-	(*ProfileEmailUsage)(nil),                         // 497: header.ProfileEmailUsage
-	(*InviteRequest)(nil),                             // 498: header.InviteRequest
-	(*JoinAccountRequest)(nil),                        // 499: header.JoinAccountRequest
-	(*PromotionCode)(nil),                             // 500: header.PromotionCode
-	(*SubizPromotionProgram)(nil),                     // 501: header.SubizPromotionProgram
-	(*PromotionCheckResult)(nil),                      // 502: header.PromotionCheckResult
-	(*PromotionCodeUsage)(nil),                        // 503: header.PromotionCodeUsage
-	(*SubizPaymentMethod)(nil),                        // 504: header.SubizPaymentMethod
-	(*StripeWebhookEvent)(nil),                        // 505: header.StripeWebhookEvent
-	(*WorkflowPulse)(nil),                             // 506: header.WorkflowPulse
-	(*WorkflowTimeup)(nil),                            // 507: header.WorkflowTimeup
-	(*BankAccount)(nil),                               // 508: header.BankAccount
-	(*WorkflowCount)(nil),                             // 509: header.WorkflowCount
-	(*SuggestLeadFieldRequest)(nil),                   // 510: header.SuggestLeadFieldRequest
-	(*UsersRequest)(nil),                              // 511: header.UsersRequest
-	(*CountRecipientsRequest)(nil),                    // 512: header.CountRecipientsRequest
-	(*CountRecipientsResponse)(nil),                   // 513: header.CountRecipientsResponse
-	(*BankTransferRequest)(nil),                       // 514: header.BankTransferRequest
-	(*ReportUserEventEntry)(nil),                      // 515: header.ReportUserEventEntry
-	(*ReportUserEventRequest)(nil),                    // 516: header.ReportUserEventRequest
-	(*ReportUserEventResponse)(nil),                   // 517: header.ReportUserEventResponse
-	(*CounterReportResponseData)(nil),                 // 518: header.CounterReportResponseData
-	(*CounterReportResponse)(nil),                     // 519: header.CounterReportResponse
-	(*CounterDataPoints)(nil),                         // 520: header.CounterDataPoints
-	(*CounterDataPoint)(nil),                          // 521: header.CounterDataPoint
-	(*SetupFeatureStatus)(nil),                        // 522: header.SetupFeatureStatus
-	(*ArticleNode)(nil),                               // 523: header.ArticleNode
-	(*AIAgentGuardrail)(nil),                          // 524: header.AIAgentGuardrail
-	(*AIAgentOverrideRule)(nil),                       // 525: header.AIAgentOverrideRule
-	(*SenAgentSessionListRequest)(nil),                // 526: header.SenAgentSessionListRequest
-	(*SenAgentRunListRequest)(nil),                    // 527: header.SenAgentRunListRequest
-	(*SenPendingActionListRequest)(nil),               // 528: header.SenPendingActionListRequest
-	(*SenActionReviewRequest)(nil),                    // 529: header.SenActionReviewRequest
-	(*SenActivityListRequest)(nil),                    // 530: header.SenActivityListRequest
-	(*SenActivityHttpResponse)(nil),                   // 531: header.SenActivityHttpResponse
-	(*SenActivity)(nil),                               // 532: header.SenActivity
-	(*SenActionPolicy)(nil),                           // 533: header.SenActionPolicy
-	(*SenSubscription)(nil),                           // 534: header.SenSubscription
-	(*SenMemoryItem)(nil),                             // 535: header.SenMemoryItem
-	(*SenPlanItem)(nil),                               // 536: header.SenPlanItem
-	(*SenTimer)(nil),                                  // 537: header.SenTimer
-	(*SenAgentSession)(nil),                           // 538: header.SenAgentSession
-	(*SenAgentRun)(nil),                               // 539: header.SenAgentRun
-	(*AgentResponsibility)(nil),                       // 540: header.AgentResponsibility
-	(*SenAgent)(nil),                                  // 541: header.SenAgent
-	(*SenAction)(nil),                                 // 542: header.SenAction
-	(*SenMcpServer)(nil),                              // 543: header.SenMcpServer
-	(*SenEvidence)(nil),                               // 544: header.SenEvidence
-	(*SenSessionAction)(nil),                          // 545: header.SenSessionAction
-	(*SenApprovalRequest)(nil),                        // 546: header.SenApprovalRequest
-	(*SuggestSenAgentSpecRequest)(nil),                // 547: header.SuggestSenAgentSpecRequest
-	(*SenFeasibilityIssue)(nil),                       // 548: header.SenFeasibilityIssue
-	(*TestSenAgentRequest)(nil),                       // 549: header.TestSenAgentRequest
-	(*SenAgentRunControlRequest)(nil),                 // 550: header.SenAgentRunControlRequest
-	(*AIAgentBrand)(nil),                              // 551: header.AIAgentBrand
-	(*AIAgent)(nil),                                   // 552: header.AIAgent
-	(*AIAgentWebhook)(nil),                            // 553: header.AIAgentWebhook
-	(*AIAgentTestcase)(nil),                           // 554: header.AIAgentTestcase
-	(*AIAgentTestResult)(nil),                         // 555: header.AIAgentTestResult
-	(*AIAgentUsageLimit)(nil),                         // 556: header.AIAgentUsageLimit
-	(*InitFlow)(nil),                                  // 557: header.InitFlow
-	(*AIDataStore)(nil),                               // 558: header.AIDataStore
-	(*JSONSchema)(nil),                                // 559: header.JSONSchema
-	(*AIFunction)(nil),                                // 560: header.AIFunction
-	(*UnlockKnowledge)(nil),                           // 561: header.UnlockKnowledge
-	(*CollectInfomationAttribute)(nil),                // 562: header.CollectInfomationAttribute
-	(*CollectUserInformation)(nil),                    // 563: header.CollectUserInformation
-	(*UpdateUserInformation)(nil),                     // 564: header.UpdateUserInformation
-	(*AutomationFunction)(nil),                        // 565: header.AutomationFunction
-	(*CreateTicketFunction)(nil),                      // 566: header.CreateTicketFunction
-	(*UpdateUserRecordFunction)(nil),                  // 567: header.UpdateUserRecordFunction
-	(*CreateUserRecordFunction)(nil),                  // 568: header.CreateUserRecordFunction
-	(*ListUserRecordsFunction)(nil),                   // 569: header.ListUserRecordsFunction
-	(*AIIntent)(nil),                                  // 570: header.AIIntent
-	(*CrawlResponse)(nil),                             // 571: header.CrawlResponse
-	(*AIDataChunk)(nil),                               // 572: header.AIDataChunk
-	(*PersistAIDataEntryDocumentRequest)(nil),         // 573: header.PersistAIDataEntryDocumentRequest
-	(*AIDataFolder)(nil),                              // 574: header.AIDataFolder
-	(*AIDataEntry)(nil),                               // 575: header.AIDataEntry
-	(*FacebookAdsFlow)(nil),                           // 576: header.FacebookAdsFlow
-	(*RuleOrder)(nil),                                 // 577: header.RuleOrder
-	(*NotiSubscription)(nil),                          // 578: header.NotiSubscription
-	(*TicketTypeSubscription)(nil),                    // 579: header.TicketTypeSubscription
-	(*NotiSetting)(nil),                               // 580: header.NotiSetting
-	(*DoNotDisturb)(nil),                              // 581: header.DoNotDisturb
-	(*PushToken)(nil),                                 // 582: header.PushToken
-	(*ZNSTemplateParam)(nil),                          // 583: header.ZNSTemplateParam
-	(*ZNSTemplateLayoutComponentItem)(nil),            // 584: header.ZNSTemplateLayoutComponentItem
-	(*ZNSTemplateLayoutComponentButton)(nil),          // 585: header.ZNSTemplateLayoutComponentButton
-	(*ZNSTemplateLayoutComponentButtons)(nil),         // 586: header.ZNSTemplateLayoutComponentButtons
-	(*ZNSTemplateLayoutComponentTableRow)(nil),        // 587: header.ZNSTemplateLayoutComponentTableRow
-	(*ZNSTemplateLayoutComponentTable)(nil),           // 588: header.ZNSTemplateLayoutComponentTable
-	(*ZNSTemplateLayoutComponentImageItem)(nil),       // 589: header.ZNSTemplateLayoutComponentImageItem
-	(*ZNSTemplateLayoutComponentImages)(nil),          // 590: header.ZNSTemplateLayoutComponentImages
-	(*ZNSTemplateLayoutComponentLogo)(nil),            // 591: header.ZNSTemplateLayoutComponentLogo
-	(*ZNSTemplateLayoutComponent)(nil),                // 592: header.ZNSTemplateLayoutComponent
-	(*ZNSTemplateComponents)(nil),                     // 593: header.ZNSTemplateComponents
-	(*ZNSTemplateLayout)(nil),                         // 594: header.ZNSTemplateLayout
-	(*ZNSTemplateRequest)(nil),                        // 595: header.ZNSTemplateRequest
-	(*ZaloOAZNSQuota)(nil),                            // 596: header.ZaloOAZNSQuota
-	(*ZNSTemplate)(nil),                               // 597: header.ZNSTemplate
-	(*ZnsTemplate)(nil),                               // 598: header.ZnsTemplate
-	(*ZNSButton)(nil),                                 // 599: header.ZNSButton
-	(*ZNSParamDefinition)(nil),                        // 600: header.ZNSParamDefinition
-	(*ZNSMedia)(nil),                                  // 601: header.ZNSMedia
-	(*EmailSignature)(nil),                            // 602: header.EmailSignature
-	(*TestMessageRequest)(nil),                        // 603: header.TestMessageRequest
-	(*CreditUsage)(nil),                               // 604: header.CreditUsage
-	(*SendSubizZNSTestRequest)(nil),                   // 605: header.SendSubizZNSTestRequest
-	(*UserDataSource)(nil),                            // 606: header.UserDataSource
-	(*MetaBusiness)(nil),                              // 607: header.MetaBusiness
-	(*MetaAdAccount)(nil),                             // 608: header.MetaAdAccount
-	(*ListAvaiableDiscountsRequest)(nil),              // 609: header.ListAvaiableDiscountsRequest
-	(*ListDiscountRequest)(nil),                       // 610: header.ListDiscountRequest
-	(*ZaloFriendRequest)(nil),                         // 611: header.ZaloFriendRequest
-	(*ZaloGroupSetting)(nil),                          // 612: header.ZaloGroupSetting
-	(*ZaloGroup)(nil),                                 // 613: header.ZaloGroup
-	(*ZaloBusinessPackage)(nil),                       // 614: header.ZaloBusinessPackage
-	(*ZaloRecommendInformation)(nil),                  // 615: header.ZaloRecommendInformation
-	(*ZaloFriendRequestInfo)(nil),                     // 616: header.ZaloFriendRequestInfo
-	(*ZaloPhoneLookupRequest)(nil),                    // 617: header.ZaloPhoneLookupRequest
-	(*ZaloPersonalAccount)(nil),                       // 618: header.ZaloPersonalAccount
-	(*ZaloLoginStatus)(nil),                           // 619: header.ZaloLoginStatus
-	(*Link)(nil),                                      // 620: header.Link
-	(*Plan)(nil),                                      // 621: header.Plan
-	(*EventAggregate)(nil),                            // 622: header.EventAggregate
-	(*FacebookCall)(nil),                              // 623: header.FacebookCall
-	(*FacebookSdp)(nil),                               // 624: header.FacebookSdp
-	(*FacebookCallSession)(nil),                       // 625: header.FacebookCallSession
-	(*FacebookCallPermissionReply)(nil),               // 626: header.FacebookCallPermissionReply
-	(*FacebookCallRequest)(nil),                       // 627: header.FacebookCallRequest
-	(*FacebookLabel)(nil),                             // 628: header.FacebookLabel
-	(*SetMessengerCallRoutingRequest)(nil),            // 629: header.SetMessengerCallRoutingRequest
-	(*TiktokVideo)(nil),                               // 630: header.TiktokVideo
-	(*RecordFilter)(nil),                              // 631: header.RecordFilter
-	(*RecordFilterGroup)(nil),                         // 632: header.RecordFilterGroup
-	(*RecordStats)(nil),                               // 633: header.RecordStats
-	(*ListRecordTypeActivitiesRequest)(nil),           // 634: header.ListRecordTypeActivitiesRequest
-	(*RecordReportRequest)(nil),                       // 635: header.RecordReportRequest
-	(*RecordReport)(nil),                              // 636: header.RecordReport
-	(*RecordReportBucket)(nil),                        // 637: header.RecordReportBucket
-	(*RecordReportValueCount)(nil),                    // 638: header.RecordReportValueCount
-	(*RecordCount)(nil),                               // 639: header.RecordCount
-	(*RecordFilterCondition)(nil),                     // 640: header.RecordFilterCondition
-	(*RuleAICondition)(nil),                           // 641: header.RuleAICondition
-	(*CreateUploadResponse)(nil),                      // 642: header.CreateUploadResponse
-	(*StartOAuthAuthorizationRequest)(nil),            // 643: header.StartOAuthAuthorizationRequest
-	(*OAuthAuthorization)(nil),                        // 644: header.OAuthAuthorization
-	(*ApproveOAuthAuthorizationRequest)(nil),          // 645: header.ApproveOAuthAuthorizationRequest
-	(*ApproveOAuthAuthorizationResponse)(nil),         // 646: header.ApproveOAuthAuthorizationResponse
-	(*OAuthClientAuthentication)(nil),                 // 647: header.OAuthClientAuthentication
-	(*ExchangeOAuthTokenRequest)(nil),                 // 648: header.ExchangeOAuthTokenRequest
-	(*LookupMetaConversationIdRequest)(nil),           // 649: header.LookupMetaConversationIdRequest
-	(*ZaloPersonalCallSignalRequest)(nil),             // 650: header.ZaloPersonalCallSignalRequest
-	(*ZaloPersonalCallSignalResponse)(nil),            // 651: header.ZaloPersonalCallSignalResponse
-	(*CheckCampaignResponse)(nil),                     // 652: header.CheckCampaignResponse
-	(*AirbnbBooking)(nil),                             // 653: header.AirbnbBooking
-	(*BlockStep)(nil),                                 // 654: header.BlockStep
-	(*BlockTextSplice)(nil),                           // 655: header.BlockTextSplice
-	(*BlockContentSplice)(nil),                        // 656: header.BlockContentSplice
-	(*BlockProperties)(nil),                           // 657: header.BlockProperties
-	(*BlockStepBatch)(nil),                            // 658: header.BlockStepBatch
-	(*ChromeExtensionCommand)(nil),                    // 659: header.ChromeExtensionCommand
-	(*ObjectUpdate)(nil),                              // 660: header.ObjectUpdate
-	(*ObjectFieldSet)(nil),                            // 661: header.ObjectFieldSet
-	(*CampaignRecipientPage)(nil),                     // 662: header.CampaignRecipientPage
-	(*Company)(nil),                                   // 663: header.Company
-	(*UserCompany)(nil),                               // 664: header.UserCompany
-	(*MoveRecordsRequest)(nil),                        // 665: header.MoveRecordsRequest
-	(*PersistRecordDescriptionRequest)(nil),           // 666: header.PersistRecordDescriptionRequest
-	(*AuditEvent)(nil),                                // 667: header.AuditEvent
-	(*AuditFileFooter)(nil),                           // 668: header.AuditFileFooter
-	(*AgentSession)(nil),                              // 669: header.AgentSession
-	(*AgentPlanItem)(nil),                             // 670: header.AgentPlanItem
-	(*AgentActivity)(nil),                             // 671: header.AgentActivity
-	(*StopAgentSessionRequest)(nil),                   // 672: header.StopAgentSessionRequest
-	(*ListAgentSessionsRequest)(nil),                  // 673: header.ListAgentSessionsRequest
-	(*AgentWebhookEvent)(nil),                         // 674: header.AgentWebhookEvent
-	(*AgentWebhookData)(nil),                          // 675: header.AgentWebhookData
-	nil,                                               // 676: header.NotiEvent.ParamsEntry
-	nil,                                               // 677: header.InboxNoti.ParamsEntry
-	nil,                                               // 678: header.UserReportEntry.CategoryIdsEntry
-	nil,                                               // 679: header.ConversationLog.DataEntry
-	nil,                                               // 680: header.Message.I18nBlockEntry
-	nil,                                               // 681: header.Message.ZnsTemplateDataEntry
-	nil,                                               // 682: header.Message.ZnsTemplateDefaultDataEntry
-	nil,                                               // 683: header.Message.ZnsTemplateDataFieldEntry
-	nil,                                               // 684: header.MessageButton.I18nTitleEntry
-	(*ActionrunMetrics_ActionrunMetric)(nil),          // 685: header.ActionrunMetrics.ActionrunMetric
-	nil,                                               // 686: header.WidgetGroup.I18nNameEntry
-	nil,                                               // 687: header.TextComponent.I18nBlockEntry
-	nil,                                               // 688: header.I18nBlock.I18nEntry
-	nil,                                               // 689: header.Notif.I18nTitleBlockEntry
-	(*ContactComponent_ContactButton)(nil),            // 690: header.ContactComponent.ContactButton
-	(*CallContactComponent_Hotline)(nil),              // 691: header.CallContactComponent.Hotline
-	(*MapContactComponent_Location)(nil),              // 692: header.MapContactComponent.Location
-	(*FormField_FormFieldOption)(nil),                 // 693: header.FormField.FormFieldOption
-	nil,                                               // 694: header.Order.FieldsEntry
-	nil,                                               // 695: header.Product.I18nDescriptionBlockEntry
-	nil,                                               // 696: header.ProductCategory.I18nNameEntry
-	nil,                                               // 697: header.ProductCategory.AttributesEntry
-	nil,                                               // 698: header.Error.MessageEntry
-	nil,                                               // 699: header.Error.AttrsEntry
-	nil,                                               // 700: header.Error.HiddenAttrsEntry
-	nil,                                               // 701: header.ZnsRequest.TemplateDataEntry
-	(*BroadcastCampaignMetrics_BroadcastCampaignMetric)(nil), // 702: header.BroadcastCampaignMetrics.BroadcastCampaignMetric
-	(*BroadcastCampaignTimeseries_Bucket)(nil),               // 703: header.BroadcastCampaignTimeseries.Bucket
-	nil,                       // 704: header.SendEmailRequest.HeaderEntry
-	nil,                       // 705: header.Email.HeaderEntry
-	nil,                       // 706: header.Workflow.ActionsEntry
-	nil,                       // 707: header.Workflow.ComputedActionsEntry
-	nil,                       // 708: header.LLMChatHistoryEntry.FieldsEntry
-	nil,                       // 709: header.WorkflowLog.DataEntry
-	nil,                       // 710: header.Ticket.MemberMEntry
-	nil,                       // 711: header.LiveUserView.MetricsEntry
-	nil,                       // 712: header.ArticleSEOSetting.PageTitleEntry
-	nil,                       // 713: header.ArticleSEOSetting.MetaDescriptionEntry
-	nil,                       // 714: header.ArticleSEOSetting.SocialTitleEntry
-	nil,                       // 715: header.ArticleSEOSetting.SocialDescriptionEntry
-	nil,                       // 716: header.Article.I18nTitleEntry
-	nil,                       // 717: header.Article.I18nContentEntry
-	nil,                       // 718: header.Article.I18nSlugEntry
-	nil,                       // 719: header.ArticleCategory.I18nTitleEntry
-	nil,                       // 720: header.ArticleCategory.I18nDescriptionEntry
-	nil,                       // 721: header.ArticleCategory.I18nSlugEntry
-	nil,                       // 722: header.ArticleTopic.TitleEntry
-	nil,                       // 723: header.KnowledgeBase.I18nTitleEntry
-	nil,                       // 724: header.KnowledgeBase.I18nDescriptionEntry
-	(*Block_InputOption)(nil), // 725: header.Block.InputOption
-	nil,                       // 726: header.Block.AttrsEntry
-	(*CountRecipientsRequest_ZNSValidation)(nil), // 727: header.CountRecipientsRequest.ZNSValidation
-	nil,                            // 728: header.CountRecipientsRequest.ZNSValidation.ZnsTemplateDataFieldEntry
-	nil,                            // 729: header.CountRecipientsRequest.ZNSValidation.ZnsTemplateDefaultDataEntry
-	nil,                            // 730: header.ArticleNode.I18nTitleEntry
-	nil,                            // 731: header.JSONSchema.PropertiesEntry
-	nil,                            // 732: header.AutomationFunction.ActionsEntry
-	nil,                            // 733: header.ZaloPersonalAccount.LastQueueActionIdsEntry
-	nil,                            // 734: header.CreateUploadResponse.RequiredHeadersEntry
-	nil,                            // 735: header.AuditEvent.DetailsEntry
-	(*common.Context)(nil),         // 736: common.Context
-	(*I18NString)(nil),             // 737: header.I18nString
-	(*common.Device)(nil),          // 738: common.Device
-	(*structpb.Struct)(nil),        // 739: google.protobuf.Struct
-	(*account.Agent)(nil),          // 740: account.Agent
-	(*account.Presence)(nil),       // 741: account.Presence
-	(*account.Account)(nil),        // 742: account.Account
-	(*account.Bill)(nil),           // 743: account.Bill
-	(*account.ConvoFilter)(nil),    // 744: account.ConvoFilter
-	(*common.SessionCampaign)(nil), // 745: common.SessionCampaign
-	(*EventConditionFilter)(nil),   // 746: header.EventConditionFilter
-	(*account.Subscription)(nil),   // 747: account.Subscription
-	(*BooleanCondition)(nil),       // 748: header.BooleanCondition
-	(*NumberCondition)(nil),        // 749: header.NumberCondition
-	(*DatetimeCondition)(nil),      // 750: header.DatetimeCondition
-	(*TextCondition)(nil),          // 751: header.TextCondition
-	(*account.BusinessHours)(nil),  // 752: account.BusinessHours
-	(*account.Invoice)(nil),        // 753: account.Invoice
-	(*structpb.Value)(nil),         // 754: google.protobuf.Value
-	(*common.Limit)(nil),           // 755: common.Limit
+	(*RecordTemplateTask)(nil),                        // 466: header.RecordTemplateTask
+	(*RecordType)(nil),                                // 467: header.RecordType
+	(*RecordPipeline)(nil),                            // 468: header.RecordPipeline
+	(*RecordAssociation)(nil),                         // 469: header.RecordAssociation
+	(*Record)(nil),                                    // 470: header.Record
+	(*Ticket)(nil),                                    // 471: header.Ticket
+	(*ReceiptMember)(nil),                             // 472: header.ReceiptMember
+	(*TicketHistoryEntry)(nil),                        // 473: header.TicketHistoryEntry
+	(*ListTicketRequest)(nil),                         // 474: header.ListTicketRequest
+	(*LiveViewMetric)(nil),                            // 475: header.LiveViewMetric
+	(*LiveUserView)(nil),                              // 476: header.LiveUserView
+	(*BotTemplate)(nil),                               // 477: header.BotTemplate
+	(*ResourceGroupMember)(nil),                       // 478: header.ResourceGroupMember
+	(*SLAPolicy)(nil),                                 // 479: header.SLAPolicy
+	(*ArticleSEOSetting)(nil),                         // 480: header.ArticleSEOSetting
+	(*Article)(nil),                                   // 481: header.Article
+	(*ArticleCategory)(nil),                           // 482: header.ArticleCategory
+	(*ArticleTopic)(nil),                              // 483: header.ArticleTopic
+	(*ArticleTopics)(nil),                             // 484: header.ArticleTopics
+	(*ArticleTopicRequest)(nil),                       // 485: header.ArticleTopicRequest
+	(*KnowledgeBase)(nil),                             // 486: header.KnowledgeBase
+	(*KnowledgeBaseArticlePageSetting)(nil),           // 487: header.KnowledgeBaseArticlePageSetting
+	(*KnowledgeBasePageStyle)(nil),                    // 488: header.KnowledgeBasePageStyle
+	(*Job)(nil),                                       // 489: header.Job
+	(*Block)(nil),                                     // 490: header.Block
+	(*LLMInputRetryPolicy)(nil),                       // 491: header.LLMInputRetryPolicy
+	(*TicketUpdatedNotiEmail)(nil),                    // 492: header.TicketUpdatedNotiEmail
+	(*ResetPasswordEmail)(nil),                        // 493: header.ResetPasswordEmail
+	(*LoginRequest)(nil),                              // 494: header.LoginRequest
+	(*AgentProfile)(nil),                              // 495: header.AgentProfile
+	(*AgentAccount)(nil),                              // 496: header.AgentAccount
+	(*InvitationLink)(nil),                            // 497: header.InvitationLink
+	(*ProfileEmailUsage)(nil),                         // 498: header.ProfileEmailUsage
+	(*InviteRequest)(nil),                             // 499: header.InviteRequest
+	(*JoinAccountRequest)(nil),                        // 500: header.JoinAccountRequest
+	(*PromotionCode)(nil),                             // 501: header.PromotionCode
+	(*SubizPromotionProgram)(nil),                     // 502: header.SubizPromotionProgram
+	(*PromotionCheckResult)(nil),                      // 503: header.PromotionCheckResult
+	(*PromotionCodeUsage)(nil),                        // 504: header.PromotionCodeUsage
+	(*SubizPaymentMethod)(nil),                        // 505: header.SubizPaymentMethod
+	(*StripeWebhookEvent)(nil),                        // 506: header.StripeWebhookEvent
+	(*WorkflowPulse)(nil),                             // 507: header.WorkflowPulse
+	(*WorkflowTimeup)(nil),                            // 508: header.WorkflowTimeup
+	(*BankAccount)(nil),                               // 509: header.BankAccount
+	(*WorkflowCount)(nil),                             // 510: header.WorkflowCount
+	(*SuggestLeadFieldRequest)(nil),                   // 511: header.SuggestLeadFieldRequest
+	(*UsersRequest)(nil),                              // 512: header.UsersRequest
+	(*CountRecipientsRequest)(nil),                    // 513: header.CountRecipientsRequest
+	(*CountRecipientsResponse)(nil),                   // 514: header.CountRecipientsResponse
+	(*BankTransferRequest)(nil),                       // 515: header.BankTransferRequest
+	(*ReportUserEventEntry)(nil),                      // 516: header.ReportUserEventEntry
+	(*ReportUserEventRequest)(nil),                    // 517: header.ReportUserEventRequest
+	(*ReportUserEventResponse)(nil),                   // 518: header.ReportUserEventResponse
+	(*CounterReportResponseData)(nil),                 // 519: header.CounterReportResponseData
+	(*CounterReportResponse)(nil),                     // 520: header.CounterReportResponse
+	(*CounterDataPoints)(nil),                         // 521: header.CounterDataPoints
+	(*CounterDataPoint)(nil),                          // 522: header.CounterDataPoint
+	(*SetupFeatureStatus)(nil),                        // 523: header.SetupFeatureStatus
+	(*ArticleNode)(nil),                               // 524: header.ArticleNode
+	(*AIAgentGuardrail)(nil),                          // 525: header.AIAgentGuardrail
+	(*AIAgentOverrideRule)(nil),                       // 526: header.AIAgentOverrideRule
+	(*SenAgentSessionListRequest)(nil),                // 527: header.SenAgentSessionListRequest
+	(*SenAgentRunListRequest)(nil),                    // 528: header.SenAgentRunListRequest
+	(*SenPendingActionListRequest)(nil),               // 529: header.SenPendingActionListRequest
+	(*SenActionReviewRequest)(nil),                    // 530: header.SenActionReviewRequest
+	(*SenActivityListRequest)(nil),                    // 531: header.SenActivityListRequest
+	(*SenActivityHttpResponse)(nil),                   // 532: header.SenActivityHttpResponse
+	(*SenActivity)(nil),                               // 533: header.SenActivity
+	(*SenActionPolicy)(nil),                           // 534: header.SenActionPolicy
+	(*SenSubscription)(nil),                           // 535: header.SenSubscription
+	(*SenMemoryItem)(nil),                             // 536: header.SenMemoryItem
+	(*SenPlanItem)(nil),                               // 537: header.SenPlanItem
+	(*SenTimer)(nil),                                  // 538: header.SenTimer
+	(*SenAgentSession)(nil),                           // 539: header.SenAgentSession
+	(*SenAgentRun)(nil),                               // 540: header.SenAgentRun
+	(*AgentResponsibility)(nil),                       // 541: header.AgentResponsibility
+	(*SenAgent)(nil),                                  // 542: header.SenAgent
+	(*SenAction)(nil),                                 // 543: header.SenAction
+	(*SenMcpServer)(nil),                              // 544: header.SenMcpServer
+	(*SenEvidence)(nil),                               // 545: header.SenEvidence
+	(*SenSessionAction)(nil),                          // 546: header.SenSessionAction
+	(*SenApprovalRequest)(nil),                        // 547: header.SenApprovalRequest
+	(*SuggestSenAgentSpecRequest)(nil),                // 548: header.SuggestSenAgentSpecRequest
+	(*SenFeasibilityIssue)(nil),                       // 549: header.SenFeasibilityIssue
+	(*TestSenAgentRequest)(nil),                       // 550: header.TestSenAgentRequest
+	(*SenAgentRunControlRequest)(nil),                 // 551: header.SenAgentRunControlRequest
+	(*AIAgentBrand)(nil),                              // 552: header.AIAgentBrand
+	(*AIAgent)(nil),                                   // 553: header.AIAgent
+	(*AIAgentWebhook)(nil),                            // 554: header.AIAgentWebhook
+	(*AIAgentTestcase)(nil),                           // 555: header.AIAgentTestcase
+	(*AIAgentTestResult)(nil),                         // 556: header.AIAgentTestResult
+	(*AIAgentUsageLimit)(nil),                         // 557: header.AIAgentUsageLimit
+	(*InitFlow)(nil),                                  // 558: header.InitFlow
+	(*AIDataStore)(nil),                               // 559: header.AIDataStore
+	(*JSONSchema)(nil),                                // 560: header.JSONSchema
+	(*AIFunction)(nil),                                // 561: header.AIFunction
+	(*UnlockKnowledge)(nil),                           // 562: header.UnlockKnowledge
+	(*CollectInfomationAttribute)(nil),                // 563: header.CollectInfomationAttribute
+	(*CollectUserInformation)(nil),                    // 564: header.CollectUserInformation
+	(*UpdateUserInformation)(nil),                     // 565: header.UpdateUserInformation
+	(*AutomationFunction)(nil),                        // 566: header.AutomationFunction
+	(*CreateTicketFunction)(nil),                      // 567: header.CreateTicketFunction
+	(*UpdateUserRecordFunction)(nil),                  // 568: header.UpdateUserRecordFunction
+	(*CreateUserRecordFunction)(nil),                  // 569: header.CreateUserRecordFunction
+	(*ListUserRecordsFunction)(nil),                   // 570: header.ListUserRecordsFunction
+	(*AIIntent)(nil),                                  // 571: header.AIIntent
+	(*CrawlResponse)(nil),                             // 572: header.CrawlResponse
+	(*AIDataChunk)(nil),                               // 573: header.AIDataChunk
+	(*PersistAIDataEntryDocumentRequest)(nil),         // 574: header.PersistAIDataEntryDocumentRequest
+	(*AIDataFolder)(nil),                              // 575: header.AIDataFolder
+	(*AIDataEntry)(nil),                               // 576: header.AIDataEntry
+	(*FacebookAdsFlow)(nil),                           // 577: header.FacebookAdsFlow
+	(*RuleOrder)(nil),                                 // 578: header.RuleOrder
+	(*NotiSubscription)(nil),                          // 579: header.NotiSubscription
+	(*TicketTypeSubscription)(nil),                    // 580: header.TicketTypeSubscription
+	(*NotiSetting)(nil),                               // 581: header.NotiSetting
+	(*DoNotDisturb)(nil),                              // 582: header.DoNotDisturb
+	(*PushToken)(nil),                                 // 583: header.PushToken
+	(*ZNSTemplateParam)(nil),                          // 584: header.ZNSTemplateParam
+	(*ZNSTemplateLayoutComponentItem)(nil),            // 585: header.ZNSTemplateLayoutComponentItem
+	(*ZNSTemplateLayoutComponentButton)(nil),          // 586: header.ZNSTemplateLayoutComponentButton
+	(*ZNSTemplateLayoutComponentButtons)(nil),         // 587: header.ZNSTemplateLayoutComponentButtons
+	(*ZNSTemplateLayoutComponentTableRow)(nil),        // 588: header.ZNSTemplateLayoutComponentTableRow
+	(*ZNSTemplateLayoutComponentTable)(nil),           // 589: header.ZNSTemplateLayoutComponentTable
+	(*ZNSTemplateLayoutComponentImageItem)(nil),       // 590: header.ZNSTemplateLayoutComponentImageItem
+	(*ZNSTemplateLayoutComponentImages)(nil),          // 591: header.ZNSTemplateLayoutComponentImages
+	(*ZNSTemplateLayoutComponentLogo)(nil),            // 592: header.ZNSTemplateLayoutComponentLogo
+	(*ZNSTemplateLayoutComponent)(nil),                // 593: header.ZNSTemplateLayoutComponent
+	(*ZNSTemplateComponents)(nil),                     // 594: header.ZNSTemplateComponents
+	(*ZNSTemplateLayout)(nil),                         // 595: header.ZNSTemplateLayout
+	(*ZNSTemplateRequest)(nil),                        // 596: header.ZNSTemplateRequest
+	(*ZaloOAZNSQuota)(nil),                            // 597: header.ZaloOAZNSQuota
+	(*ZNSTemplate)(nil),                               // 598: header.ZNSTemplate
+	(*ZnsTemplate)(nil),                               // 599: header.ZnsTemplate
+	(*ZNSButton)(nil),                                 // 600: header.ZNSButton
+	(*ZNSParamDefinition)(nil),                        // 601: header.ZNSParamDefinition
+	(*ZNSMedia)(nil),                                  // 602: header.ZNSMedia
+	(*EmailSignature)(nil),                            // 603: header.EmailSignature
+	(*TestMessageRequest)(nil),                        // 604: header.TestMessageRequest
+	(*CreditUsage)(nil),                               // 605: header.CreditUsage
+	(*SendSubizZNSTestRequest)(nil),                   // 606: header.SendSubizZNSTestRequest
+	(*UserDataSource)(nil),                            // 607: header.UserDataSource
+	(*MetaBusiness)(nil),                              // 608: header.MetaBusiness
+	(*MetaAdAccount)(nil),                             // 609: header.MetaAdAccount
+	(*ListAvaiableDiscountsRequest)(nil),              // 610: header.ListAvaiableDiscountsRequest
+	(*ListDiscountRequest)(nil),                       // 611: header.ListDiscountRequest
+	(*ZaloFriendRequest)(nil),                         // 612: header.ZaloFriendRequest
+	(*ZaloGroupSetting)(nil),                          // 613: header.ZaloGroupSetting
+	(*ZaloGroup)(nil),                                 // 614: header.ZaloGroup
+	(*ZaloBusinessPackage)(nil),                       // 615: header.ZaloBusinessPackage
+	(*ZaloRecommendInformation)(nil),                  // 616: header.ZaloRecommendInformation
+	(*ZaloFriendRequestInfo)(nil),                     // 617: header.ZaloFriendRequestInfo
+	(*ZaloPhoneLookupRequest)(nil),                    // 618: header.ZaloPhoneLookupRequest
+	(*ZaloPersonalAccount)(nil),                       // 619: header.ZaloPersonalAccount
+	(*ZaloLoginStatus)(nil),                           // 620: header.ZaloLoginStatus
+	(*Link)(nil),                                      // 621: header.Link
+	(*Plan)(nil),                                      // 622: header.Plan
+	(*EventAggregate)(nil),                            // 623: header.EventAggregate
+	(*FacebookCall)(nil),                              // 624: header.FacebookCall
+	(*FacebookSdp)(nil),                               // 625: header.FacebookSdp
+	(*FacebookCallSession)(nil),                       // 626: header.FacebookCallSession
+	(*FacebookCallPermissionReply)(nil),               // 627: header.FacebookCallPermissionReply
+	(*FacebookCallRequest)(nil),                       // 628: header.FacebookCallRequest
+	(*FacebookLabel)(nil),                             // 629: header.FacebookLabel
+	(*SetMessengerCallRoutingRequest)(nil),            // 630: header.SetMessengerCallRoutingRequest
+	(*TiktokVideo)(nil),                               // 631: header.TiktokVideo
+	(*RecordFilter)(nil),                              // 632: header.RecordFilter
+	(*RecordFilterGroup)(nil),                         // 633: header.RecordFilterGroup
+	(*RecordStats)(nil),                               // 634: header.RecordStats
+	(*ListRecordTypeActivitiesRequest)(nil),           // 635: header.ListRecordTypeActivitiesRequest
+	(*RecordReportRequest)(nil),                       // 636: header.RecordReportRequest
+	(*RecordReport)(nil),                              // 637: header.RecordReport
+	(*RecordReportBucket)(nil),                        // 638: header.RecordReportBucket
+	(*RecordReportValueCount)(nil),                    // 639: header.RecordReportValueCount
+	(*RecordCount)(nil),                               // 640: header.RecordCount
+	(*RecordFilterCondition)(nil),                     // 641: header.RecordFilterCondition
+	(*RuleAICondition)(nil),                           // 642: header.RuleAICondition
+	(*CreateUploadResponse)(nil),                      // 643: header.CreateUploadResponse
+	(*StartOAuthAuthorizationRequest)(nil),            // 644: header.StartOAuthAuthorizationRequest
+	(*OAuthAuthorization)(nil),                        // 645: header.OAuthAuthorization
+	(*ApproveOAuthAuthorizationRequest)(nil),          // 646: header.ApproveOAuthAuthorizationRequest
+	(*ApproveOAuthAuthorizationResponse)(nil),         // 647: header.ApproveOAuthAuthorizationResponse
+	(*OAuthClientAuthentication)(nil),                 // 648: header.OAuthClientAuthentication
+	(*ExchangeOAuthTokenRequest)(nil),                 // 649: header.ExchangeOAuthTokenRequest
+	(*LookupMetaConversationIdRequest)(nil),           // 650: header.LookupMetaConversationIdRequest
+	(*ZaloPersonalCallSignalRequest)(nil),             // 651: header.ZaloPersonalCallSignalRequest
+	(*ZaloPersonalCallSignalResponse)(nil),            // 652: header.ZaloPersonalCallSignalResponse
+	(*CheckCampaignResponse)(nil),                     // 653: header.CheckCampaignResponse
+	(*AirbnbBooking)(nil),                             // 654: header.AirbnbBooking
+	(*BlockStep)(nil),                                 // 655: header.BlockStep
+	(*BlockTextSplice)(nil),                           // 656: header.BlockTextSplice
+	(*BlockContentSplice)(nil),                        // 657: header.BlockContentSplice
+	(*BlockProperties)(nil),                           // 658: header.BlockProperties
+	(*BlockStepBatch)(nil),                            // 659: header.BlockStepBatch
+	(*ChromeExtensionCommand)(nil),                    // 660: header.ChromeExtensionCommand
+	(*ObjectUpdate)(nil),                              // 661: header.ObjectUpdate
+	(*ObjectFieldSet)(nil),                            // 662: header.ObjectFieldSet
+	(*CampaignRecipientPage)(nil),                     // 663: header.CampaignRecipientPage
+	(*Company)(nil),                                   // 664: header.Company
+	(*UserCompany)(nil),                               // 665: header.UserCompany
+	(*MoveRecordsRequest)(nil),                        // 666: header.MoveRecordsRequest
+	(*PersistRecordDescriptionRequest)(nil),           // 667: header.PersistRecordDescriptionRequest
+	(*AuditEvent)(nil),                                // 668: header.AuditEvent
+	(*AuditFileFooter)(nil),                           // 669: header.AuditFileFooter
+	(*AgentSession)(nil),                              // 670: header.AgentSession
+	(*AgentPlanItem)(nil),                             // 671: header.AgentPlanItem
+	(*AgentActivity)(nil),                             // 672: header.AgentActivity
+	(*StopAgentSessionRequest)(nil),                   // 673: header.StopAgentSessionRequest
+	(*ListAgentSessionsRequest)(nil),                  // 674: header.ListAgentSessionsRequest
+	(*AgentWebhookEvent)(nil),                         // 675: header.AgentWebhookEvent
+	(*AgentWebhookData)(nil),                          // 676: header.AgentWebhookData
+	nil,                                               // 677: header.NotiEvent.ParamsEntry
+	nil,                                               // 678: header.InboxNoti.ParamsEntry
+	nil,                                               // 679: header.UserReportEntry.CategoryIdsEntry
+	nil,                                               // 680: header.ConversationLog.DataEntry
+	nil,                                               // 681: header.Message.I18nBlockEntry
+	nil,                                               // 682: header.Message.ZnsTemplateDataEntry
+	nil,                                               // 683: header.Message.ZnsTemplateDefaultDataEntry
+	nil,                                               // 684: header.Message.ZnsTemplateDataFieldEntry
+	nil,                                               // 685: header.MessageButton.I18nTitleEntry
+	(*ActionrunMetrics_ActionrunMetric)(nil),          // 686: header.ActionrunMetrics.ActionrunMetric
+	nil,                                               // 687: header.WidgetGroup.I18nNameEntry
+	nil,                                               // 688: header.TextComponent.I18nBlockEntry
+	nil,                                               // 689: header.I18nBlock.I18nEntry
+	nil,                                               // 690: header.Notif.I18nTitleBlockEntry
+	(*ContactComponent_ContactButton)(nil),            // 691: header.ContactComponent.ContactButton
+	(*CallContactComponent_Hotline)(nil),              // 692: header.CallContactComponent.Hotline
+	(*MapContactComponent_Location)(nil),              // 693: header.MapContactComponent.Location
+	(*FormField_FormFieldOption)(nil),                 // 694: header.FormField.FormFieldOption
+	nil,                                               // 695: header.Order.FieldsEntry
+	nil,                                               // 696: header.Product.I18nDescriptionBlockEntry
+	nil,                                               // 697: header.ProductCategory.I18nNameEntry
+	nil,                                               // 698: header.ProductCategory.AttributesEntry
+	nil,                                               // 699: header.Error.MessageEntry
+	nil,                                               // 700: header.Error.AttrsEntry
+	nil,                                               // 701: header.Error.HiddenAttrsEntry
+	nil,                                               // 702: header.ZnsRequest.TemplateDataEntry
+	(*BroadcastCampaignMetrics_BroadcastCampaignMetric)(nil), // 703: header.BroadcastCampaignMetrics.BroadcastCampaignMetric
+	(*BroadcastCampaignTimeseries_Bucket)(nil),               // 704: header.BroadcastCampaignTimeseries.Bucket
+	nil,                       // 705: header.SendEmailRequest.HeaderEntry
+	nil,                       // 706: header.Email.HeaderEntry
+	nil,                       // 707: header.Workflow.ActionsEntry
+	nil,                       // 708: header.Workflow.ComputedActionsEntry
+	nil,                       // 709: header.LLMChatHistoryEntry.FieldsEntry
+	nil,                       // 710: header.WorkflowLog.DataEntry
+	nil,                       // 711: header.Ticket.MemberMEntry
+	nil,                       // 712: header.LiveUserView.MetricsEntry
+	nil,                       // 713: header.ArticleSEOSetting.PageTitleEntry
+	nil,                       // 714: header.ArticleSEOSetting.MetaDescriptionEntry
+	nil,                       // 715: header.ArticleSEOSetting.SocialTitleEntry
+	nil,                       // 716: header.ArticleSEOSetting.SocialDescriptionEntry
+	nil,                       // 717: header.Article.I18nTitleEntry
+	nil,                       // 718: header.Article.I18nContentEntry
+	nil,                       // 719: header.Article.I18nSlugEntry
+	nil,                       // 720: header.ArticleCategory.I18nTitleEntry
+	nil,                       // 721: header.ArticleCategory.I18nDescriptionEntry
+	nil,                       // 722: header.ArticleCategory.I18nSlugEntry
+	nil,                       // 723: header.ArticleTopic.TitleEntry
+	nil,                       // 724: header.KnowledgeBase.I18nTitleEntry
+	nil,                       // 725: header.KnowledgeBase.I18nDescriptionEntry
+	(*Block_InputOption)(nil), // 726: header.Block.InputOption
+	nil,                       // 727: header.Block.AttrsEntry
+	(*CountRecipientsRequest_ZNSValidation)(nil), // 728: header.CountRecipientsRequest.ZNSValidation
+	nil,                            // 729: header.CountRecipientsRequest.ZNSValidation.ZnsTemplateDataFieldEntry
+	nil,                            // 730: header.CountRecipientsRequest.ZNSValidation.ZnsTemplateDefaultDataEntry
+	nil,                            // 731: header.ArticleNode.I18nTitleEntry
+	nil,                            // 732: header.JSONSchema.PropertiesEntry
+	nil,                            // 733: header.AutomationFunction.ActionsEntry
+	nil,                            // 734: header.ZaloPersonalAccount.LastQueueActionIdsEntry
+	nil,                            // 735: header.CreateUploadResponse.RequiredHeadersEntry
+	nil,                            // 736: header.AuditEvent.DetailsEntry
+	(*common.Context)(nil),         // 737: common.Context
+	(*I18NString)(nil),             // 738: header.I18nString
+	(*common.Device)(nil),          // 739: common.Device
+	(*structpb.Struct)(nil),        // 740: google.protobuf.Struct
+	(*account.Agent)(nil),          // 741: account.Agent
+	(*account.Presence)(nil),       // 742: account.Presence
+	(*account.Account)(nil),        // 743: account.Account
+	(*account.Bill)(nil),           // 744: account.Bill
+	(*account.ConvoFilter)(nil),    // 745: account.ConvoFilter
+	(*common.SessionCampaign)(nil), // 746: common.SessionCampaign
+	(*EventConditionFilter)(nil),   // 747: header.EventConditionFilter
+	(*account.Subscription)(nil),   // 748: account.Subscription
+	(*BooleanCondition)(nil),       // 749: header.BooleanCondition
+	(*NumberCondition)(nil),        // 750: header.NumberCondition
+	(*DatetimeCondition)(nil),      // 751: header.DatetimeCondition
+	(*TextCondition)(nil),          // 752: header.TextCondition
+	(*account.BusinessHours)(nil),  // 753: account.BusinessHours
+	(*account.Invoice)(nil),        // 754: account.Invoice
+	(*structpb.Value)(nil),         // 755: google.protobuf.Value
+	(*common.Limit)(nil),           // 756: common.Limit
 }
 var file_header_proto_depIdxs = []int32{
-	736,  // 0: header.Empty.ctx:type_name -> common.Context
-	736,  // 1: header.Id.ctx:type_name -> common.Context
-	736,  // 2: header.UserIds.ctx:type_name -> common.Context
+	737,  // 0: header.Empty.ctx:type_name -> common.Context
+	737,  // 1: header.Id.ctx:type_name -> common.Context
+	737,  // 2: header.UserIds.ctx:type_name -> common.Context
 	34,   // 3: header.UserIds.ids:type_name -> header.Id
-	736,  // 4: header.Ids.ctx:type_name -> common.Context
-	736,  // 5: header.NotiEvent.ctx:type_name -> common.Context
+	737,  // 4: header.Ids.ctx:type_name -> common.Context
+	737,  // 5: header.NotiEvent.ctx:type_name -> common.Context
 	37,   // 6: header.NotiEvent.object:type_name -> header.NotiObject
 	38,   // 7: header.NotiEvent.actor:type_name -> header.NotiActor
-	676,  // 8: header.NotiEvent.params:type_name -> header.NotiEvent.ParamsEntry
-	736,  // 9: header.InboxNoti.ctx:type_name -> common.Context
+	677,  // 8: header.NotiEvent.params:type_name -> header.NotiEvent.ParamsEntry
+	737,  // 9: header.InboxNoti.ctx:type_name -> common.Context
 	37,   // 10: header.InboxNoti.object:type_name -> header.NotiObject
 	38,   // 11: header.InboxNoti.actors:type_name -> header.NotiActor
-	677,  // 12: header.InboxNoti.params:type_name -> header.InboxNoti.ParamsEntry
-	736,  // 13: header.Noti.ctx:type_name -> common.Context
+	678,  // 12: header.InboxNoti.params:type_name -> header.InboxNoti.ParamsEntry
+	737,  // 13: header.Noti.ctx:type_name -> common.Context
 	41,   // 14: header.Noti.meta:type_name -> header.NotiData
 	74,   // 15: header.Noti.tos:type_name -> header.By
 	44,   // 16: header.Attribute.related_values:type_name -> header.RelatedValue
-	736,  // 17: header.PhoneDevice.ctx:type_name -> common.Context
-	736,  // 18: header.CallSettings.ctx:type_name -> common.Context
+	737,  // 17: header.PhoneDevice.ctx:type_name -> common.Context
+	737,  // 18: header.CallSettings.ctx:type_name -> common.Context
 	47,   // 19: header.CallSettings.call_settings:type_name -> header.CallSetting
-	736,  // 20: header.CallSetting.ctx:type_name -> common.Context
+	737,  // 20: header.CallSetting.ctx:type_name -> common.Context
 	215,  // 21: header.CallSetting.greeting_message:type_name -> header.GreetingAudio
 	215,  // 22: header.CallSetting.missed_message:type_name -> header.GreetingAudio
-	736,  // 23: header.UserContentView.ctx:type_name -> common.Context
+	737,  // 23: header.UserContentView.ctx:type_name -> common.Context
 	75,   // 24: header.UserContentView.latest:type_name -> header.Event
 	75,   // 25: header.UserContentView.start:type_name -> header.Event
 	75,   // 26: header.UserContentView.first:type_name -> header.Event
 	309,  // 27: header.UserContentView.error:type_name -> header.Error
-	736,  // 28: header.User.ctx:type_name -> common.Context
+	737,  // 28: header.User.ctx:type_name -> common.Context
 	43,   // 29: header.User.attributes:type_name -> header.Attribute
 	52,   // 30: header.User.labels:type_name -> header.UserLabel
 	75,   // 31: header.User.latest_content_view:type_name -> header.Event
 	75,   // 32: header.User.start_content_view:type_name -> header.Event
 	75,   // 33: header.User.first_content_view:type_name -> header.Event
 	49,   // 34: header.User.secondaries:type_name -> header.User
-	664,  // 35: header.User.companies:type_name -> header.UserCompany
+	665,  // 35: header.User.companies:type_name -> header.UserCompany
 	309,  // 36: header.User.error:type_name -> header.Error
-	736,  // 37: header.Touchpoint.ctx:type_name -> common.Context
+	737,  // 37: header.Touchpoint.ctx:type_name -> common.Context
 	304,  // 38: header.Touchpoint.fields:type_name -> header.KV
-	736,  // 39: header.ShippingAddresses.ctx:type_name -> common.Context
+	737,  // 39: header.ShippingAddresses.ctx:type_name -> common.Context
 	268,  // 40: header.ShippingAddresses.shipping_addresses:type_name -> header.Address
-	736,  // 41: header.Label.ctx:type_name -> common.Context
-	736,  // 42: header.Labels.ctx:type_name -> common.Context
+	737,  // 41: header.Label.ctx:type_name -> common.Context
+	737,  // 42: header.Labels.ctx:type_name -> common.Context
 	53,   // 43: header.Labels.labels:type_name -> header.Label
-	736,  // 44: header.TryUpdateUserResult.ctx:type_name -> common.Context
+	737,  // 44: header.TryUpdateUserResult.ctx:type_name -> common.Context
 	49,   // 45: header.TryUpdateUserResult.users:type_name -> header.User
 	49,   // 46: header.Users.users:type_name -> header.User
 	309,  // 47: header.Users.errors:type_name -> header.Error
 	49,   // 48: header.Users.secondaries:type_name -> header.User
-	737,  // 49: header.AttributeDefinitionListItem.i18n_label:type_name -> header.I18nString
-	736,  // 50: header.AttributeDefinition.ctx:type_name -> common.Context
-	737,  // 51: header.AttributeDefinition.i18n_label:type_name -> header.I18nString
+	738,  // 49: header.AttributeDefinitionListItem.i18n_label:type_name -> header.I18nString
+	737,  // 50: header.AttributeDefinition.ctx:type_name -> common.Context
+	738,  // 51: header.AttributeDefinition.i18n_label:type_name -> header.I18nString
 	57,   // 52: header.AttributeDefinition.items:type_name -> header.AttributeDefinitionListItem
-	736,  // 53: header.Note.ctx:type_name -> common.Context
-	736,  // 54: header.Notes.ctx:type_name -> common.Context
+	737,  // 53: header.Note.ctx:type_name -> common.Context
+	737,  // 54: header.Notes.ctx:type_name -> common.Context
 	59,   // 55: header.Notes.notes:type_name -> header.Note
-	678,  // 56: header.UserReportEntry.category_ids:type_name -> header.UserReportEntry.CategoryIdsEntry
-	736,  // 57: header.UserReportResponse.ctx:type_name -> common.Context
+	679,  // 56: header.UserReportEntry.category_ids:type_name -> header.UserReportEntry.CategoryIdsEntry
+	737,  // 57: header.UserReportResponse.ctx:type_name -> common.Context
 	63,   // 58: header.UserReportResponse.users:type_name -> header.UserReportEntry
 	63,   // 59: header.UserReportResponse.leads:type_name -> header.UserReportEntry
-	736,  // 60: header.AIAgentReportResponse.ctx:type_name -> common.Context
+	737,  // 60: header.AIAgentReportResponse.ctx:type_name -> common.Context
 	65,   // 61: header.AIAgentReportResponse.metrics:type_name -> header.AIAgentReportMetric
 	67,   // 62: header.ConversationMetrics.metrics:type_name -> header.ConversationMetric
 	69,   // 63: header.AgentMetrics.metrics:type_name -> header.AgentMetric
 	71,   // 64: header.CallMetrics.metrics:type_name -> header.CallMetric
-	736,  // 65: header.Events.ctx:type_name -> common.Context
+	737,  // 65: header.Events.ctx:type_name -> common.Context
 	75,   // 66: header.Events.events:type_name -> header.Event
-	738,  // 67: header.By.device:type_name -> common.Device
-	736,  // 68: header.Event.ctx:type_name -> common.Context
+	739,  // 67: header.By.device:type_name -> common.Device
+	737,  // 68: header.Event.ctx:type_name -> common.Context
 	74,   // 69: header.Event.by:type_name -> header.By
 	50,   // 70: header.Event.touchpoint:type_name -> header.Touchpoint
 	76,   // 71: header.Event.data:type_name -> header.Data
 	76,   // 72: header.Event.old:type_name -> header.Data
 	76,   // 73: header.Event.ref:type_name -> header.Data
-	739,  // 74: header.Event.payload:type_name -> google.protobuf.Struct
-	736,  // 75: header.Data.ctx:type_name -> common.Context
-	740,  // 76: header.Data.agent:type_name -> account.Agent
+	740,  // 74: header.Event.payload:type_name -> google.protobuf.Struct
+	737,  // 75: header.Data.ctx:type_name -> common.Context
+	741,  // 76: header.Data.agent:type_name -> account.Agent
 	105,  // 77: header.Data.message:type_name -> header.Message
 	95,   // 78: header.Data.conversation:type_name -> header.Conversation
 	289,  // 79: header.Data.product:type_name -> header.Product
-	741,  // 80: header.Data.presence:type_name -> account.Presence
-	741,  // 81: header.Data.presences:type_name -> account.Presence
+	742,  // 80: header.Data.presence:type_name -> account.Presence
+	742,  // 81: header.Data.presences:type_name -> account.Presence
 	49,   // 82: header.Data.user:type_name -> header.User
 	42,   // 83: header.Data.notification:type_name -> header.Noti
 	42,   // 84: header.Data.noti:type_name -> header.Noti
@@ -93284,7 +93399,7 @@ var file_header_proto_depIdxs = []int32{
 	59,   // 86: header.Data.note:type_name -> header.Note
 	453,  // 87: header.Data.workflow:type_name -> header.Workflow
 	75,   // 88: header.Data.event:type_name -> header.Event
-	580,  // 89: header.Data.notification_setting:type_name -> header.NotiSetting
+	581,  // 89: header.Data.notification_setting:type_name -> header.NotiSetting
 	84,   // 90: header.Data.rule:type_name -> header.Rule
 	58,   // 91: header.Data.user_attribute:type_name -> header.AttributeDefinition
 	117,  // 92: header.Data.tag:type_name -> header.Tag
@@ -93326,1461 +93441,1464 @@ var file_header_proto_depIdxs = []int32{
 	78,   // 128: header.Data.webrtc_message:type_name -> header.WebRTCMessage
 	354,  // 129: header.Data.event_type:type_name -> header.EventType
 	309,  // 130: header.Data.error:type_name -> header.Error
-	742,  // 131: header.Data.account:type_name -> account.Account
+	743,  // 131: header.Data.account:type_name -> account.Account
 	355,  // 132: header.Data.segment:type_name -> header.Segment
 	365,  // 133: header.Data.campaign:type_name -> header.Campaign
 	374,  // 134: header.Data.business_email_address:type_name -> header.BusinessEmailAddresses
 	190,  // 135: header.Data.form_submission:type_name -> header.FormSubmission
 	232,  // 136: header.Data.banned_user:type_name -> header.BannedUser
-	743,  // 137: header.Data.subiz_bill:type_name -> account.Bill
+	744,  // 137: header.Data.subiz_bill:type_name -> account.Bill
 	42,   // 138: header.Data.desktop_notification:type_name -> header.Noti
-	470,  // 139: header.Data.ticket:type_name -> header.Ticket
+	471,  // 139: header.Data.ticket:type_name -> header.Ticket
 	463,  // 140: header.Data.ticket_type:type_name -> header.TicketType
-	472,  // 141: header.Data.ticket_history_entry:type_name -> header.TicketHistoryEntry
-	475,  // 142: header.Data.live_user_view:type_name -> header.LiveUserView
-	478,  // 143: header.Data.sla_policy:type_name -> header.SLAPolicy
-	485,  // 144: header.Data.knowledged_base:type_name -> header.KnowledgeBase
+	473,  // 141: header.Data.ticket_history_entry:type_name -> header.TicketHistoryEntry
+	476,  // 142: header.Data.live_user_view:type_name -> header.LiveUserView
+	479,  // 143: header.Data.sla_policy:type_name -> header.SLAPolicy
+	486,  // 144: header.Data.knowledged_base:type_name -> header.KnowledgeBase
 	77,   // 145: header.Data.conversation_meta:type_name -> header.ConversationMeta
 	103,  // 146: header.Data.rating:type_name -> header.Rating
 	84,   // 147: header.Data.ticket_rule:type_name -> header.Rule
-	506,  // 148: header.Data.workflow_pulse:type_name -> header.WorkflowPulse
-	507,  // 149: header.Data.workflow_timeup:type_name -> header.WorkflowTimeup
-	508,  // 150: header.Data.bank_account:type_name -> header.BankAccount
-	575,  // 151: header.Data.ai_data_entry:type_name -> header.AIDataEntry
-	552,  // 152: header.Data.ai_agent:type_name -> header.AIAgent
-	597,  // 153: header.Data.zns_template:type_name -> header.ZNSTemplate
-	601,  // 154: header.Data.zns_media:type_name -> header.ZNSMedia
-	602,  // 155: header.Data.email_signature:type_name -> header.EmailSignature
+	507,  // 148: header.Data.workflow_pulse:type_name -> header.WorkflowPulse
+	508,  // 149: header.Data.workflow_timeup:type_name -> header.WorkflowTimeup
+	509,  // 150: header.Data.bank_account:type_name -> header.BankAccount
+	576,  // 151: header.Data.ai_data_entry:type_name -> header.AIDataEntry
+	553,  // 152: header.Data.ai_agent:type_name -> header.AIAgent
+	598,  // 153: header.Data.zns_template:type_name -> header.ZNSTemplate
+	602,  // 154: header.Data.zns_media:type_name -> header.ZNSMedia
+	603,  // 155: header.Data.email_signature:type_name -> header.EmailSignature
 	454,  // 156: header.Data.llm_tool_call:type_name -> header.LLMToolCall
 	191,  // 157: header.Data.form:type_name -> header.Form
 	220,  // 158: header.Data.event_destination:type_name -> header.EventDestination
 	220,  // 159: header.Data.event_destinations:type_name -> header.EventDestination
 	358,  // 160: header.Data.segment_sync:type_name -> header.SegmentSync
 	286,  // 161: header.Data.discount:type_name -> header.Discount
-	554,  // 162: header.Data.ai_agent_testcase:type_name -> header.AIAgentTestcase
-	744,  // 163: header.Data.convo_filter:type_name -> account.ConvoFilter
-	623,  // 164: header.Data.facebook_call:type_name -> header.FacebookCall
-	630,  // 165: header.Data.tiktok_video:type_name -> header.TiktokVideo
-	469,  // 166: header.Data.record:type_name -> header.Record
-	466,  // 167: header.Data.record_type:type_name -> header.RecordType
-	541,  // 168: header.Data.sen_agent:type_name -> header.SenAgent
+	555,  // 162: header.Data.ai_agent_testcase:type_name -> header.AIAgentTestcase
+	745,  // 163: header.Data.convo_filter:type_name -> account.ConvoFilter
+	624,  // 164: header.Data.facebook_call:type_name -> header.FacebookCall
+	631,  // 165: header.Data.tiktok_video:type_name -> header.TiktokVideo
+	470,  // 166: header.Data.record:type_name -> header.Record
+	467,  // 167: header.Data.record_type:type_name -> header.RecordType
+	542,  // 168: header.Data.sen_agent:type_name -> header.SenAgent
 	98,   // 169: header.Data.sla_event:type_name -> header.SLAEvent
-	478,  // 170: header.Data.conversation_sla_policy:type_name -> header.SLAPolicy
-	660,  // 171: header.Data.object_update:type_name -> header.ObjectUpdate
-	658,  // 172: header.Data.block_step_batch:type_name -> header.BlockStepBatch
+	479,  // 170: header.Data.conversation_sla_policy:type_name -> header.SLAPolicy
+	661,  // 171: header.Data.object_update:type_name -> header.ObjectUpdate
+	659,  // 172: header.Data.block_step_batch:type_name -> header.BlockStepBatch
 	40,   // 173: header.Data.inbox_noti:type_name -> header.InboxNoti
-	639,  // 174: header.Data.record_counts:type_name -> header.RecordCount
-	477,  // 175: header.Data.resource_group_member:type_name -> header.ResourceGroupMember
-	669,  // 176: header.Data.agent_session:type_name -> header.AgentSession
-	671,  // 177: header.Data.agent_activity:type_name -> header.AgentActivity
-	50,   // 178: header.ConversationMeta.touchpoint:type_name -> header.Touchpoint
-	75,   // 179: header.ConversationMeta.event:type_name -> header.Event
-	736,  // 180: header.StartWorkflowSessionRequest.ctx:type_name -> common.Context
-	138,  // 181: header.StartWorkflowSessionRequest.bot:type_name -> header.Bot
-	141,  // 182: header.StartWorkflowSessionRequest.action:type_name -> header.BotAction
-	75,   // 183: header.StartWorkflowSessionRequest.event:type_name -> header.Event
-	736,  // 184: header.RunAiAgentRequest.ctx:type_name -> common.Context
-	138,  // 185: header.RunAiAgentRequest.bot:type_name -> header.Bot
-	141,  // 186: header.RunAiAgentRequest.action:type_name -> header.BotAction
-	75,   // 187: header.RunAiAgentRequest.event:type_name -> header.Event
-	75,   // 188: header.RunAiAgentRequest.last_message_sent:type_name -> header.Event
-	736,  // 189: header.BotRunRequest.ctx:type_name -> common.Context
-	304,  // 190: header.BotRunRequest.object_contexts:type_name -> header.KV
-	138,  // 191: header.BotRunRequest.bot:type_name -> header.Bot
-	141,  // 192: header.BotRunRequest.action:type_name -> header.BotAction
-	75,   // 193: header.BotRunRequest.event:type_name -> header.Event
-	736,  // 194: header.Rule.ctx:type_name -> common.Context
-	89,   // 195: header.Rule.channel_condition:type_name -> header.ChannelCondition
-	88,   // 196: header.Rule.timming_condition:type_name -> header.TimmingCondition
-	136,  // 197: header.Rule.form_conditions:type_name -> header.Condition
-	136,  // 198: header.Rule.user_conditions:type_name -> header.Condition
-	136,  // 199: header.Rule.user_start_content_view_conditions:type_name -> header.Condition
-	87,   // 200: header.Rule.call:type_name -> header.RingingSetting
-	641,  // 201: header.Rule.ai_conditions:type_name -> header.RuleAICondition
-	215,  // 202: header.RingingSetting.greeting_message:type_name -> header.GreetingAudio
-	215,  // 203: header.RingingSetting.missed_message:type_name -> header.GreetingAudio
-	215,  // 204: header.RingingSetting.menu_message:type_name -> header.GreetingAudio
-	215,  // 205: header.RingingSetting.invalid_option_message:type_name -> header.GreetingAudio
-	84,   // 206: header.RingingSetting.menu_options:type_name -> header.Rule
-	84,   // 207: header.RingingSetting.menu_fallback:type_name -> header.Rule
-	90,   // 208: header.ChannelCondition.locations:type_name -> header.LocationCondition
-	90,   // 209: header.ChannelCondition.not_in_locations:type_name -> header.LocationCondition
-	85,   // 210: header.ChannelCondition.facebook:type_name -> header.FacebookCondition
-	86,   // 211: header.ChannelCondition.tiktok:type_name -> header.TiktokCondition
-	736,  // 212: header.ConversationMember.ctx:type_name -> common.Context
-	74,   // 213: header.ConversationMember.invited_by:type_name -> header.By
-	736,  // 214: header.StartRequest.ctx:type_name -> common.Context
-	49,   // 215: header.StartRequest.user:type_name -> header.User
-	105,  // 216: header.StartRequest.user_message:type_name -> header.Message
-	92,   // 217: header.StartRequest.members:type_name -> header.ConversationMember
-	50,   // 218: header.StartRequest.touchpoint:type_name -> header.Touchpoint
-	190,  // 219: header.StartRequest.form_submission:type_name -> header.FormSubmission
-	99,   // 220: header.StartRequest.google_review:type_name -> header.GoogleReview
-	124,  // 221: header.StartRequest.youtube_video:type_name -> header.YoutubeVideo
-	75,   // 222: header.StartRequest.greeting_message:type_name -> header.Event
-	75,   // 223: header.StartRequest.message_sent:type_name -> header.Event
-	736,  // 224: header.ConversationLog.ctx:type_name -> common.Context
-	679,  // 225: header.ConversationLog.data:type_name -> header.ConversationLog.DataEntry
-	736,  // 226: header.Conversation.ctx:type_name -> common.Context
-	92,   // 227: header.Conversation.members:type_name -> header.ConversationMember
-	117,  // 228: header.Conversation.tags:type_name -> header.Tag
-	50,   // 229: header.Conversation.touchpoint:type_name -> header.Touchpoint
-	75,   // 230: header.Conversation.last_internal_message_sent:type_name -> header.Event
-	75,   // 231: header.Conversation.last_message_sent:type_name -> header.Event
-	91,   // 232: header.Conversation.assigned_to:type_name -> header.RouteResult
-	91,   // 233: header.Conversation.reassigned_to:type_name -> header.RouteResult
-	304,  // 234: header.Conversation.fields:type_name -> header.KV
-	103,  // 235: header.Conversation.ratings:type_name -> header.Rating
-	75,   // 236: header.Conversation.matched_event:type_name -> header.Event
-	102,  // 237: header.Conversation.call:type_name -> header.CallInfo
-	344,  // 238: header.Conversation.call_request:type_name -> header.CallDriverRequest
-	745,  // 239: header.Conversation.traffic_utm:type_name -> common.SessionCampaign
-	190,  // 240: header.Conversation.form_submission:type_name -> header.FormSubmission
-	99,   // 241: header.Conversation.google_review:type_name -> header.GoogleReview
-	124,  // 242: header.Conversation.youtube_video:type_name -> header.YoutubeVideo
-	653,  // 243: header.Conversation.airbnb_booking:type_name -> header.AirbnbBooking
-	630,  // 244: header.Conversation.tiktok_video:type_name -> header.TiktokVideo
-	470,  // 245: header.Conversation.ticket:type_name -> header.Ticket
-	309,  // 246: header.Conversation.error:type_name -> header.Error
-	106,  // 247: header.Conversation.referrer:type_name -> header.MessageReferral
-	96,   // 248: header.Conversation.analysis:type_name -> header.ConversationAnalysis
-	103,  // 249: header.Conversation.rating:type_name -> header.Rating
-	97,   // 250: header.ConversationAnalysis.needs:type_name -> header.CustomerNeed
-	736,  // 251: header.SLAEvent.ctx:type_name -> common.Context
-	101,  // 252: header.GoogleReview.review_rely:type_name -> header.ReviewReply
-	100,  // 253: header.GoogleReview.reviewer:type_name -> header.Reviewer
-	229,  // 254: header.CallInfo.recorded_audio:type_name -> header.File
-	736,  // 255: header.Rating.ctx:type_name -> common.Context
-	489,  // 256: header.Rating.question:type_name -> header.Block
-	736,  // 257: header.Conversations.ctx:type_name -> common.Context
-	95,   // 258: header.Conversations.conversations:type_name -> header.Conversation
-	309,  // 259: header.Conversations.errors:type_name -> header.Error
-	736,  // 260: header.Message.ctx:type_name -> common.Context
-	112,  // 261: header.Message.attachments:type_name -> header.Attachment
-	489,  // 262: header.Message.block:type_name -> header.Block
-	304,  // 263: header.Message.fields:type_name -> header.KV
-	304,  // 264: header.Message.convo_fields:type_name -> header.KV
-	109,  // 265: header.Message.pongs:type_name -> header.MessagePong
-	737,  // 266: header.Message.i18n_quill_delta:type_name -> header.I18nString
-	680,  // 267: header.Message.i18n_block:type_name -> header.Message.I18nBlockEntry
-	108,  // 268: header.Message.story:type_name -> header.InstagramStory
-	106,  // 269: header.Message.referral:type_name -> header.MessageReferral
-	681,  // 270: header.Message.zns_template_data:type_name -> header.Message.ZnsTemplateDataEntry
-	682,  // 271: header.Message.zns_template_default_data:type_name -> header.Message.ZnsTemplateDefaultDataEntry
-	683,  // 272: header.Message.zns_template_data_field:type_name -> header.Message.ZnsTemplateDataFieldEntry
-	737,  // 273: header.Message.i18n_text:type_name -> header.I18nString
-	107,  // 274: header.MessageReferral.ads_context_data:type_name -> header.AdsContextData
-	309,  // 275: header.MessagePong.error:type_name -> header.Error
-	737,  // 276: header.MessageButton.old_i18n_title:type_name -> header.I18nString
-	684,  // 277: header.MessageButton.i18n_title:type_name -> header.MessageButton.I18nTitleEntry
-	110,  // 278: header.GenericElementTemplate.default_action:type_name -> header.MessageButton
-	110,  // 279: header.GenericElementTemplate.buttons:type_name -> header.MessageButton
-	737,  // 280: header.GenericElementTemplate.i18n_title:type_name -> header.I18nString
-	737,  // 281: header.GenericElementTemplate.i18n_subtitle:type_name -> header.I18nString
-	111,  // 282: header.Attachment.elements:type_name -> header.GenericElementTemplate
-	110,  // 283: header.Attachment.buttons:type_name -> header.MessageButton
-	116,  // 284: header.Attachment.quick_replies:type_name -> header.QuickReply
-	121,  // 285: header.Attachment.postback:type_name -> header.Postback
-	75,   // 286: header.Attachment.quote:type_name -> header.Event
-	289,  // 287: header.Attachment.product:type_name -> header.Product
-	116,  // 288: header.Attachment.quick_reply:type_name -> header.QuickReply
-	275,  // 289: header.Attachment.order:type_name -> header.Order
-	229,  // 290: header.Attachment.file:type_name -> header.File
-	191,  // 291: header.Attachment.form:type_name -> header.Form
-	190,  // 292: header.Attachment.form_submission:type_name -> header.FormSubmission
-	115,  // 293: header.Attachment.zalo_call:type_name -> header.ZaloCall
-	61,   // 294: header.Attachment.location:type_name -> header.Location
-	114,  // 295: header.Attachment.zalo_contact:type_name -> header.ZaloContact
-	113,  // 296: header.Attachment.zalo_template:type_name -> header.ZaloTemplate
-	737,  // 297: header.QuickReply.i18n_title:type_name -> header.I18nString
-	736,  // 298: header.Tag.ctx:type_name -> common.Context
-	736,  // 299: header.Template.ctx:type_name -> common.Context
-	105,  // 300: header.Template.message:type_name -> header.Message
-	118,  // 301: header.Template.data:type_name -> header.TemplateData
-	736,  // 302: header.SearchTemplate.ctx:type_name -> common.Context
-	737,  // 303: header.BotPostback.i18n_title:type_name -> header.I18nString
-	736,  // 304: header.TestAIReplyRequest.ctx:type_name -> common.Context
-	105,  // 305: header.TestAIReplyRequest.comment:type_name -> header.Message
-	736,  // 306: header.YoutubeVideo.ctx:type_name -> common.Context
-	736,  // 307: header.Integration.ctx:type_name -> common.Context
-	239,  // 308: header.Integration.setting:type_name -> header.ChannelSetting
-	596,  // 309: header.Integration.zalo_zns_quota:type_name -> header.ZaloOAZNSQuota
-	477,  // 310: header.Integration.permissions:type_name -> header.ResourceGroupMember
-	126,  // 311: header.Integration.airbnb_hosts:type_name -> header.AirbnbHost
-	736,  // 312: header.AirbnbHost.ctx:type_name -> common.Context
-	736,  // 313: header.FacebookBusiness.ctx:type_name -> common.Context
-	128,  // 314: header.FacebookBusiness.created_by:type_name -> header.FacebookAdmin
-	128,  // 315: header.FacebookBusiness.updated_by:type_name -> header.FacebookAdmin
-	736,  // 316: header.FacebookDataset.ctx:type_name -> common.Context
-	128,  // 317: header.FacebookDataset.creator:type_name -> header.FacebookAdmin
-	736,  // 318: header.WorkflowSessionId.ctx:type_name -> common.Context
-	736,  // 319: header.AssignRequest.ctx:type_name -> common.Context
-	75,   // 320: header.AssignRequest.start_event:type_name -> header.Event
-	736,  // 321: header.EndchatSetting.ctx:type_name -> common.Context
-	132,  // 322: header.EndchatSetting.connector_settings:type_name -> header.EndchatConnectorSetting
-	132,  // 323: header.EndchatSetting.global_setting:type_name -> header.EndchatConnectorSetting
-	746,  // 324: header.Trigger.event_attributes:type_name -> header.EventConditionFilter
-	90,   // 325: header.BotCondition.locations:type_name -> header.LocationCondition
-	90,   // 326: header.BotCondition.exclude_locations:type_name -> header.LocationCondition
-	136,  // 327: header.BotCondition.user:type_name -> header.Condition
-	89,   // 328: header.BotCondition.channel_condition:type_name -> header.ChannelCondition
-	736,  // 329: header.VisitProductSiteRequest.ctx:type_name -> common.Context
-	736,  // 330: header.Bot.ctx:type_name -> common.Context
-	141,  // 331: header.Bot.action:type_name -> header.BotAction
-	134,  // 332: header.Bot.triggers:type_name -> header.Trigger
-	159,  // 333: header.Bot.initiative_frequency:type_name -> header.Frequently
-	135,  // 334: header.Bot.conditions:type_name -> header.BotCondition
-	84,   // 335: header.Bot.condition:type_name -> header.Rule
-	105,  // 336: header.Bot.welcome_message:type_name -> header.Message
-	105,  // 337: header.Bot.welcome_messages:type_name -> header.Message
-	736,  // 338: header.Bots.ctx:type_name -> common.Context
-	138,  // 339: header.Bots.bots:type_name -> header.Bot
-	141,  // 340: header.NextBotAction.action:type_name -> header.BotAction
-	140,  // 341: header.BotAction.nexts:type_name -> header.NextBotAction
-	147,  // 342: header.BotAction.jump:type_name -> header.ActionJump
-	148,  // 343: header.BotAction.send_http:type_name -> header.ActionSendHttp
-	151,  // 344: header.BotAction.ask_question:type_name -> header.ActionAskQuestion
-	131,  // 345: header.BotAction.assign:type_name -> header.AssignRequest
-	146,  // 346: header.BotAction.update_conversation:type_name -> header.ActionUpdateConversation
-	152,  // 347: header.BotAction.update_user:type_name -> header.ActionUpdateUser
-	153,  // 348: header.BotAction.update_user_labels:type_name -> header.ActionUpdateUserLabels
-	144,  // 349: header.BotAction.confirm_order:type_name -> header.ActionConfirmOrder
-	143,  // 350: header.BotAction.create_task:type_name -> header.ActionCreateTask
-	145,  // 351: header.BotAction.send_chat_transcript:type_name -> header.ActionSendChatTranscript
-	489,  // 352: header.ActionCreateTask.title_block:type_name -> header.Block
-	489,  // 353: header.ActionCreateTask.note_block:type_name -> header.Block
-	105,  // 354: header.ActionConfirmOrder.messages:type_name -> header.Message
-	105,  // 355: header.ActionConfirmOrder.invalid_messages:type_name -> header.Message
-	304,  // 356: header.ActionUpdateConversation.fields:type_name -> header.KV
-	304,  // 357: header.ActionSendHttp.header:type_name -> header.KV
-	489,  // 358: header.ActionSendHttp.block:type_name -> header.Block
-	105,  // 359: header.ActionSendTyping.message:type_name -> header.Message
-	105,  // 360: header.ActionSendMessage.messages:type_name -> header.Message
-	304,  // 361: header.ActionSendMessage.extra_fields:type_name -> header.KV
-	392,  // 362: header.ActionSendMessage.llm:type_name -> header.ActionLLM
-	105,  // 363: header.ActionSendMessage.alternative_messages:type_name -> header.Message
-	105,  // 364: header.ActionAskQuestion.messages:type_name -> header.Message
-	105,  // 365: header.ActionAskQuestion.resume_message:type_name -> header.Message
-	43,   // 366: header.ActionUpdateUser.attr:type_name -> header.Attribute
-	43,   // 367: header.ActionUpdateUser.attrs:type_name -> header.Attribute
-	155,  // 368: header.BotrunMetrics.metrics:type_name -> header.BotrunMetric
-	685,  // 369: header.ActionrunMetrics.metrics:type_name -> header.ActionrunMetrics.ActionrunMetric
-	736,  // 370: header.RealtimeSubscription.ctx:type_name -> common.Context
-	736,  // 371: header.PollResult.ctx:type_name -> common.Context
-	75,   // 372: header.PollResult.events:type_name -> header.Event
-	736,  // 373: header.PsMessage.ctx:type_name -> common.Context
-	75,   // 374: header.PsMessage.event:type_name -> header.Event
-	736,  // 375: header.AccountWeb.ctx:type_name -> common.Context
-	742,  // 376: header.AccountWeb.account:type_name -> account.Account
-	740,  // 377: header.AccountWeb.agents:type_name -> account.Agent
-	138,  // 378: header.AccountWeb.bots:type_name -> header.Bot
-	174,  // 379: header.AccountWeb.plugins:type_name -> header.WebPlugin
-	270,  // 380: header.AccountWeb.payment_methods:type_name -> header.PaymentMethod
-	61,   // 381: header.AccountWeb.location:type_name -> header.Location
-	165,  // 382: header.WidgetHeader.links:type_name -> header.SocialLink
-	736,  // 383: header.WidgetSetting.ctx:type_name -> common.Context
-	740,  // 384: header.WidgetSetting.agents:type_name -> account.Agent
-	166,  // 385: header.WidgetSetting.header:type_name -> header.WidgetHeader
-	170,  // 386: header.WidgetSetting.offline_form:type_name -> header.WidgetForm
-	170,  // 387: header.WidgetSetting.prechat_form:type_name -> header.WidgetForm
-	171,  // 388: header.WidgetSetting.desktop_button:type_name -> header.WidgetChatButton
-	171,  // 389: header.WidgetSetting.mobile_button:type_name -> header.WidgetChatButton
-	172,  // 390: header.WidgetSetting.greeting:type_name -> header.WidgetGreeting
-	737,  // 391: header.WidgetSetting.caption:type_name -> header.I18nString
-	737,  // 392: header.WidgetSetting.tagline:type_name -> header.I18nString
-	737,  // 393: header.WidgetField.i18n_label:type_name -> header.I18nString
-	737,  // 394: header.WidgetField.i18n_placeholder:type_name -> header.I18nString
-	58,   // 395: header.WidgetField.def:type_name -> header.AttributeDefinition
-	686,  // 396: header.WidgetGroup.i18n_name:type_name -> header.WidgetGroup.I18nNameEntry
-	168,  // 397: header.WidgetForm.fields:type_name -> header.WidgetField
-	169,  // 398: header.WidgetForm.groups:type_name -> header.WidgetGroup
-	737,  // 399: header.WidgetForm.i18n_group_label:type_name -> header.I18nString
-	737,  // 400: header.WidgetForm.i18n_title:type_name -> header.I18nString
-	737,  // 401: header.WidgetForm.i18n_question_label:type_name -> header.I18nString
-	737,  // 402: header.WidgetGreeting.greeting:type_name -> header.I18nString
-	105,  // 403: header.CampaignNotification.user_email:type_name -> header.Message
-	736,  // 404: header.WebPlugin.ctx:type_name -> common.Context
-	134,  // 405: header.WebPlugin.triggers:type_name -> header.Trigger
-	159,  // 406: header.WebPlugin.initiative_frequency:type_name -> header.Frequently
-	135,  // 407: header.WebPlugin.conditions:type_name -> header.BotCondition
-	167,  // 408: header.WebPlugin.chatbox:type_name -> header.WidgetSetting
-	198,  // 409: header.WebPlugin.popup:type_name -> header.Popup
-	182,  // 410: header.WebPlugin.contact:type_name -> header.ContactComponent
-	181,  // 411: header.WebPlugin.notification:type_name -> header.Notif
-	173,  // 412: header.WebPlugin.conversion_notification:type_name -> header.CampaignNotification
-	737,  // 413: header.TextComponent.i18n_html:type_name -> header.I18nString
-	737,  // 414: header.TextComponent.i18n_quill_delta:type_name -> header.I18nString
-	489,  // 415: header.TextComponent.block:type_name -> header.Block
-	687,  // 416: header.TextComponent.i18n_block:type_name -> header.TextComponent.I18nBlockEntry
-	736,  // 417: header.NotifProfiles.ctx:type_name -> common.Context
-	179,  // 418: header.NotifProfiles.profiles:type_name -> header.NotifProfile
-	736,  // 419: header.NotifProfile.ctx:type_name -> common.Context
-	688,  // 420: header.I18nBlock.i18n:type_name -> header.I18nBlock.I18nEntry
-	179,  // 421: header.Notif.profiles:type_name -> header.NotifProfile
-	489,  // 422: header.Notif.title_block:type_name -> header.Block
-	689,  // 423: header.Notif.i18n_title_block:type_name -> header.Notif.I18nTitleBlockEntry
-	200,  // 424: header.Notif.title_style:type_name -> header.Style
-	489,  // 425: header.Notif.message_blocks:type_name -> header.Block
-	180,  // 426: header.Notif.i18n_message_blocks:type_name -> header.I18nBlock
-	200,  // 427: header.Notif.message_style:type_name -> header.Style
-	200,  // 428: header.Notif.background_style:type_name -> header.Style
-	200,  // 429: header.Notif.subtext_style:type_name -> header.Style
-	200,  // 430: header.Notif.avatar_style:type_name -> header.Style
-	690,  // 431: header.ContactComponent.buttons:type_name -> header.ContactComponent.ContactButton
-	691,  // 432: header.CallContactComponent.hotlines:type_name -> header.CallContactComponent.Hotline
-	692,  // 433: header.MapContactComponent.locations:type_name -> header.MapContactComponent.Location
-	737,  // 434: header.FormField.i18n_label:type_name -> header.I18nString
-	693,  // 435: header.FormField.options:type_name -> header.FormField.FormFieldOption
-	737,  // 436: header.FormField.i18n_placeholder:type_name -> header.I18nString
-	736,  // 437: header.FormSubmission.ctx:type_name -> common.Context
-	189,  // 438: header.FormSubmission.values:type_name -> header.FormField
-	738,  // 439: header.FormSubmission.device:type_name -> common.Device
-	745,  // 440: header.FormSubmission.utm:type_name -> common.SessionCampaign
-	736,  // 441: header.Form.ctx:type_name -> common.Context
-	169,  // 442: header.Form.groups:type_name -> header.WidgetGroup
-	737,  // 443: header.Form.i18n_group_label:type_name -> header.I18nString
-	737,  // 444: header.Form.i18n_title:type_name -> header.I18nString
-	737,  // 445: header.Form.i18n_question_label:type_name -> header.I18nString
-	489,  // 446: header.Form.components:type_name -> header.Block
-	229,  // 447: header.Form.logo:type_name -> header.File
-	229,  // 448: header.Form.cover_image:type_name -> header.File
-	200,  // 449: header.Form.header_style:type_name -> header.Style
-	200,  // 450: header.Form.text_style:type_name -> header.Style
-	200,  // 451: header.Form.input_style:type_name -> header.Style
-	469,  // 452: header.Form.record_template:type_name -> header.Record
-	189,  // 453: header.OldForm.fields:type_name -> header.FormField
-	169,  // 454: header.OldForm.groups:type_name -> header.WidgetGroup
-	737,  // 455: header.OldForm.i18n_group_label:type_name -> header.I18nString
-	737,  // 456: header.OldForm.i18n_title:type_name -> header.I18nString
-	737,  // 457: header.OldForm.i18n_question_label:type_name -> header.I18nString
-	193,  // 458: header.OldForm.form_groups:type_name -> header.FormGroup
-	189,  // 459: header.FormGroup.fields:type_name -> header.FormField
-	737,  // 460: header.FormGroup.i18n_title:type_name -> header.I18nString
-	207,  // 461: header.ButtonsComponent.primary_actions:type_name -> header.PopupButtonAction
-	737,  // 462: header.ButtonsComponent.i18n_primary_text:type_name -> header.I18nString
-	207,  // 463: header.ButtonsComponent.secondary_actions:type_name -> header.PopupButtonAction
-	737,  // 464: header.ButtonsComponent.i18n_secondary_text:type_name -> header.I18nString
-	200,  // 465: header.WebPluginComponent.style:type_name -> header.Style
-	200,  // 466: header.WebPluginComponent.mobile_style:type_name -> header.Style
-	175,  // 467: header.WebPluginComponent.text:type_name -> header.TextComponent
-	194,  // 468: header.WebPluginComponent.buttons:type_name -> header.ButtonsComponent
-	188,  // 469: header.WebPluginComponent.countdown:type_name -> header.CountdownComponent
-	192,  // 470: header.WebPluginComponent.form:type_name -> header.OldForm
-	199,  // 471: header.WebPluginComponent.link:type_name -> header.LinkComponent
-	177,  // 472: header.WebPluginComponent.image:type_name -> header.ImageComponent
-	176,  // 473: header.WebPluginComponent.line:type_name -> header.LineComponent
-	197,  // 474: header.WebPluginComponent.social_buttons:type_name -> header.SocialButtonsComponent
-	196,  // 475: header.WebPluginComponent.follow_facebook:type_name -> header.FollowFacebookComponent
-	201,  // 476: header.Popup.pages:type_name -> header.PopupPage
-	200,  // 477: header.Style.hover:type_name -> header.Style
-	195,  // 478: header.PopupPage.components:type_name -> header.WebPluginComponent
-	200,  // 479: header.PopupPage.style:type_name -> header.Style
-	200,  // 480: header.PopupPage.mobile_style:type_name -> header.Style
-	208,  // 481: header.PopupPage.background_click:type_name -> header.ButtonComponent
-	736,  // 482: header.Impression.ctx:type_name -> common.Context
-	738,  // 483: header.Impression.device:type_name -> common.Device
-	736,  // 484: header.Conversions.ctx:type_name -> common.Context
-	204,  // 485: header.Conversions.conversions:type_name -> header.PopupConversion
-	736,  // 486: header.PopupConversion.ctx:type_name -> common.Context
-	738,  // 487: header.PopupConversion.device:type_name -> common.Device
-	206,  // 488: header.PopupConversion.submission:type_name -> header.CampaignSubmission
-	49,   // 489: header.PopupConversion.user:type_name -> header.User
-	736,  // 490: header.UserCampaignStatus.ctx:type_name -> common.Context
-	736,  // 491: header.CampaignSubmission.ctx:type_name -> common.Context
-	168,  // 492: header.CampaignSubmission.fields:type_name -> header.WidgetField
-	207,  // 493: header.ButtonComponent.actions:type_name -> header.PopupButtonAction
-	736,  // 494: header.ReportCampaignResponse.ctx:type_name -> common.Context
-	736,  // 495: header.ReportWebPluginResponse.ctx:type_name -> common.Context
-	212,  // 496: header.ReportWebPluginResponse.metrics:type_name -> header.WebPluginMetric
-	736,  // 497: header.GreetingAudio.ctx:type_name -> common.Context
-	229,  // 498: header.GreetingAudio.file:type_name -> header.File
-	736,  // 499: header.UploadedImage.ctx:type_name -> common.Context
-	736,  // 500: header.UploadedImages.ctx:type_name -> common.Context
-	216,  // 501: header.UploadedImages.images:type_name -> header.UploadedImage
-	450,  // 502: header.EventFilter.condition:type_name -> header.WorkflowCondition
-	736,  // 503: header.EventDestination.ctx:type_name -> common.Context
-	219,  // 504: header.EventDestination.filters:type_name -> header.EventFilter
-	223,  // 505: header.EventDestination.webhook:type_name -> header.Webhook
-	222,  // 506: header.EventDestination.facebook_conversion_api:type_name -> header.FacebookConversionAPI
-	221,  // 507: header.EventDestination.mappings:type_name -> header.DataMapping
-	736,  // 508: header.Webhook.ctx:type_name -> common.Context
-	218,  // 509: header.Webhook.old_secret:type_name -> header.WebhookSecret
-	736,  // 510: header.WebhookDeliveries.ctx:type_name -> common.Context
-	225,  // 511: header.WebhookDeliveries.deliveries:type_name -> header.WebhookDelivery
-	736,  // 512: header.WebhookDelivery.ctx:type_name -> common.Context
-	304,  // 513: header.WebhookDelivery.resquest_headers:type_name -> header.KV
-	304,  // 514: header.WebhookDelivery.response_headers:type_name -> header.KV
-	736,  // 515: header.WebhookTestResult.ctx:type_name -> common.Context
-	736,  // 516: header.BackOffSleepWebhookEmail.ctx:type_name -> common.Context
-	736,  // 517: header.PresignResult.ctx:type_name -> common.Context
-	736,  // 518: header.File.ctx:type_name -> common.Context
-	74,   // 519: header.File.upload_by:type_name -> header.By
-	736,  // 520: header.BotTerminated.ctx:type_name -> common.Context
-	736,  // 521: header.BlacklistIP.ctx:type_name -> common.Context
-	736,  // 522: header.BannedUser.ctx:type_name -> common.Context
-	736,  // 523: header.OAuthClient.ctx:type_name -> common.Context
-	736,  // 524: header.LoginSession.ctx:type_name -> common.Context
-	738,  // 525: header.LoginSession.device:type_name -> common.Device
-	61,   // 526: header.LoginSession.location:type_name -> header.Location
-	105,  // 527: header.GoogleReviewSetting.replies:type_name -> header.Message
-	105,  // 528: header.GoogleReviewSetting.replies_1:type_name -> header.Message
-	105,  // 529: header.GoogleReviewSetting.replies_2:type_name -> header.Message
-	105,  // 530: header.GoogleReviewSetting.replies_3:type_name -> header.Message
-	105,  // 531: header.GoogleReviewSetting.replies_4:type_name -> header.Message
-	105,  // 532: header.GoogleReviewSetting.replies_5:type_name -> header.Message
-	105,  // 533: header.YoutubeCommentSetting.replies:type_name -> header.Message
-	489,  // 534: header.FbComment.block:type_name -> header.Block
-	736,  // 535: header.ChannelSetting.ctx:type_name -> common.Context
-	84,   // 536: header.ChannelSetting.assignment_rule:type_name -> header.Rule
-	84,   // 537: header.ChannelSetting.comment_assignment_rule:type_name -> header.Rule
-	241,  // 538: header.ChannelSetting.general_comment_setting:type_name -> header.FbCommentSetting
-	241,  // 539: header.ChannelSetting.specific_post_comment_setting:type_name -> header.FbCommentSetting
-	241,  // 540: header.ChannelSetting.post_comment_settings:type_name -> header.FbCommentSetting
-	236,  // 541: header.ChannelSetting.google_review_setting:type_name -> header.GoogleReviewSetting
-	240,  // 542: header.ChannelSetting.general_tiktok_video_comment_setting:type_name -> header.TiktokCommentSetting
-	240,  // 543: header.ChannelSetting.tiktok_video_comment_settings:type_name -> header.TiktokCommentSetting
-	237,  // 544: header.ChannelSetting.youtube_general_comment_setting:type_name -> header.YoutubeCommentSetting
-	237,  // 545: header.ChannelSetting.youtube_video_comment_settings:type_name -> header.YoutubeCommentSetting
-	105,  // 546: header.TiktokCommentSetting.inbox_message:type_name -> header.Message
-	105,  // 547: header.TiktokCommentSetting.replies:type_name -> header.Message
-	238,  // 548: header.FbCommentSetting.comments:type_name -> header.FbComment
-	105,  // 549: header.FbCommentSetting.message:type_name -> header.Message
-	105,  // 550: header.FbCommentSetting.message_for_comments_contain_phone_email_or_address:type_name -> header.Message
-	105,  // 551: header.FbCommentSetting.message_for_comments_contain_keyword:type_name -> header.Message
-	252,  // 552: header.FbCommentSetting.posts:type_name -> header.FacebookPost
-	736,  // 553: header.FacebookPosts.ctx:type_name -> common.Context
-	252,  // 554: header.FacebookPosts.posts:type_name -> header.FacebookPost
-	243,  // 555: header.FacebookPostAttachmentMedia.image:type_name -> header.FacebookPostAttachmentMediaImage
-	244,  // 556: header.FacebookPostAttachment.media:type_name -> header.FacebookPostAttachmentMedia
-	246,  // 557: header.FacebookPostAttachment.subattachments:type_name -> header.FacebookPostAttachemnts
-	245,  // 558: header.FacebookPostAttachemnts.data:type_name -> header.FacebookPostAttachment
-	252,  // 559: header.FbFacebookPosts.data:type_name -> header.FacebookPost
-	250,  // 560: header.FbFacebookPosts.paging:type_name -> header.FacebookPaging
-	249,  // 561: header.FacebookPaging.cursors:type_name -> header.FacebookPagingCursor
-	736,  // 562: header.InstagramMedia.ctx:type_name -> common.Context
-	736,  // 563: header.FacebookPost.ctx:type_name -> common.Context
-	247,  // 564: header.FacebookPost.from:type_name -> header.FacebookPostFrom
-	246,  // 565: header.FacebookPost.attachments:type_name -> header.FacebookPostAttachemnts
-	736,  // 566: header.UserOrderConfirmation.ctx:type_name -> common.Context
-	275,  // 567: header.UserOrderConfirmation.order:type_name -> header.Order
-	736,  // 568: header.LangMessage.ctx:type_name -> common.Context
-	736,  // 569: header.Lang.ctx:type_name -> common.Context
-	255,  // 570: header.Lang.messages:type_name -> header.LangMessage
-	736,  // 571: header.Locale.ctx:type_name -> common.Context
-	736,  // 572: header.UserViews.ctx:type_name -> common.Context
-	259,  // 573: header.UserViews.views:type_name -> header.UserView
-	736,  // 574: header.UserView.ctx:type_name -> common.Context
-	450,  // 575: header.UserView.condition:type_name -> header.WorkflowCondition
-	736,  // 576: header.SuggestLeadFieldResponse.ctx:type_name -> common.Context
-	736,  // 577: header.ReportResponse.ctx:type_name -> common.Context
-	737,  // 578: header.InvoiceTemplate.i18n_terms_and_conditions:type_name -> header.I18nString
-	737,  // 579: header.InvoiceTemplate.i18n_tagline:type_name -> header.I18nString
-	737,  // 580: header.InvoiceTemplate.i18n_signature:type_name -> header.I18nString
-	736,  // 581: header.ShopSetting.ctx:type_name -> common.Context
-	265,  // 582: header.ShopSetting.other_currencies:type_name -> header.Currency
-	268,  // 583: header.ShopSetting.addresses:type_name -> header.Address
-	307,  // 584: header.ShopSetting.taxes:type_name -> header.Tax
-	270,  // 585: header.ShopSetting.payment_methods:type_name -> header.PaymentMethod
-	262,  // 586: header.ShopSetting.invoice_template:type_name -> header.InvoiceTemplate
-	310,  // 587: header.ShopSetting.shopee_shops:type_name -> header.ShopeeShop
-	280,  // 588: header.ShopSetting.cancellation_codes:type_name -> header.CancellationCode
-	305,  // 589: header.ShopSetting.default_product_category:type_name -> header.ProductCategory
-	736,  // 590: header.Addresses.ctx:type_name -> common.Context
-	268,  // 591: header.Addresses.addresses:type_name -> header.Address
-	736,  // 592: header.Currency.ctx:type_name -> common.Context
-	266,  // 593: header.Currency.logs:type_name -> header.CurrencyLogEntry
-	289,  // 594: header.OrderItem.product:type_name -> header.Product
-	307,  // 595: header.OrderItem.tax:type_name -> header.Tax
-	736,  // 596: header.Address.ctx:type_name -> common.Context
-	268,  // 597: header.ShippingInfo.address:type_name -> header.Address
-	268,  // 598: header.ShippingInfo.pickup_address:type_name -> header.Address
-	307,  // 599: header.ShippingInfo.tax:type_name -> header.Tax
-	736,  // 600: header.PaymentMethod.ctx:type_name -> common.Context
-	736,  // 601: header.Orders.ctx:type_name -> common.Context
-	271,  // 602: header.Orders.metrics:type_name -> header.OrderMetric
-	275,  // 603: header.Orders.orders:type_name -> header.Order
-	736,  // 604: header.CountOrdersResponse.ctx:type_name -> common.Context
-	736,  // 605: header.DownloadOrderRequest.ctx:type_name -> common.Context
-	275,  // 606: header.DownloadOrderRequest.order:type_name -> header.Order
-	262,  // 607: header.DownloadOrderRequest.template:type_name -> header.InvoiceTemplate
-	736,  // 608: header.Order.ctx:type_name -> common.Context
-	269,  // 609: header.Order.shipping:type_name -> header.ShippingInfo
-	270,  // 610: header.Order.payment_method:type_name -> header.PaymentMethod
-	267,  // 611: header.Order.items:type_name -> header.OrderItem
-	49,   // 612: header.Order.user:type_name -> header.User
-	694,  // 613: header.Order.fields:type_name -> header.Order.FieldsEntry
-	277,  // 614: header.Order.agents:type_name -> header.OrderAgent
-	276,  // 615: header.Order.stages:type_name -> header.OrderPipelineStage
-	117,  // 616: header.Order.tags:type_name -> header.Tag
-	309,  // 617: header.Order.error:type_name -> header.Error
-	736,  // 618: header.OrderPipelineStage.ctx:type_name -> common.Context
-	324,  // 619: header.OrderPipelineStage.tasks:type_name -> header.Task
-	736,  // 620: header.OrderAgent.ctx:type_name -> common.Context
-	736,  // 621: header.Bill.ctx:type_name -> common.Context
-	514,  // 622: header.Bill.bank_transfer_request:type_name -> header.BankTransferRequest
-	736,  // 623: header.CancellationCodes.ctx:type_name -> common.Context
-	280,  // 624: header.CancellationCodes.cancellation_codes:type_name -> header.CancellationCode
-	736,  // 625: header.CancellationCode.ctx:type_name -> common.Context
-	736,  // 626: header.OrderPipelineUpdated.ctx:type_name -> common.Context
-	736,  // 627: header.OrderStatusUpdated.ctx:type_name -> common.Context
-	75,   // 628: header.OrderHistoryEntry.event:type_name -> header.Event
-	75,   // 629: header.OrderHistoryEntry.ref_comment:type_name -> header.Event
-	736,  // 630: header.OrderHistoryEntries.ctx:type_name -> common.Context
-	283,  // 631: header.OrderHistoryEntries.entries:type_name -> header.OrderHistoryEntry
-	736,  // 632: header.Discount.ctx:type_name -> common.Context
-	229,  // 633: header.Discount.image:type_name -> header.File
-	736,  // 634: header.Product.ctx:type_name -> common.Context
-	289,  // 635: header.Product.other_variants:type_name -> header.Product
-	304,  // 636: header.Product.props:type_name -> header.KV
-	293,  // 637: header.Product.options:type_name -> header.ProductOption
-	291,  // 638: header.Product.stocks:type_name -> header.ProductStock
-	307,  // 639: header.Product.tax:type_name -> header.Tax
-	110,  // 640: header.Product.buttons:type_name -> header.MessageButton
-	695,  // 641: header.Product.i18n_description_block:type_name -> header.Product.I18nDescriptionBlockEntry
-	229,  // 642: header.Product.attachments:type_name -> header.File
-	285,  // 643: header.Product.validity:type_name -> header.ProductValidity
-	292,  // 644: header.Product.offers:type_name -> header.ProductOffer
-	309,  // 645: header.Product.error:type_name -> header.Error
-	736,  // 646: header.ProductOffer.ctx:type_name -> common.Context
-	294,  // 647: header.GoogleSheetProductFeed.mapping:type_name -> header.ColumnMapping
-	736,  // 648: header.ProductFeedRun.ctx:type_name -> common.Context
-	309,  // 649: header.ProductFeedRun.fetch_error:type_name -> header.Error
-	289,  // 650: header.ProductFeedRun.products:type_name -> header.Product
-	736,  // 651: header.ProductFeed.ctx:type_name -> common.Context
-	296,  // 652: header.ProductFeed.shopee:type_name -> header.ShopeeProductFeed
-	298,  // 653: header.ProductFeed.website:type_name -> header.WebsiteProductFeed
-	295,  // 654: header.ProductFeed.google_sheet:type_name -> header.GoogleSheetProductFeed
-	297,  // 655: header.ProductFeed.sapo:type_name -> header.SapoProductFeed
-	299,  // 656: header.ProductFeed.last_run:type_name -> header.ProductFeedRun
-	736,  // 657: header.ProductsRequest.ctx:type_name -> common.Context
-	304,  // 658: header.ProductsRequest.props:type_name -> header.KV
-	736,  // 659: header.ProductSearchRequest.ctx:type_name -> common.Context
-	459,  // 660: header.ProductSearchRequest.history:type_name -> header.LLMChatHistoryEntry
-	736,  // 661: header.ProductStoreResult.ctx:type_name -> common.Context
-	286,  // 662: header.ProductStoreResult.discounts:type_name -> header.Discount
-	304,  // 663: header.KV.kvs:type_name -> header.KV
-	489,  // 664: header.KV.value_block:type_name -> header.Block
-	489,  // 665: header.KV.value_blocks:type_name -> header.Block
-	696,  // 666: header.ProductCategory.i18n_name:type_name -> header.ProductCategory.I18nNameEntry
-	697,  // 667: header.ProductCategory.attributes:type_name -> header.ProductCategory.AttributesEntry
-	736,  // 668: header.ProductCategories.ctx:type_name -> common.Context
-	736,  // 669: header.Tax.ctx:type_name -> common.Context
-	737,  // 670: header.Tax.i18n_name:type_name -> header.I18nString
-	698,  // 671: header.Error.message:type_name -> header.Error.MessageEntry
-	699,  // 672: header.Error.attrs:type_name -> header.Error.AttrsEntry
-	700,  // 673: header.Error._hidden_attrs:type_name -> header.Error.HiddenAttrsEntry
-	736,  // 674: header.ShopeeShop.ctx:type_name -> common.Context
-	736,  // 675: header.ShopeeSyncProductResponse.ctx:type_name -> common.Context
-	736,  // 676: header.AddressAutocompleteResponses.ctx:type_name -> common.Context
-	313,  // 677: header.AddressAutocompleteResponses.responses:type_name -> header.AddressAutocompleteResponse
-	736,  // 678: header.AddressAutocompleteResponse.ctx:type_name -> common.Context
-	314,  // 679: header.AddressAutocompleteResponse.matched_substrings:type_name -> header.SubstringIndex
-	736,  // 680: header.PipelineRule.ctx:type_name -> common.Context
-	135,  // 681: header.PipelineRule.conditions:type_name -> header.BotCondition
-	736,  // 682: header.Pipelines.ctx:type_name -> common.Context
-	317,  // 683: header.Pipelines.pipelines:type_name -> header.Pipeline
-	736,  // 684: header.Pipeline.ctx:type_name -> common.Context
-	318,  // 685: header.Pipeline.stages:type_name -> header.PipelineStage
-	489,  // 686: header.PipelineStage.description:type_name -> header.Block
-	315,  // 687: header.PipelineStage.routes:type_name -> header.PipelineRule
-	469,  // 688: header.PipelineStage.tasks:type_name -> header.Record
-	736,  // 689: header.Tasks.ctx:type_name -> common.Context
-	324,  // 690: header.Tasks.tasks:type_name -> header.Task
-	736,  // 691: header.ImportLeadRequest.ctx:type_name -> common.Context
-	49,   // 692: header.ImportLeadRequest.users:type_name -> header.User
-	736,  // 693: header.ImportLeadResponse.ctx:type_name -> common.Context
-	736,  // 694: header.ImportProductRequest.ctx:type_name -> common.Context
-	289,  // 695: header.ImportProductRequest.products:type_name -> header.Product
-	736,  // 696: header.ImportProductResponse.ctx:type_name -> common.Context
-	289,  // 697: header.ImportProductResponse.products:type_name -> header.Product
-	736,  // 698: header.Task.ctx:type_name -> common.Context
-	75,   // 699: header.Task.data_email:type_name -> header.Event
-	229,  // 700: header.Task.files:type_name -> header.File
-	75,   // 701: header.Task.latest_comment:type_name -> header.Event
-	325,  // 702: header.Task.members:type_name -> header.TaskMember
-	489,  // 703: header.Task.note_block:type_name -> header.Block
-	489,  // 704: header.Task.title_block:type_name -> header.Block
-	75,   // 705: header.TaskHistoryEntry.event:type_name -> header.Event
-	75,   // 706: header.TaskHistoryEntry.ref_comment:type_name -> header.Event
-	736,  // 707: header.TaskHistoryEntries.ctx:type_name -> common.Context
-	326,  // 708: header.TaskHistoryEntries.entries:type_name -> header.TaskHistoryEntry
-	736,  // 709: header.AgentGroup.ctx:type_name -> common.Context
-	49,   // 710: header.DocHit.user:type_name -> header.User
-	489,  // 711: header.DocHit.description_block:type_name -> header.Block
-	736,  // 712: header.DocumentTagsRequest.ctx:type_name -> common.Context
-	736,  // 713: header.DocumentChunksRequest.ctx:type_name -> common.Context
-	736,  // 714: header.DocSearchResponse.ctx:type_name -> common.Context
-	329,  // 715: header.DocSearchResponse.hits:type_name -> header.DocHit
-	736,  // 716: header.ZaloCodeChallenge.ctx:type_name -> common.Context
-	736,  // 717: header.ConversationModal.ctx:type_name -> common.Context
-	736,  // 718: header.ConversationModals.ctx:type_name -> common.Context
-	335,  // 719: header.ConversationModals.conversation_modals:type_name -> header.ConversationModal
-	736,  // 720: header.ConversationModalPickRequest.ctx:type_name -> common.Context
-	50,   // 721: header.ConversationModalPickRequest.touchpoint:type_name -> header.Touchpoint
-	736,  // 722: header.ConversationModalPicked.ctx:type_name -> common.Context
-	736,  // 723: header.FacebookPageRegister.ctx:type_name -> common.Context
-	736,  // 724: header.FacebookPage.ctx:type_name -> common.Context
-	343,  // 725: header.FacebookPage.instagram_account:type_name -> header.InstagramUser
-	736,  // 726: header.FacebookPageRequest.ctx:type_name -> common.Context
-	736,  // 727: header.FacebookPages.ctx:type_name -> common.Context
-	340,  // 728: header.FacebookPages.facebook_pages:type_name -> header.FacebookPage
-	736,  // 729: header.InstagramUser.ctx:type_name -> common.Context
-	736,  // 730: header.CallDriverRequest.ctx:type_name -> common.Context
-	45,   // 731: header.CallDriverRequest.phone_device:type_name -> header.PhoneDevice
-	125,  // 732: header.CallDriverRequest.integration:type_name -> header.Integration
-	102,  // 733: header.CallDriverResponse.call:type_name -> header.CallInfo
-	736,  // 734: header.BlockedNumber.ctx:type_name -> common.Context
-	348,  // 735: header.TextToSpeech.speeches:type_name -> header.TTSVoiceSelection
-	229,  // 736: header.TTSVoiceSelection.file:type_name -> header.File
-	736,  // 737: header.RecentCallRecords.ctx:type_name -> common.Context
-	350,  // 738: header.RecentCallRecords.records:type_name -> header.RecentCallRecord
-	736,  // 739: header.ZaloUserRequest.ctx:type_name -> common.Context
-	736,  // 740: header.ZnsRequest.ctx:type_name -> common.Context
-	701,  // 741: header.ZnsRequest.template_data:type_name -> header.ZnsRequest.TemplateDataEntry
-	736,  // 742: header.SendOmniChannelMessageRequest.ctx:type_name -> common.Context
-	75,   // 743: header.SendOmniChannelMessageRequest.messages:type_name -> header.Event
-	736,  // 744: header.EventType.ctx:type_name -> common.Context
-	75,   // 745: header.EventType.first_event:type_name -> header.Event
-	75,   // 746: header.EventType.last_event:type_name -> header.Event
-	49,   // 747: header.EventType.first_user:type_name -> header.User
-	49,   // 748: header.EventType.last_user:type_name -> header.User
-	736,  // 749: header.Segment.ctx:type_name -> common.Context
-	450,  // 750: header.Segment.condition:type_name -> header.WorkflowCondition
-	309,  // 751: header.Segment.fetch_error:type_name -> header.Error
-	477,  // 752: header.Segment.permissions:type_name -> header.ResourceGroupMember
-	736,  // 753: header.SegmentSyncUserStatus.ctx:type_name -> common.Context
-	736,  // 754: header.SegmentSync.ctx:type_name -> common.Context
-	359,  // 755: header.SegmentSync.meta_audience:type_name -> header.MetaCustomAudience
-	736,  // 756: header.MetaCustomAudience.ctx:type_name -> common.Context
-	736,  // 757: header.CustomAudienceBatchResponse.ctx:type_name -> common.Context
-	736,  // 758: header.CustomAudienceBatchRequest.ctx:type_name -> common.Context
-	356,  // 759: header.CustomAudienceBatchRequest.session:type_name -> header.MetaSyncBatchSession
-	49,   // 760: header.CustomAudienceBatchRequest.users:type_name -> header.User
-	736,  // 761: header.Segments.ctx:type_name -> common.Context
-	355,  // 762: header.Segments.segments:type_name -> header.Segment
-	736,  // 763: header.SegmentUsers.ctx:type_name -> common.Context
-	736,  // 764: header.UserSegment.ctx:type_name -> common.Context
-	736,  // 765: header.Campaign.ctx:type_name -> common.Context
-	366,  // 766: header.Campaign.messages:type_name -> header.MarketingMessage
-	88,   // 767: header.Campaign.timming_condition:type_name -> header.TimmingCondition
-	450,  // 768: header.Campaign.trigger_condition:type_name -> header.WorkflowCondition
-	511,  // 769: header.Campaign.audient_request:type_name -> header.UsersRequest
-	662,  // 770: header.Campaign.recipient_page:type_name -> header.CampaignRecipientPage
-	88,   // 771: header.MarketingMessage.timming_condition:type_name -> header.TimmingCondition
-	89,   // 772: header.MarketingMessage.channel_condition:type_name -> header.ChannelCondition
-	105,  // 773: header.MarketingMessage.messages:type_name -> header.Message
-	736,  // 774: header.CampaignSendLogEntry.ctx:type_name -> common.Context
-	309,  // 775: header.CampaignSendLogEntry.error:type_name -> header.Error
-	736,  // 776: header.CampaignSendLog.ctx:type_name -> common.Context
-	367,  // 777: header.CampaignSendLog.entries:type_name -> header.CampaignSendLogEntry
-	736,  // 778: header.BroadcastCampaignMetrics.ctx:type_name -> common.Context
-	702,  // 779: header.BroadcastCampaignMetrics.metrics:type_name -> header.BroadcastCampaignMetrics.BroadcastCampaignMetric
-	702,  // 780: header.BroadcastCampaignMetrics.per_message_metrics:type_name -> header.BroadcastCampaignMetrics.BroadcastCampaignMetric
-	370,  // 781: header.BroadcastCampaignMetrics.summary:type_name -> header.BroadcastCampaignSummary
-	736,  // 782: header.BroadcastCampaignTimeseries.ctx:type_name -> common.Context
-	703,  // 783: header.BroadcastCampaignTimeseries.buckets:type_name -> header.BroadcastCampaignTimeseries.Bucket
-	736,  // 784: header.BusinessEmailAddress.ctx:type_name -> common.Context
-	602,  // 785: header.BusinessEmailAddress.signature:type_name -> header.EmailSignature
-	736,  // 786: header.BusinessEmailAddresses.ctx:type_name -> common.Context
-	373,  // 787: header.BusinessEmailAddresses.business_email_addresses:type_name -> header.BusinessEmailAddress
-	736,  // 788: header.FormReportRequest.ctx:type_name -> common.Context
-	450,  // 789: header.FormReportRequest.conditions:type_name -> header.WorkflowCondition
-	377,  // 790: header.FormReportBucket.values:type_name -> header.FormReportValueCount
-	736,  // 791: header.SuggestFormAnswerChoicesRequest.ctx:type_name -> common.Context
-	736,  // 792: header.ListFormSubmissionRequest.ctx:type_name -> common.Context
-	450,  // 793: header.ListFormSubmissionRequest.conditions:type_name -> header.WorkflowCondition
-	736,  // 794: header.LinkData.ctx:type_name -> common.Context
-	738,  // 795: header.LinkData.device:type_name -> common.Device
-	147,  // 796: header.WorkflowAction.jump:type_name -> header.ActionJump
-	148,  // 797: header.WorkflowAction.send_http:type_name -> header.ActionSendHttp
-	151,  // 798: header.WorkflowAction.ask_question:type_name -> header.ActionAskQuestion
-	131,  // 799: header.WorkflowAction.assign:type_name -> header.AssignRequest
-	131,  // 800: header.WorkflowAction.invite_agent:type_name -> header.AssignRequest
-	146,  // 801: header.WorkflowAction.update_conversation:type_name -> header.ActionUpdateConversation
-	152,  // 802: header.WorkflowAction.update_user:type_name -> header.ActionUpdateUser
-	153,  // 803: header.WorkflowAction.update_user_labels:type_name -> header.ActionUpdateUserLabels
-	144,  // 804: header.WorkflowAction.confirm_order:type_name -> header.ActionConfirmOrder
-	143,  // 805: header.WorkflowAction.create_task:type_name -> header.ActionCreateTask
-	145,  // 806: header.WorkflowAction.send_chat_transcript:type_name -> header.ActionSendChatTranscript
-	154,  // 807: header.WorkflowAction.update_user_segments:type_name -> header.ActionUpdateUserSegments
-	407,  // 808: header.WorkflowAction.wait_branches:type_name -> header.ActionWaitBranch
-	409,  // 809: header.WorkflowAction.branching:type_name -> header.ActionBranching
-	406,  // 810: header.WorkflowAction.percentage_split:type_name -> header.ActionPercentageSplit
-	150,  // 811: header.WorkflowAction.send_message:type_name -> header.ActionSendMessage
-	405,  // 812: header.WorkflowAction.send_http_req:type_name -> header.ActionSendHttpReq
-	396,  // 813: header.WorkflowAction.send_transcript:type_name -> header.ActionSendTranscript
-	395,  // 814: header.WorkflowAction.wait_message:type_name -> header.ActionWaitMessage
-	394,  // 815: header.WorkflowAction.create_order:type_name -> header.ActionCreateOrder
-	391,  // 816: header.WorkflowAction.ask_info:type_name -> header.ActionAskInfo
-	392,  // 817: header.WorkflowAction.llm:type_name -> header.ActionLLM
-	390,  // 818: header.WorkflowAction.start_thread:type_name -> header.ActionStartThread
-	389,  // 819: header.WorkflowAction.set_variable:type_name -> header.ActionSetVariable
-	388,  // 820: header.WorkflowAction.call_workflow:type_name -> header.ActionCallWorkflow
-	387,  // 821: header.WorkflowAction.assign_lead:type_name -> header.ActionAssignLead
-	149,  // 822: header.WorkflowAction.send_typing:type_name -> header.ActionSendTyping
-	386,  // 823: header.WorkflowAction.start_scope:type_name -> header.ActionStartScope
-	384,  // 824: header.WorkflowAction.terminate_bot:type_name -> header.ActionTerminateBot
-	383,  // 825: header.WorkflowAction.send_facebook_conversion:type_name -> header.ActionSendFacebookConversion
-	385,  // 826: header.WorkflowAction.rotate_agents:type_name -> header.ActionRotateAgents
-	398,  // 827: header.WorkflowAction.google_sheet:type_name -> header.ActionGoogleSheet
-	278,  // 828: header.ActionSendFacebookConversion.bill:type_name -> header.Bill
-	489,  // 829: header.ActionLLM.system_instruction_block:type_name -> header.Block
-	560,  // 830: header.ActionLLM.functions:type_name -> header.AIFunction
-	393,  // 831: header.ActionLLM.json_schema:type_name -> header.LLMResponseJSONSchemaFormat
-	560,  // 832: header.ActionLLM.tool_choice_function:type_name -> header.AIFunction
-	559,  // 833: header.LLMResponseJSONSchemaFormat.schema:type_name -> header.JSONSchema
-	450,  // 834: header.ActionWaitMessage.condition:type_name -> header.WorkflowCondition
-	382,  // 835: header.RunWorkflowActionRequest.action:type_name -> header.WorkflowAction
-	49,   // 836: header.RunWorkflowActionRequest.user:type_name -> header.User
-	95,   // 837: header.RunWorkflowActionRequest.convo:type_name -> header.Conversation
-	275,  // 838: header.RunWorkflowActionRequest.order:type_name -> header.Order
-	470,  // 839: header.RunWorkflowActionRequest.ticket:type_name -> header.Ticket
-	469,  // 840: header.RunWorkflowActionRequest.record:type_name -> header.Record
-	399,  // 841: header.ActionGoogleSheet.columns:type_name -> header.GoogleSheetColumn
-	404,  // 842: header.GoogleSpreadsheet.tabs:type_name -> header.GoogleSheetTab
-	450,  // 843: header.ActionWaitBranch.condition:type_name -> header.WorkflowCondition
-	450,  // 844: header.ActionBranchingBranch.condition:type_name -> header.WorkflowCondition
-	408,  // 845: header.ActionBranching.branches:type_name -> header.ActionBranchingBranch
-	736,  // 846: header.BouncedEmail.ctx:type_name -> common.Context
-	736,  // 847: header.BlockedEmail.ctx:type_name -> common.Context
-	309,  // 848: header.BlockedEmail.error:type_name -> header.Error
-	736,  // 849: header.Response.ctx:type_name -> common.Context
-	309,  // 850: header.Response.error:type_name -> header.Error
-	411,  // 851: header.Response.blocked_email:type_name -> header.BlockedEmail
-	411,  // 852: header.Response.blocked_emails:type_name -> header.BlockedEmail
-	410,  // 853: header.Response.bounced_email:type_name -> header.BouncedEmail
-	410,  // 854: header.Response.bounced_emails:type_name -> header.BouncedEmail
-	415,  // 855: header.Response.zalo_call_consent:type_name -> header.ZaloCallConsent
-	742,  // 856: header.Response.account:type_name -> account.Account
-	742,  // 857: header.Response.accounts:type_name -> account.Account
-	453,  // 858: header.Response.workflow:type_name -> header.Workflow
-	453,  // 859: header.Response.workflows:type_name -> header.Workflow
-	740,  // 860: header.Response.agent:type_name -> account.Agent
-	740,  // 861: header.Response.agents:type_name -> account.Agent
-	462,  // 862: header.Response.workflow_logs:type_name -> header.WorkflowLog
-	420,  // 863: header.Response.workflow_sessions:type_name -> header.WorkflowSession
-	420,  // 864: header.Response.workflow_session:type_name -> header.WorkflowSession
-	470,  // 865: header.Response.tickets:type_name -> header.Ticket
-	476,  // 866: header.Response.bot_templates:type_name -> header.BotTemplate
-	307,  // 867: header.Response.taxes:type_name -> header.Tax
-	478,  // 868: header.Response.sla_policies:type_name -> header.SLAPolicy
-	478,  // 869: header.Response.sla_policy:type_name -> header.SLAPolicy
-	95,   // 870: header.Response.conversation:type_name -> header.Conversation
-	465,  // 871: header.Response.record_templates:type_name -> header.RecordTemplate
-	95,   // 872: header.Response.conversations:type_name -> header.Conversation
-	77,   // 873: header.Response.conversation_metas:type_name -> header.ConversationMeta
-	215,  // 874: header.Response.greeting_audios:type_name -> header.GreetingAudio
-	215,  // 875: header.Response.greeting_audio:type_name -> header.GreetingAudio
-	49,   // 876: header.Response.users:type_name -> header.User
-	49,   // 877: header.Response.user:type_name -> header.User
-	75,   // 878: header.Response.event:type_name -> header.Event
-	75,   // 879: header.Response.events:type_name -> header.Event
-	103,  // 880: header.Response.rating:type_name -> header.Rating
-	84,   // 881: header.Response.rule:type_name -> header.Rule
-	84,   // 882: header.Response.rules:type_name -> header.Rule
-	84,   // 883: header.Response.ticket_rule:type_name -> header.Rule
-	84,   // 884: header.Response.ticket_rules:type_name -> header.Rule
-	494,  // 885: header.Response.agent_profile:type_name -> header.AgentProfile
-	234,  // 886: header.Response.login_session:type_name -> header.LoginSession
-	234,  // 887: header.Response.login_sessions:type_name -> header.LoginSession
-	500,  // 888: header.Response.promotion_code:type_name -> header.PromotionCode
-	500,  // 889: header.Response.promotion_codes:type_name -> header.PromotionCode
-	502,  // 890: header.Response.promotion_check_result:type_name -> header.PromotionCheckResult
-	103,  // 891: header.Response.ratings:type_name -> header.Rating
-	501,  // 892: header.Response.subiz_promotion_programs:type_name -> header.SubizPromotionProgram
-	504,  // 893: header.Response.subiz_payment_method:type_name -> header.SubizPaymentMethod
-	504,  // 894: header.Response.subiz_payment_methods:type_name -> header.SubizPaymentMethod
-	497,  // 895: header.Response.profile_email_usage:type_name -> header.ProfileEmailUsage
-	508,  // 896: header.Response.bank_account:type_name -> header.BankAccount
-	508,  // 897: header.Response.bank_accounts:type_name -> header.BankAccount
-	514,  // 898: header.Response.bank_transfer_request:type_name -> header.BankTransferRequest
-	509,  // 899: header.Response.workflow_counts:type_name -> header.WorkflowCount
-	125,  // 900: header.Response.integrations:type_name -> header.Integration
-	125,  // 901: header.Response.integration:type_name -> header.Integration
-	45,   // 902: header.Response.phone_devices:type_name -> header.PhoneDevice
-	354,  // 903: header.Response.event_types:type_name -> header.EventType
-	413,  // 904: header.Response.report_counts:type_name -> header.ReportCount
-	58,   // 905: header.Response.attribute_definition:type_name -> header.AttributeDefinition
-	58,   // 906: header.Response.attribute_definitions:type_name -> header.AttributeDefinition
-	117,  // 907: header.Response.tag:type_name -> header.Tag
-	117,  // 908: header.Response.tags:type_name -> header.Tag
-	575,  // 909: header.Response.ai_data_entries:type_name -> header.AIDataEntry
-	575,  // 910: header.Response.ai_data_entry:type_name -> header.AIDataEntry
-	552,  // 911: header.Response.ai_agents:type_name -> header.AIAgent
-	552,  // 912: header.Response.ai_agent:type_name -> header.AIAgent
-	572,  // 913: header.Response.ai_data_chunks:type_name -> header.AIDataChunk
-	229,  // 914: header.Response.file:type_name -> header.File
-	229,  // 915: header.Response.files:type_name -> header.File
-	252,  // 916: header.Response.facebook_posts:type_name -> header.FacebookPost
-	252,  // 917: header.Response.facebook_post:type_name -> header.FacebookPost
-	119,  // 918: header.Response.templates:type_name -> header.Template
-	223,  // 919: header.Response.webhooks:type_name -> header.Webhook
-	42,   // 920: header.Response.notifications:type_name -> header.Noti
-	580,  // 921: header.Response.notification_setting:type_name -> header.NotiSetting
-	328,  // 922: header.Response.agent_groups:type_name -> header.AgentGroup
-	597,  // 923: header.Response.zns_templates:type_name -> header.ZNSTemplate
-	597,  // 924: header.Response.zns_template:type_name -> header.ZNSTemplate
-	601,  // 925: header.Response.zns_medias:type_name -> header.ZNSMedia
-	601,  // 926: header.Response.zns_media:type_name -> header.ZNSMedia
-	602,  // 927: header.Response.email_signatures:type_name -> header.EmailSignature
-	602,  // 928: header.Response.email_signature:type_name -> header.EmailSignature
-	365,  // 929: header.Response.campaigns:type_name -> header.Campaign
-	365,  // 930: header.Response.campaign:type_name -> header.Campaign
-	604,  // 931: header.Response.credit_usage:type_name -> header.CreditUsage
-	461,  // 932: header.Response.ai_agent_trace:type_name -> header.AIAgentTrace
-	461,  // 933: header.Response.ai_agent_traces:type_name -> header.AIAgentTrace
-	190,  // 934: header.Response.form_submissions:type_name -> header.FormSubmission
-	191,  // 935: header.Response.forms:type_name -> header.Form
-	191,  // 936: header.Response.form:type_name -> header.Form
-	190,  // 937: header.Response.form_submission:type_name -> header.FormSubmission
-	289,  // 938: header.Response.products:type_name -> header.Product
-	289,  // 939: header.Response.product:type_name -> header.Product
-	286,  // 940: header.Response.discounts:type_name -> header.Discount
-	286,  // 941: header.Response.discount:type_name -> header.Discount
-	278,  // 942: header.Response.bills:type_name -> header.Bill
-	275,  // 943: header.Response.orders:type_name -> header.Order
-	278,  // 944: header.Response.bill:type_name -> header.Bill
-	275,  // 945: header.Response.order:type_name -> header.Order
-	292,  // 946: header.Response.product_offer:type_name -> header.ProductOffer
-	292,  // 947: header.Response.product_offers:type_name -> header.ProductOffer
-	414,  // 948: header.Response.product_collection:type_name -> header.ProductCollection
-	414,  // 949: header.Response.product_collections:type_name -> header.ProductCollection
-	268,  // 950: header.Response.addresses:type_name -> header.Address
-	358,  // 951: header.Response.segment_sync:type_name -> header.SegmentSync
-	358,  // 952: header.Response.segment_syncs:type_name -> header.SegmentSync
-	357,  // 953: header.Response.segment_sync_user_status:type_name -> header.SegmentSyncUserStatus
-	608,  // 954: header.Response.meta_ad_account:type_name -> header.MetaAdAccount
-	608,  // 955: header.Response.meta_ad_accounts:type_name -> header.MetaAdAccount
-	300,  // 956: header.Response.product_feeds:type_name -> header.ProductFeed
-	300,  // 957: header.Response.product_feed:type_name -> header.ProductFeed
-	299,  // 958: header.Response.product_feed_runs:type_name -> header.ProductFeedRun
-	299,  // 959: header.Response.product_feed_run:type_name -> header.ProductFeedRun
-	270,  // 960: header.Response.payment_methods:type_name -> header.PaymentMethod
-	554,  // 961: header.Response.ai_agent_testcases:type_name -> header.AIAgentTestcase
-	554,  // 962: header.Response.ai_agent_testcase:type_name -> header.AIAgentTestcase
-	555,  // 963: header.Response.ai_agent_test_results:type_name -> header.AIAgentTestResult
-	555,  // 964: header.Response.ai_agent_test_result:type_name -> header.AIAgentTestResult
-	613,  // 965: header.Response.zalo_groups:type_name -> header.ZaloGroup
-	613,  // 966: header.Response.zalo_group:type_name -> header.ZaloGroup
-	618,  // 967: header.Response.zalo_personal_accounts:type_name -> header.ZaloPersonalAccount
-	618,  // 968: header.Response.zalo_personal_account:type_name -> header.ZaloPersonalAccount
-	619,  // 969: header.Response.zalo_login_status:type_name -> header.ZaloLoginStatus
-	621,  // 970: header.Response.plans:type_name -> header.Plan
-	287,  // 971: header.Response.product_props:type_name -> header.ProductProp
-	288,  // 972: header.Response.product_prop_values:type_name -> header.ProductPropValue
-	174,  // 973: header.Response.plugins:type_name -> header.WebPlugin
-	94,   // 974: header.Response.conversation_logs:type_name -> header.ConversationLog
-	48,   // 975: header.Response.content_view:type_name -> header.UserContentView
-	48,   // 976: header.Response.content_views:type_name -> header.UserContentView
-	422,  // 977: header.Response.credit_spend_entry:type_name -> header.CreditSpendEntry
-	329,  // 978: header.Response.doc_hits:type_name -> header.DocHit
-	744,  // 979: header.Response.convo_filters:type_name -> account.ConvoFilter
-	129,  // 980: header.Response.facebook_datasets:type_name -> header.FacebookDataset
-	127,  // 981: header.Response.facebook_businesses:type_name -> header.FacebookBusiness
-	625,  // 982: header.Response.facebook_call_session:type_name -> header.FacebookCallSession
-	626,  // 983: header.Response.facebook_call_permission:type_name -> header.FacebookCallPermissionReply
-	630,  // 984: header.Response.tiktok_video:type_name -> header.TiktokVideo
-	630,  // 985: header.Response.tiktok_videos:type_name -> header.TiktokVideo
-	466,  // 986: header.Response.record_type:type_name -> header.RecordType
-	466,  // 987: header.Response.record_types:type_name -> header.RecordType
-	469,  // 988: header.Response.record:type_name -> header.Record
-	469,  // 989: header.Response.records:type_name -> header.Record
-	317,  // 990: header.Response.pipeline:type_name -> header.Pipeline
-	317,  // 991: header.Response.pipelines:type_name -> header.Pipeline
-	541,  // 992: header.Response.sen_agent:type_name -> header.SenAgent
-	541,  // 993: header.Response.sen_agents:type_name -> header.SenAgent
-	538,  // 994: header.Response.sen_session:type_name -> header.SenAgentSession
-	538,  // 995: header.Response.sen_sessions:type_name -> header.SenAgentSession
-	539,  // 996: header.Response.sen_agent_run:type_name -> header.SenAgentRun
-	539,  // 997: header.Response.sen_agent_runs:type_name -> header.SenAgentRun
-	542,  // 998: header.Response.sen_action:type_name -> header.SenAction
-	542,  // 999: header.Response.sen_actions:type_name -> header.SenAction
-	543,  // 1000: header.Response.sen_mcp_server:type_name -> header.SenMcpServer
-	543,  // 1001: header.Response.sen_mcp_servers:type_name -> header.SenMcpServer
-	532,  // 1002: header.Response.sen_activities:type_name -> header.SenActivity
-	545,  // 1003: header.Response.sen_session_action:type_name -> header.SenSessionAction
-	545,  // 1004: header.Response.sen_session_actions:type_name -> header.SenSessionAction
-	105,  // 1005: header.Response.message:type_name -> header.Message
-	124,  // 1006: header.Response.youtubte_video:type_name -> header.YoutubeVideo
-	124,  // 1007: header.Response.youtubte_videos:type_name -> header.YoutubeVideo
-	478,  // 1008: header.Response.conversation_sla_policies:type_name -> header.SLAPolicy
-	478,  // 1009: header.Response.conversation_sla_policy:type_name -> header.SLAPolicy
-	642,  // 1010: header.Response.upload:type_name -> header.CreateUploadResponse
-	233,  // 1011: header.Response.oauth_client:type_name -> header.OAuthClient
-	233,  // 1012: header.Response.oauth_clients:type_name -> header.OAuthClient
-	644,  // 1013: header.Response.oauth_authorization:type_name -> header.OAuthAuthorization
-	628,  // 1014: header.Response.facebook_label:type_name -> header.FacebookLabel
-	377,  // 1015: header.Response.form_report_values:type_name -> header.FormReportValueCount
-	376,  // 1016: header.Response.form_report_buckets:type_name -> header.FormReportBucket
-	652,  // 1017: header.Response.campaign_check:type_name -> header.CheckCampaignResponse
-	346,  // 1018: header.Response.blocked_numbers:type_name -> header.BlockedNumber
-	658,  // 1019: header.Response.block_step_batch:type_name -> header.BlockStepBatch
-	574,  // 1020: header.Response.ai_data_folders:type_name -> header.AIDataFolder
-	574,  // 1021: header.Response.ai_data_folder:type_name -> header.AIDataFolder
-	659,  // 1022: header.Response.chrome_extension_command:type_name -> header.ChromeExtensionCommand
-	663,  // 1023: header.Response.company:type_name -> header.Company
-	663,  // 1024: header.Response.companies:type_name -> header.Company
-	40,   // 1025: header.Response.inbox_notis:type_name -> header.InboxNoti
-	632,  // 1026: header.Response.record_groups:type_name -> header.RecordFilterGroup
-	639,  // 1027: header.Response.record_counts:type_name -> header.RecordCount
-	633,  // 1028: header.Response.record_stats:type_name -> header.RecordStats
-	636,  // 1029: header.Response.record_report:type_name -> header.RecordReport
-	92,   // 1030: header.Response.agent_member:type_name -> header.ConversationMember
-	401,  // 1031: header.Response.google_sheet_auth:type_name -> header.GoogleSheetAuth
-	400,  // 1032: header.Response.google_connection:type_name -> header.GoogleConnection
-	400,  // 1033: header.Response.google_connections:type_name -> header.GoogleConnection
-	403,  // 1034: header.Response.google_spreadsheet:type_name -> header.GoogleSpreadsheet
-	403,  // 1035: header.Response.google_spreadsheets:type_name -> header.GoogleSpreadsheet
-	669,  // 1036: header.Response.agent_session:type_name -> header.AgentSession
-	669,  // 1037: header.Response.agent_sessions:type_name -> header.AgentSession
-	671,  // 1038: header.Response.agent_activity:type_name -> header.AgentActivity
-	671,  // 1039: header.Response.agent_activities:type_name -> header.AgentActivity
-	226,  // 1040: header.Response.webhook_test_result:type_name -> header.WebhookTestResult
-	736,  // 1041: header.ProductCollection.ctx:type_name -> common.Context
-	737,  // 1042: header.ZaloCallConsent.message:type_name -> header.I18nString
-	736,  // 1043: header.SendEmailRequest.ctx:type_name -> common.Context
-	704,  // 1044: header.SendEmailRequest.header:type_name -> header.SendEmailRequest.HeaderEntry
-	418,  // 1045: header.SendEmailRequest.attachments:type_name -> header.EmailAttachment
-	736,  // 1046: header.Email.ctx:type_name -> common.Context
-	705,  // 1047: header.Email.header:type_name -> header.Email.HeaderEntry
-	418,  // 1048: header.Email.attachments:type_name -> header.EmailAttachment
-	736,  // 1049: header.WorkflowSession.ctx:type_name -> common.Context
-	382,  // 1050: header.WorkflowSession.action:type_name -> header.WorkflowAction
-	75,   // 1051: header.WorkflowSession.last_message_sent:type_name -> header.Event
-	736,  // 1052: header.SchedulerTask.ctx:type_name -> common.Context
-	736,  // 1053: header.CreditSpendEntry.ctx:type_name -> common.Context
-	431,  // 1054: header.CreditSpendEntry.data:type_name -> header.CreditEntryData
-	424,  // 1055: header.CreditEntryData.agent:type_name -> header.CreditEntryDataAgent
-	426,  // 1056: header.CreditEntryData.zalo_zns:type_name -> header.CreditEntryDataZaloZNS
-	430,  // 1057: header.CreditEntryData.zalo_active_message:type_name -> header.CreditEntryDataZaloActiveMessage
-	425,  // 1058: header.CreditEntryData.email:type_name -> header.CreditEntryDataEmail
-	423,  // 1059: header.CreditEntryData.file:type_name -> header.CreditEntryDataId
-	429,  // 1060: header.CreditEntryData.zalo_request_call:type_name -> header.CreditEntryDataZaloRequestCall
-	434,  // 1061: header.CreditEntryData.llm_completion:type_name -> header.CreditEntryDataLLMCompletion
-	435,  // 1062: header.CreditEntryData.text_embedding:type_name -> header.CreditEntryDataTextEmbedding
-	432,  // 1063: header.CreditEntryData.ai_training:type_name -> header.CreditEntryDataAITraining
-	433,  // 1064: header.CreditEntryData.ai_message:type_name -> header.CreditEntryDataAIMessage
-	433,  // 1065: header.CreditEntryData.ai_follow_message:type_name -> header.CreditEntryDataAIMessage
-	427,  // 1066: header.CreditEntryData.manual_messenger_message:type_name -> header.CreditEntryDataManualMessengerMessage
-	428,  // 1067: header.CreditEntryData.zalo_personal_message:type_name -> header.CreditEntryDataZaloPersonalMessage
-	736,  // 1068: header.CreditSpendEntries.ctx:type_name -> common.Context
-	422,  // 1069: header.CreditSpendEntries.entries:type_name -> header.CreditSpendEntry
-	736,  // 1070: header.TrySpendCreditResponse.ctx:type_name -> common.Context
-	736,  // 1071: header.CreditSpendReportResponse.ctx:type_name -> common.Context
-	438,  // 1072: header.CreditSpendReportResponse.datas:type_name -> header.CreditSpendReportResponseData
-	736,  // 1073: header.AccSub.ctx:type_name -> common.Context
-	742,  // 1074: header.AccSub.account:type_name -> account.Account
-	747,  // 1075: header.AccSub.subscription:type_name -> account.Subscription
-	736,  // 1076: header.AccSubs.ctx:type_name -> common.Context
-	440,  // 1077: header.AccSubs.accsub:type_name -> header.AccSub
-	736,  // 1078: header.ConvoReportRequest.ctx:type_name -> common.Context
-	450,  // 1079: header.ConvoReportRequest.conditions:type_name -> header.WorkflowCondition
-	742,  // 1080: header.ConvoReportRequest.account:type_name -> account.Account
-	736,  // 1081: header.ConvoReportResponse.ctx:type_name -> common.Context
-	446,  // 1082: header.ConvoReportResponse.metrics:type_name -> header.ConvoReportEntry
-	450,  // 1083: header.WorkflowGoal.condition:type_name -> header.WorkflowCondition
-	450,  // 1084: header.WorkflowTrigger.condition:type_name -> header.WorkflowCondition
-	89,   // 1085: header.WorkflowCondition.channel:type_name -> header.ChannelCondition
-	748,  // 1086: header.WorkflowCondition.boolean:type_name -> header.BooleanCondition
-	749,  // 1087: header.WorkflowCondition.number:type_name -> header.NumberCondition
-	750,  // 1088: header.WorkflowCondition.datetime:type_name -> header.DatetimeCondition
-	751,  // 1089: header.WorkflowCondition.text:type_name -> header.TextCondition
-	449,  // 1090: header.WorkflowCondition.timming:type_name -> header.WorkflowTimming
-	451,  // 1091: header.WorkflowCondition.llm:type_name -> header.LLMCondition
-	450,  // 1092: header.WorkflowCondition.filter:type_name -> header.WorkflowCondition
-	622,  // 1093: header.WorkflowCondition.aggregate:type_name -> header.EventAggregate
-	450,  // 1094: header.WorkflowCondition.all:type_name -> header.WorkflowCondition
-	450,  // 1095: header.WorkflowCondition.one:type_name -> header.WorkflowCondition
-	450,  // 1096: header.WorkflowCondition.sequence:type_name -> header.WorkflowCondition
-	489,  // 1097: header.LLMCondition.instruction_block:type_name -> header.Block
-	560,  // 1098: header.LLMCondition.functions:type_name -> header.AIFunction
-	393,  // 1099: header.LLMCondition.json_schema:type_name -> header.LLMResponseJSONSchemaFormat
-	560,  // 1100: header.LLMCondition.tool_choice_function:type_name -> header.AIFunction
-	736,  // 1101: header.WorkflowLogRequest.ctx:type_name -> common.Context
-	736,  // 1102: header.Workflow.ctx:type_name -> common.Context
-	448,  // 1103: header.Workflow.triggers:type_name -> header.WorkflowTrigger
-	448,  // 1104: header.Workflow.computed_triggers:type_name -> header.WorkflowTrigger
-	450,  // 1105: header.Workflow.condition:type_name -> header.WorkflowCondition
-	450,  // 1106: header.Workflow.computed_condition:type_name -> header.WorkflowCondition
-	706,  // 1107: header.Workflow.actions:type_name -> header.Workflow.ActionsEntry
-	707,  // 1108: header.Workflow.computed_actions:type_name -> header.Workflow.ComputedActionsEntry
-	447,  // 1109: header.Workflow.goal:type_name -> header.WorkflowGoal
-	450,  // 1110: header.Workflow.exit_when:type_name -> header.WorkflowCondition
-	455,  // 1111: header.LLMToolCall.function:type_name -> header.LLMToolFunction
-	456,  // 1112: header.OpenAIMessageContent.image_url:type_name -> header.OpenAIMessageContentImageUrl
-	458,  // 1113: header.OpenAIMessageContent.prompt_cache_breakpoint:type_name -> header.OpenAIMessageContentPromptCacheBreakpoint
-	457,  // 1114: header.LLMChatHistoryEntry.contents:type_name -> header.OpenAIMessageContent
-	454,  // 1115: header.LLMChatHistoryEntry.tool:type_name -> header.LLMToolCall
-	454,  // 1116: header.LLMChatHistoryEntry.tool_calls:type_name -> header.LLMToolCall
-	708,  // 1117: header.LLMChatHistoryEntry.fields:type_name -> header.LLMChatHistoryEntry.FieldsEntry
-	112,  // 1118: header.LLMChatHistoryEntry.attachments:type_name -> header.Attachment
-	461,  // 1119: header.LLMChatHistoryEntry.trace:type_name -> header.AIAgentTrace
-	489,  // 1120: header.LLMChatHistoryEntry.block:type_name -> header.Block
-	736,  // 1121: header.AIAgentTrace.ctx:type_name -> common.Context
-	460,  // 1122: header.AIAgentTrace.context_documents:type_name -> header.AIDataEntryUsed
-	454,  // 1123: header.AIAgentTrace.tool_calls:type_name -> header.LLMToolCall
-	525,  // 1124: header.AIAgentTrace.override_rules:type_name -> header.AIAgentOverrideRule
-	286,  // 1125: header.AIAgentTrace.context_discounts:type_name -> header.Discount
-	289,  // 1126: header.AIAgentTrace.context_products:type_name -> header.Product
-	736,  // 1127: header.WorkflowLog.ctx:type_name -> common.Context
-	709,  // 1128: header.WorkflowLog.data:type_name -> header.WorkflowLog.DataEntry
-	75,   // 1129: header.WorkflowLog.event:type_name -> header.Event
-	74,   // 1130: header.WorkflowLog.by:type_name -> header.By
-	736,  // 1131: header.TicketType.ctx:type_name -> common.Context
-	58,   // 1132: header.TicketType.defs:type_name -> header.AttributeDefinition
-	477,  // 1133: header.TicketType.permissions:type_name -> header.ResourceGroupMember
-	309,  // 1134: header.TicketType.error:type_name -> header.Error
-	736,  // 1135: header.TicketTemplate.ctx:type_name -> common.Context
-	105,  // 1136: header.TicketTemplate.message:type_name -> header.Message
-	117,  // 1137: header.TicketTemplate.tags:type_name -> header.Tag
-	43,   // 1138: header.TicketTemplate.attrs:type_name -> header.Attribute
-	309,  // 1139: header.TicketTemplate.error:type_name -> header.Error
-	736,  // 1140: header.RecordTemplate.ctx:type_name -> common.Context
-	489,  // 1141: header.RecordTemplate.description:type_name -> header.Block
-	191,  // 1142: header.RecordTemplate.form:type_name -> header.Form
-	117,  // 1143: header.RecordTemplate.tags:type_name -> header.Tag
-	468,  // 1144: header.RecordTemplate.associations:type_name -> header.RecordAssociation
-	267,  // 1145: header.RecordTemplate.items:type_name -> header.OrderItem
-	304,  // 1146: header.RecordTemplate.fields:type_name -> header.KV
-	309,  // 1147: header.RecordTemplate.error:type_name -> header.Error
-	736,  // 1148: header.RecordType.ctx:type_name -> common.Context
-	58,   // 1149: header.RecordType.defs:type_name -> header.AttributeDefinition
-	92,   // 1150: header.RecordType.members:type_name -> header.ConversationMember
-	477,  // 1151: header.RecordType.permissions:type_name -> header.ResourceGroupMember
-	309,  // 1152: header.RecordType.error:type_name -> header.Error
-	736,  // 1153: header.RecordPipeline.ctx:type_name -> common.Context
-	736,  // 1154: header.RecordAssociation.ctx:type_name -> common.Context
-	736,  // 1155: header.Record.ctx:type_name -> common.Context
-	92,   // 1156: header.Record.members:type_name -> header.ConversationMember
-	489,  // 1157: header.Record.description:type_name -> header.Block
-	467,  // 1158: header.Record.stages:type_name -> header.RecordPipeline
-	117,  // 1159: header.Record.tags:type_name -> header.Tag
-	50,   // 1160: header.Record.touchpoint:type_name -> header.Touchpoint
-	109,  // 1161: header.Record.pongs:type_name -> header.MessagePong
-	304,  // 1162: header.Record.fields:type_name -> header.KV
-	103,  // 1163: header.Record.ratings:type_name -> header.Rating
-	75,   // 1164: header.Record.matched_event:type_name -> header.Event
-	75,   // 1165: header.Record.last_event:type_name -> header.Event
-	309,  // 1166: header.Record.error:type_name -> header.Error
-	267,  // 1167: header.Record.items:type_name -> header.OrderItem
-	229,  // 1168: header.Record.attachments:type_name -> header.File
-	468,  // 1169: header.Record.associations:type_name -> header.RecordAssociation
-	75,   // 1170: header.Record.unread_event:type_name -> header.Event
-	745,  // 1171: header.Record.utm:type_name -> common.SessionCampaign
-	736,  // 1172: header.Ticket.ctx:type_name -> common.Context
-	92,   // 1173: header.Ticket.members:type_name -> header.ConversationMember
-	43,   // 1174: header.Ticket.attrs:type_name -> header.Attribute
-	105,  // 1175: header.Ticket.description:type_name -> header.Message
-	117,  // 1176: header.Ticket.tags:type_name -> header.Tag
-	49,   // 1177: header.Ticket.users:type_name -> header.User
-	50,   // 1178: header.Ticket.touchpoint:type_name -> header.Touchpoint
-	75,   // 1179: header.Ticket.last_internal_message_sent:type_name -> header.Event
-	91,   // 1180: header.Ticket.assigned_to:type_name -> header.RouteResult
-	91,   // 1181: header.Ticket.reassigned_to:type_name -> header.RouteResult
-	304,  // 1182: header.Ticket.fields:type_name -> header.KV
-	103,  // 1183: header.Ticket.ratings:type_name -> header.Rating
-	75,   // 1184: header.Ticket.matched_event:type_name -> header.Event
-	75,   // 1185: header.Ticket.last_event:type_name -> header.Event
-	309,  // 1186: header.Ticket.error:type_name -> header.Error
-	710,  // 1187: header.Ticket.memberM:type_name -> header.Ticket.MemberMEntry
-	471,  // 1188: header.Ticket.read_receipts:type_name -> header.ReceiptMember
-	736,  // 1189: header.ReceiptMember.ctx:type_name -> common.Context
-	75,   // 1190: header.TicketHistoryEntry.event:type_name -> header.Event
-	75,   // 1191: header.TicketHistoryEntry.ref_comment:type_name -> header.Event
-	736,  // 1192: header.ListTicketRequest.ctx:type_name -> common.Context
-	450,  // 1193: header.ListTicketRequest.condition:type_name -> header.WorkflowCondition
-	50,   // 1194: header.ListTicketRequest.touchpoint:type_name -> header.Touchpoint
-	736,  // 1195: header.LiveUserView.ctx:type_name -> common.Context
-	450,  // 1196: header.LiveUserView.condition:type_name -> header.WorkflowCondition
-	711,  // 1197: header.LiveUserView.metrics:type_name -> header.LiveUserView.MetricsEntry
-	736,  // 1198: header.BotTemplate.ctx:type_name -> common.Context
-	736,  // 1199: header.ResourceGroupMember.ctx:type_name -> common.Context
-	736,  // 1200: header.SLAPolicy.ctx:type_name -> common.Context
-	752,  // 1201: header.SLAPolicy.business_hours:type_name -> account.BusinessHours
-	640,  // 1202: header.SLAPolicy.conditions:type_name -> header.RecordFilterCondition
-	744,  // 1203: header.SLAPolicy.convo_conditions:type_name -> account.ConvoFilter
-	712,  // 1204: header.ArticleSEOSetting.page_title:type_name -> header.ArticleSEOSetting.PageTitleEntry
-	713,  // 1205: header.ArticleSEOSetting.meta_description:type_name -> header.ArticleSEOSetting.MetaDescriptionEntry
-	714,  // 1206: header.ArticleSEOSetting.social_title:type_name -> header.ArticleSEOSetting.SocialTitleEntry
-	715,  // 1207: header.ArticleSEOSetting.social_description:type_name -> header.ArticleSEOSetting.SocialDescriptionEntry
-	736,  // 1208: header.Article.ctx:type_name -> common.Context
-	482,  // 1209: header.Article.topics:type_name -> header.ArticleTopic
-	716,  // 1210: header.Article.i18n_title:type_name -> header.Article.I18nTitleEntry
-	479,  // 1211: header.Article.seo_setting:type_name -> header.ArticleSEOSetting
-	717,  // 1212: header.Article.i18n_content:type_name -> header.Article.I18nContentEntry
-	718,  // 1213: header.Article.i18n_slug:type_name -> header.Article.I18nSlugEntry
-	736,  // 1214: header.ArticleCategory.ctx:type_name -> common.Context
-	719,  // 1215: header.ArticleCategory.i18n_title:type_name -> header.ArticleCategory.I18nTitleEntry
-	720,  // 1216: header.ArticleCategory.i18n_description:type_name -> header.ArticleCategory.I18nDescriptionEntry
-	481,  // 1217: header.ArticleCategory.article_categories:type_name -> header.ArticleCategory
-	721,  // 1218: header.ArticleCategory.i18n_slug:type_name -> header.ArticleCategory.I18nSlugEntry
-	736,  // 1219: header.ArticleTopic.ctx:type_name -> common.Context
-	722,  // 1220: header.ArticleTopic.title:type_name -> header.ArticleTopic.TitleEntry
-	736,  // 1221: header.ArticleTopics.ctx:type_name -> common.Context
-	482,  // 1222: header.ArticleTopics.topics:type_name -> header.ArticleTopic
-	736,  // 1223: header.ArticleTopicRequest.ctx:type_name -> common.Context
-	736,  // 1224: header.KnowledgeBase.ctx:type_name -> common.Context
-	737,  // 1225: header.KnowledgeBase.name:type_name -> header.I18nString
-	737,  // 1226: header.KnowledgeBase.description:type_name -> header.I18nString
-	229,  // 1227: header.KnowledgeBase.logo:type_name -> header.File
-	229,  // 1228: header.KnowledgeBase.favikon:type_name -> header.File
-	463,  // 1229: header.KnowledgeBase.ticket_type:type_name -> header.TicketType
-	477,  // 1230: header.KnowledgeBase.permissions:type_name -> header.ResourceGroupMember
-	723,  // 1231: header.KnowledgeBase.i18n_title:type_name -> header.KnowledgeBase.I18nTitleEntry
-	724,  // 1232: header.KnowledgeBase.i18n_description:type_name -> header.KnowledgeBase.I18nDescriptionEntry
-	487,  // 1233: header.KnowledgeBase.home_page:type_name -> header.KnowledgeBasePageStyle
-	486,  // 1234: header.KnowledgeBase.article_page:type_name -> header.KnowledgeBaseArticlePageSetting
-	487,  // 1235: header.KnowledgeBase.category_page:type_name -> header.KnowledgeBasePageStyle
-	487,  // 1236: header.KnowledgeBaseArticlePageSetting.style:type_name -> header.KnowledgeBasePageStyle
-	736,  // 1237: header.Job.ctx:type_name -> common.Context
-	489,  // 1238: header.Block.content:type_name -> header.Block
-	725,  // 1239: header.Block.input_options:type_name -> header.Block.InputOption
-	200,  // 1240: header.Block.style:type_name -> header.Style
-	229,  // 1241: header.Block.image:type_name -> header.File
-	726,  // 1242: header.Block.attrs:type_name -> header.Block.AttrsEntry
-	490,  // 1243: header.Block.llm_input_retry_policy:type_name -> header.LLMInputRetryPolicy
-	736,  // 1244: header.TicketUpdatedNotiEmail.ctx:type_name -> common.Context
-	470,  // 1245: header.TicketUpdatedNotiEmail.assigned_tickets:type_name -> header.Ticket
-	75,   // 1246: header.TicketUpdatedNotiEmail.updated_events:type_name -> header.Event
-	470,  // 1247: header.TicketUpdatedNotiEmail.new_tickets:type_name -> header.Ticket
-	470,  // 1248: header.TicketUpdatedNotiEmail.high_risk_sla_tickets:type_name -> header.Ticket
-	470,  // 1249: header.TicketUpdatedNotiEmail.breached_sla_tickets:type_name -> header.Ticket
-	736,  // 1250: header.ResetPasswordEmail.ctx:type_name -> common.Context
-	736,  // 1251: header.AgentProfile.ctx:type_name -> common.Context
-	229,  // 1252: header.AgentProfile.avatar:type_name -> header.File
-	741,  // 1253: header.AgentProfile.last_seen:type_name -> account.Presence
-	495,  // 1254: header.AgentProfile.accounts:type_name -> header.AgentAccount
-	740,  // 1255: header.AgentProfile.agent:type_name -> account.Agent
-	736,  // 1256: header.AgentAccount.ctx:type_name -> common.Context
-	736,  // 1257: header.InvitationLink.ctx:type_name -> common.Context
-	229,  // 1258: header.InvitationLink.account_logo:type_name -> header.File
-	736,  // 1259: header.ProfileEmailUsage.ctx:type_name -> common.Context
-	736,  // 1260: header.InviteRequest.ctx:type_name -> common.Context
-	736,  // 1261: header.JoinAccountRequest.ctx:type_name -> common.Context
-	736,  // 1262: header.PromotionCode.ctx:type_name -> common.Context
-	736,  // 1263: header.SubizPromotionProgram.ctx:type_name -> common.Context
-	736,  // 1264: header.PromotionCodeUsage.ctx:type_name -> common.Context
-	753,  // 1265: header.PromotionCodeUsage.invoices:type_name -> account.Invoice
-	743,  // 1266: header.PromotionCodeUsage.bills:type_name -> account.Bill
-	736,  // 1267: header.SubizPaymentMethod.ctx:type_name -> common.Context
-	736,  // 1268: header.BankAccount.ctx:type_name -> common.Context
-	736,  // 1269: header.SuggestLeadFieldRequest.ctx:type_name -> common.Context
-	450,  // 1270: header.SuggestLeadFieldRequest.condition:type_name -> header.WorkflowCondition
-	736,  // 1271: header.UsersRequest.ctx:type_name -> common.Context
-	450,  // 1272: header.UsersRequest.condition:type_name -> header.WorkflowCondition
-	511,  // 1273: header.CountRecipientsRequest.audience:type_name -> header.UsersRequest
-	727,  // 1274: header.CountRecipientsRequest.zns_validation:type_name -> header.CountRecipientsRequest.ZNSValidation
-	662,  // 1275: header.CountRecipientsRequest.recipient_page:type_name -> header.CampaignRecipientPage
-	49,   // 1276: header.CountRecipientsResponse.valid_users:type_name -> header.User
-	49,   // 1277: header.CountRecipientsResponse.invalid_users:type_name -> header.User
-	736,  // 1278: header.BankTransferRequest.ctx:type_name -> common.Context
-	50,   // 1279: header.BankTransferRequest.touchpoint:type_name -> header.Touchpoint
-	736,  // 1280: header.ReportUserEventRequest.ctx:type_name -> common.Context
-	736,  // 1281: header.ReportUserEventResponse.ctx:type_name -> common.Context
-	515,  // 1282: header.ReportUserEventResponse.entries:type_name -> header.ReportUserEventEntry
-	736,  // 1283: header.CounterReportResponse.ctx:type_name -> common.Context
-	518,  // 1284: header.CounterReportResponse.datas:type_name -> header.CounterReportResponseData
-	736,  // 1285: header.CounterDataPoints.ctx:type_name -> common.Context
-	521,  // 1286: header.CounterDataPoints.data_points:type_name -> header.CounterDataPoint
-	736,  // 1287: header.CounterDataPoint.ctx:type_name -> common.Context
-	736,  // 1288: header.SetupFeatureStatus.ctx:type_name -> common.Context
-	736,  // 1289: header.ArticleNode.ctx:type_name -> common.Context
-	730,  // 1290: header.ArticleNode.i18n_title:type_name -> header.ArticleNode.I18nTitleEntry
-	523,  // 1291: header.ArticleNode.children:type_name -> header.ArticleNode
-	570,  // 1292: header.AIAgentOverrideRule.intent:type_name -> header.AIIntent
-	450,  // 1293: header.AIAgentOverrideRule.condition:type_name -> header.WorkflowCondition
-	159,  // 1294: header.AIAgentOverrideRule.frequently:type_name -> header.Frequently
-	560,  // 1295: header.AIAgentOverrideRule.actions:type_name -> header.AIFunction
-	736,  // 1296: header.SenAgentSessionListRequest.ctx:type_name -> common.Context
-	736,  // 1297: header.SenAgentRunListRequest.ctx:type_name -> common.Context
-	736,  // 1298: header.SenPendingActionListRequest.ctx:type_name -> common.Context
-	736,  // 1299: header.SenActionReviewRequest.ctx:type_name -> common.Context
-	739,  // 1300: header.SenActionReviewRequest.edited_params:type_name -> google.protobuf.Struct
-	736,  // 1301: header.SenActivityListRequest.ctx:type_name -> common.Context
-	736,  // 1302: header.SenActivity.ctx:type_name -> common.Context
-	739,  // 1303: header.SenActivity.input:type_name -> google.protobuf.Struct
-	754,  // 1304: header.SenActivity.result:type_name -> google.protobuf.Value
-	105,  // 1305: header.SenActivity.sent_messages:type_name -> header.Message
-	309,  // 1306: header.SenActivity.error:type_name -> header.Error
-	531,  // 1307: header.SenActivity.http_response:type_name -> header.SenActivityHttpResponse
-	736,  // 1308: header.SenAgentSession.ctx:type_name -> common.Context
-	535,  // 1309: header.SenAgentSession.memory:type_name -> header.SenMemoryItem
-	536,  // 1310: header.SenAgentSession.plan:type_name -> header.SenPlanItem
-	537,  // 1311: header.SenAgentSession.timers:type_name -> header.SenTimer
-	532,  // 1312: header.SenAgentSession.last_successful_action:type_name -> header.SenActivity
-	736,  // 1313: header.SenAgentRun.ctx:type_name -> common.Context
-	309,  // 1314: header.SenAgentRun.error:type_name -> header.Error
-	534,  // 1315: header.AgentResponsibility.subscriptions:type_name -> header.SenSubscription
-	533,  // 1316: header.AgentResponsibility.action_policies:type_name -> header.SenActionPolicy
-	551,  // 1317: header.AgentResponsibility.company:type_name -> header.AIAgentBrand
-	105,  // 1318: header.AgentResponsibility.context_guard_message:type_name -> header.Message
-	560,  // 1319: header.AgentResponsibility.functions:type_name -> header.AIFunction
-	105,  // 1320: header.AgentResponsibility.error_message:type_name -> header.Message
-	557,  // 1321: header.AgentResponsibility.init_flow:type_name -> header.InitFlow
-	525,  // 1322: header.AgentResponsibility.override_rules:type_name -> header.AIAgentOverrideRule
-	525,  // 1323: header.AgentResponsibility.follow_up_rules:type_name -> header.AIAgentOverrideRule
-	191,  // 1324: header.AgentResponsibility.collect_user_information:type_name -> header.Form
-	105,  // 1325: header.AgentResponsibility.welcome_message:type_name -> header.Message
-	134,  // 1326: header.AgentResponsibility.welcome_message_triggers:type_name -> header.Trigger
-	159,  // 1327: header.AgentResponsibility.welcome_message_initiative_frequency:type_name -> header.Frequently
-	556,  // 1328: header.AgentResponsibility.usage_limit:type_name -> header.AIAgentUsageLimit
-	553,  // 1329: header.AgentResponsibility.custom_webhook:type_name -> header.AIAgentWebhook
-	736,  // 1330: header.SenAgent.ctx:type_name -> common.Context
-	558,  // 1331: header.SenAgent.data_store:type_name -> header.AIDataStore
-	534,  // 1332: header.SenAgent.subscriptions:type_name -> header.SenSubscription
-	533,  // 1333: header.SenAgent.action_policies:type_name -> header.SenActionPolicy
-	548,  // 1334: header.SenAgent.issues:type_name -> header.SenFeasibilityIssue
-	736,  // 1335: header.SenAction.ctx:type_name -> common.Context
-	559,  // 1336: header.SenAction.parameters:type_name -> header.JSONSchema
-	304,  // 1337: header.SenAction.webhook_headers:type_name -> header.KV
-	304,  // 1338: header.SenAction.annotations:type_name -> header.KV
-	736,  // 1339: header.SenMcpServer.ctx:type_name -> common.Context
-	304,  // 1340: header.SenMcpServer.headers:type_name -> header.KV
-	736,  // 1341: header.SenSessionAction.ctx:type_name -> common.Context
-	382,  // 1342: header.SenSessionAction.action:type_name -> header.WorkflowAction
-	544,  // 1343: header.SenSessionAction.evidence:type_name -> header.SenEvidence
-	754,  // 1344: header.SenSessionAction.result:type_name -> google.protobuf.Value
-	739,  // 1345: header.SenSessionAction.params:type_name -> google.protobuf.Struct
-	739,  // 1346: header.SenSessionAction.edited_params:type_name -> google.protobuf.Struct
-	736,  // 1347: header.SenApprovalRequest.ctx:type_name -> common.Context
-	382,  // 1348: header.SenApprovalRequest.edited_action:type_name -> header.WorkflowAction
-	736,  // 1349: header.SuggestSenAgentSpecRequest.ctx:type_name -> common.Context
-	541,  // 1350: header.SuggestSenAgentSpecRequest.agent:type_name -> header.SenAgent
-	736,  // 1351: header.TestSenAgentRequest.ctx:type_name -> common.Context
-	541,  // 1352: header.TestSenAgentRequest.agent:type_name -> header.SenAgent
-	75,   // 1353: header.TestSenAgentRequest.signals:type_name -> header.Event
-	736,  // 1354: header.SenAgentRunControlRequest.ctx:type_name -> common.Context
-	736,  // 1355: header.AIAgent.ctx:type_name -> common.Context
-	229,  // 1356: header.AIAgent.avatar:type_name -> header.File
-	524,  // 1357: header.AIAgent.guardrails:type_name -> header.AIAgentGuardrail
-	551,  // 1358: header.AIAgent.company:type_name -> header.AIAgentBrand
-	560,  // 1359: header.AIAgent.functions:type_name -> header.AIFunction
-	105,  // 1360: header.AIAgent.error_message:type_name -> header.Message
-	558,  // 1361: header.AIAgent.data_store:type_name -> header.AIDataStore
-	557,  // 1362: header.AIAgent.init_flow:type_name -> header.InitFlow
-	525,  // 1363: header.AIAgent.override_rules:type_name -> header.AIAgentOverrideRule
-	525,  // 1364: header.AIAgent.follow_up_rules:type_name -> header.AIAgentOverrideRule
-	191,  // 1365: header.AIAgent.collect_user_information:type_name -> header.Form
-	105,  // 1366: header.AIAgent.welcome_message:type_name -> header.Message
-	134,  // 1367: header.AIAgent.welcome_message_triggers:type_name -> header.Trigger
-	159,  // 1368: header.AIAgent.welcome_message_initiative_frequency:type_name -> header.Frequently
-	556,  // 1369: header.AIAgent.usage_limit:type_name -> header.AIAgentUsageLimit
-	553,  // 1370: header.AIAgent.custom_webhook:type_name -> header.AIAgentWebhook
-	304,  // 1371: header.AIAgentWebhook.headers:type_name -> header.KV
-	736,  // 1372: header.AIAgentTestcase.ctx:type_name -> common.Context
-	459,  // 1373: header.AIAgentTestcase.messages:type_name -> header.LLMChatHistoryEntry
-	95,   // 1374: header.AIAgentTestcase.conversation:type_name -> header.Conversation
-	49,   // 1375: header.AIAgentTestcase.user:type_name -> header.User
-	736,  // 1376: header.AIAgentTestResult.ctx:type_name -> common.Context
-	459,  // 1377: header.AIAgentTestResult.messages:type_name -> header.LLMChatHistoryEntry
-	95,   // 1378: header.AIAgentTestResult.conversation:type_name -> header.Conversation
-	49,   // 1379: header.AIAgentTestResult.user:type_name -> header.User
-	461,  // 1380: header.AIAgentTestResult.trace:type_name -> header.AIAgentTrace
-	459,  // 1381: header.AIAgentTestResult.output_message:type_name -> header.LLMChatHistoryEntry
-	105,  // 1382: header.AIAgentUsageLimit.warning_message:type_name -> header.Message
-	141,  // 1383: header.InitFlow.action:type_name -> header.BotAction
-	134,  // 1384: header.InitFlow.triggers:type_name -> header.Trigger
-	159,  // 1385: header.InitFlow.initiative_frequency:type_name -> header.Frequently
-	135,  // 1386: header.InitFlow.conditions:type_name -> header.BotCondition
-	84,   // 1387: header.InitFlow.rule:type_name -> header.Rule
-	731,  // 1388: header.JSONSchema.properties:type_name -> header.JSONSchema.PropertiesEntry
-	559,  // 1389: header.JSONSchema.items:type_name -> header.JSONSchema
-	304,  // 1390: header.AIFunction.headers:type_name -> header.KV
-	304,  // 1391: header.AIFunction.dynamic_headers:type_name -> header.KV
-	559,  // 1392: header.AIFunction.parameters:type_name -> header.JSONSchema
-	566,  // 1393: header.AIFunction.system_create_ticket:type_name -> header.CreateTicketFunction
-	565,  // 1394: header.AIFunction.workflow:type_name -> header.AutomationFunction
-	564,  // 1395: header.AIFunction.update_information:type_name -> header.UpdateUserInformation
-	563,  // 1396: header.AIFunction.collect_user_information:type_name -> header.CollectUserInformation
-	131,  // 1397: header.AIFunction.assign_agent:type_name -> header.AssignRequest
-	569,  // 1398: header.AIFunction.list_user_records:type_name -> header.ListUserRecordsFunction
-	568,  // 1399: header.AIFunction.create_user_record:type_name -> header.CreateUserRecordFunction
-	567,  // 1400: header.AIFunction.update_user_record:type_name -> header.UpdateUserRecordFunction
-	191,  // 1401: header.AIFunction.system_schedule_appointment:type_name -> header.Form
-	560,  // 1402: header.AIFunction.functions:type_name -> header.AIFunction
-	105,  // 1403: header.AIFunction.welcome_message:type_name -> header.Message
-	105,  // 1404: header.AIFunction.welcome_messages:type_name -> header.Message
-	134,  // 1405: header.AIFunction.welcome_message_triggers:type_name -> header.Trigger
-	159,  // 1406: header.AIFunction.welcome_message_initiative_frequency:type_name -> header.Frequently
-	552,  // 1407: header.AIFunction.ai_agent:type_name -> header.AIAgent
-	105,  // 1408: header.AIFunction.message:type_name -> header.Message
-	561,  // 1409: header.AIFunction.unlock_knowledge:type_name -> header.UnlockKnowledge
-	562,  // 1410: header.CollectUserInformation.attributes:type_name -> header.CollectInfomationAttribute
-	450,  // 1411: header.AutomationFunction.condition:type_name -> header.WorkflowCondition
-	732,  // 1412: header.AutomationFunction.actions:type_name -> header.AutomationFunction.ActionsEntry
-	289,  // 1413: header.CrawlResponse.product:type_name -> header.Product
-	289,  // 1414: header.CrawlResponse.products:type_name -> header.Product
-	736,  // 1415: header.AIDataChunk.ctx:type_name -> common.Context
-	736,  // 1416: header.PersistAIDataEntryDocumentRequest.ctx:type_name -> common.Context
-	658,  // 1417: header.PersistAIDataEntryDocumentRequest.batch:type_name -> header.BlockStepBatch
-	736,  // 1418: header.AIDataFolder.ctx:type_name -> common.Context
-	736,  // 1419: header.AIDataEntry.ctx:type_name -> common.Context
-	105,  // 1420: header.AIDataEntry.answer:type_name -> header.Message
-	229,  // 1421: header.AIDataEntry.file:type_name -> header.File
-	489,  // 1422: header.AIDataEntry.document:type_name -> header.Block
-	289,  // 1423: header.AIDataEntry.product:type_name -> header.Product
-	286,  // 1424: header.AIDataEntry.discount:type_name -> header.Discount
-	304,  // 1425: header.AIDataEntry.metadata:type_name -> header.KV
-	560,  // 1426: header.AIDataEntry.functions:type_name -> header.AIFunction
-	570,  // 1427: header.AIDataEntry.intent:type_name -> header.AIIntent
-	450,  // 1428: header.AIDataEntry.condition:type_name -> header.WorkflowCondition
-	736,  // 1429: header.FacebookAdsFlow.ctx:type_name -> common.Context
-	105,  // 1430: header.FacebookAdsFlow.welcome_message:type_name -> header.Message
-	736,  // 1431: header.RuleOrder.ctx:type_name -> common.Context
-	736,  // 1432: header.NotiSetting.ctx:type_name -> common.Context
-	578,  // 1433: header.NotiSetting.web:type_name -> header.NotiSubscription
-	578,  // 1434: header.NotiSetting.email:type_name -> header.NotiSubscription
-	578,  // 1435: header.NotiSetting.instant:type_name -> header.NotiSubscription
-	579,  // 1436: header.NotiSetting.ticket_types:type_name -> header.TicketTypeSubscription
-	581,  // 1437: header.NotiSetting.do_not_disturb:type_name -> header.DoNotDisturb
-	736,  // 1438: header.PushToken.ctx:type_name -> common.Context
-	585,  // 1439: header.ZNSTemplateLayoutComponentButtons.items:type_name -> header.ZNSTemplateLayoutComponentButton
-	587,  // 1440: header.ZNSTemplateLayoutComponentTable.rows:type_name -> header.ZNSTemplateLayoutComponentTableRow
-	589,  // 1441: header.ZNSTemplateLayoutComponentImages.items:type_name -> header.ZNSTemplateLayoutComponentImageItem
-	589,  // 1442: header.ZNSTemplateLayoutComponentLogo.light:type_name -> header.ZNSTemplateLayoutComponentImageItem
-	589,  // 1443: header.ZNSTemplateLayoutComponentLogo.dark:type_name -> header.ZNSTemplateLayoutComponentImageItem
-	590,  // 1444: header.ZNSTemplateLayoutComponent.IMAGES:type_name -> header.ZNSTemplateLayoutComponentImages
-	591,  // 1445: header.ZNSTemplateLayoutComponent.LOGO:type_name -> header.ZNSTemplateLayoutComponentLogo
-	584,  // 1446: header.ZNSTemplateLayoutComponent.TITLE:type_name -> header.ZNSTemplateLayoutComponentItem
-	584,  // 1447: header.ZNSTemplateLayoutComponent.PARAGRAPH:type_name -> header.ZNSTemplateLayoutComponentItem
-	584,  // 1448: header.ZNSTemplateLayoutComponent.OTP:type_name -> header.ZNSTemplateLayoutComponentItem
-	584,  // 1449: header.ZNSTemplateLayoutComponent.VOUCHER:type_name -> header.ZNSTemplateLayoutComponentItem
-	584,  // 1450: header.ZNSTemplateLayoutComponent.PAYMENT:type_name -> header.ZNSTemplateLayoutComponentItem
-	586,  // 1451: header.ZNSTemplateLayoutComponent.BUTTONS:type_name -> header.ZNSTemplateLayoutComponentButtons
-	588,  // 1452: header.ZNSTemplateLayoutComponent.TABLE:type_name -> header.ZNSTemplateLayoutComponentTable
-	592,  // 1453: header.ZNSTemplateComponents.components:type_name -> header.ZNSTemplateLayoutComponent
-	593,  // 1454: header.ZNSTemplateLayout.header:type_name -> header.ZNSTemplateComponents
-	593,  // 1455: header.ZNSTemplateLayout.body:type_name -> header.ZNSTemplateComponents
-	593,  // 1456: header.ZNSTemplateLayout.footer:type_name -> header.ZNSTemplateComponents
-	594,  // 1457: header.ZNSTemplateRequest.layout:type_name -> header.ZNSTemplateLayout
-	583,  // 1458: header.ZNSTemplateRequest.params:type_name -> header.ZNSTemplateParam
-	736,  // 1459: header.ZNSTemplate.ctx:type_name -> common.Context
-	595,  // 1460: header.ZNSTemplate.request:type_name -> header.ZNSTemplateRequest
-	598,  // 1461: header.ZNSTemplate.template:type_name -> header.ZnsTemplate
-	600,  // 1462: header.ZnsTemplate.listParams:type_name -> header.ZNSParamDefinition
-	599,  // 1463: header.ZnsTemplate.listButtons:type_name -> header.ZNSButton
-	736,  // 1464: header.ZNSMedia.ctx:type_name -> common.Context
-	229,  // 1465: header.ZNSMedia.file:type_name -> header.File
-	736,  // 1466: header.EmailSignature.ctx:type_name -> common.Context
-	489,  // 1467: header.EmailSignature.block:type_name -> header.Block
-	736,  // 1468: header.TestMessageRequest.ctx:type_name -> common.Context
-	366,  // 1469: header.TestMessageRequest.message:type_name -> header.MarketingMessage
-	736,  // 1470: header.CreditUsage.ctx:type_name -> common.Context
-	583,  // 1471: header.SendSubizZNSTestRequest.params:type_name -> header.ZNSTemplateParam
-	736,  // 1472: header.MetaAdAccount.ctx:type_name -> common.Context
-	607,  // 1473: header.MetaAdAccount.business:type_name -> header.MetaBusiness
-	736,  // 1474: header.ListAvaiableDiscountsRequest.ctx:type_name -> common.Context
-	275,  // 1475: header.ListAvaiableDiscountsRequest.order:type_name -> header.Order
-	736,  // 1476: header.ListDiscountRequest.ctx:type_name -> common.Context
-	736,  // 1477: header.ZaloFriendRequest.ctx:type_name -> common.Context
-	736,  // 1478: header.ZaloGroup.ctx:type_name -> common.Context
-	229,  // 1479: header.ZaloGroup.avatar:type_name -> header.File
-	229,  // 1480: header.ZaloGroup.full_avatar:type_name -> header.File
-	612,  // 1481: header.ZaloGroup.setting:type_name -> header.ZaloGroupSetting
-	736,  // 1482: header.ZaloPhoneLookupRequest.ctx:type_name -> common.Context
-	616,  // 1483: header.ZaloPersonalAccount.fReqInfo:type_name -> header.ZaloFriendRequestInfo
-	614,  // 1484: header.ZaloPersonalAccount.biz_pkg:type_name -> header.ZaloBusinessPackage
-	615,  // 1485: header.ZaloPersonalAccount.recomm_info:type_name -> header.ZaloRecommendInformation
-	733,  // 1486: header.ZaloPersonalAccount.last_queue_action_ids:type_name -> header.ZaloPersonalAccount.LastQueueActionIdsEntry
-	736,  // 1487: header.ZaloLoginStatus.ctx:type_name -> common.Context
-	736,  // 1488: header.Link.ctx:type_name -> common.Context
-	755,  // 1489: header.Plan.limit:type_name -> common.Limit
-	625,  // 1490: header.FacebookCall.session:type_name -> header.FacebookCallSession
-	736,  // 1491: header.FacebookCallSession.ctx:type_name -> common.Context
-	624,  // 1492: header.FacebookCallSession.sdp_renegotiation:type_name -> header.FacebookSdp
-	624,  // 1493: header.FacebookCallSession.sdp_response:type_name -> header.FacebookSdp
-	736,  // 1494: header.FacebookCallRequest.ctx:type_name -> common.Context
-	736,  // 1495: header.FacebookLabel.ctx:type_name -> common.Context
-	736,  // 1496: header.SetMessengerCallRoutingRequest.ctx:type_name -> common.Context
-	736,  // 1497: header.TiktokVideo.ctx:type_name -> common.Context
-	736,  // 1498: header.RecordFilter.ctx:type_name -> common.Context
-	640,  // 1499: header.RecordFilter.conditions:type_name -> header.RecordFilterCondition
-	736,  // 1500: header.ListRecordTypeActivitiesRequest.ctx:type_name -> common.Context
-	736,  // 1501: header.RecordReportRequest.ctx:type_name -> common.Context
-	640,  // 1502: header.RecordReportRequest.conditions:type_name -> header.RecordFilterCondition
-	638,  // 1503: header.RecordReport.values:type_name -> header.RecordReportValueCount
-	637,  // 1504: header.RecordReport.buckets:type_name -> header.RecordReportBucket
-	638,  // 1505: header.RecordReportBucket.values:type_name -> header.RecordReportValueCount
-	50,   // 1506: header.RecordFilterCondition.touchpoint:type_name -> header.Touchpoint
-	734,  // 1507: header.CreateUploadResponse.required_headers:type_name -> header.CreateUploadResponse.RequiredHeadersEntry
-	309,  // 1508: header.CreateUploadResponse.error:type_name -> header.Error
-	736,  // 1509: header.StartOAuthAuthorizationRequest.ctx:type_name -> common.Context
-	736,  // 1510: header.OAuthAuthorization.ctx:type_name -> common.Context
-	233,  // 1511: header.OAuthAuthorization.client:type_name -> header.OAuthClient
-	736,  // 1512: header.ApproveOAuthAuthorizationRequest.ctx:type_name -> common.Context
-	736,  // 1513: header.ApproveOAuthAuthorizationResponse.ctx:type_name -> common.Context
-	736,  // 1514: header.ExchangeOAuthTokenRequest.ctx:type_name -> common.Context
-	647,  // 1515: header.ExchangeOAuthTokenRequest.client:type_name -> header.OAuthClientAuthentication
-	736,  // 1516: header.LookupMetaConversationIdRequest.ctx:type_name -> common.Context
-	736,  // 1517: header.ZaloPersonalCallSignalRequest.ctx:type_name -> common.Context
-	736,  // 1518: header.CheckCampaignResponse.ctx:type_name -> common.Context
-	49,   // 1519: header.CheckCampaignResponse.valid_users:type_name -> header.User
-	49,   // 1520: header.CheckCampaignResponse.invalid_users:type_name -> header.User
-	736,  // 1521: header.AirbnbBooking.ctx:type_name -> common.Context
-	655,  // 1522: header.BlockStep.splice_text:type_name -> header.BlockTextSplice
-	656,  // 1523: header.BlockStep.splice_content:type_name -> header.BlockContentSplice
-	657,  // 1524: header.BlockStep.set_properties:type_name -> header.BlockProperties
-	489,  // 1525: header.BlockContentSplice.blocks:type_name -> header.Block
-	489,  // 1526: header.BlockProperties.values:type_name -> header.Block
-	654,  // 1527: header.BlockStepBatch.steps:type_name -> header.BlockStep
-	736,  // 1528: header.ChromeExtensionCommand.ctx:type_name -> common.Context
-	661,  // 1529: header.ObjectUpdate.sets:type_name -> header.ObjectFieldSet
-	736,  // 1530: header.Company.ctx:type_name -> common.Context
-	43,   // 1531: header.Company.attributes:type_name -> header.Attribute
-	52,   // 1532: header.Company.labels:type_name -> header.UserLabel
-	309,  // 1533: header.Company.error:type_name -> header.Error
-	736,  // 1534: header.UserCompany.ctx:type_name -> common.Context
-	736,  // 1535: header.MoveRecordsRequest.ctx:type_name -> common.Context
-	736,  // 1536: header.PersistRecordDescriptionRequest.ctx:type_name -> common.Context
-	658,  // 1537: header.PersistRecordDescriptionRequest.batch:type_name -> header.BlockStepBatch
-	738,  // 1538: header.AuditEvent.device:type_name -> common.Device
-	735,  // 1539: header.AuditEvent.details:type_name -> header.AuditEvent.DetailsEntry
-	736,  // 1540: header.AgentSession.ctx:type_name -> common.Context
-	670,  // 1541: header.AgentSession.plan:type_name -> header.AgentPlanItem
-	309,  // 1542: header.AgentSession.error:type_name -> header.Error
-	671,  // 1543: header.AgentSession.activities:type_name -> header.AgentActivity
-	736,  // 1544: header.AgentActivity.ctx:type_name -> common.Context
-	736,  // 1545: header.StopAgentSessionRequest.ctx:type_name -> common.Context
-	736,  // 1546: header.ListAgentSessionsRequest.ctx:type_name -> common.Context
-	736,  // 1547: header.AgentWebhookEvent.ctx:type_name -> common.Context
-	675,  // 1548: header.AgentWebhookEvent.data:type_name -> header.AgentWebhookData
-	669,  // 1549: header.AgentWebhookData.session:type_name -> header.AgentSession
-	38,   // 1550: header.AgentWebhookData.caller:type_name -> header.NotiActor
-	469,  // 1551: header.AgentWebhookData.record:type_name -> header.Record
-	75,   // 1552: header.AgentWebhookData.trigger_comment:type_name -> header.Event
-	75,   // 1553: header.AgentWebhookData.previous_comments:type_name -> header.Event
-	671,  // 1554: header.AgentWebhookData.prompt:type_name -> header.AgentActivity
-	38,   // 1555: header.AgentWebhookData.caller_of_prompt:type_name -> header.NotiActor
-	38,   // 1556: header.AgentWebhookData.by:type_name -> header.NotiActor
-	489,  // 1557: header.Message.I18nBlockEntry.value:type_name -> header.Block
-	489,  // 1558: header.TextComponent.I18nBlockEntry.value:type_name -> header.Block
-	489,  // 1559: header.I18nBlock.I18nEntry.value:type_name -> header.Block
-	489,  // 1560: header.Notif.I18nTitleBlockEntry.value:type_name -> header.Block
-	184,  // 1561: header.ContactComponent.ContactButton.zalo:type_name -> header.ZaloContactComponent
-	183,  // 1562: header.ContactComponent.ContactButton.facebook:type_name -> header.FacebookContactComponent
-	185,  // 1563: header.ContactComponent.ContactButton.call:type_name -> header.CallContactComponent
-	186,  // 1564: header.ContactComponent.ContactButton.chat:type_name -> header.ChatContactComponent
-	187,  // 1565: header.ContactComponent.ContactButton.map:type_name -> header.MapContactComponent
-	737,  // 1566: header.FormField.FormFieldOption.i18n_label:type_name -> header.I18nString
-	489,  // 1567: header.Product.I18nDescriptionBlockEntry.value:type_name -> header.Block
-	559,  // 1568: header.ProductCategory.AttributesEntry.value:type_name -> header.JSONSchema
-	308,  // 1569: header.Error.AttrsEntry.value:type_name -> header.ErrorAttribute
-	308,  // 1570: header.Error.HiddenAttrsEntry.value:type_name -> header.ErrorAttribute
-	382,  // 1571: header.Workflow.ActionsEntry.value:type_name -> header.WorkflowAction
-	382,  // 1572: header.Workflow.ComputedActionsEntry.value:type_name -> header.WorkflowAction
-	92,   // 1573: header.Ticket.MemberMEntry.value:type_name -> header.ConversationMember
-	474,  // 1574: header.LiveUserView.MetricsEntry.value:type_name -> header.LiveViewMetric
-	489,  // 1575: header.Article.I18nContentEntry.value:type_name -> header.Block
-	598,  // 1576: header.CountRecipientsRequest.ZNSValidation.template:type_name -> header.ZnsTemplate
-	728,  // 1577: header.CountRecipientsRequest.ZNSValidation.zns_template_data_field:type_name -> header.CountRecipientsRequest.ZNSValidation.ZnsTemplateDataFieldEntry
-	729,  // 1578: header.CountRecipientsRequest.ZNSValidation.zns_template_default_data:type_name -> header.CountRecipientsRequest.ZNSValidation.ZnsTemplateDefaultDataEntry
-	559,  // 1579: header.JSONSchema.PropertiesEntry.value:type_name -> header.JSONSchema
-	382,  // 1580: header.AutomationFunction.ActionsEntry.value:type_name -> header.WorkflowAction
-	1581, // [1581:1581] is the sub-list for method output_type
-	1581, // [1581:1581] is the sub-list for method input_type
-	1581, // [1581:1581] is the sub-list for extension type_name
-	1581, // [1581:1581] is the sub-list for extension extendee
-	0,    // [0:1581] is the sub-list for field type_name
+	640,  // 174: header.Data.record_counts:type_name -> header.RecordCount
+	478,  // 175: header.Data.resource_group_member:type_name -> header.ResourceGroupMember
+	670,  // 176: header.Data.agent_session:type_name -> header.AgentSession
+	672,  // 177: header.Data.agent_activity:type_name -> header.AgentActivity
+	465,  // 178: header.Data.record_template:type_name -> header.RecordTemplate
+	50,   // 179: header.ConversationMeta.touchpoint:type_name -> header.Touchpoint
+	75,   // 180: header.ConversationMeta.event:type_name -> header.Event
+	737,  // 181: header.StartWorkflowSessionRequest.ctx:type_name -> common.Context
+	138,  // 182: header.StartWorkflowSessionRequest.bot:type_name -> header.Bot
+	141,  // 183: header.StartWorkflowSessionRequest.action:type_name -> header.BotAction
+	75,   // 184: header.StartWorkflowSessionRequest.event:type_name -> header.Event
+	737,  // 185: header.RunAiAgentRequest.ctx:type_name -> common.Context
+	138,  // 186: header.RunAiAgentRequest.bot:type_name -> header.Bot
+	141,  // 187: header.RunAiAgentRequest.action:type_name -> header.BotAction
+	75,   // 188: header.RunAiAgentRequest.event:type_name -> header.Event
+	75,   // 189: header.RunAiAgentRequest.last_message_sent:type_name -> header.Event
+	737,  // 190: header.BotRunRequest.ctx:type_name -> common.Context
+	304,  // 191: header.BotRunRequest.object_contexts:type_name -> header.KV
+	138,  // 192: header.BotRunRequest.bot:type_name -> header.Bot
+	141,  // 193: header.BotRunRequest.action:type_name -> header.BotAction
+	75,   // 194: header.BotRunRequest.event:type_name -> header.Event
+	737,  // 195: header.Rule.ctx:type_name -> common.Context
+	89,   // 196: header.Rule.channel_condition:type_name -> header.ChannelCondition
+	88,   // 197: header.Rule.timming_condition:type_name -> header.TimmingCondition
+	136,  // 198: header.Rule.form_conditions:type_name -> header.Condition
+	136,  // 199: header.Rule.user_conditions:type_name -> header.Condition
+	136,  // 200: header.Rule.user_start_content_view_conditions:type_name -> header.Condition
+	87,   // 201: header.Rule.call:type_name -> header.RingingSetting
+	642,  // 202: header.Rule.ai_conditions:type_name -> header.RuleAICondition
+	215,  // 203: header.RingingSetting.greeting_message:type_name -> header.GreetingAudio
+	215,  // 204: header.RingingSetting.missed_message:type_name -> header.GreetingAudio
+	215,  // 205: header.RingingSetting.menu_message:type_name -> header.GreetingAudio
+	215,  // 206: header.RingingSetting.invalid_option_message:type_name -> header.GreetingAudio
+	84,   // 207: header.RingingSetting.menu_options:type_name -> header.Rule
+	84,   // 208: header.RingingSetting.menu_fallback:type_name -> header.Rule
+	90,   // 209: header.ChannelCondition.locations:type_name -> header.LocationCondition
+	90,   // 210: header.ChannelCondition.not_in_locations:type_name -> header.LocationCondition
+	85,   // 211: header.ChannelCondition.facebook:type_name -> header.FacebookCondition
+	86,   // 212: header.ChannelCondition.tiktok:type_name -> header.TiktokCondition
+	737,  // 213: header.ConversationMember.ctx:type_name -> common.Context
+	74,   // 214: header.ConversationMember.invited_by:type_name -> header.By
+	737,  // 215: header.StartRequest.ctx:type_name -> common.Context
+	49,   // 216: header.StartRequest.user:type_name -> header.User
+	105,  // 217: header.StartRequest.user_message:type_name -> header.Message
+	92,   // 218: header.StartRequest.members:type_name -> header.ConversationMember
+	50,   // 219: header.StartRequest.touchpoint:type_name -> header.Touchpoint
+	190,  // 220: header.StartRequest.form_submission:type_name -> header.FormSubmission
+	99,   // 221: header.StartRequest.google_review:type_name -> header.GoogleReview
+	124,  // 222: header.StartRequest.youtube_video:type_name -> header.YoutubeVideo
+	75,   // 223: header.StartRequest.greeting_message:type_name -> header.Event
+	75,   // 224: header.StartRequest.message_sent:type_name -> header.Event
+	737,  // 225: header.ConversationLog.ctx:type_name -> common.Context
+	680,  // 226: header.ConversationLog.data:type_name -> header.ConversationLog.DataEntry
+	737,  // 227: header.Conversation.ctx:type_name -> common.Context
+	92,   // 228: header.Conversation.members:type_name -> header.ConversationMember
+	117,  // 229: header.Conversation.tags:type_name -> header.Tag
+	50,   // 230: header.Conversation.touchpoint:type_name -> header.Touchpoint
+	75,   // 231: header.Conversation.last_internal_message_sent:type_name -> header.Event
+	75,   // 232: header.Conversation.last_message_sent:type_name -> header.Event
+	91,   // 233: header.Conversation.assigned_to:type_name -> header.RouteResult
+	91,   // 234: header.Conversation.reassigned_to:type_name -> header.RouteResult
+	304,  // 235: header.Conversation.fields:type_name -> header.KV
+	103,  // 236: header.Conversation.ratings:type_name -> header.Rating
+	75,   // 237: header.Conversation.matched_event:type_name -> header.Event
+	102,  // 238: header.Conversation.call:type_name -> header.CallInfo
+	344,  // 239: header.Conversation.call_request:type_name -> header.CallDriverRequest
+	746,  // 240: header.Conversation.traffic_utm:type_name -> common.SessionCampaign
+	190,  // 241: header.Conversation.form_submission:type_name -> header.FormSubmission
+	99,   // 242: header.Conversation.google_review:type_name -> header.GoogleReview
+	124,  // 243: header.Conversation.youtube_video:type_name -> header.YoutubeVideo
+	654,  // 244: header.Conversation.airbnb_booking:type_name -> header.AirbnbBooking
+	631,  // 245: header.Conversation.tiktok_video:type_name -> header.TiktokVideo
+	471,  // 246: header.Conversation.ticket:type_name -> header.Ticket
+	309,  // 247: header.Conversation.error:type_name -> header.Error
+	106,  // 248: header.Conversation.referrer:type_name -> header.MessageReferral
+	96,   // 249: header.Conversation.analysis:type_name -> header.ConversationAnalysis
+	103,  // 250: header.Conversation.rating:type_name -> header.Rating
+	97,   // 251: header.ConversationAnalysis.needs:type_name -> header.CustomerNeed
+	737,  // 252: header.SLAEvent.ctx:type_name -> common.Context
+	101,  // 253: header.GoogleReview.review_rely:type_name -> header.ReviewReply
+	100,  // 254: header.GoogleReview.reviewer:type_name -> header.Reviewer
+	229,  // 255: header.CallInfo.recorded_audio:type_name -> header.File
+	737,  // 256: header.Rating.ctx:type_name -> common.Context
+	490,  // 257: header.Rating.question:type_name -> header.Block
+	737,  // 258: header.Conversations.ctx:type_name -> common.Context
+	95,   // 259: header.Conversations.conversations:type_name -> header.Conversation
+	309,  // 260: header.Conversations.errors:type_name -> header.Error
+	737,  // 261: header.Message.ctx:type_name -> common.Context
+	112,  // 262: header.Message.attachments:type_name -> header.Attachment
+	490,  // 263: header.Message.block:type_name -> header.Block
+	304,  // 264: header.Message.fields:type_name -> header.KV
+	304,  // 265: header.Message.convo_fields:type_name -> header.KV
+	109,  // 266: header.Message.pongs:type_name -> header.MessagePong
+	738,  // 267: header.Message.i18n_quill_delta:type_name -> header.I18nString
+	681,  // 268: header.Message.i18n_block:type_name -> header.Message.I18nBlockEntry
+	108,  // 269: header.Message.story:type_name -> header.InstagramStory
+	106,  // 270: header.Message.referral:type_name -> header.MessageReferral
+	682,  // 271: header.Message.zns_template_data:type_name -> header.Message.ZnsTemplateDataEntry
+	683,  // 272: header.Message.zns_template_default_data:type_name -> header.Message.ZnsTemplateDefaultDataEntry
+	684,  // 273: header.Message.zns_template_data_field:type_name -> header.Message.ZnsTemplateDataFieldEntry
+	738,  // 274: header.Message.i18n_text:type_name -> header.I18nString
+	107,  // 275: header.MessageReferral.ads_context_data:type_name -> header.AdsContextData
+	309,  // 276: header.MessagePong.error:type_name -> header.Error
+	738,  // 277: header.MessageButton.old_i18n_title:type_name -> header.I18nString
+	685,  // 278: header.MessageButton.i18n_title:type_name -> header.MessageButton.I18nTitleEntry
+	110,  // 279: header.GenericElementTemplate.default_action:type_name -> header.MessageButton
+	110,  // 280: header.GenericElementTemplate.buttons:type_name -> header.MessageButton
+	738,  // 281: header.GenericElementTemplate.i18n_title:type_name -> header.I18nString
+	738,  // 282: header.GenericElementTemplate.i18n_subtitle:type_name -> header.I18nString
+	111,  // 283: header.Attachment.elements:type_name -> header.GenericElementTemplate
+	110,  // 284: header.Attachment.buttons:type_name -> header.MessageButton
+	116,  // 285: header.Attachment.quick_replies:type_name -> header.QuickReply
+	121,  // 286: header.Attachment.postback:type_name -> header.Postback
+	75,   // 287: header.Attachment.quote:type_name -> header.Event
+	289,  // 288: header.Attachment.product:type_name -> header.Product
+	116,  // 289: header.Attachment.quick_reply:type_name -> header.QuickReply
+	275,  // 290: header.Attachment.order:type_name -> header.Order
+	229,  // 291: header.Attachment.file:type_name -> header.File
+	191,  // 292: header.Attachment.form:type_name -> header.Form
+	190,  // 293: header.Attachment.form_submission:type_name -> header.FormSubmission
+	115,  // 294: header.Attachment.zalo_call:type_name -> header.ZaloCall
+	61,   // 295: header.Attachment.location:type_name -> header.Location
+	114,  // 296: header.Attachment.zalo_contact:type_name -> header.ZaloContact
+	113,  // 297: header.Attachment.zalo_template:type_name -> header.ZaloTemplate
+	738,  // 298: header.QuickReply.i18n_title:type_name -> header.I18nString
+	737,  // 299: header.Tag.ctx:type_name -> common.Context
+	737,  // 300: header.Template.ctx:type_name -> common.Context
+	105,  // 301: header.Template.message:type_name -> header.Message
+	118,  // 302: header.Template.data:type_name -> header.TemplateData
+	737,  // 303: header.SearchTemplate.ctx:type_name -> common.Context
+	738,  // 304: header.BotPostback.i18n_title:type_name -> header.I18nString
+	737,  // 305: header.TestAIReplyRequest.ctx:type_name -> common.Context
+	105,  // 306: header.TestAIReplyRequest.comment:type_name -> header.Message
+	737,  // 307: header.YoutubeVideo.ctx:type_name -> common.Context
+	737,  // 308: header.Integration.ctx:type_name -> common.Context
+	239,  // 309: header.Integration.setting:type_name -> header.ChannelSetting
+	597,  // 310: header.Integration.zalo_zns_quota:type_name -> header.ZaloOAZNSQuota
+	478,  // 311: header.Integration.permissions:type_name -> header.ResourceGroupMember
+	126,  // 312: header.Integration.airbnb_hosts:type_name -> header.AirbnbHost
+	737,  // 313: header.AirbnbHost.ctx:type_name -> common.Context
+	737,  // 314: header.FacebookBusiness.ctx:type_name -> common.Context
+	128,  // 315: header.FacebookBusiness.created_by:type_name -> header.FacebookAdmin
+	128,  // 316: header.FacebookBusiness.updated_by:type_name -> header.FacebookAdmin
+	737,  // 317: header.FacebookDataset.ctx:type_name -> common.Context
+	128,  // 318: header.FacebookDataset.creator:type_name -> header.FacebookAdmin
+	737,  // 319: header.WorkflowSessionId.ctx:type_name -> common.Context
+	737,  // 320: header.AssignRequest.ctx:type_name -> common.Context
+	75,   // 321: header.AssignRequest.start_event:type_name -> header.Event
+	737,  // 322: header.EndchatSetting.ctx:type_name -> common.Context
+	132,  // 323: header.EndchatSetting.connector_settings:type_name -> header.EndchatConnectorSetting
+	132,  // 324: header.EndchatSetting.global_setting:type_name -> header.EndchatConnectorSetting
+	747,  // 325: header.Trigger.event_attributes:type_name -> header.EventConditionFilter
+	90,   // 326: header.BotCondition.locations:type_name -> header.LocationCondition
+	90,   // 327: header.BotCondition.exclude_locations:type_name -> header.LocationCondition
+	136,  // 328: header.BotCondition.user:type_name -> header.Condition
+	89,   // 329: header.BotCondition.channel_condition:type_name -> header.ChannelCondition
+	737,  // 330: header.VisitProductSiteRequest.ctx:type_name -> common.Context
+	737,  // 331: header.Bot.ctx:type_name -> common.Context
+	141,  // 332: header.Bot.action:type_name -> header.BotAction
+	134,  // 333: header.Bot.triggers:type_name -> header.Trigger
+	159,  // 334: header.Bot.initiative_frequency:type_name -> header.Frequently
+	135,  // 335: header.Bot.conditions:type_name -> header.BotCondition
+	84,   // 336: header.Bot.condition:type_name -> header.Rule
+	105,  // 337: header.Bot.welcome_message:type_name -> header.Message
+	105,  // 338: header.Bot.welcome_messages:type_name -> header.Message
+	737,  // 339: header.Bots.ctx:type_name -> common.Context
+	138,  // 340: header.Bots.bots:type_name -> header.Bot
+	141,  // 341: header.NextBotAction.action:type_name -> header.BotAction
+	140,  // 342: header.BotAction.nexts:type_name -> header.NextBotAction
+	147,  // 343: header.BotAction.jump:type_name -> header.ActionJump
+	148,  // 344: header.BotAction.send_http:type_name -> header.ActionSendHttp
+	151,  // 345: header.BotAction.ask_question:type_name -> header.ActionAskQuestion
+	131,  // 346: header.BotAction.assign:type_name -> header.AssignRequest
+	146,  // 347: header.BotAction.update_conversation:type_name -> header.ActionUpdateConversation
+	152,  // 348: header.BotAction.update_user:type_name -> header.ActionUpdateUser
+	153,  // 349: header.BotAction.update_user_labels:type_name -> header.ActionUpdateUserLabels
+	144,  // 350: header.BotAction.confirm_order:type_name -> header.ActionConfirmOrder
+	143,  // 351: header.BotAction.create_task:type_name -> header.ActionCreateTask
+	145,  // 352: header.BotAction.send_chat_transcript:type_name -> header.ActionSendChatTranscript
+	490,  // 353: header.ActionCreateTask.title_block:type_name -> header.Block
+	490,  // 354: header.ActionCreateTask.note_block:type_name -> header.Block
+	105,  // 355: header.ActionConfirmOrder.messages:type_name -> header.Message
+	105,  // 356: header.ActionConfirmOrder.invalid_messages:type_name -> header.Message
+	304,  // 357: header.ActionUpdateConversation.fields:type_name -> header.KV
+	304,  // 358: header.ActionSendHttp.header:type_name -> header.KV
+	490,  // 359: header.ActionSendHttp.block:type_name -> header.Block
+	105,  // 360: header.ActionSendTyping.message:type_name -> header.Message
+	105,  // 361: header.ActionSendMessage.messages:type_name -> header.Message
+	304,  // 362: header.ActionSendMessage.extra_fields:type_name -> header.KV
+	392,  // 363: header.ActionSendMessage.llm:type_name -> header.ActionLLM
+	105,  // 364: header.ActionSendMessage.alternative_messages:type_name -> header.Message
+	105,  // 365: header.ActionAskQuestion.messages:type_name -> header.Message
+	105,  // 366: header.ActionAskQuestion.resume_message:type_name -> header.Message
+	43,   // 367: header.ActionUpdateUser.attr:type_name -> header.Attribute
+	43,   // 368: header.ActionUpdateUser.attrs:type_name -> header.Attribute
+	155,  // 369: header.BotrunMetrics.metrics:type_name -> header.BotrunMetric
+	686,  // 370: header.ActionrunMetrics.metrics:type_name -> header.ActionrunMetrics.ActionrunMetric
+	737,  // 371: header.RealtimeSubscription.ctx:type_name -> common.Context
+	737,  // 372: header.PollResult.ctx:type_name -> common.Context
+	75,   // 373: header.PollResult.events:type_name -> header.Event
+	737,  // 374: header.PsMessage.ctx:type_name -> common.Context
+	75,   // 375: header.PsMessage.event:type_name -> header.Event
+	737,  // 376: header.AccountWeb.ctx:type_name -> common.Context
+	743,  // 377: header.AccountWeb.account:type_name -> account.Account
+	741,  // 378: header.AccountWeb.agents:type_name -> account.Agent
+	138,  // 379: header.AccountWeb.bots:type_name -> header.Bot
+	174,  // 380: header.AccountWeb.plugins:type_name -> header.WebPlugin
+	270,  // 381: header.AccountWeb.payment_methods:type_name -> header.PaymentMethod
+	61,   // 382: header.AccountWeb.location:type_name -> header.Location
+	165,  // 383: header.WidgetHeader.links:type_name -> header.SocialLink
+	737,  // 384: header.WidgetSetting.ctx:type_name -> common.Context
+	741,  // 385: header.WidgetSetting.agents:type_name -> account.Agent
+	166,  // 386: header.WidgetSetting.header:type_name -> header.WidgetHeader
+	170,  // 387: header.WidgetSetting.offline_form:type_name -> header.WidgetForm
+	170,  // 388: header.WidgetSetting.prechat_form:type_name -> header.WidgetForm
+	171,  // 389: header.WidgetSetting.desktop_button:type_name -> header.WidgetChatButton
+	171,  // 390: header.WidgetSetting.mobile_button:type_name -> header.WidgetChatButton
+	172,  // 391: header.WidgetSetting.greeting:type_name -> header.WidgetGreeting
+	738,  // 392: header.WidgetSetting.caption:type_name -> header.I18nString
+	738,  // 393: header.WidgetSetting.tagline:type_name -> header.I18nString
+	738,  // 394: header.WidgetField.i18n_label:type_name -> header.I18nString
+	738,  // 395: header.WidgetField.i18n_placeholder:type_name -> header.I18nString
+	58,   // 396: header.WidgetField.def:type_name -> header.AttributeDefinition
+	687,  // 397: header.WidgetGroup.i18n_name:type_name -> header.WidgetGroup.I18nNameEntry
+	168,  // 398: header.WidgetForm.fields:type_name -> header.WidgetField
+	169,  // 399: header.WidgetForm.groups:type_name -> header.WidgetGroup
+	738,  // 400: header.WidgetForm.i18n_group_label:type_name -> header.I18nString
+	738,  // 401: header.WidgetForm.i18n_title:type_name -> header.I18nString
+	738,  // 402: header.WidgetForm.i18n_question_label:type_name -> header.I18nString
+	738,  // 403: header.WidgetGreeting.greeting:type_name -> header.I18nString
+	105,  // 404: header.CampaignNotification.user_email:type_name -> header.Message
+	737,  // 405: header.WebPlugin.ctx:type_name -> common.Context
+	134,  // 406: header.WebPlugin.triggers:type_name -> header.Trigger
+	159,  // 407: header.WebPlugin.initiative_frequency:type_name -> header.Frequently
+	135,  // 408: header.WebPlugin.conditions:type_name -> header.BotCondition
+	167,  // 409: header.WebPlugin.chatbox:type_name -> header.WidgetSetting
+	198,  // 410: header.WebPlugin.popup:type_name -> header.Popup
+	182,  // 411: header.WebPlugin.contact:type_name -> header.ContactComponent
+	181,  // 412: header.WebPlugin.notification:type_name -> header.Notif
+	173,  // 413: header.WebPlugin.conversion_notification:type_name -> header.CampaignNotification
+	738,  // 414: header.TextComponent.i18n_html:type_name -> header.I18nString
+	738,  // 415: header.TextComponent.i18n_quill_delta:type_name -> header.I18nString
+	490,  // 416: header.TextComponent.block:type_name -> header.Block
+	688,  // 417: header.TextComponent.i18n_block:type_name -> header.TextComponent.I18nBlockEntry
+	737,  // 418: header.NotifProfiles.ctx:type_name -> common.Context
+	179,  // 419: header.NotifProfiles.profiles:type_name -> header.NotifProfile
+	737,  // 420: header.NotifProfile.ctx:type_name -> common.Context
+	689,  // 421: header.I18nBlock.i18n:type_name -> header.I18nBlock.I18nEntry
+	179,  // 422: header.Notif.profiles:type_name -> header.NotifProfile
+	490,  // 423: header.Notif.title_block:type_name -> header.Block
+	690,  // 424: header.Notif.i18n_title_block:type_name -> header.Notif.I18nTitleBlockEntry
+	200,  // 425: header.Notif.title_style:type_name -> header.Style
+	490,  // 426: header.Notif.message_blocks:type_name -> header.Block
+	180,  // 427: header.Notif.i18n_message_blocks:type_name -> header.I18nBlock
+	200,  // 428: header.Notif.message_style:type_name -> header.Style
+	200,  // 429: header.Notif.background_style:type_name -> header.Style
+	200,  // 430: header.Notif.subtext_style:type_name -> header.Style
+	200,  // 431: header.Notif.avatar_style:type_name -> header.Style
+	691,  // 432: header.ContactComponent.buttons:type_name -> header.ContactComponent.ContactButton
+	692,  // 433: header.CallContactComponent.hotlines:type_name -> header.CallContactComponent.Hotline
+	693,  // 434: header.MapContactComponent.locations:type_name -> header.MapContactComponent.Location
+	738,  // 435: header.FormField.i18n_label:type_name -> header.I18nString
+	694,  // 436: header.FormField.options:type_name -> header.FormField.FormFieldOption
+	738,  // 437: header.FormField.i18n_placeholder:type_name -> header.I18nString
+	737,  // 438: header.FormSubmission.ctx:type_name -> common.Context
+	189,  // 439: header.FormSubmission.values:type_name -> header.FormField
+	739,  // 440: header.FormSubmission.device:type_name -> common.Device
+	746,  // 441: header.FormSubmission.utm:type_name -> common.SessionCampaign
+	737,  // 442: header.Form.ctx:type_name -> common.Context
+	169,  // 443: header.Form.groups:type_name -> header.WidgetGroup
+	738,  // 444: header.Form.i18n_group_label:type_name -> header.I18nString
+	738,  // 445: header.Form.i18n_title:type_name -> header.I18nString
+	738,  // 446: header.Form.i18n_question_label:type_name -> header.I18nString
+	490,  // 447: header.Form.components:type_name -> header.Block
+	229,  // 448: header.Form.logo:type_name -> header.File
+	229,  // 449: header.Form.cover_image:type_name -> header.File
+	200,  // 450: header.Form.header_style:type_name -> header.Style
+	200,  // 451: header.Form.text_style:type_name -> header.Style
+	200,  // 452: header.Form.input_style:type_name -> header.Style
+	470,  // 453: header.Form.record_template:type_name -> header.Record
+	189,  // 454: header.OldForm.fields:type_name -> header.FormField
+	169,  // 455: header.OldForm.groups:type_name -> header.WidgetGroup
+	738,  // 456: header.OldForm.i18n_group_label:type_name -> header.I18nString
+	738,  // 457: header.OldForm.i18n_title:type_name -> header.I18nString
+	738,  // 458: header.OldForm.i18n_question_label:type_name -> header.I18nString
+	193,  // 459: header.OldForm.form_groups:type_name -> header.FormGroup
+	189,  // 460: header.FormGroup.fields:type_name -> header.FormField
+	738,  // 461: header.FormGroup.i18n_title:type_name -> header.I18nString
+	207,  // 462: header.ButtonsComponent.primary_actions:type_name -> header.PopupButtonAction
+	738,  // 463: header.ButtonsComponent.i18n_primary_text:type_name -> header.I18nString
+	207,  // 464: header.ButtonsComponent.secondary_actions:type_name -> header.PopupButtonAction
+	738,  // 465: header.ButtonsComponent.i18n_secondary_text:type_name -> header.I18nString
+	200,  // 466: header.WebPluginComponent.style:type_name -> header.Style
+	200,  // 467: header.WebPluginComponent.mobile_style:type_name -> header.Style
+	175,  // 468: header.WebPluginComponent.text:type_name -> header.TextComponent
+	194,  // 469: header.WebPluginComponent.buttons:type_name -> header.ButtonsComponent
+	188,  // 470: header.WebPluginComponent.countdown:type_name -> header.CountdownComponent
+	192,  // 471: header.WebPluginComponent.form:type_name -> header.OldForm
+	199,  // 472: header.WebPluginComponent.link:type_name -> header.LinkComponent
+	177,  // 473: header.WebPluginComponent.image:type_name -> header.ImageComponent
+	176,  // 474: header.WebPluginComponent.line:type_name -> header.LineComponent
+	197,  // 475: header.WebPluginComponent.social_buttons:type_name -> header.SocialButtonsComponent
+	196,  // 476: header.WebPluginComponent.follow_facebook:type_name -> header.FollowFacebookComponent
+	201,  // 477: header.Popup.pages:type_name -> header.PopupPage
+	200,  // 478: header.Style.hover:type_name -> header.Style
+	195,  // 479: header.PopupPage.components:type_name -> header.WebPluginComponent
+	200,  // 480: header.PopupPage.style:type_name -> header.Style
+	200,  // 481: header.PopupPage.mobile_style:type_name -> header.Style
+	208,  // 482: header.PopupPage.background_click:type_name -> header.ButtonComponent
+	737,  // 483: header.Impression.ctx:type_name -> common.Context
+	739,  // 484: header.Impression.device:type_name -> common.Device
+	737,  // 485: header.Conversions.ctx:type_name -> common.Context
+	204,  // 486: header.Conversions.conversions:type_name -> header.PopupConversion
+	737,  // 487: header.PopupConversion.ctx:type_name -> common.Context
+	739,  // 488: header.PopupConversion.device:type_name -> common.Device
+	206,  // 489: header.PopupConversion.submission:type_name -> header.CampaignSubmission
+	49,   // 490: header.PopupConversion.user:type_name -> header.User
+	737,  // 491: header.UserCampaignStatus.ctx:type_name -> common.Context
+	737,  // 492: header.CampaignSubmission.ctx:type_name -> common.Context
+	168,  // 493: header.CampaignSubmission.fields:type_name -> header.WidgetField
+	207,  // 494: header.ButtonComponent.actions:type_name -> header.PopupButtonAction
+	737,  // 495: header.ReportCampaignResponse.ctx:type_name -> common.Context
+	737,  // 496: header.ReportWebPluginResponse.ctx:type_name -> common.Context
+	212,  // 497: header.ReportWebPluginResponse.metrics:type_name -> header.WebPluginMetric
+	737,  // 498: header.GreetingAudio.ctx:type_name -> common.Context
+	229,  // 499: header.GreetingAudio.file:type_name -> header.File
+	737,  // 500: header.UploadedImage.ctx:type_name -> common.Context
+	737,  // 501: header.UploadedImages.ctx:type_name -> common.Context
+	216,  // 502: header.UploadedImages.images:type_name -> header.UploadedImage
+	450,  // 503: header.EventFilter.condition:type_name -> header.WorkflowCondition
+	737,  // 504: header.EventDestination.ctx:type_name -> common.Context
+	219,  // 505: header.EventDestination.filters:type_name -> header.EventFilter
+	223,  // 506: header.EventDestination.webhook:type_name -> header.Webhook
+	222,  // 507: header.EventDestination.facebook_conversion_api:type_name -> header.FacebookConversionAPI
+	221,  // 508: header.EventDestination.mappings:type_name -> header.DataMapping
+	737,  // 509: header.Webhook.ctx:type_name -> common.Context
+	218,  // 510: header.Webhook.old_secret:type_name -> header.WebhookSecret
+	737,  // 511: header.WebhookDeliveries.ctx:type_name -> common.Context
+	225,  // 512: header.WebhookDeliveries.deliveries:type_name -> header.WebhookDelivery
+	737,  // 513: header.WebhookDelivery.ctx:type_name -> common.Context
+	304,  // 514: header.WebhookDelivery.resquest_headers:type_name -> header.KV
+	304,  // 515: header.WebhookDelivery.response_headers:type_name -> header.KV
+	737,  // 516: header.WebhookTestResult.ctx:type_name -> common.Context
+	737,  // 517: header.BackOffSleepWebhookEmail.ctx:type_name -> common.Context
+	737,  // 518: header.PresignResult.ctx:type_name -> common.Context
+	737,  // 519: header.File.ctx:type_name -> common.Context
+	74,   // 520: header.File.upload_by:type_name -> header.By
+	737,  // 521: header.BotTerminated.ctx:type_name -> common.Context
+	737,  // 522: header.BlacklistIP.ctx:type_name -> common.Context
+	737,  // 523: header.BannedUser.ctx:type_name -> common.Context
+	737,  // 524: header.OAuthClient.ctx:type_name -> common.Context
+	737,  // 525: header.LoginSession.ctx:type_name -> common.Context
+	739,  // 526: header.LoginSession.device:type_name -> common.Device
+	61,   // 527: header.LoginSession.location:type_name -> header.Location
+	105,  // 528: header.GoogleReviewSetting.replies:type_name -> header.Message
+	105,  // 529: header.GoogleReviewSetting.replies_1:type_name -> header.Message
+	105,  // 530: header.GoogleReviewSetting.replies_2:type_name -> header.Message
+	105,  // 531: header.GoogleReviewSetting.replies_3:type_name -> header.Message
+	105,  // 532: header.GoogleReviewSetting.replies_4:type_name -> header.Message
+	105,  // 533: header.GoogleReviewSetting.replies_5:type_name -> header.Message
+	105,  // 534: header.YoutubeCommentSetting.replies:type_name -> header.Message
+	490,  // 535: header.FbComment.block:type_name -> header.Block
+	737,  // 536: header.ChannelSetting.ctx:type_name -> common.Context
+	84,   // 537: header.ChannelSetting.assignment_rule:type_name -> header.Rule
+	84,   // 538: header.ChannelSetting.comment_assignment_rule:type_name -> header.Rule
+	241,  // 539: header.ChannelSetting.general_comment_setting:type_name -> header.FbCommentSetting
+	241,  // 540: header.ChannelSetting.specific_post_comment_setting:type_name -> header.FbCommentSetting
+	241,  // 541: header.ChannelSetting.post_comment_settings:type_name -> header.FbCommentSetting
+	236,  // 542: header.ChannelSetting.google_review_setting:type_name -> header.GoogleReviewSetting
+	240,  // 543: header.ChannelSetting.general_tiktok_video_comment_setting:type_name -> header.TiktokCommentSetting
+	240,  // 544: header.ChannelSetting.tiktok_video_comment_settings:type_name -> header.TiktokCommentSetting
+	237,  // 545: header.ChannelSetting.youtube_general_comment_setting:type_name -> header.YoutubeCommentSetting
+	237,  // 546: header.ChannelSetting.youtube_video_comment_settings:type_name -> header.YoutubeCommentSetting
+	105,  // 547: header.TiktokCommentSetting.inbox_message:type_name -> header.Message
+	105,  // 548: header.TiktokCommentSetting.replies:type_name -> header.Message
+	238,  // 549: header.FbCommentSetting.comments:type_name -> header.FbComment
+	105,  // 550: header.FbCommentSetting.message:type_name -> header.Message
+	105,  // 551: header.FbCommentSetting.message_for_comments_contain_phone_email_or_address:type_name -> header.Message
+	105,  // 552: header.FbCommentSetting.message_for_comments_contain_keyword:type_name -> header.Message
+	252,  // 553: header.FbCommentSetting.posts:type_name -> header.FacebookPost
+	737,  // 554: header.FacebookPosts.ctx:type_name -> common.Context
+	252,  // 555: header.FacebookPosts.posts:type_name -> header.FacebookPost
+	243,  // 556: header.FacebookPostAttachmentMedia.image:type_name -> header.FacebookPostAttachmentMediaImage
+	244,  // 557: header.FacebookPostAttachment.media:type_name -> header.FacebookPostAttachmentMedia
+	246,  // 558: header.FacebookPostAttachment.subattachments:type_name -> header.FacebookPostAttachemnts
+	245,  // 559: header.FacebookPostAttachemnts.data:type_name -> header.FacebookPostAttachment
+	252,  // 560: header.FbFacebookPosts.data:type_name -> header.FacebookPost
+	250,  // 561: header.FbFacebookPosts.paging:type_name -> header.FacebookPaging
+	249,  // 562: header.FacebookPaging.cursors:type_name -> header.FacebookPagingCursor
+	737,  // 563: header.InstagramMedia.ctx:type_name -> common.Context
+	737,  // 564: header.FacebookPost.ctx:type_name -> common.Context
+	247,  // 565: header.FacebookPost.from:type_name -> header.FacebookPostFrom
+	246,  // 566: header.FacebookPost.attachments:type_name -> header.FacebookPostAttachemnts
+	737,  // 567: header.UserOrderConfirmation.ctx:type_name -> common.Context
+	275,  // 568: header.UserOrderConfirmation.order:type_name -> header.Order
+	737,  // 569: header.LangMessage.ctx:type_name -> common.Context
+	737,  // 570: header.Lang.ctx:type_name -> common.Context
+	255,  // 571: header.Lang.messages:type_name -> header.LangMessage
+	737,  // 572: header.Locale.ctx:type_name -> common.Context
+	737,  // 573: header.UserViews.ctx:type_name -> common.Context
+	259,  // 574: header.UserViews.views:type_name -> header.UserView
+	737,  // 575: header.UserView.ctx:type_name -> common.Context
+	450,  // 576: header.UserView.condition:type_name -> header.WorkflowCondition
+	737,  // 577: header.SuggestLeadFieldResponse.ctx:type_name -> common.Context
+	737,  // 578: header.ReportResponse.ctx:type_name -> common.Context
+	738,  // 579: header.InvoiceTemplate.i18n_terms_and_conditions:type_name -> header.I18nString
+	738,  // 580: header.InvoiceTemplate.i18n_tagline:type_name -> header.I18nString
+	738,  // 581: header.InvoiceTemplate.i18n_signature:type_name -> header.I18nString
+	737,  // 582: header.ShopSetting.ctx:type_name -> common.Context
+	265,  // 583: header.ShopSetting.other_currencies:type_name -> header.Currency
+	268,  // 584: header.ShopSetting.addresses:type_name -> header.Address
+	307,  // 585: header.ShopSetting.taxes:type_name -> header.Tax
+	270,  // 586: header.ShopSetting.payment_methods:type_name -> header.PaymentMethod
+	262,  // 587: header.ShopSetting.invoice_template:type_name -> header.InvoiceTemplate
+	310,  // 588: header.ShopSetting.shopee_shops:type_name -> header.ShopeeShop
+	280,  // 589: header.ShopSetting.cancellation_codes:type_name -> header.CancellationCode
+	305,  // 590: header.ShopSetting.default_product_category:type_name -> header.ProductCategory
+	737,  // 591: header.Addresses.ctx:type_name -> common.Context
+	268,  // 592: header.Addresses.addresses:type_name -> header.Address
+	737,  // 593: header.Currency.ctx:type_name -> common.Context
+	266,  // 594: header.Currency.logs:type_name -> header.CurrencyLogEntry
+	289,  // 595: header.OrderItem.product:type_name -> header.Product
+	307,  // 596: header.OrderItem.tax:type_name -> header.Tax
+	737,  // 597: header.Address.ctx:type_name -> common.Context
+	268,  // 598: header.ShippingInfo.address:type_name -> header.Address
+	268,  // 599: header.ShippingInfo.pickup_address:type_name -> header.Address
+	307,  // 600: header.ShippingInfo.tax:type_name -> header.Tax
+	737,  // 601: header.PaymentMethod.ctx:type_name -> common.Context
+	737,  // 602: header.Orders.ctx:type_name -> common.Context
+	271,  // 603: header.Orders.metrics:type_name -> header.OrderMetric
+	275,  // 604: header.Orders.orders:type_name -> header.Order
+	737,  // 605: header.CountOrdersResponse.ctx:type_name -> common.Context
+	737,  // 606: header.DownloadOrderRequest.ctx:type_name -> common.Context
+	275,  // 607: header.DownloadOrderRequest.order:type_name -> header.Order
+	262,  // 608: header.DownloadOrderRequest.template:type_name -> header.InvoiceTemplate
+	737,  // 609: header.Order.ctx:type_name -> common.Context
+	269,  // 610: header.Order.shipping:type_name -> header.ShippingInfo
+	270,  // 611: header.Order.payment_method:type_name -> header.PaymentMethod
+	267,  // 612: header.Order.items:type_name -> header.OrderItem
+	49,   // 613: header.Order.user:type_name -> header.User
+	695,  // 614: header.Order.fields:type_name -> header.Order.FieldsEntry
+	277,  // 615: header.Order.agents:type_name -> header.OrderAgent
+	276,  // 616: header.Order.stages:type_name -> header.OrderPipelineStage
+	117,  // 617: header.Order.tags:type_name -> header.Tag
+	309,  // 618: header.Order.error:type_name -> header.Error
+	737,  // 619: header.OrderPipelineStage.ctx:type_name -> common.Context
+	324,  // 620: header.OrderPipelineStage.tasks:type_name -> header.Task
+	737,  // 621: header.OrderAgent.ctx:type_name -> common.Context
+	737,  // 622: header.Bill.ctx:type_name -> common.Context
+	515,  // 623: header.Bill.bank_transfer_request:type_name -> header.BankTransferRequest
+	737,  // 624: header.CancellationCodes.ctx:type_name -> common.Context
+	280,  // 625: header.CancellationCodes.cancellation_codes:type_name -> header.CancellationCode
+	737,  // 626: header.CancellationCode.ctx:type_name -> common.Context
+	737,  // 627: header.OrderPipelineUpdated.ctx:type_name -> common.Context
+	737,  // 628: header.OrderStatusUpdated.ctx:type_name -> common.Context
+	75,   // 629: header.OrderHistoryEntry.event:type_name -> header.Event
+	75,   // 630: header.OrderHistoryEntry.ref_comment:type_name -> header.Event
+	737,  // 631: header.OrderHistoryEntries.ctx:type_name -> common.Context
+	283,  // 632: header.OrderHistoryEntries.entries:type_name -> header.OrderHistoryEntry
+	737,  // 633: header.Discount.ctx:type_name -> common.Context
+	229,  // 634: header.Discount.image:type_name -> header.File
+	737,  // 635: header.Product.ctx:type_name -> common.Context
+	289,  // 636: header.Product.other_variants:type_name -> header.Product
+	304,  // 637: header.Product.props:type_name -> header.KV
+	293,  // 638: header.Product.options:type_name -> header.ProductOption
+	291,  // 639: header.Product.stocks:type_name -> header.ProductStock
+	307,  // 640: header.Product.tax:type_name -> header.Tax
+	110,  // 641: header.Product.buttons:type_name -> header.MessageButton
+	696,  // 642: header.Product.i18n_description_block:type_name -> header.Product.I18nDescriptionBlockEntry
+	229,  // 643: header.Product.attachments:type_name -> header.File
+	285,  // 644: header.Product.validity:type_name -> header.ProductValidity
+	292,  // 645: header.Product.offers:type_name -> header.ProductOffer
+	309,  // 646: header.Product.error:type_name -> header.Error
+	737,  // 647: header.ProductOffer.ctx:type_name -> common.Context
+	294,  // 648: header.GoogleSheetProductFeed.mapping:type_name -> header.ColumnMapping
+	737,  // 649: header.ProductFeedRun.ctx:type_name -> common.Context
+	309,  // 650: header.ProductFeedRun.fetch_error:type_name -> header.Error
+	289,  // 651: header.ProductFeedRun.products:type_name -> header.Product
+	737,  // 652: header.ProductFeed.ctx:type_name -> common.Context
+	296,  // 653: header.ProductFeed.shopee:type_name -> header.ShopeeProductFeed
+	298,  // 654: header.ProductFeed.website:type_name -> header.WebsiteProductFeed
+	295,  // 655: header.ProductFeed.google_sheet:type_name -> header.GoogleSheetProductFeed
+	297,  // 656: header.ProductFeed.sapo:type_name -> header.SapoProductFeed
+	299,  // 657: header.ProductFeed.last_run:type_name -> header.ProductFeedRun
+	737,  // 658: header.ProductsRequest.ctx:type_name -> common.Context
+	304,  // 659: header.ProductsRequest.props:type_name -> header.KV
+	737,  // 660: header.ProductSearchRequest.ctx:type_name -> common.Context
+	459,  // 661: header.ProductSearchRequest.history:type_name -> header.LLMChatHistoryEntry
+	737,  // 662: header.ProductStoreResult.ctx:type_name -> common.Context
+	286,  // 663: header.ProductStoreResult.discounts:type_name -> header.Discount
+	304,  // 664: header.KV.kvs:type_name -> header.KV
+	490,  // 665: header.KV.value_block:type_name -> header.Block
+	490,  // 666: header.KV.value_blocks:type_name -> header.Block
+	697,  // 667: header.ProductCategory.i18n_name:type_name -> header.ProductCategory.I18nNameEntry
+	698,  // 668: header.ProductCategory.attributes:type_name -> header.ProductCategory.AttributesEntry
+	737,  // 669: header.ProductCategories.ctx:type_name -> common.Context
+	737,  // 670: header.Tax.ctx:type_name -> common.Context
+	738,  // 671: header.Tax.i18n_name:type_name -> header.I18nString
+	699,  // 672: header.Error.message:type_name -> header.Error.MessageEntry
+	700,  // 673: header.Error.attrs:type_name -> header.Error.AttrsEntry
+	701,  // 674: header.Error._hidden_attrs:type_name -> header.Error.HiddenAttrsEntry
+	737,  // 675: header.ShopeeShop.ctx:type_name -> common.Context
+	737,  // 676: header.ShopeeSyncProductResponse.ctx:type_name -> common.Context
+	737,  // 677: header.AddressAutocompleteResponses.ctx:type_name -> common.Context
+	313,  // 678: header.AddressAutocompleteResponses.responses:type_name -> header.AddressAutocompleteResponse
+	737,  // 679: header.AddressAutocompleteResponse.ctx:type_name -> common.Context
+	314,  // 680: header.AddressAutocompleteResponse.matched_substrings:type_name -> header.SubstringIndex
+	737,  // 681: header.PipelineRule.ctx:type_name -> common.Context
+	135,  // 682: header.PipelineRule.conditions:type_name -> header.BotCondition
+	737,  // 683: header.Pipelines.ctx:type_name -> common.Context
+	317,  // 684: header.Pipelines.pipelines:type_name -> header.Pipeline
+	737,  // 685: header.Pipeline.ctx:type_name -> common.Context
+	318,  // 686: header.Pipeline.stages:type_name -> header.PipelineStage
+	490,  // 687: header.PipelineStage.description:type_name -> header.Block
+	315,  // 688: header.PipelineStage.routes:type_name -> header.PipelineRule
+	470,  // 689: header.PipelineStage.tasks:type_name -> header.Record
+	737,  // 690: header.Tasks.ctx:type_name -> common.Context
+	324,  // 691: header.Tasks.tasks:type_name -> header.Task
+	737,  // 692: header.ImportLeadRequest.ctx:type_name -> common.Context
+	49,   // 693: header.ImportLeadRequest.users:type_name -> header.User
+	737,  // 694: header.ImportLeadResponse.ctx:type_name -> common.Context
+	737,  // 695: header.ImportProductRequest.ctx:type_name -> common.Context
+	289,  // 696: header.ImportProductRequest.products:type_name -> header.Product
+	737,  // 697: header.ImportProductResponse.ctx:type_name -> common.Context
+	289,  // 698: header.ImportProductResponse.products:type_name -> header.Product
+	737,  // 699: header.Task.ctx:type_name -> common.Context
+	75,   // 700: header.Task.data_email:type_name -> header.Event
+	229,  // 701: header.Task.files:type_name -> header.File
+	75,   // 702: header.Task.latest_comment:type_name -> header.Event
+	325,  // 703: header.Task.members:type_name -> header.TaskMember
+	490,  // 704: header.Task.note_block:type_name -> header.Block
+	490,  // 705: header.Task.title_block:type_name -> header.Block
+	75,   // 706: header.TaskHistoryEntry.event:type_name -> header.Event
+	75,   // 707: header.TaskHistoryEntry.ref_comment:type_name -> header.Event
+	737,  // 708: header.TaskHistoryEntries.ctx:type_name -> common.Context
+	326,  // 709: header.TaskHistoryEntries.entries:type_name -> header.TaskHistoryEntry
+	737,  // 710: header.AgentGroup.ctx:type_name -> common.Context
+	49,   // 711: header.DocHit.user:type_name -> header.User
+	490,  // 712: header.DocHit.description_block:type_name -> header.Block
+	737,  // 713: header.DocumentTagsRequest.ctx:type_name -> common.Context
+	737,  // 714: header.DocumentChunksRequest.ctx:type_name -> common.Context
+	737,  // 715: header.DocSearchResponse.ctx:type_name -> common.Context
+	329,  // 716: header.DocSearchResponse.hits:type_name -> header.DocHit
+	737,  // 717: header.ZaloCodeChallenge.ctx:type_name -> common.Context
+	737,  // 718: header.ConversationModal.ctx:type_name -> common.Context
+	737,  // 719: header.ConversationModals.ctx:type_name -> common.Context
+	335,  // 720: header.ConversationModals.conversation_modals:type_name -> header.ConversationModal
+	737,  // 721: header.ConversationModalPickRequest.ctx:type_name -> common.Context
+	50,   // 722: header.ConversationModalPickRequest.touchpoint:type_name -> header.Touchpoint
+	737,  // 723: header.ConversationModalPicked.ctx:type_name -> common.Context
+	737,  // 724: header.FacebookPageRegister.ctx:type_name -> common.Context
+	737,  // 725: header.FacebookPage.ctx:type_name -> common.Context
+	343,  // 726: header.FacebookPage.instagram_account:type_name -> header.InstagramUser
+	737,  // 727: header.FacebookPageRequest.ctx:type_name -> common.Context
+	737,  // 728: header.FacebookPages.ctx:type_name -> common.Context
+	340,  // 729: header.FacebookPages.facebook_pages:type_name -> header.FacebookPage
+	737,  // 730: header.InstagramUser.ctx:type_name -> common.Context
+	737,  // 731: header.CallDriverRequest.ctx:type_name -> common.Context
+	45,   // 732: header.CallDriverRequest.phone_device:type_name -> header.PhoneDevice
+	125,  // 733: header.CallDriverRequest.integration:type_name -> header.Integration
+	102,  // 734: header.CallDriverResponse.call:type_name -> header.CallInfo
+	737,  // 735: header.BlockedNumber.ctx:type_name -> common.Context
+	348,  // 736: header.TextToSpeech.speeches:type_name -> header.TTSVoiceSelection
+	229,  // 737: header.TTSVoiceSelection.file:type_name -> header.File
+	737,  // 738: header.RecentCallRecords.ctx:type_name -> common.Context
+	350,  // 739: header.RecentCallRecords.records:type_name -> header.RecentCallRecord
+	737,  // 740: header.ZaloUserRequest.ctx:type_name -> common.Context
+	737,  // 741: header.ZnsRequest.ctx:type_name -> common.Context
+	702,  // 742: header.ZnsRequest.template_data:type_name -> header.ZnsRequest.TemplateDataEntry
+	737,  // 743: header.SendOmniChannelMessageRequest.ctx:type_name -> common.Context
+	75,   // 744: header.SendOmniChannelMessageRequest.messages:type_name -> header.Event
+	737,  // 745: header.EventType.ctx:type_name -> common.Context
+	75,   // 746: header.EventType.first_event:type_name -> header.Event
+	75,   // 747: header.EventType.last_event:type_name -> header.Event
+	49,   // 748: header.EventType.first_user:type_name -> header.User
+	49,   // 749: header.EventType.last_user:type_name -> header.User
+	737,  // 750: header.Segment.ctx:type_name -> common.Context
+	450,  // 751: header.Segment.condition:type_name -> header.WorkflowCondition
+	309,  // 752: header.Segment.fetch_error:type_name -> header.Error
+	478,  // 753: header.Segment.permissions:type_name -> header.ResourceGroupMember
+	737,  // 754: header.SegmentSyncUserStatus.ctx:type_name -> common.Context
+	737,  // 755: header.SegmentSync.ctx:type_name -> common.Context
+	359,  // 756: header.SegmentSync.meta_audience:type_name -> header.MetaCustomAudience
+	737,  // 757: header.MetaCustomAudience.ctx:type_name -> common.Context
+	737,  // 758: header.CustomAudienceBatchResponse.ctx:type_name -> common.Context
+	737,  // 759: header.CustomAudienceBatchRequest.ctx:type_name -> common.Context
+	356,  // 760: header.CustomAudienceBatchRequest.session:type_name -> header.MetaSyncBatchSession
+	49,   // 761: header.CustomAudienceBatchRequest.users:type_name -> header.User
+	737,  // 762: header.Segments.ctx:type_name -> common.Context
+	355,  // 763: header.Segments.segments:type_name -> header.Segment
+	737,  // 764: header.SegmentUsers.ctx:type_name -> common.Context
+	737,  // 765: header.UserSegment.ctx:type_name -> common.Context
+	737,  // 766: header.Campaign.ctx:type_name -> common.Context
+	366,  // 767: header.Campaign.messages:type_name -> header.MarketingMessage
+	88,   // 768: header.Campaign.timming_condition:type_name -> header.TimmingCondition
+	450,  // 769: header.Campaign.trigger_condition:type_name -> header.WorkflowCondition
+	512,  // 770: header.Campaign.audient_request:type_name -> header.UsersRequest
+	663,  // 771: header.Campaign.recipient_page:type_name -> header.CampaignRecipientPage
+	88,   // 772: header.MarketingMessage.timming_condition:type_name -> header.TimmingCondition
+	89,   // 773: header.MarketingMessage.channel_condition:type_name -> header.ChannelCondition
+	105,  // 774: header.MarketingMessage.messages:type_name -> header.Message
+	737,  // 775: header.CampaignSendLogEntry.ctx:type_name -> common.Context
+	309,  // 776: header.CampaignSendLogEntry.error:type_name -> header.Error
+	737,  // 777: header.CampaignSendLog.ctx:type_name -> common.Context
+	367,  // 778: header.CampaignSendLog.entries:type_name -> header.CampaignSendLogEntry
+	737,  // 779: header.BroadcastCampaignMetrics.ctx:type_name -> common.Context
+	703,  // 780: header.BroadcastCampaignMetrics.metrics:type_name -> header.BroadcastCampaignMetrics.BroadcastCampaignMetric
+	703,  // 781: header.BroadcastCampaignMetrics.per_message_metrics:type_name -> header.BroadcastCampaignMetrics.BroadcastCampaignMetric
+	370,  // 782: header.BroadcastCampaignMetrics.summary:type_name -> header.BroadcastCampaignSummary
+	737,  // 783: header.BroadcastCampaignTimeseries.ctx:type_name -> common.Context
+	704,  // 784: header.BroadcastCampaignTimeseries.buckets:type_name -> header.BroadcastCampaignTimeseries.Bucket
+	737,  // 785: header.BusinessEmailAddress.ctx:type_name -> common.Context
+	603,  // 786: header.BusinessEmailAddress.signature:type_name -> header.EmailSignature
+	737,  // 787: header.BusinessEmailAddresses.ctx:type_name -> common.Context
+	373,  // 788: header.BusinessEmailAddresses.business_email_addresses:type_name -> header.BusinessEmailAddress
+	737,  // 789: header.FormReportRequest.ctx:type_name -> common.Context
+	450,  // 790: header.FormReportRequest.conditions:type_name -> header.WorkflowCondition
+	377,  // 791: header.FormReportBucket.values:type_name -> header.FormReportValueCount
+	737,  // 792: header.SuggestFormAnswerChoicesRequest.ctx:type_name -> common.Context
+	737,  // 793: header.ListFormSubmissionRequest.ctx:type_name -> common.Context
+	450,  // 794: header.ListFormSubmissionRequest.conditions:type_name -> header.WorkflowCondition
+	737,  // 795: header.LinkData.ctx:type_name -> common.Context
+	739,  // 796: header.LinkData.device:type_name -> common.Device
+	147,  // 797: header.WorkflowAction.jump:type_name -> header.ActionJump
+	148,  // 798: header.WorkflowAction.send_http:type_name -> header.ActionSendHttp
+	151,  // 799: header.WorkflowAction.ask_question:type_name -> header.ActionAskQuestion
+	131,  // 800: header.WorkflowAction.assign:type_name -> header.AssignRequest
+	131,  // 801: header.WorkflowAction.invite_agent:type_name -> header.AssignRequest
+	146,  // 802: header.WorkflowAction.update_conversation:type_name -> header.ActionUpdateConversation
+	152,  // 803: header.WorkflowAction.update_user:type_name -> header.ActionUpdateUser
+	153,  // 804: header.WorkflowAction.update_user_labels:type_name -> header.ActionUpdateUserLabels
+	144,  // 805: header.WorkflowAction.confirm_order:type_name -> header.ActionConfirmOrder
+	143,  // 806: header.WorkflowAction.create_task:type_name -> header.ActionCreateTask
+	145,  // 807: header.WorkflowAction.send_chat_transcript:type_name -> header.ActionSendChatTranscript
+	154,  // 808: header.WorkflowAction.update_user_segments:type_name -> header.ActionUpdateUserSegments
+	407,  // 809: header.WorkflowAction.wait_branches:type_name -> header.ActionWaitBranch
+	409,  // 810: header.WorkflowAction.branching:type_name -> header.ActionBranching
+	406,  // 811: header.WorkflowAction.percentage_split:type_name -> header.ActionPercentageSplit
+	150,  // 812: header.WorkflowAction.send_message:type_name -> header.ActionSendMessage
+	405,  // 813: header.WorkflowAction.send_http_req:type_name -> header.ActionSendHttpReq
+	396,  // 814: header.WorkflowAction.send_transcript:type_name -> header.ActionSendTranscript
+	395,  // 815: header.WorkflowAction.wait_message:type_name -> header.ActionWaitMessage
+	394,  // 816: header.WorkflowAction.create_order:type_name -> header.ActionCreateOrder
+	391,  // 817: header.WorkflowAction.ask_info:type_name -> header.ActionAskInfo
+	392,  // 818: header.WorkflowAction.llm:type_name -> header.ActionLLM
+	390,  // 819: header.WorkflowAction.start_thread:type_name -> header.ActionStartThread
+	389,  // 820: header.WorkflowAction.set_variable:type_name -> header.ActionSetVariable
+	388,  // 821: header.WorkflowAction.call_workflow:type_name -> header.ActionCallWorkflow
+	387,  // 822: header.WorkflowAction.assign_lead:type_name -> header.ActionAssignLead
+	149,  // 823: header.WorkflowAction.send_typing:type_name -> header.ActionSendTyping
+	386,  // 824: header.WorkflowAction.start_scope:type_name -> header.ActionStartScope
+	384,  // 825: header.WorkflowAction.terminate_bot:type_name -> header.ActionTerminateBot
+	383,  // 826: header.WorkflowAction.send_facebook_conversion:type_name -> header.ActionSendFacebookConversion
+	385,  // 827: header.WorkflowAction.rotate_agents:type_name -> header.ActionRotateAgents
+	398,  // 828: header.WorkflowAction.google_sheet:type_name -> header.ActionGoogleSheet
+	278,  // 829: header.ActionSendFacebookConversion.bill:type_name -> header.Bill
+	490,  // 830: header.ActionLLM.system_instruction_block:type_name -> header.Block
+	561,  // 831: header.ActionLLM.functions:type_name -> header.AIFunction
+	393,  // 832: header.ActionLLM.json_schema:type_name -> header.LLMResponseJSONSchemaFormat
+	561,  // 833: header.ActionLLM.tool_choice_function:type_name -> header.AIFunction
+	560,  // 834: header.LLMResponseJSONSchemaFormat.schema:type_name -> header.JSONSchema
+	450,  // 835: header.ActionWaitMessage.condition:type_name -> header.WorkflowCondition
+	382,  // 836: header.RunWorkflowActionRequest.action:type_name -> header.WorkflowAction
+	49,   // 837: header.RunWorkflowActionRequest.user:type_name -> header.User
+	95,   // 838: header.RunWorkflowActionRequest.convo:type_name -> header.Conversation
+	275,  // 839: header.RunWorkflowActionRequest.order:type_name -> header.Order
+	471,  // 840: header.RunWorkflowActionRequest.ticket:type_name -> header.Ticket
+	470,  // 841: header.RunWorkflowActionRequest.record:type_name -> header.Record
+	399,  // 842: header.ActionGoogleSheet.columns:type_name -> header.GoogleSheetColumn
+	404,  // 843: header.GoogleSpreadsheet.tabs:type_name -> header.GoogleSheetTab
+	450,  // 844: header.ActionWaitBranch.condition:type_name -> header.WorkflowCondition
+	450,  // 845: header.ActionBranchingBranch.condition:type_name -> header.WorkflowCondition
+	408,  // 846: header.ActionBranching.branches:type_name -> header.ActionBranchingBranch
+	737,  // 847: header.BouncedEmail.ctx:type_name -> common.Context
+	737,  // 848: header.BlockedEmail.ctx:type_name -> common.Context
+	309,  // 849: header.BlockedEmail.error:type_name -> header.Error
+	737,  // 850: header.Response.ctx:type_name -> common.Context
+	309,  // 851: header.Response.error:type_name -> header.Error
+	411,  // 852: header.Response.blocked_email:type_name -> header.BlockedEmail
+	411,  // 853: header.Response.blocked_emails:type_name -> header.BlockedEmail
+	410,  // 854: header.Response.bounced_email:type_name -> header.BouncedEmail
+	410,  // 855: header.Response.bounced_emails:type_name -> header.BouncedEmail
+	415,  // 856: header.Response.zalo_call_consent:type_name -> header.ZaloCallConsent
+	743,  // 857: header.Response.account:type_name -> account.Account
+	743,  // 858: header.Response.accounts:type_name -> account.Account
+	453,  // 859: header.Response.workflow:type_name -> header.Workflow
+	453,  // 860: header.Response.workflows:type_name -> header.Workflow
+	741,  // 861: header.Response.agent:type_name -> account.Agent
+	741,  // 862: header.Response.agents:type_name -> account.Agent
+	462,  // 863: header.Response.workflow_logs:type_name -> header.WorkflowLog
+	420,  // 864: header.Response.workflow_sessions:type_name -> header.WorkflowSession
+	420,  // 865: header.Response.workflow_session:type_name -> header.WorkflowSession
+	471,  // 866: header.Response.tickets:type_name -> header.Ticket
+	477,  // 867: header.Response.bot_templates:type_name -> header.BotTemplate
+	307,  // 868: header.Response.taxes:type_name -> header.Tax
+	479,  // 869: header.Response.sla_policies:type_name -> header.SLAPolicy
+	479,  // 870: header.Response.sla_policy:type_name -> header.SLAPolicy
+	95,   // 871: header.Response.conversation:type_name -> header.Conversation
+	465,  // 872: header.Response.record_templates:type_name -> header.RecordTemplate
+	95,   // 873: header.Response.conversations:type_name -> header.Conversation
+	77,   // 874: header.Response.conversation_metas:type_name -> header.ConversationMeta
+	215,  // 875: header.Response.greeting_audios:type_name -> header.GreetingAudio
+	215,  // 876: header.Response.greeting_audio:type_name -> header.GreetingAudio
+	49,   // 877: header.Response.users:type_name -> header.User
+	49,   // 878: header.Response.user:type_name -> header.User
+	75,   // 879: header.Response.event:type_name -> header.Event
+	75,   // 880: header.Response.events:type_name -> header.Event
+	103,  // 881: header.Response.rating:type_name -> header.Rating
+	84,   // 882: header.Response.rule:type_name -> header.Rule
+	84,   // 883: header.Response.rules:type_name -> header.Rule
+	84,   // 884: header.Response.ticket_rule:type_name -> header.Rule
+	84,   // 885: header.Response.ticket_rules:type_name -> header.Rule
+	495,  // 886: header.Response.agent_profile:type_name -> header.AgentProfile
+	234,  // 887: header.Response.login_session:type_name -> header.LoginSession
+	234,  // 888: header.Response.login_sessions:type_name -> header.LoginSession
+	501,  // 889: header.Response.promotion_code:type_name -> header.PromotionCode
+	501,  // 890: header.Response.promotion_codes:type_name -> header.PromotionCode
+	503,  // 891: header.Response.promotion_check_result:type_name -> header.PromotionCheckResult
+	103,  // 892: header.Response.ratings:type_name -> header.Rating
+	502,  // 893: header.Response.subiz_promotion_programs:type_name -> header.SubizPromotionProgram
+	505,  // 894: header.Response.subiz_payment_method:type_name -> header.SubizPaymentMethod
+	505,  // 895: header.Response.subiz_payment_methods:type_name -> header.SubizPaymentMethod
+	498,  // 896: header.Response.profile_email_usage:type_name -> header.ProfileEmailUsage
+	509,  // 897: header.Response.bank_account:type_name -> header.BankAccount
+	509,  // 898: header.Response.bank_accounts:type_name -> header.BankAccount
+	515,  // 899: header.Response.bank_transfer_request:type_name -> header.BankTransferRequest
+	510,  // 900: header.Response.workflow_counts:type_name -> header.WorkflowCount
+	125,  // 901: header.Response.integrations:type_name -> header.Integration
+	125,  // 902: header.Response.integration:type_name -> header.Integration
+	45,   // 903: header.Response.phone_devices:type_name -> header.PhoneDevice
+	354,  // 904: header.Response.event_types:type_name -> header.EventType
+	413,  // 905: header.Response.report_counts:type_name -> header.ReportCount
+	58,   // 906: header.Response.attribute_definition:type_name -> header.AttributeDefinition
+	58,   // 907: header.Response.attribute_definitions:type_name -> header.AttributeDefinition
+	117,  // 908: header.Response.tag:type_name -> header.Tag
+	117,  // 909: header.Response.tags:type_name -> header.Tag
+	576,  // 910: header.Response.ai_data_entries:type_name -> header.AIDataEntry
+	576,  // 911: header.Response.ai_data_entry:type_name -> header.AIDataEntry
+	553,  // 912: header.Response.ai_agents:type_name -> header.AIAgent
+	553,  // 913: header.Response.ai_agent:type_name -> header.AIAgent
+	573,  // 914: header.Response.ai_data_chunks:type_name -> header.AIDataChunk
+	229,  // 915: header.Response.file:type_name -> header.File
+	229,  // 916: header.Response.files:type_name -> header.File
+	252,  // 917: header.Response.facebook_posts:type_name -> header.FacebookPost
+	252,  // 918: header.Response.facebook_post:type_name -> header.FacebookPost
+	119,  // 919: header.Response.templates:type_name -> header.Template
+	223,  // 920: header.Response.webhooks:type_name -> header.Webhook
+	42,   // 921: header.Response.notifications:type_name -> header.Noti
+	581,  // 922: header.Response.notification_setting:type_name -> header.NotiSetting
+	328,  // 923: header.Response.agent_groups:type_name -> header.AgentGroup
+	598,  // 924: header.Response.zns_templates:type_name -> header.ZNSTemplate
+	598,  // 925: header.Response.zns_template:type_name -> header.ZNSTemplate
+	602,  // 926: header.Response.zns_medias:type_name -> header.ZNSMedia
+	602,  // 927: header.Response.zns_media:type_name -> header.ZNSMedia
+	603,  // 928: header.Response.email_signatures:type_name -> header.EmailSignature
+	603,  // 929: header.Response.email_signature:type_name -> header.EmailSignature
+	365,  // 930: header.Response.campaigns:type_name -> header.Campaign
+	365,  // 931: header.Response.campaign:type_name -> header.Campaign
+	605,  // 932: header.Response.credit_usage:type_name -> header.CreditUsage
+	461,  // 933: header.Response.ai_agent_trace:type_name -> header.AIAgentTrace
+	461,  // 934: header.Response.ai_agent_traces:type_name -> header.AIAgentTrace
+	190,  // 935: header.Response.form_submissions:type_name -> header.FormSubmission
+	191,  // 936: header.Response.forms:type_name -> header.Form
+	191,  // 937: header.Response.form:type_name -> header.Form
+	190,  // 938: header.Response.form_submission:type_name -> header.FormSubmission
+	289,  // 939: header.Response.products:type_name -> header.Product
+	289,  // 940: header.Response.product:type_name -> header.Product
+	286,  // 941: header.Response.discounts:type_name -> header.Discount
+	286,  // 942: header.Response.discount:type_name -> header.Discount
+	278,  // 943: header.Response.bills:type_name -> header.Bill
+	275,  // 944: header.Response.orders:type_name -> header.Order
+	278,  // 945: header.Response.bill:type_name -> header.Bill
+	275,  // 946: header.Response.order:type_name -> header.Order
+	292,  // 947: header.Response.product_offer:type_name -> header.ProductOffer
+	292,  // 948: header.Response.product_offers:type_name -> header.ProductOffer
+	414,  // 949: header.Response.product_collection:type_name -> header.ProductCollection
+	414,  // 950: header.Response.product_collections:type_name -> header.ProductCollection
+	268,  // 951: header.Response.addresses:type_name -> header.Address
+	358,  // 952: header.Response.segment_sync:type_name -> header.SegmentSync
+	358,  // 953: header.Response.segment_syncs:type_name -> header.SegmentSync
+	357,  // 954: header.Response.segment_sync_user_status:type_name -> header.SegmentSyncUserStatus
+	609,  // 955: header.Response.meta_ad_account:type_name -> header.MetaAdAccount
+	609,  // 956: header.Response.meta_ad_accounts:type_name -> header.MetaAdAccount
+	300,  // 957: header.Response.product_feeds:type_name -> header.ProductFeed
+	300,  // 958: header.Response.product_feed:type_name -> header.ProductFeed
+	299,  // 959: header.Response.product_feed_runs:type_name -> header.ProductFeedRun
+	299,  // 960: header.Response.product_feed_run:type_name -> header.ProductFeedRun
+	270,  // 961: header.Response.payment_methods:type_name -> header.PaymentMethod
+	555,  // 962: header.Response.ai_agent_testcases:type_name -> header.AIAgentTestcase
+	555,  // 963: header.Response.ai_agent_testcase:type_name -> header.AIAgentTestcase
+	556,  // 964: header.Response.ai_agent_test_results:type_name -> header.AIAgentTestResult
+	556,  // 965: header.Response.ai_agent_test_result:type_name -> header.AIAgentTestResult
+	614,  // 966: header.Response.zalo_groups:type_name -> header.ZaloGroup
+	614,  // 967: header.Response.zalo_group:type_name -> header.ZaloGroup
+	619,  // 968: header.Response.zalo_personal_accounts:type_name -> header.ZaloPersonalAccount
+	619,  // 969: header.Response.zalo_personal_account:type_name -> header.ZaloPersonalAccount
+	620,  // 970: header.Response.zalo_login_status:type_name -> header.ZaloLoginStatus
+	622,  // 971: header.Response.plans:type_name -> header.Plan
+	287,  // 972: header.Response.product_props:type_name -> header.ProductProp
+	288,  // 973: header.Response.product_prop_values:type_name -> header.ProductPropValue
+	174,  // 974: header.Response.plugins:type_name -> header.WebPlugin
+	94,   // 975: header.Response.conversation_logs:type_name -> header.ConversationLog
+	48,   // 976: header.Response.content_view:type_name -> header.UserContentView
+	48,   // 977: header.Response.content_views:type_name -> header.UserContentView
+	422,  // 978: header.Response.credit_spend_entry:type_name -> header.CreditSpendEntry
+	329,  // 979: header.Response.doc_hits:type_name -> header.DocHit
+	745,  // 980: header.Response.convo_filters:type_name -> account.ConvoFilter
+	129,  // 981: header.Response.facebook_datasets:type_name -> header.FacebookDataset
+	127,  // 982: header.Response.facebook_businesses:type_name -> header.FacebookBusiness
+	626,  // 983: header.Response.facebook_call_session:type_name -> header.FacebookCallSession
+	627,  // 984: header.Response.facebook_call_permission:type_name -> header.FacebookCallPermissionReply
+	631,  // 985: header.Response.tiktok_video:type_name -> header.TiktokVideo
+	631,  // 986: header.Response.tiktok_videos:type_name -> header.TiktokVideo
+	467,  // 987: header.Response.record_type:type_name -> header.RecordType
+	467,  // 988: header.Response.record_types:type_name -> header.RecordType
+	470,  // 989: header.Response.record:type_name -> header.Record
+	470,  // 990: header.Response.records:type_name -> header.Record
+	317,  // 991: header.Response.pipeline:type_name -> header.Pipeline
+	317,  // 992: header.Response.pipelines:type_name -> header.Pipeline
+	542,  // 993: header.Response.sen_agent:type_name -> header.SenAgent
+	542,  // 994: header.Response.sen_agents:type_name -> header.SenAgent
+	539,  // 995: header.Response.sen_session:type_name -> header.SenAgentSession
+	539,  // 996: header.Response.sen_sessions:type_name -> header.SenAgentSession
+	540,  // 997: header.Response.sen_agent_run:type_name -> header.SenAgentRun
+	540,  // 998: header.Response.sen_agent_runs:type_name -> header.SenAgentRun
+	543,  // 999: header.Response.sen_action:type_name -> header.SenAction
+	543,  // 1000: header.Response.sen_actions:type_name -> header.SenAction
+	544,  // 1001: header.Response.sen_mcp_server:type_name -> header.SenMcpServer
+	544,  // 1002: header.Response.sen_mcp_servers:type_name -> header.SenMcpServer
+	533,  // 1003: header.Response.sen_activities:type_name -> header.SenActivity
+	546,  // 1004: header.Response.sen_session_action:type_name -> header.SenSessionAction
+	546,  // 1005: header.Response.sen_session_actions:type_name -> header.SenSessionAction
+	105,  // 1006: header.Response.message:type_name -> header.Message
+	124,  // 1007: header.Response.youtubte_video:type_name -> header.YoutubeVideo
+	124,  // 1008: header.Response.youtubte_videos:type_name -> header.YoutubeVideo
+	479,  // 1009: header.Response.conversation_sla_policies:type_name -> header.SLAPolicy
+	479,  // 1010: header.Response.conversation_sla_policy:type_name -> header.SLAPolicy
+	643,  // 1011: header.Response.upload:type_name -> header.CreateUploadResponse
+	233,  // 1012: header.Response.oauth_client:type_name -> header.OAuthClient
+	233,  // 1013: header.Response.oauth_clients:type_name -> header.OAuthClient
+	645,  // 1014: header.Response.oauth_authorization:type_name -> header.OAuthAuthorization
+	629,  // 1015: header.Response.facebook_label:type_name -> header.FacebookLabel
+	377,  // 1016: header.Response.form_report_values:type_name -> header.FormReportValueCount
+	376,  // 1017: header.Response.form_report_buckets:type_name -> header.FormReportBucket
+	653,  // 1018: header.Response.campaign_check:type_name -> header.CheckCampaignResponse
+	346,  // 1019: header.Response.blocked_numbers:type_name -> header.BlockedNumber
+	659,  // 1020: header.Response.block_step_batch:type_name -> header.BlockStepBatch
+	575,  // 1021: header.Response.ai_data_folders:type_name -> header.AIDataFolder
+	575,  // 1022: header.Response.ai_data_folder:type_name -> header.AIDataFolder
+	660,  // 1023: header.Response.chrome_extension_command:type_name -> header.ChromeExtensionCommand
+	664,  // 1024: header.Response.company:type_name -> header.Company
+	664,  // 1025: header.Response.companies:type_name -> header.Company
+	40,   // 1026: header.Response.inbox_notis:type_name -> header.InboxNoti
+	633,  // 1027: header.Response.record_groups:type_name -> header.RecordFilterGroup
+	640,  // 1028: header.Response.record_counts:type_name -> header.RecordCount
+	634,  // 1029: header.Response.record_stats:type_name -> header.RecordStats
+	637,  // 1030: header.Response.record_report:type_name -> header.RecordReport
+	92,   // 1031: header.Response.agent_member:type_name -> header.ConversationMember
+	401,  // 1032: header.Response.google_sheet_auth:type_name -> header.GoogleSheetAuth
+	400,  // 1033: header.Response.google_connection:type_name -> header.GoogleConnection
+	400,  // 1034: header.Response.google_connections:type_name -> header.GoogleConnection
+	403,  // 1035: header.Response.google_spreadsheet:type_name -> header.GoogleSpreadsheet
+	403,  // 1036: header.Response.google_spreadsheets:type_name -> header.GoogleSpreadsheet
+	670,  // 1037: header.Response.agent_session:type_name -> header.AgentSession
+	670,  // 1038: header.Response.agent_sessions:type_name -> header.AgentSession
+	672,  // 1039: header.Response.agent_activity:type_name -> header.AgentActivity
+	672,  // 1040: header.Response.agent_activities:type_name -> header.AgentActivity
+	226,  // 1041: header.Response.webhook_test_result:type_name -> header.WebhookTestResult
+	465,  // 1042: header.Response.record_template:type_name -> header.RecordTemplate
+	737,  // 1043: header.ProductCollection.ctx:type_name -> common.Context
+	738,  // 1044: header.ZaloCallConsent.message:type_name -> header.I18nString
+	737,  // 1045: header.SendEmailRequest.ctx:type_name -> common.Context
+	705,  // 1046: header.SendEmailRequest.header:type_name -> header.SendEmailRequest.HeaderEntry
+	418,  // 1047: header.SendEmailRequest.attachments:type_name -> header.EmailAttachment
+	737,  // 1048: header.Email.ctx:type_name -> common.Context
+	706,  // 1049: header.Email.header:type_name -> header.Email.HeaderEntry
+	418,  // 1050: header.Email.attachments:type_name -> header.EmailAttachment
+	737,  // 1051: header.WorkflowSession.ctx:type_name -> common.Context
+	382,  // 1052: header.WorkflowSession.action:type_name -> header.WorkflowAction
+	75,   // 1053: header.WorkflowSession.last_message_sent:type_name -> header.Event
+	737,  // 1054: header.SchedulerTask.ctx:type_name -> common.Context
+	737,  // 1055: header.CreditSpendEntry.ctx:type_name -> common.Context
+	431,  // 1056: header.CreditSpendEntry.data:type_name -> header.CreditEntryData
+	424,  // 1057: header.CreditEntryData.agent:type_name -> header.CreditEntryDataAgent
+	426,  // 1058: header.CreditEntryData.zalo_zns:type_name -> header.CreditEntryDataZaloZNS
+	430,  // 1059: header.CreditEntryData.zalo_active_message:type_name -> header.CreditEntryDataZaloActiveMessage
+	425,  // 1060: header.CreditEntryData.email:type_name -> header.CreditEntryDataEmail
+	423,  // 1061: header.CreditEntryData.file:type_name -> header.CreditEntryDataId
+	429,  // 1062: header.CreditEntryData.zalo_request_call:type_name -> header.CreditEntryDataZaloRequestCall
+	434,  // 1063: header.CreditEntryData.llm_completion:type_name -> header.CreditEntryDataLLMCompletion
+	435,  // 1064: header.CreditEntryData.text_embedding:type_name -> header.CreditEntryDataTextEmbedding
+	432,  // 1065: header.CreditEntryData.ai_training:type_name -> header.CreditEntryDataAITraining
+	433,  // 1066: header.CreditEntryData.ai_message:type_name -> header.CreditEntryDataAIMessage
+	433,  // 1067: header.CreditEntryData.ai_follow_message:type_name -> header.CreditEntryDataAIMessage
+	427,  // 1068: header.CreditEntryData.manual_messenger_message:type_name -> header.CreditEntryDataManualMessengerMessage
+	428,  // 1069: header.CreditEntryData.zalo_personal_message:type_name -> header.CreditEntryDataZaloPersonalMessage
+	737,  // 1070: header.CreditSpendEntries.ctx:type_name -> common.Context
+	422,  // 1071: header.CreditSpendEntries.entries:type_name -> header.CreditSpendEntry
+	737,  // 1072: header.TrySpendCreditResponse.ctx:type_name -> common.Context
+	737,  // 1073: header.CreditSpendReportResponse.ctx:type_name -> common.Context
+	438,  // 1074: header.CreditSpendReportResponse.datas:type_name -> header.CreditSpendReportResponseData
+	737,  // 1075: header.AccSub.ctx:type_name -> common.Context
+	743,  // 1076: header.AccSub.account:type_name -> account.Account
+	748,  // 1077: header.AccSub.subscription:type_name -> account.Subscription
+	737,  // 1078: header.AccSubs.ctx:type_name -> common.Context
+	440,  // 1079: header.AccSubs.accsub:type_name -> header.AccSub
+	737,  // 1080: header.ConvoReportRequest.ctx:type_name -> common.Context
+	450,  // 1081: header.ConvoReportRequest.conditions:type_name -> header.WorkflowCondition
+	743,  // 1082: header.ConvoReportRequest.account:type_name -> account.Account
+	737,  // 1083: header.ConvoReportResponse.ctx:type_name -> common.Context
+	446,  // 1084: header.ConvoReportResponse.metrics:type_name -> header.ConvoReportEntry
+	450,  // 1085: header.WorkflowGoal.condition:type_name -> header.WorkflowCondition
+	450,  // 1086: header.WorkflowTrigger.condition:type_name -> header.WorkflowCondition
+	89,   // 1087: header.WorkflowCondition.channel:type_name -> header.ChannelCondition
+	749,  // 1088: header.WorkflowCondition.boolean:type_name -> header.BooleanCondition
+	750,  // 1089: header.WorkflowCondition.number:type_name -> header.NumberCondition
+	751,  // 1090: header.WorkflowCondition.datetime:type_name -> header.DatetimeCondition
+	752,  // 1091: header.WorkflowCondition.text:type_name -> header.TextCondition
+	449,  // 1092: header.WorkflowCondition.timming:type_name -> header.WorkflowTimming
+	451,  // 1093: header.WorkflowCondition.llm:type_name -> header.LLMCondition
+	450,  // 1094: header.WorkflowCondition.filter:type_name -> header.WorkflowCondition
+	623,  // 1095: header.WorkflowCondition.aggregate:type_name -> header.EventAggregate
+	450,  // 1096: header.WorkflowCondition.all:type_name -> header.WorkflowCondition
+	450,  // 1097: header.WorkflowCondition.one:type_name -> header.WorkflowCondition
+	450,  // 1098: header.WorkflowCondition.sequence:type_name -> header.WorkflowCondition
+	490,  // 1099: header.LLMCondition.instruction_block:type_name -> header.Block
+	561,  // 1100: header.LLMCondition.functions:type_name -> header.AIFunction
+	393,  // 1101: header.LLMCondition.json_schema:type_name -> header.LLMResponseJSONSchemaFormat
+	561,  // 1102: header.LLMCondition.tool_choice_function:type_name -> header.AIFunction
+	737,  // 1103: header.WorkflowLogRequest.ctx:type_name -> common.Context
+	737,  // 1104: header.Workflow.ctx:type_name -> common.Context
+	448,  // 1105: header.Workflow.triggers:type_name -> header.WorkflowTrigger
+	448,  // 1106: header.Workflow.computed_triggers:type_name -> header.WorkflowTrigger
+	450,  // 1107: header.Workflow.condition:type_name -> header.WorkflowCondition
+	450,  // 1108: header.Workflow.computed_condition:type_name -> header.WorkflowCondition
+	707,  // 1109: header.Workflow.actions:type_name -> header.Workflow.ActionsEntry
+	708,  // 1110: header.Workflow.computed_actions:type_name -> header.Workflow.ComputedActionsEntry
+	447,  // 1111: header.Workflow.goal:type_name -> header.WorkflowGoal
+	450,  // 1112: header.Workflow.exit_when:type_name -> header.WorkflowCondition
+	455,  // 1113: header.LLMToolCall.function:type_name -> header.LLMToolFunction
+	456,  // 1114: header.OpenAIMessageContent.image_url:type_name -> header.OpenAIMessageContentImageUrl
+	458,  // 1115: header.OpenAIMessageContent.prompt_cache_breakpoint:type_name -> header.OpenAIMessageContentPromptCacheBreakpoint
+	457,  // 1116: header.LLMChatHistoryEntry.contents:type_name -> header.OpenAIMessageContent
+	454,  // 1117: header.LLMChatHistoryEntry.tool:type_name -> header.LLMToolCall
+	454,  // 1118: header.LLMChatHistoryEntry.tool_calls:type_name -> header.LLMToolCall
+	709,  // 1119: header.LLMChatHistoryEntry.fields:type_name -> header.LLMChatHistoryEntry.FieldsEntry
+	112,  // 1120: header.LLMChatHistoryEntry.attachments:type_name -> header.Attachment
+	461,  // 1121: header.LLMChatHistoryEntry.trace:type_name -> header.AIAgentTrace
+	490,  // 1122: header.LLMChatHistoryEntry.block:type_name -> header.Block
+	737,  // 1123: header.AIAgentTrace.ctx:type_name -> common.Context
+	460,  // 1124: header.AIAgentTrace.context_documents:type_name -> header.AIDataEntryUsed
+	454,  // 1125: header.AIAgentTrace.tool_calls:type_name -> header.LLMToolCall
+	526,  // 1126: header.AIAgentTrace.override_rules:type_name -> header.AIAgentOverrideRule
+	286,  // 1127: header.AIAgentTrace.context_discounts:type_name -> header.Discount
+	289,  // 1128: header.AIAgentTrace.context_products:type_name -> header.Product
+	737,  // 1129: header.WorkflowLog.ctx:type_name -> common.Context
+	710,  // 1130: header.WorkflowLog.data:type_name -> header.WorkflowLog.DataEntry
+	75,   // 1131: header.WorkflowLog.event:type_name -> header.Event
+	74,   // 1132: header.WorkflowLog.by:type_name -> header.By
+	737,  // 1133: header.TicketType.ctx:type_name -> common.Context
+	58,   // 1134: header.TicketType.defs:type_name -> header.AttributeDefinition
+	478,  // 1135: header.TicketType.permissions:type_name -> header.ResourceGroupMember
+	309,  // 1136: header.TicketType.error:type_name -> header.Error
+	737,  // 1137: header.TicketTemplate.ctx:type_name -> common.Context
+	105,  // 1138: header.TicketTemplate.message:type_name -> header.Message
+	117,  // 1139: header.TicketTemplate.tags:type_name -> header.Tag
+	43,   // 1140: header.TicketTemplate.attrs:type_name -> header.Attribute
+	309,  // 1141: header.TicketTemplate.error:type_name -> header.Error
+	737,  // 1142: header.RecordTemplate.ctx:type_name -> common.Context
+	490,  // 1143: header.RecordTemplate.description:type_name -> header.Block
+	191,  // 1144: header.RecordTemplate.form:type_name -> header.Form
+	117,  // 1145: header.RecordTemplate.tags:type_name -> header.Tag
+	469,  // 1146: header.RecordTemplate.associations:type_name -> header.RecordAssociation
+	267,  // 1147: header.RecordTemplate.items:type_name -> header.OrderItem
+	304,  // 1148: header.RecordTemplate.fields:type_name -> header.KV
+	466,  // 1149: header.RecordTemplate.tasks:type_name -> header.RecordTemplateTask
+	309,  // 1150: header.RecordTemplate.error:type_name -> header.Error
+	737,  // 1151: header.RecordType.ctx:type_name -> common.Context
+	58,   // 1152: header.RecordType.defs:type_name -> header.AttributeDefinition
+	92,   // 1153: header.RecordType.members:type_name -> header.ConversationMember
+	478,  // 1154: header.RecordType.permissions:type_name -> header.ResourceGroupMember
+	309,  // 1155: header.RecordType.error:type_name -> header.Error
+	737,  // 1156: header.RecordPipeline.ctx:type_name -> common.Context
+	737,  // 1157: header.RecordAssociation.ctx:type_name -> common.Context
+	737,  // 1158: header.Record.ctx:type_name -> common.Context
+	92,   // 1159: header.Record.members:type_name -> header.ConversationMember
+	490,  // 1160: header.Record.description:type_name -> header.Block
+	468,  // 1161: header.Record.stages:type_name -> header.RecordPipeline
+	117,  // 1162: header.Record.tags:type_name -> header.Tag
+	50,   // 1163: header.Record.touchpoint:type_name -> header.Touchpoint
+	109,  // 1164: header.Record.pongs:type_name -> header.MessagePong
+	304,  // 1165: header.Record.fields:type_name -> header.KV
+	103,  // 1166: header.Record.ratings:type_name -> header.Rating
+	75,   // 1167: header.Record.matched_event:type_name -> header.Event
+	75,   // 1168: header.Record.last_event:type_name -> header.Event
+	309,  // 1169: header.Record.error:type_name -> header.Error
+	267,  // 1170: header.Record.items:type_name -> header.OrderItem
+	229,  // 1171: header.Record.attachments:type_name -> header.File
+	469,  // 1172: header.Record.associations:type_name -> header.RecordAssociation
+	75,   // 1173: header.Record.unread_event:type_name -> header.Event
+	746,  // 1174: header.Record.utm:type_name -> common.SessionCampaign
+	737,  // 1175: header.Ticket.ctx:type_name -> common.Context
+	92,   // 1176: header.Ticket.members:type_name -> header.ConversationMember
+	43,   // 1177: header.Ticket.attrs:type_name -> header.Attribute
+	105,  // 1178: header.Ticket.description:type_name -> header.Message
+	117,  // 1179: header.Ticket.tags:type_name -> header.Tag
+	49,   // 1180: header.Ticket.users:type_name -> header.User
+	50,   // 1181: header.Ticket.touchpoint:type_name -> header.Touchpoint
+	75,   // 1182: header.Ticket.last_internal_message_sent:type_name -> header.Event
+	91,   // 1183: header.Ticket.assigned_to:type_name -> header.RouteResult
+	91,   // 1184: header.Ticket.reassigned_to:type_name -> header.RouteResult
+	304,  // 1185: header.Ticket.fields:type_name -> header.KV
+	103,  // 1186: header.Ticket.ratings:type_name -> header.Rating
+	75,   // 1187: header.Ticket.matched_event:type_name -> header.Event
+	75,   // 1188: header.Ticket.last_event:type_name -> header.Event
+	309,  // 1189: header.Ticket.error:type_name -> header.Error
+	711,  // 1190: header.Ticket.memberM:type_name -> header.Ticket.MemberMEntry
+	472,  // 1191: header.Ticket.read_receipts:type_name -> header.ReceiptMember
+	737,  // 1192: header.ReceiptMember.ctx:type_name -> common.Context
+	75,   // 1193: header.TicketHistoryEntry.event:type_name -> header.Event
+	75,   // 1194: header.TicketHistoryEntry.ref_comment:type_name -> header.Event
+	737,  // 1195: header.ListTicketRequest.ctx:type_name -> common.Context
+	450,  // 1196: header.ListTicketRequest.condition:type_name -> header.WorkflowCondition
+	50,   // 1197: header.ListTicketRequest.touchpoint:type_name -> header.Touchpoint
+	737,  // 1198: header.LiveUserView.ctx:type_name -> common.Context
+	450,  // 1199: header.LiveUserView.condition:type_name -> header.WorkflowCondition
+	712,  // 1200: header.LiveUserView.metrics:type_name -> header.LiveUserView.MetricsEntry
+	737,  // 1201: header.BotTemplate.ctx:type_name -> common.Context
+	737,  // 1202: header.ResourceGroupMember.ctx:type_name -> common.Context
+	737,  // 1203: header.SLAPolicy.ctx:type_name -> common.Context
+	753,  // 1204: header.SLAPolicy.business_hours:type_name -> account.BusinessHours
+	641,  // 1205: header.SLAPolicy.conditions:type_name -> header.RecordFilterCondition
+	745,  // 1206: header.SLAPolicy.convo_conditions:type_name -> account.ConvoFilter
+	713,  // 1207: header.ArticleSEOSetting.page_title:type_name -> header.ArticleSEOSetting.PageTitleEntry
+	714,  // 1208: header.ArticleSEOSetting.meta_description:type_name -> header.ArticleSEOSetting.MetaDescriptionEntry
+	715,  // 1209: header.ArticleSEOSetting.social_title:type_name -> header.ArticleSEOSetting.SocialTitleEntry
+	716,  // 1210: header.ArticleSEOSetting.social_description:type_name -> header.ArticleSEOSetting.SocialDescriptionEntry
+	737,  // 1211: header.Article.ctx:type_name -> common.Context
+	483,  // 1212: header.Article.topics:type_name -> header.ArticleTopic
+	717,  // 1213: header.Article.i18n_title:type_name -> header.Article.I18nTitleEntry
+	480,  // 1214: header.Article.seo_setting:type_name -> header.ArticleSEOSetting
+	718,  // 1215: header.Article.i18n_content:type_name -> header.Article.I18nContentEntry
+	719,  // 1216: header.Article.i18n_slug:type_name -> header.Article.I18nSlugEntry
+	737,  // 1217: header.ArticleCategory.ctx:type_name -> common.Context
+	720,  // 1218: header.ArticleCategory.i18n_title:type_name -> header.ArticleCategory.I18nTitleEntry
+	721,  // 1219: header.ArticleCategory.i18n_description:type_name -> header.ArticleCategory.I18nDescriptionEntry
+	482,  // 1220: header.ArticleCategory.article_categories:type_name -> header.ArticleCategory
+	722,  // 1221: header.ArticleCategory.i18n_slug:type_name -> header.ArticleCategory.I18nSlugEntry
+	737,  // 1222: header.ArticleTopic.ctx:type_name -> common.Context
+	723,  // 1223: header.ArticleTopic.title:type_name -> header.ArticleTopic.TitleEntry
+	737,  // 1224: header.ArticleTopics.ctx:type_name -> common.Context
+	483,  // 1225: header.ArticleTopics.topics:type_name -> header.ArticleTopic
+	737,  // 1226: header.ArticleTopicRequest.ctx:type_name -> common.Context
+	737,  // 1227: header.KnowledgeBase.ctx:type_name -> common.Context
+	738,  // 1228: header.KnowledgeBase.name:type_name -> header.I18nString
+	738,  // 1229: header.KnowledgeBase.description:type_name -> header.I18nString
+	229,  // 1230: header.KnowledgeBase.logo:type_name -> header.File
+	229,  // 1231: header.KnowledgeBase.favikon:type_name -> header.File
+	463,  // 1232: header.KnowledgeBase.ticket_type:type_name -> header.TicketType
+	478,  // 1233: header.KnowledgeBase.permissions:type_name -> header.ResourceGroupMember
+	724,  // 1234: header.KnowledgeBase.i18n_title:type_name -> header.KnowledgeBase.I18nTitleEntry
+	725,  // 1235: header.KnowledgeBase.i18n_description:type_name -> header.KnowledgeBase.I18nDescriptionEntry
+	488,  // 1236: header.KnowledgeBase.home_page:type_name -> header.KnowledgeBasePageStyle
+	487,  // 1237: header.KnowledgeBase.article_page:type_name -> header.KnowledgeBaseArticlePageSetting
+	488,  // 1238: header.KnowledgeBase.category_page:type_name -> header.KnowledgeBasePageStyle
+	488,  // 1239: header.KnowledgeBaseArticlePageSetting.style:type_name -> header.KnowledgeBasePageStyle
+	737,  // 1240: header.Job.ctx:type_name -> common.Context
+	490,  // 1241: header.Block.content:type_name -> header.Block
+	726,  // 1242: header.Block.input_options:type_name -> header.Block.InputOption
+	200,  // 1243: header.Block.style:type_name -> header.Style
+	229,  // 1244: header.Block.image:type_name -> header.File
+	727,  // 1245: header.Block.attrs:type_name -> header.Block.AttrsEntry
+	491,  // 1246: header.Block.llm_input_retry_policy:type_name -> header.LLMInputRetryPolicy
+	737,  // 1247: header.TicketUpdatedNotiEmail.ctx:type_name -> common.Context
+	471,  // 1248: header.TicketUpdatedNotiEmail.assigned_tickets:type_name -> header.Ticket
+	75,   // 1249: header.TicketUpdatedNotiEmail.updated_events:type_name -> header.Event
+	471,  // 1250: header.TicketUpdatedNotiEmail.new_tickets:type_name -> header.Ticket
+	471,  // 1251: header.TicketUpdatedNotiEmail.high_risk_sla_tickets:type_name -> header.Ticket
+	471,  // 1252: header.TicketUpdatedNotiEmail.breached_sla_tickets:type_name -> header.Ticket
+	737,  // 1253: header.ResetPasswordEmail.ctx:type_name -> common.Context
+	737,  // 1254: header.AgentProfile.ctx:type_name -> common.Context
+	229,  // 1255: header.AgentProfile.avatar:type_name -> header.File
+	742,  // 1256: header.AgentProfile.last_seen:type_name -> account.Presence
+	496,  // 1257: header.AgentProfile.accounts:type_name -> header.AgentAccount
+	741,  // 1258: header.AgentProfile.agent:type_name -> account.Agent
+	737,  // 1259: header.AgentAccount.ctx:type_name -> common.Context
+	737,  // 1260: header.InvitationLink.ctx:type_name -> common.Context
+	229,  // 1261: header.InvitationLink.account_logo:type_name -> header.File
+	737,  // 1262: header.ProfileEmailUsage.ctx:type_name -> common.Context
+	737,  // 1263: header.InviteRequest.ctx:type_name -> common.Context
+	737,  // 1264: header.JoinAccountRequest.ctx:type_name -> common.Context
+	737,  // 1265: header.PromotionCode.ctx:type_name -> common.Context
+	737,  // 1266: header.SubizPromotionProgram.ctx:type_name -> common.Context
+	737,  // 1267: header.PromotionCodeUsage.ctx:type_name -> common.Context
+	754,  // 1268: header.PromotionCodeUsage.invoices:type_name -> account.Invoice
+	744,  // 1269: header.PromotionCodeUsage.bills:type_name -> account.Bill
+	737,  // 1270: header.SubizPaymentMethod.ctx:type_name -> common.Context
+	737,  // 1271: header.BankAccount.ctx:type_name -> common.Context
+	737,  // 1272: header.SuggestLeadFieldRequest.ctx:type_name -> common.Context
+	450,  // 1273: header.SuggestLeadFieldRequest.condition:type_name -> header.WorkflowCondition
+	737,  // 1274: header.UsersRequest.ctx:type_name -> common.Context
+	450,  // 1275: header.UsersRequest.condition:type_name -> header.WorkflowCondition
+	512,  // 1276: header.CountRecipientsRequest.audience:type_name -> header.UsersRequest
+	728,  // 1277: header.CountRecipientsRequest.zns_validation:type_name -> header.CountRecipientsRequest.ZNSValidation
+	663,  // 1278: header.CountRecipientsRequest.recipient_page:type_name -> header.CampaignRecipientPage
+	49,   // 1279: header.CountRecipientsResponse.valid_users:type_name -> header.User
+	49,   // 1280: header.CountRecipientsResponse.invalid_users:type_name -> header.User
+	737,  // 1281: header.BankTransferRequest.ctx:type_name -> common.Context
+	50,   // 1282: header.BankTransferRequest.touchpoint:type_name -> header.Touchpoint
+	737,  // 1283: header.ReportUserEventRequest.ctx:type_name -> common.Context
+	737,  // 1284: header.ReportUserEventResponse.ctx:type_name -> common.Context
+	516,  // 1285: header.ReportUserEventResponse.entries:type_name -> header.ReportUserEventEntry
+	737,  // 1286: header.CounterReportResponse.ctx:type_name -> common.Context
+	519,  // 1287: header.CounterReportResponse.datas:type_name -> header.CounterReportResponseData
+	737,  // 1288: header.CounterDataPoints.ctx:type_name -> common.Context
+	522,  // 1289: header.CounterDataPoints.data_points:type_name -> header.CounterDataPoint
+	737,  // 1290: header.CounterDataPoint.ctx:type_name -> common.Context
+	737,  // 1291: header.SetupFeatureStatus.ctx:type_name -> common.Context
+	737,  // 1292: header.ArticleNode.ctx:type_name -> common.Context
+	731,  // 1293: header.ArticleNode.i18n_title:type_name -> header.ArticleNode.I18nTitleEntry
+	524,  // 1294: header.ArticleNode.children:type_name -> header.ArticleNode
+	571,  // 1295: header.AIAgentOverrideRule.intent:type_name -> header.AIIntent
+	450,  // 1296: header.AIAgentOverrideRule.condition:type_name -> header.WorkflowCondition
+	159,  // 1297: header.AIAgentOverrideRule.frequently:type_name -> header.Frequently
+	561,  // 1298: header.AIAgentOverrideRule.actions:type_name -> header.AIFunction
+	737,  // 1299: header.SenAgentSessionListRequest.ctx:type_name -> common.Context
+	737,  // 1300: header.SenAgentRunListRequest.ctx:type_name -> common.Context
+	737,  // 1301: header.SenPendingActionListRequest.ctx:type_name -> common.Context
+	737,  // 1302: header.SenActionReviewRequest.ctx:type_name -> common.Context
+	740,  // 1303: header.SenActionReviewRequest.edited_params:type_name -> google.protobuf.Struct
+	737,  // 1304: header.SenActivityListRequest.ctx:type_name -> common.Context
+	737,  // 1305: header.SenActivity.ctx:type_name -> common.Context
+	740,  // 1306: header.SenActivity.input:type_name -> google.protobuf.Struct
+	755,  // 1307: header.SenActivity.result:type_name -> google.protobuf.Value
+	105,  // 1308: header.SenActivity.sent_messages:type_name -> header.Message
+	309,  // 1309: header.SenActivity.error:type_name -> header.Error
+	532,  // 1310: header.SenActivity.http_response:type_name -> header.SenActivityHttpResponse
+	737,  // 1311: header.SenAgentSession.ctx:type_name -> common.Context
+	536,  // 1312: header.SenAgentSession.memory:type_name -> header.SenMemoryItem
+	537,  // 1313: header.SenAgentSession.plan:type_name -> header.SenPlanItem
+	538,  // 1314: header.SenAgentSession.timers:type_name -> header.SenTimer
+	533,  // 1315: header.SenAgentSession.last_successful_action:type_name -> header.SenActivity
+	737,  // 1316: header.SenAgentRun.ctx:type_name -> common.Context
+	309,  // 1317: header.SenAgentRun.error:type_name -> header.Error
+	535,  // 1318: header.AgentResponsibility.subscriptions:type_name -> header.SenSubscription
+	534,  // 1319: header.AgentResponsibility.action_policies:type_name -> header.SenActionPolicy
+	552,  // 1320: header.AgentResponsibility.company:type_name -> header.AIAgentBrand
+	105,  // 1321: header.AgentResponsibility.context_guard_message:type_name -> header.Message
+	561,  // 1322: header.AgentResponsibility.functions:type_name -> header.AIFunction
+	105,  // 1323: header.AgentResponsibility.error_message:type_name -> header.Message
+	558,  // 1324: header.AgentResponsibility.init_flow:type_name -> header.InitFlow
+	526,  // 1325: header.AgentResponsibility.override_rules:type_name -> header.AIAgentOverrideRule
+	526,  // 1326: header.AgentResponsibility.follow_up_rules:type_name -> header.AIAgentOverrideRule
+	191,  // 1327: header.AgentResponsibility.collect_user_information:type_name -> header.Form
+	105,  // 1328: header.AgentResponsibility.welcome_message:type_name -> header.Message
+	134,  // 1329: header.AgentResponsibility.welcome_message_triggers:type_name -> header.Trigger
+	159,  // 1330: header.AgentResponsibility.welcome_message_initiative_frequency:type_name -> header.Frequently
+	557,  // 1331: header.AgentResponsibility.usage_limit:type_name -> header.AIAgentUsageLimit
+	554,  // 1332: header.AgentResponsibility.custom_webhook:type_name -> header.AIAgentWebhook
+	737,  // 1333: header.SenAgent.ctx:type_name -> common.Context
+	559,  // 1334: header.SenAgent.data_store:type_name -> header.AIDataStore
+	535,  // 1335: header.SenAgent.subscriptions:type_name -> header.SenSubscription
+	534,  // 1336: header.SenAgent.action_policies:type_name -> header.SenActionPolicy
+	549,  // 1337: header.SenAgent.issues:type_name -> header.SenFeasibilityIssue
+	737,  // 1338: header.SenAction.ctx:type_name -> common.Context
+	560,  // 1339: header.SenAction.parameters:type_name -> header.JSONSchema
+	304,  // 1340: header.SenAction.webhook_headers:type_name -> header.KV
+	304,  // 1341: header.SenAction.annotations:type_name -> header.KV
+	737,  // 1342: header.SenMcpServer.ctx:type_name -> common.Context
+	304,  // 1343: header.SenMcpServer.headers:type_name -> header.KV
+	737,  // 1344: header.SenSessionAction.ctx:type_name -> common.Context
+	382,  // 1345: header.SenSessionAction.action:type_name -> header.WorkflowAction
+	545,  // 1346: header.SenSessionAction.evidence:type_name -> header.SenEvidence
+	755,  // 1347: header.SenSessionAction.result:type_name -> google.protobuf.Value
+	740,  // 1348: header.SenSessionAction.params:type_name -> google.protobuf.Struct
+	740,  // 1349: header.SenSessionAction.edited_params:type_name -> google.protobuf.Struct
+	737,  // 1350: header.SenApprovalRequest.ctx:type_name -> common.Context
+	382,  // 1351: header.SenApprovalRequest.edited_action:type_name -> header.WorkflowAction
+	737,  // 1352: header.SuggestSenAgentSpecRequest.ctx:type_name -> common.Context
+	542,  // 1353: header.SuggestSenAgentSpecRequest.agent:type_name -> header.SenAgent
+	737,  // 1354: header.TestSenAgentRequest.ctx:type_name -> common.Context
+	542,  // 1355: header.TestSenAgentRequest.agent:type_name -> header.SenAgent
+	75,   // 1356: header.TestSenAgentRequest.signals:type_name -> header.Event
+	737,  // 1357: header.SenAgentRunControlRequest.ctx:type_name -> common.Context
+	737,  // 1358: header.AIAgent.ctx:type_name -> common.Context
+	229,  // 1359: header.AIAgent.avatar:type_name -> header.File
+	525,  // 1360: header.AIAgent.guardrails:type_name -> header.AIAgentGuardrail
+	552,  // 1361: header.AIAgent.company:type_name -> header.AIAgentBrand
+	561,  // 1362: header.AIAgent.functions:type_name -> header.AIFunction
+	105,  // 1363: header.AIAgent.error_message:type_name -> header.Message
+	559,  // 1364: header.AIAgent.data_store:type_name -> header.AIDataStore
+	558,  // 1365: header.AIAgent.init_flow:type_name -> header.InitFlow
+	526,  // 1366: header.AIAgent.override_rules:type_name -> header.AIAgentOverrideRule
+	526,  // 1367: header.AIAgent.follow_up_rules:type_name -> header.AIAgentOverrideRule
+	191,  // 1368: header.AIAgent.collect_user_information:type_name -> header.Form
+	105,  // 1369: header.AIAgent.welcome_message:type_name -> header.Message
+	134,  // 1370: header.AIAgent.welcome_message_triggers:type_name -> header.Trigger
+	159,  // 1371: header.AIAgent.welcome_message_initiative_frequency:type_name -> header.Frequently
+	557,  // 1372: header.AIAgent.usage_limit:type_name -> header.AIAgentUsageLimit
+	554,  // 1373: header.AIAgent.custom_webhook:type_name -> header.AIAgentWebhook
+	304,  // 1374: header.AIAgentWebhook.headers:type_name -> header.KV
+	737,  // 1375: header.AIAgentTestcase.ctx:type_name -> common.Context
+	459,  // 1376: header.AIAgentTestcase.messages:type_name -> header.LLMChatHistoryEntry
+	95,   // 1377: header.AIAgentTestcase.conversation:type_name -> header.Conversation
+	49,   // 1378: header.AIAgentTestcase.user:type_name -> header.User
+	737,  // 1379: header.AIAgentTestResult.ctx:type_name -> common.Context
+	459,  // 1380: header.AIAgentTestResult.messages:type_name -> header.LLMChatHistoryEntry
+	95,   // 1381: header.AIAgentTestResult.conversation:type_name -> header.Conversation
+	49,   // 1382: header.AIAgentTestResult.user:type_name -> header.User
+	461,  // 1383: header.AIAgentTestResult.trace:type_name -> header.AIAgentTrace
+	459,  // 1384: header.AIAgentTestResult.output_message:type_name -> header.LLMChatHistoryEntry
+	105,  // 1385: header.AIAgentUsageLimit.warning_message:type_name -> header.Message
+	141,  // 1386: header.InitFlow.action:type_name -> header.BotAction
+	134,  // 1387: header.InitFlow.triggers:type_name -> header.Trigger
+	159,  // 1388: header.InitFlow.initiative_frequency:type_name -> header.Frequently
+	135,  // 1389: header.InitFlow.conditions:type_name -> header.BotCondition
+	84,   // 1390: header.InitFlow.rule:type_name -> header.Rule
+	732,  // 1391: header.JSONSchema.properties:type_name -> header.JSONSchema.PropertiesEntry
+	560,  // 1392: header.JSONSchema.items:type_name -> header.JSONSchema
+	304,  // 1393: header.AIFunction.headers:type_name -> header.KV
+	304,  // 1394: header.AIFunction.dynamic_headers:type_name -> header.KV
+	560,  // 1395: header.AIFunction.parameters:type_name -> header.JSONSchema
+	567,  // 1396: header.AIFunction.system_create_ticket:type_name -> header.CreateTicketFunction
+	566,  // 1397: header.AIFunction.workflow:type_name -> header.AutomationFunction
+	565,  // 1398: header.AIFunction.update_information:type_name -> header.UpdateUserInformation
+	564,  // 1399: header.AIFunction.collect_user_information:type_name -> header.CollectUserInformation
+	131,  // 1400: header.AIFunction.assign_agent:type_name -> header.AssignRequest
+	570,  // 1401: header.AIFunction.list_user_records:type_name -> header.ListUserRecordsFunction
+	569,  // 1402: header.AIFunction.create_user_record:type_name -> header.CreateUserRecordFunction
+	568,  // 1403: header.AIFunction.update_user_record:type_name -> header.UpdateUserRecordFunction
+	191,  // 1404: header.AIFunction.system_schedule_appointment:type_name -> header.Form
+	561,  // 1405: header.AIFunction.functions:type_name -> header.AIFunction
+	105,  // 1406: header.AIFunction.welcome_message:type_name -> header.Message
+	105,  // 1407: header.AIFunction.welcome_messages:type_name -> header.Message
+	134,  // 1408: header.AIFunction.welcome_message_triggers:type_name -> header.Trigger
+	159,  // 1409: header.AIFunction.welcome_message_initiative_frequency:type_name -> header.Frequently
+	553,  // 1410: header.AIFunction.ai_agent:type_name -> header.AIAgent
+	105,  // 1411: header.AIFunction.message:type_name -> header.Message
+	562,  // 1412: header.AIFunction.unlock_knowledge:type_name -> header.UnlockKnowledge
+	563,  // 1413: header.CollectUserInformation.attributes:type_name -> header.CollectInfomationAttribute
+	450,  // 1414: header.AutomationFunction.condition:type_name -> header.WorkflowCondition
+	733,  // 1415: header.AutomationFunction.actions:type_name -> header.AutomationFunction.ActionsEntry
+	289,  // 1416: header.CrawlResponse.product:type_name -> header.Product
+	289,  // 1417: header.CrawlResponse.products:type_name -> header.Product
+	737,  // 1418: header.AIDataChunk.ctx:type_name -> common.Context
+	737,  // 1419: header.PersistAIDataEntryDocumentRequest.ctx:type_name -> common.Context
+	659,  // 1420: header.PersistAIDataEntryDocumentRequest.batch:type_name -> header.BlockStepBatch
+	737,  // 1421: header.AIDataFolder.ctx:type_name -> common.Context
+	737,  // 1422: header.AIDataEntry.ctx:type_name -> common.Context
+	105,  // 1423: header.AIDataEntry.answer:type_name -> header.Message
+	229,  // 1424: header.AIDataEntry.file:type_name -> header.File
+	490,  // 1425: header.AIDataEntry.document:type_name -> header.Block
+	289,  // 1426: header.AIDataEntry.product:type_name -> header.Product
+	286,  // 1427: header.AIDataEntry.discount:type_name -> header.Discount
+	304,  // 1428: header.AIDataEntry.metadata:type_name -> header.KV
+	561,  // 1429: header.AIDataEntry.functions:type_name -> header.AIFunction
+	571,  // 1430: header.AIDataEntry.intent:type_name -> header.AIIntent
+	450,  // 1431: header.AIDataEntry.condition:type_name -> header.WorkflowCondition
+	737,  // 1432: header.FacebookAdsFlow.ctx:type_name -> common.Context
+	105,  // 1433: header.FacebookAdsFlow.welcome_message:type_name -> header.Message
+	737,  // 1434: header.RuleOrder.ctx:type_name -> common.Context
+	737,  // 1435: header.NotiSetting.ctx:type_name -> common.Context
+	579,  // 1436: header.NotiSetting.web:type_name -> header.NotiSubscription
+	579,  // 1437: header.NotiSetting.email:type_name -> header.NotiSubscription
+	579,  // 1438: header.NotiSetting.instant:type_name -> header.NotiSubscription
+	580,  // 1439: header.NotiSetting.ticket_types:type_name -> header.TicketTypeSubscription
+	582,  // 1440: header.NotiSetting.do_not_disturb:type_name -> header.DoNotDisturb
+	737,  // 1441: header.PushToken.ctx:type_name -> common.Context
+	586,  // 1442: header.ZNSTemplateLayoutComponentButtons.items:type_name -> header.ZNSTemplateLayoutComponentButton
+	588,  // 1443: header.ZNSTemplateLayoutComponentTable.rows:type_name -> header.ZNSTemplateLayoutComponentTableRow
+	590,  // 1444: header.ZNSTemplateLayoutComponentImages.items:type_name -> header.ZNSTemplateLayoutComponentImageItem
+	590,  // 1445: header.ZNSTemplateLayoutComponentLogo.light:type_name -> header.ZNSTemplateLayoutComponentImageItem
+	590,  // 1446: header.ZNSTemplateLayoutComponentLogo.dark:type_name -> header.ZNSTemplateLayoutComponentImageItem
+	591,  // 1447: header.ZNSTemplateLayoutComponent.IMAGES:type_name -> header.ZNSTemplateLayoutComponentImages
+	592,  // 1448: header.ZNSTemplateLayoutComponent.LOGO:type_name -> header.ZNSTemplateLayoutComponentLogo
+	585,  // 1449: header.ZNSTemplateLayoutComponent.TITLE:type_name -> header.ZNSTemplateLayoutComponentItem
+	585,  // 1450: header.ZNSTemplateLayoutComponent.PARAGRAPH:type_name -> header.ZNSTemplateLayoutComponentItem
+	585,  // 1451: header.ZNSTemplateLayoutComponent.OTP:type_name -> header.ZNSTemplateLayoutComponentItem
+	585,  // 1452: header.ZNSTemplateLayoutComponent.VOUCHER:type_name -> header.ZNSTemplateLayoutComponentItem
+	585,  // 1453: header.ZNSTemplateLayoutComponent.PAYMENT:type_name -> header.ZNSTemplateLayoutComponentItem
+	587,  // 1454: header.ZNSTemplateLayoutComponent.BUTTONS:type_name -> header.ZNSTemplateLayoutComponentButtons
+	589,  // 1455: header.ZNSTemplateLayoutComponent.TABLE:type_name -> header.ZNSTemplateLayoutComponentTable
+	593,  // 1456: header.ZNSTemplateComponents.components:type_name -> header.ZNSTemplateLayoutComponent
+	594,  // 1457: header.ZNSTemplateLayout.header:type_name -> header.ZNSTemplateComponents
+	594,  // 1458: header.ZNSTemplateLayout.body:type_name -> header.ZNSTemplateComponents
+	594,  // 1459: header.ZNSTemplateLayout.footer:type_name -> header.ZNSTemplateComponents
+	595,  // 1460: header.ZNSTemplateRequest.layout:type_name -> header.ZNSTemplateLayout
+	584,  // 1461: header.ZNSTemplateRequest.params:type_name -> header.ZNSTemplateParam
+	737,  // 1462: header.ZNSTemplate.ctx:type_name -> common.Context
+	596,  // 1463: header.ZNSTemplate.request:type_name -> header.ZNSTemplateRequest
+	599,  // 1464: header.ZNSTemplate.template:type_name -> header.ZnsTemplate
+	601,  // 1465: header.ZnsTemplate.listParams:type_name -> header.ZNSParamDefinition
+	600,  // 1466: header.ZnsTemplate.listButtons:type_name -> header.ZNSButton
+	737,  // 1467: header.ZNSMedia.ctx:type_name -> common.Context
+	229,  // 1468: header.ZNSMedia.file:type_name -> header.File
+	737,  // 1469: header.EmailSignature.ctx:type_name -> common.Context
+	490,  // 1470: header.EmailSignature.block:type_name -> header.Block
+	737,  // 1471: header.TestMessageRequest.ctx:type_name -> common.Context
+	366,  // 1472: header.TestMessageRequest.message:type_name -> header.MarketingMessage
+	737,  // 1473: header.CreditUsage.ctx:type_name -> common.Context
+	584,  // 1474: header.SendSubizZNSTestRequest.params:type_name -> header.ZNSTemplateParam
+	737,  // 1475: header.MetaAdAccount.ctx:type_name -> common.Context
+	608,  // 1476: header.MetaAdAccount.business:type_name -> header.MetaBusiness
+	737,  // 1477: header.ListAvaiableDiscountsRequest.ctx:type_name -> common.Context
+	275,  // 1478: header.ListAvaiableDiscountsRequest.order:type_name -> header.Order
+	737,  // 1479: header.ListDiscountRequest.ctx:type_name -> common.Context
+	737,  // 1480: header.ZaloFriendRequest.ctx:type_name -> common.Context
+	737,  // 1481: header.ZaloGroup.ctx:type_name -> common.Context
+	229,  // 1482: header.ZaloGroup.avatar:type_name -> header.File
+	229,  // 1483: header.ZaloGroup.full_avatar:type_name -> header.File
+	613,  // 1484: header.ZaloGroup.setting:type_name -> header.ZaloGroupSetting
+	737,  // 1485: header.ZaloPhoneLookupRequest.ctx:type_name -> common.Context
+	617,  // 1486: header.ZaloPersonalAccount.fReqInfo:type_name -> header.ZaloFriendRequestInfo
+	615,  // 1487: header.ZaloPersonalAccount.biz_pkg:type_name -> header.ZaloBusinessPackage
+	616,  // 1488: header.ZaloPersonalAccount.recomm_info:type_name -> header.ZaloRecommendInformation
+	734,  // 1489: header.ZaloPersonalAccount.last_queue_action_ids:type_name -> header.ZaloPersonalAccount.LastQueueActionIdsEntry
+	737,  // 1490: header.ZaloLoginStatus.ctx:type_name -> common.Context
+	737,  // 1491: header.Link.ctx:type_name -> common.Context
+	756,  // 1492: header.Plan.limit:type_name -> common.Limit
+	626,  // 1493: header.FacebookCall.session:type_name -> header.FacebookCallSession
+	737,  // 1494: header.FacebookCallSession.ctx:type_name -> common.Context
+	625,  // 1495: header.FacebookCallSession.sdp_renegotiation:type_name -> header.FacebookSdp
+	625,  // 1496: header.FacebookCallSession.sdp_response:type_name -> header.FacebookSdp
+	737,  // 1497: header.FacebookCallRequest.ctx:type_name -> common.Context
+	737,  // 1498: header.FacebookLabel.ctx:type_name -> common.Context
+	737,  // 1499: header.SetMessengerCallRoutingRequest.ctx:type_name -> common.Context
+	737,  // 1500: header.TiktokVideo.ctx:type_name -> common.Context
+	737,  // 1501: header.RecordFilter.ctx:type_name -> common.Context
+	641,  // 1502: header.RecordFilter.conditions:type_name -> header.RecordFilterCondition
+	737,  // 1503: header.ListRecordTypeActivitiesRequest.ctx:type_name -> common.Context
+	737,  // 1504: header.RecordReportRequest.ctx:type_name -> common.Context
+	641,  // 1505: header.RecordReportRequest.conditions:type_name -> header.RecordFilterCondition
+	639,  // 1506: header.RecordReport.values:type_name -> header.RecordReportValueCount
+	638,  // 1507: header.RecordReport.buckets:type_name -> header.RecordReportBucket
+	639,  // 1508: header.RecordReportBucket.values:type_name -> header.RecordReportValueCount
+	50,   // 1509: header.RecordFilterCondition.touchpoint:type_name -> header.Touchpoint
+	735,  // 1510: header.CreateUploadResponse.required_headers:type_name -> header.CreateUploadResponse.RequiredHeadersEntry
+	309,  // 1511: header.CreateUploadResponse.error:type_name -> header.Error
+	737,  // 1512: header.StartOAuthAuthorizationRequest.ctx:type_name -> common.Context
+	737,  // 1513: header.OAuthAuthorization.ctx:type_name -> common.Context
+	233,  // 1514: header.OAuthAuthorization.client:type_name -> header.OAuthClient
+	737,  // 1515: header.ApproveOAuthAuthorizationRequest.ctx:type_name -> common.Context
+	737,  // 1516: header.ApproveOAuthAuthorizationResponse.ctx:type_name -> common.Context
+	737,  // 1517: header.ExchangeOAuthTokenRequest.ctx:type_name -> common.Context
+	648,  // 1518: header.ExchangeOAuthTokenRequest.client:type_name -> header.OAuthClientAuthentication
+	737,  // 1519: header.LookupMetaConversationIdRequest.ctx:type_name -> common.Context
+	737,  // 1520: header.ZaloPersonalCallSignalRequest.ctx:type_name -> common.Context
+	737,  // 1521: header.CheckCampaignResponse.ctx:type_name -> common.Context
+	49,   // 1522: header.CheckCampaignResponse.valid_users:type_name -> header.User
+	49,   // 1523: header.CheckCampaignResponse.invalid_users:type_name -> header.User
+	737,  // 1524: header.AirbnbBooking.ctx:type_name -> common.Context
+	656,  // 1525: header.BlockStep.splice_text:type_name -> header.BlockTextSplice
+	657,  // 1526: header.BlockStep.splice_content:type_name -> header.BlockContentSplice
+	658,  // 1527: header.BlockStep.set_properties:type_name -> header.BlockProperties
+	490,  // 1528: header.BlockContentSplice.blocks:type_name -> header.Block
+	490,  // 1529: header.BlockProperties.values:type_name -> header.Block
+	655,  // 1530: header.BlockStepBatch.steps:type_name -> header.BlockStep
+	737,  // 1531: header.ChromeExtensionCommand.ctx:type_name -> common.Context
+	662,  // 1532: header.ObjectUpdate.sets:type_name -> header.ObjectFieldSet
+	737,  // 1533: header.Company.ctx:type_name -> common.Context
+	43,   // 1534: header.Company.attributes:type_name -> header.Attribute
+	52,   // 1535: header.Company.labels:type_name -> header.UserLabel
+	309,  // 1536: header.Company.error:type_name -> header.Error
+	737,  // 1537: header.UserCompany.ctx:type_name -> common.Context
+	737,  // 1538: header.MoveRecordsRequest.ctx:type_name -> common.Context
+	737,  // 1539: header.PersistRecordDescriptionRequest.ctx:type_name -> common.Context
+	659,  // 1540: header.PersistRecordDescriptionRequest.batch:type_name -> header.BlockStepBatch
+	739,  // 1541: header.AuditEvent.device:type_name -> common.Device
+	736,  // 1542: header.AuditEvent.details:type_name -> header.AuditEvent.DetailsEntry
+	737,  // 1543: header.AgentSession.ctx:type_name -> common.Context
+	671,  // 1544: header.AgentSession.plan:type_name -> header.AgentPlanItem
+	309,  // 1545: header.AgentSession.error:type_name -> header.Error
+	672,  // 1546: header.AgentSession.activities:type_name -> header.AgentActivity
+	737,  // 1547: header.AgentActivity.ctx:type_name -> common.Context
+	737,  // 1548: header.StopAgentSessionRequest.ctx:type_name -> common.Context
+	737,  // 1549: header.ListAgentSessionsRequest.ctx:type_name -> common.Context
+	737,  // 1550: header.AgentWebhookEvent.ctx:type_name -> common.Context
+	676,  // 1551: header.AgentWebhookEvent.data:type_name -> header.AgentWebhookData
+	670,  // 1552: header.AgentWebhookData.session:type_name -> header.AgentSession
+	38,   // 1553: header.AgentWebhookData.caller:type_name -> header.NotiActor
+	470,  // 1554: header.AgentWebhookData.record:type_name -> header.Record
+	75,   // 1555: header.AgentWebhookData.trigger_comment:type_name -> header.Event
+	75,   // 1556: header.AgentWebhookData.previous_comments:type_name -> header.Event
+	672,  // 1557: header.AgentWebhookData.prompt:type_name -> header.AgentActivity
+	38,   // 1558: header.AgentWebhookData.caller_of_prompt:type_name -> header.NotiActor
+	38,   // 1559: header.AgentWebhookData.by:type_name -> header.NotiActor
+	490,  // 1560: header.Message.I18nBlockEntry.value:type_name -> header.Block
+	490,  // 1561: header.TextComponent.I18nBlockEntry.value:type_name -> header.Block
+	490,  // 1562: header.I18nBlock.I18nEntry.value:type_name -> header.Block
+	490,  // 1563: header.Notif.I18nTitleBlockEntry.value:type_name -> header.Block
+	184,  // 1564: header.ContactComponent.ContactButton.zalo:type_name -> header.ZaloContactComponent
+	183,  // 1565: header.ContactComponent.ContactButton.facebook:type_name -> header.FacebookContactComponent
+	185,  // 1566: header.ContactComponent.ContactButton.call:type_name -> header.CallContactComponent
+	186,  // 1567: header.ContactComponent.ContactButton.chat:type_name -> header.ChatContactComponent
+	187,  // 1568: header.ContactComponent.ContactButton.map:type_name -> header.MapContactComponent
+	738,  // 1569: header.FormField.FormFieldOption.i18n_label:type_name -> header.I18nString
+	490,  // 1570: header.Product.I18nDescriptionBlockEntry.value:type_name -> header.Block
+	560,  // 1571: header.ProductCategory.AttributesEntry.value:type_name -> header.JSONSchema
+	308,  // 1572: header.Error.AttrsEntry.value:type_name -> header.ErrorAttribute
+	308,  // 1573: header.Error.HiddenAttrsEntry.value:type_name -> header.ErrorAttribute
+	382,  // 1574: header.Workflow.ActionsEntry.value:type_name -> header.WorkflowAction
+	382,  // 1575: header.Workflow.ComputedActionsEntry.value:type_name -> header.WorkflowAction
+	92,   // 1576: header.Ticket.MemberMEntry.value:type_name -> header.ConversationMember
+	475,  // 1577: header.LiveUserView.MetricsEntry.value:type_name -> header.LiveViewMetric
+	490,  // 1578: header.Article.I18nContentEntry.value:type_name -> header.Block
+	599,  // 1579: header.CountRecipientsRequest.ZNSValidation.template:type_name -> header.ZnsTemplate
+	729,  // 1580: header.CountRecipientsRequest.ZNSValidation.zns_template_data_field:type_name -> header.CountRecipientsRequest.ZNSValidation.ZnsTemplateDataFieldEntry
+	730,  // 1581: header.CountRecipientsRequest.ZNSValidation.zns_template_default_data:type_name -> header.CountRecipientsRequest.ZNSValidation.ZnsTemplateDefaultDataEntry
+	560,  // 1582: header.JSONSchema.PropertiesEntry.value:type_name -> header.JSONSchema
+	382,  // 1583: header.AutomationFunction.ActionsEntry.value:type_name -> header.WorkflowAction
+	1584, // [1584:1584] is the sub-list for method output_type
+	1584, // [1584:1584] is the sub-list for method input_type
+	1584, // [1584:1584] is the sub-list for extension type_name
+	1584, // [1584:1584] is the sub-list for extension extendee
+	0,    // [0:1584] is the sub-list for field type_name
 }
 
 func init() { file_header_proto_init() }
@@ -94790,15 +94908,15 @@ func file_header_proto_init() {
 	}
 	file_type_proto_init()
 	file_locale_generated_proto_init()
-	file_header_proto_msgTypes[545].OneofWrappers = []any{}
-	file_header_proto_msgTypes[588].OneofWrappers = []any{}
+	file_header_proto_msgTypes[546].OneofWrappers = []any{}
+	file_header_proto_msgTypes[589].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_header_proto_rawDesc), len(file_header_proto_rawDesc)),
 			NumEnums:      33,
-			NumMessages:   703,
+			NumMessages:   704,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

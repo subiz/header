@@ -376,6 +376,11 @@ enum RealtimeType {
 	// data.record_counts (only the types that changed), topic record_counts_updated.account.<accid>.agent.<agid>,
 	// at most every 5 seconds
 	record_counts_updated = 537;
+	// data.record_template with only account_id, id and types (the topic reaches every agent of the account): read it
+	// again with ReadRecordTemplate. Topic <type>.account.<accid>.
+	record_template_created = 538;
+	record_template_updated = 539;
+	record_template_deleted = 540;
 }
 
 message TextTransform {

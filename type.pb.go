@@ -289,6 +289,11 @@ const (
 	// data.record_counts (only the types that changed), topic record_counts_updated.account.<accid>.agent.<agid>,
 	// at most every 5 seconds
 	RealtimeType_record_counts_updated RealtimeType = 537
+	// data.record_template with only account_id, id and types (the topic reaches every agent of the account): read it
+	// again with ReadRecordTemplate. Topic <type>.account.<accid>.
+	RealtimeType_record_template_created RealtimeType = 538
+	RealtimeType_record_template_updated RealtimeType = 539
+	RealtimeType_record_template_deleted RealtimeType = 540
 )
 
 // Enum value maps for RealtimeType.
@@ -553,6 +558,9 @@ var (
 		535: "inbox_noti_read",
 		536: "inbox_noti_deleted",
 		537: "record_counts_updated",
+		538: "record_template_created",
+		539: "record_template_updated",
+		540: "record_template_deleted",
 	}
 	RealtimeType_value = map[string]int32{
 		"a":                                  0,
@@ -814,6 +822,9 @@ var (
 		"inbox_noti_read":                    535,
 		"inbox_noti_deleted":                 536,
 		"record_counts_updated":              537,
+		"record_template_created":            538,
+		"record_template_updated":            539,
+		"record_template_deleted":            540,
 	}
 )
 
@@ -1756,7 +1767,7 @@ const file_type_proto_rawDesc = "" +
 	"monthEqVar\x12\x1d\n" +
 	"\n" +
 	"weekday_eq\x18\x1f \x03(\x03R\tweekdayEq\x12$\n" +
-	"\x0eweekday_eq_var\x18  \x01(\tR\fweekdayEqVar*\xe32\n" +
+	"\x0eweekday_eq_var\x18  \x01(\tR\fweekdayEqVar*\xbd3\n" +
 	"\fRealtimeType\x12\x05\n" +
 	"\x01a\x10\x00\x12\x13\n" +
 	"\x0faccount_updated\x10\v\x12\x17\n" +
@@ -2018,7 +2029,10 @@ const file_type_proto_rawDesc = "" +
 	"\x12inbox_noti_updated\x10\x96\x04\x12\x14\n" +
 	"\x0finbox_noti_read\x10\x97\x04\x12\x17\n" +
 	"\x12inbox_noti_deleted\x10\x98\x04\x12\x1a\n" +
-	"\x15record_counts_updated\x10\x99\x04B\x19Z\x17github.com/subiz/headerb\x06proto3"
+	"\x15record_counts_updated\x10\x99\x04\x12\x1c\n" +
+	"\x17record_template_created\x10\x9a\x04\x12\x1c\n" +
+	"\x17record_template_updated\x10\x9b\x04\x12\x1c\n" +
+	"\x17record_template_deleted\x10\x9c\x04B\x19Z\x17github.com/subiz/headerb\x06proto3"
 
 var (
 	file_type_proto_rawDescOnce sync.Once

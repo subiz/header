@@ -688,6 +688,8 @@ service RecordMgr {
 	rpc MatchSLAPolicies(Ids) returns (Response);
 	rpc ListSLAPolicies(Ids) returns (Response);
 
+	// Record templates (see RecordTemplate): Response.record_template(s). List takes record type ids (Ids.ids):
+	// the templates of any of those types or of every type; empty = every template the caller sees, by name.
 	rpc ReadRecordTemplate(header.Id) returns (Response);
 	rpc CreateRecordTemplate(header.RecordTemplate) returns (Response);
 	rpc UpdateRecordTemplate(header.RecordTemplate) returns (Response);

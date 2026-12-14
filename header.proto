@@ -840,6 +840,7 @@ message Data {
 	ResourceGroupMember resource_group_member = 159; // record_type_member_added/updated/removed
 	AgentSession agent_session = 160; // agent_session_created, agent_session_updated (realtime to dashboard)
 	AgentActivity agent_activity = 161; // agent_activity_created; an ephemeral one is replaced by the next
+	RecordTemplate record_template = 162; // record_template_created, record_template_updated, record_template_deleted
 }
 
 message ConversationMeta {
@@ -7368,6 +7369,7 @@ message Response {
 	AgentActivity agent_activity = 352;
 	repeated AgentActivity agent_activities = 353;
 	WebhookTestResult webhook_test_result = 354; // AccountMgr.PingAgentWebhook
+	RecordTemplate record_template = 355; // RecordMgr.Read/Create/UpdateRecordTemplate
 }
 
 message ReportCount {
@@ -8143,36 +8145,50 @@ message TicketTemplate {
 	Error error = 15;
 }
 
+// A record template prefills the dashboard's create-record form; the client applies it (the server only stores
+// it): title, description, priority, stage, assignee, tags and fields, then creates one child task per tasks entry.
+// Managed (RecordMgr.Create/Update/DeleteRecordTemplate) by account owners, admins and managers; read by agents who
+// can create records in one of its types. See record README "Record template".
 message RecordTemplate {
 	common.Context ctx = 1;
 	string account_id = 2;
 
 	string id = 3;
 
-	repeated string types = 4; // visible with those record-types, empty -> all types
+	repeated string types = 4; // record types it applies to; empty = every type
 
-	string title = 10;
+	string name = 27; // required: the template's own name in pickers
+	string title = 10; // record title to prefill
 	int64 created = 11; // ms
 	string created_by = 12;
 
 	int64 updated = 13; // ms
 	string updated_by = 14;
 
-	//template data
+	// template data
 	Block description = 15;
-	Form form = 16;
-	string intput_type = 17; // desc | form
+	Form form = 16; // unused, cleared by the server
+	string intput_type = 17; // unused, cleared by the server
 
-	string priority = 19;
-	string stage = 20;
+	string priority = 19; // low | medium | high | urgent | ""
+	string stage = 20; // a stage id; skipped when the type being created has no such stage
 	string assignee = 21;
 	repeated Tag tags = 22;
 
-	repeated RecordAssociation associations = 23; // task
-	repeated OrderItem items = 24;
+	repeated RecordAssociation associations = 23; // unused, cleared by the server
+	repeated OrderItem items = 24; // unused, cleared by the server
 	repeated KV fields = 25;
+	repeated RecordTemplateTask tasks = 26; // child tasks created with the record, at most 50
 
 	Error error = 50;
+}
+
+// One child task of a RecordTemplate: a task (record type Task) linked as a child of the created record.
+message RecordTemplateTask {
+	string title = 2; // required
+	string assignee = 3;
+	string priority = 4; // low | medium | high | urgent | ""
+	int64 due_after_sec = 5; // due_at = creation time + due_after_sec; 0 = no due date
 }
 
 message RecordType {

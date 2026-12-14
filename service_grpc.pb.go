@@ -17003,6 +17003,8 @@ type RecordMgrClient interface {
 	DeleteSLAPolicy(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error)
 	MatchSLAPolicies(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*Response, error)
 	ListSLAPolicies(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*Response, error)
+	// Record templates (see RecordTemplate): Response.record_template(s). List takes record type ids (Ids.ids):
+	// the templates of any of those types or of every type; empty = every template the caller sees, by name.
 	ReadRecordTemplate(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error)
 	CreateRecordTemplate(ctx context.Context, in *RecordTemplate, opts ...grpc.CallOption) (*Response, error)
 	UpdateRecordTemplate(ctx context.Context, in *RecordTemplate, opts ...grpc.CallOption) (*Response, error)
@@ -17822,6 +17824,8 @@ type RecordMgrServer interface {
 	DeleteSLAPolicy(context.Context, *Id) (*Empty, error)
 	MatchSLAPolicies(context.Context, *Ids) (*Response, error)
 	ListSLAPolicies(context.Context, *Ids) (*Response, error)
+	// Record templates (see RecordTemplate): Response.record_template(s). List takes record type ids (Ids.ids):
+	// the templates of any of those types or of every type; empty = every template the caller sees, by name.
 	ReadRecordTemplate(context.Context, *Id) (*Response, error)
 	CreateRecordTemplate(context.Context, *RecordTemplate) (*Response, error)
 	UpdateRecordTemplate(context.Context, *RecordTemplate) (*Response, error)
