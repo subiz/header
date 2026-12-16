@@ -5597,7 +5597,8 @@ type ListConversationEventsRequest struct {
 	IsPrivate      bool                   `protobuf:"varint,7,opt,name=is_private,json=isPrivate,proto3" json:"is_private,omitempty"`
 	ByTypeOnly     bool                   `protobuf:"varint,8,opt,name=by_type_only,json=byTypeOnly,proto3" json:"by_type_only,omitempty"`
 	MaxChars       int64                  `protobuf:"varint,9,opt,name=max_chars,json=maxChars,proto3" json:"max_chars,omitempty"`
-	Direction      string                 `protobuf:"bytes,10,opt,name=direction,proto3" json:"direction,omitempty"` // '' = before, after, around
+	Direction      string                 `protobuf:"bytes,10,opt,name=direction,proto3" json:"direction,omitempty"`               // '' = before, after, around
+	ThreadId       string                 `protobuf:"bytes,16,opt,name=thread_id,json=threadId,proto3" json:"thread_id,omitempty"` // record comments: only the replies of this thread (id of its root comment)
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -5705,6 +5706,13 @@ func (x *ListConversationEventsRequest) GetMaxChars() int64 {
 func (x *ListConversationEventsRequest) GetDirection() string {
 	if x != nil {
 		return x.Direction
+	}
+	return ""
+}
+
+func (x *ListConversationEventsRequest) GetThreadId() string {
+	if x != nil {
+		return x.ThreadId
 	}
 	return ""
 }
@@ -10816,7 +10824,7 @@ const file_request_proto_rawDesc = "" +
 	"\x0eticket_id_only\x18\x14 \x01(\bR\fticketIdOnly\x12$\n" +
 	"\x0emin_actived_ms\x18\x15 \x01(\x03R\fminActivedMs\x12$\n" +
 	"\x0emax_actived_ms\x18\x16 \x01(\x03R\fmaxActivedMs\x12.\n" +
-	"\x13user_event_included\x18\x17 \x01(\bR\x11userEventIncluded\"\xf7\x02\n" +
+	"\x13user_event_included\x18\x17 \x01(\bR\x11userEventIncluded\"\x94\x03\n" +
 	"\x1dListConversationEventsRequest\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
 	"\n" +
@@ -10832,7 +10840,8 @@ const file_request_proto_rawDesc = "" +
 	"byTypeOnly\x12\x1b\n" +
 	"\tmax_chars\x18\t \x01(\x03R\bmaxChars\x12\x1c\n" +
 	"\tdirection\x18\n" +
-	" \x01(\tR\tdirection\"\x98\x02\n" +
+	" \x01(\tR\tdirection\x12\x1b\n" +
+	"\tthread_id\x18\x10 \x01(\tR\bthreadId\"\x98\x02\n" +
 	"\x1aListWorkflowSessionRequest\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
 	"\n" +

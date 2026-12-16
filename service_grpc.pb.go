@@ -16846,6 +16846,7 @@ const (
 	RecordMgr_CreateAgentActivity_FullMethodName            = "/header.RecordMgr/CreateAgentActivity"
 	RecordMgr_StopAgentSession_FullMethodName               = "/header.RecordMgr/StopAgentSession"
 	RecordMgr_RetryAgentSession_FullMethodName              = "/header.RecordMgr/RetryAgentSession"
+	RecordMgr_AnswerAgentElicitation_FullMethodName         = "/header.RecordMgr/AnswerAgentElicitation"
 	RecordMgr_TagRecord_FullMethodName                      = "/header.RecordMgr/TagRecord"
 	RecordMgr_UntagRecord_FullMethodName                    = "/header.RecordMgr/UntagRecord"
 	RecordMgr_JoinRecord_FullMethodName                     = "/header.RecordMgr/JoinRecord"
@@ -16939,6 +16940,10 @@ type RecordMgrClient interface {
 	// Users: Stop button or "Không phải cho Subot". Revokes the session tokens, then sends stop_requested.
 	StopAgentSession(ctx context.Context, in *StopAgentSessionRequest, opts ...grpc.CallOption) (*Response, error)
 	RetryAgentSession(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error)
+	// Users who can update the record: answers an open form. The first answer wins, a later one gets
+	// elicitation_closed. Creates the prompt (type=prompt with elicitation_*) and sends agent_session.prompted.
+	// Response.agent_activity (the prompt), Response.agent_session.
+	AnswerAgentElicitation(ctx context.Context, in *AgentElicitationAnswer, opts ...grpc.CallOption) (*Response, error)
 	TagRecord(ctx context.Context, in *TagRequest, opts ...grpc.CallOption) (*Empty, error)
 	UntagRecord(ctx context.Context, in *TagRequest, opts ...grpc.CallOption) (*Empty, error)
 	JoinRecord(ctx context.Context, in *ConversationMember, opts ...grpc.CallOption) (*Empty, error)
@@ -17262,6 +17267,16 @@ func (c *recordMgrClient) RetryAgentSession(ctx context.Context, in *Id, opts ..
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Response)
 	err := c.cc.Invoke(ctx, RecordMgr_RetryAgentSession_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *recordMgrClient) AnswerAgentElicitation(ctx context.Context, in *AgentElicitationAnswer, opts ...grpc.CallOption) (*Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Response)
+	err := c.cc.Invoke(ctx, RecordMgr_AnswerAgentElicitation_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -17773,6 +17788,10 @@ type RecordMgrServer interface {
 	// Users: Stop button or "Không phải cho Subot". Revokes the session tokens, then sends stop_requested.
 	StopAgentSession(context.Context, *StopAgentSessionRequest) (*Response, error)
 	RetryAgentSession(context.Context, *Id) (*Response, error)
+	// Users who can update the record: answers an open form. The first answer wins, a later one gets
+	// elicitation_closed. Creates the prompt (type=prompt with elicitation_*) and sends agent_session.prompted.
+	// Response.agent_activity (the prompt), Response.agent_session.
+	AnswerAgentElicitation(context.Context, *AgentElicitationAnswer) (*Response, error)
 	TagRecord(context.Context, *TagRequest) (*Empty, error)
 	UntagRecord(context.Context, *TagRequest) (*Empty, error)
 	JoinRecord(context.Context, *ConversationMember) (*Empty, error)
@@ -17919,6 +17938,9 @@ func (UnimplementedRecordMgrServer) StopAgentSession(context.Context, *StopAgent
 }
 func (UnimplementedRecordMgrServer) RetryAgentSession(context.Context, *Id) (*Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method RetryAgentSession not implemented")
+}
+func (UnimplementedRecordMgrServer) AnswerAgentElicitation(context.Context, *AgentElicitationAnswer) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method AnswerAgentElicitation not implemented")
 }
 func (UnimplementedRecordMgrServer) TagRecord(context.Context, *TagRequest) (*Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method TagRecord not implemented")
@@ -18543,6 +18565,24 @@ func _RecordMgr_RetryAgentSession_Handler(srv interface{}, ctx context.Context, 
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(RecordMgrServer).RetryAgentSession(ctx, req.(*Id))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _RecordMgr_AnswerAgentElicitation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AgentElicitationAnswer)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RecordMgrServer).AnswerAgentElicitation(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RecordMgr_AnswerAgentElicitation_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RecordMgrServer).AnswerAgentElicitation(ctx, req.(*AgentElicitationAnswer))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -19485,6 +19525,10 @@ var RecordMgr_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "RetryAgentSession",
 			Handler:    _RecordMgr_RetryAgentSession_Handler,
+		},
+		{
+			MethodName: "AnswerAgentElicitation",
+			Handler:    _RecordMgr_AnswerAgentElicitation_Handler,
 		},
 		{
 			MethodName: "TagRecord",
