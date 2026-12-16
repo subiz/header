@@ -80,7 +80,7 @@ message NotiEvent {
 	common.Context ctx = 1;
 	string id = 2; // event id, used to drop duplicates
 	string account_id = 3;
-	string action = 4; // mentioned, assigned, unassigned, commented, status_updated, returned, opened, visited...
+	string action = 4; // mentioned, replied, invited, assigned, unassigned, commented, status_updated, priority_updated, created, reacted...
 	// AI agent sessions: agent_responded (response), agent_asked (elicitation, is_priority), agent_failed (error); to the caller
 	NotiObject object = 5;
 	NotiActor actor = 6;
@@ -89,7 +89,10 @@ message NotiEvent {
 	map<string, string> params = 9; // e.g. from_status, to_status, page_url
 	int64 created = 10; // ms
 	int32 group_window_sec = 11; // 0 = 300, max 3600, -1 = never group
-	bool is_priority = 12; // force into the Priority tab
+	bool is_priority = 12; // force into the Priority tab (Inbox only, not device push)
+	// Recipients (a subset of to_agent_ids) also pushed to their desktop and mobile. The source service decides;
+	// the noti service never infers it. Empty: no push.
+	repeated string push_agent_ids = 13;
 }
 
 // InboxNoti is one row in an agent's inbox, after grouping.
@@ -1240,8 +1243,11 @@ message ConversationMember {
 	string invite_reason = 34;
 	int64 total_messages = 35;
 	int64 last_action_at = 37;
-	string is_subscribed = 38; // "", off, on // for ticketonly | record type: all , new_and_related, related, muted
-
+	// Notification setting of the member.
+	// Record member: "" (follow the record type and the role on the record), on (every event, pushed), off (only
+	// direct events: mention, reply, invitation, assignment, AI agent to its caller; Inbox and push).
+	// Record type member (RecordType.members): all, new_and_related ("" too), related, muted.
+	string is_subscribed = 38;
 	string workflow_session_id = 40;
 	int64 bot_version = 41;
 
@@ -10502,8 +10508,7 @@ message NotiSubscription {
 	int64 segment_joined = 17;
 
 	int64 ticket_updated = 18;
-
-	repeated string ticket_updates = 19; // member, reporter, mentions, assignee
+	// repeated string ticket_updates = 19; // member, reporter, mentions, assignee
 
 	int64 weekly_report_email_disabled = 20;
 	optional bool sla_due_soon = 21; // absent: enabled; reminder for assigned conversation SLA

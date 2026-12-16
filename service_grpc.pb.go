@@ -16857,6 +16857,7 @@ const (
 	RecordMgr_UpdateRecordTypeMember_FullMethodName         = "/header.RecordMgr/UpdateRecordTypeMember"
 	RecordMgr_RemoveRecordTypeMember_FullMethodName         = "/header.RecordMgr/RemoveRecordTypeMember"
 	RecordMgr_UpdateRecordTypeSubscription_FullMethodName   = "/header.RecordMgr/UpdateRecordTypeSubscription"
+	RecordMgr_UpdateRecordSubscription_FullMethodName       = "/header.RecordMgr/UpdateRecordSubscription"
 	RecordMgr_AssociateRecord_FullMethodName                = "/header.RecordMgr/AssociateRecord"
 	RecordMgr_DissociationRecord_FullMethodName             = "/header.RecordMgr/DissociationRecord"
 	RecordMgr_ReadPipeline_FullMethodName                   = "/header.RecordMgr/ReadPipeline"
@@ -16951,6 +16952,9 @@ type RecordMgrClient interface {
 	// The caller's notification level in a record type (record_type_id, is_subscribed): all, new_and_related,
 	// related or muted. Mentions (and @all) always notify.
 	UpdateRecordTypeSubscription(ctx context.Context, in *ConversationMember, opts ...grpc.CallOption) (*Response, error)
+	// The caller's notification setting on one record (record_id, is_subscribed): "", on or off. Setting on or off
+	// adds the caller to the record's members. Returns the record.
+	UpdateRecordSubscription(ctx context.Context, in *ConversationMember, opts ...grpc.CallOption) (*Response, error)
 	AssociateRecord(ctx context.Context, in *RecordAssociation, opts ...grpc.CallOption) (*Response, error)
 	DissociationRecord(ctx context.Context, in *RecordAssociation, opts ...grpc.CallOption) (*Response, error)
 	ReadPipeline(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error)
@@ -17374,6 +17378,16 @@ func (c *recordMgrClient) UpdateRecordTypeSubscription(ctx context.Context, in *
 	return out, nil
 }
 
+func (c *recordMgrClient) UpdateRecordSubscription(ctx context.Context, in *ConversationMember, opts ...grpc.CallOption) (*Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Response)
+	err := c.cc.Invoke(ctx, RecordMgr_UpdateRecordSubscription_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *recordMgrClient) AssociateRecord(ctx context.Context, in *RecordAssociation, opts ...grpc.CallOption) (*Response, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Response)
@@ -17772,6 +17786,9 @@ type RecordMgrServer interface {
 	// The caller's notification level in a record type (record_type_id, is_subscribed): all, new_and_related,
 	// related or muted. Mentions (and @all) always notify.
 	UpdateRecordTypeSubscription(context.Context, *ConversationMember) (*Response, error)
+	// The caller's notification setting on one record (record_id, is_subscribed): "", on or off. Setting on or off
+	// adds the caller to the record's members. Returns the record.
+	UpdateRecordSubscription(context.Context, *ConversationMember) (*Response, error)
 	AssociateRecord(context.Context, *RecordAssociation) (*Response, error)
 	DissociationRecord(context.Context, *RecordAssociation) (*Response, error)
 	ReadPipeline(context.Context, *Id) (*Response, error)
@@ -17935,6 +17952,9 @@ func (UnimplementedRecordMgrServer) RemoveRecordTypeMember(context.Context, *Res
 }
 func (UnimplementedRecordMgrServer) UpdateRecordTypeSubscription(context.Context, *ConversationMember) (*Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpdateRecordTypeSubscription not implemented")
+}
+func (UnimplementedRecordMgrServer) UpdateRecordSubscription(context.Context, *ConversationMember) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateRecordSubscription not implemented")
 }
 func (UnimplementedRecordMgrServer) AssociateRecord(context.Context, *RecordAssociation) (*Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method AssociateRecord not implemented")
@@ -18725,6 +18745,24 @@ func _RecordMgr_UpdateRecordTypeSubscription_Handler(srv interface{}, ctx contex
 	return interceptor(ctx, in, info, handler)
 }
 
+func _RecordMgr_UpdateRecordSubscription_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ConversationMember)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RecordMgrServer).UpdateRecordSubscription(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RecordMgr_UpdateRecordSubscription_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RecordMgrServer).UpdateRecordSubscription(ctx, req.(*ConversationMember))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _RecordMgr_AssociateRecord_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(RecordAssociation)
 	if err := dec(in); err != nil {
@@ -19491,6 +19529,10 @@ var RecordMgr_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UpdateRecordTypeSubscription",
 			Handler:    _RecordMgr_UpdateRecordTypeSubscription_Handler,
+		},
+		{
+			MethodName: "UpdateRecordSubscription",
+			Handler:    _RecordMgr_UpdateRecordSubscription_Handler,
 		},
 		{
 			MethodName: "AssociateRecord",

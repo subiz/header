@@ -670,6 +670,9 @@ service RecordMgr {
 	// The caller's notification level in a record type (record_type_id, is_subscribed): all, new_and_related,
 	// related or muted. Mentions (and @all) always notify.
 	rpc UpdateRecordTypeSubscription(ConversationMember) returns (header.Response);
+	// The caller's notification setting on one record (record_id, is_subscribed): "", on or off. Setting on or off
+	// adds the caller to the record's members. Returns the record.
+	rpc UpdateRecordSubscription(ConversationMember) returns (header.Response);
 
 	rpc AssociateRecord(RecordAssociation) returns (header.Response); // record
 	rpc DissociationRecord(RecordAssociation) returns (header.Response); // record

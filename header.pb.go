@@ -2647,7 +2647,7 @@ type NotiEvent struct {
 	Ctx       *common.Context        `protobuf:"bytes,1,opt,name=ctx,proto3" json:"ctx,omitempty"`
 	Id        string                 `protobuf:"bytes,2,opt,name=id,proto3" json:"id,omitempty"` // event id, used to drop duplicates
 	AccountId string                 `protobuf:"bytes,3,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
-	Action    string                 `protobuf:"bytes,4,opt,name=action,proto3" json:"action,omitempty"` // mentioned, assigned, unassigned, commented, status_updated, returned, opened, visited...
+	Action    string                 `protobuf:"bytes,4,opt,name=action,proto3" json:"action,omitempty"` // mentioned, replied, invited, assigned, unassigned, commented, status_updated, priority_updated, created, reacted...
 	// AI agent sessions: agent_responded (response), agent_asked (elicitation, is_priority), agent_failed (error); to the caller
 	Object         *NotiObject       `protobuf:"bytes,5,opt,name=object,proto3" json:"object,omitempty"`
 	Actor          *NotiActor        `protobuf:"bytes,6,opt,name=actor,proto3" json:"actor,omitempty"`
@@ -2656,9 +2656,12 @@ type NotiEvent struct {
 	Params         map[string]string `protobuf:"bytes,9,rep,name=params,proto3" json:"params,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"` // e.g. from_status, to_status, page_url
 	Created        int64             `protobuf:"varint,10,opt,name=created,proto3" json:"created,omitempty"`                                                                       // ms
 	GroupWindowSec int32             `protobuf:"varint,11,opt,name=group_window_sec,json=groupWindowSec,proto3" json:"group_window_sec,omitempty"`                                 // 0 = 300, max 3600, -1 = never group
-	IsPriority     bool              `protobuf:"varint,12,opt,name=is_priority,json=isPriority,proto3" json:"is_priority,omitempty"`                                               // force into the Priority tab
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	IsPriority     bool              `protobuf:"varint,12,opt,name=is_priority,json=isPriority,proto3" json:"is_priority,omitempty"`                                               // force into the Priority tab (Inbox only, not device push)
+	// Recipients (a subset of to_agent_ids) also pushed to their desktop and mobile. The source service decides;
+	// the noti service never infers it. Empty: no push.
+	PushAgentIds  []string `protobuf:"bytes,13,rep,name=push_agent_ids,json=pushAgentIds,proto3" json:"push_agent_ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *NotiEvent) Reset() {
@@ -2773,6 +2776,13 @@ func (x *NotiEvent) GetIsPriority() bool {
 		return x.IsPriority
 	}
 	return false
+}
+
+func (x *NotiEvent) GetPushAgentIds() []string {
+	if x != nil {
+		return x.PushAgentIds
+	}
+	return nil
 }
 
 // InboxNoti is one row in an agent's inbox, after grouping.
@@ -10118,12 +10128,16 @@ type ConversationMember struct {
 	CallRang          int64                  `protobuf:"varint,25,opt,name=call_rang,json=callRang,proto3" json:"call_rang,omitempty"`
 	IsMuted           bool                   `protobuf:"varint,27,opt,name=is_muted,json=isMuted,proto3" json:"is_muted,omitempty"` // bool off_notification = 28;
 	// int64 hidden = 29; // ms
-	LastMentioned     int64  `protobuf:"varint,30,opt,name=last_mentioned,json=lastMentioned,proto3" json:"last_mentioned,omitempty"` // ms
-	Dismissed         int64  `protobuf:"varint,31,opt,name=dismissed,proto3" json:"dismissed,omitempty"`
-	InviteReason      string `protobuf:"bytes,34,opt,name=invite_reason,json=inviteReason,proto3" json:"invite_reason,omitempty"`
-	TotalMessages     int64  `protobuf:"varint,35,opt,name=total_messages,json=totalMessages,proto3" json:"total_messages,omitempty"`
-	LastActionAt      int64  `protobuf:"varint,37,opt,name=last_action_at,json=lastActionAt,proto3" json:"last_action_at,omitempty"`
-	IsSubscribed      string `protobuf:"bytes,38,opt,name=is_subscribed,json=isSubscribed,proto3" json:"is_subscribed,omitempty"` // "", off, on // for ticketonly | record type: all , new_and_related, related, muted
+	LastMentioned int64  `protobuf:"varint,30,opt,name=last_mentioned,json=lastMentioned,proto3" json:"last_mentioned,omitempty"` // ms
+	Dismissed     int64  `protobuf:"varint,31,opt,name=dismissed,proto3" json:"dismissed,omitempty"`
+	InviteReason  string `protobuf:"bytes,34,opt,name=invite_reason,json=inviteReason,proto3" json:"invite_reason,omitempty"`
+	TotalMessages int64  `protobuf:"varint,35,opt,name=total_messages,json=totalMessages,proto3" json:"total_messages,omitempty"`
+	LastActionAt  int64  `protobuf:"varint,37,opt,name=last_action_at,json=lastActionAt,proto3" json:"last_action_at,omitempty"`
+	// Notification setting of the member.
+	// Record member: "" (follow the record type and the role on the record), on (every event, pushed), off (only
+	// direct events: mention, reply, invitation, assignment, AI agent to its caller; Inbox and push).
+	// Record type member (RecordType.members): all, new_and_related ("" too), related, muted.
+	IsSubscribed      string `protobuf:"bytes,38,opt,name=is_subscribed,json=isSubscribed,proto3" json:"is_subscribed,omitempty"`
 	WorkflowSessionId string `protobuf:"bytes,40,opt,name=workflow_session_id,json=workflowSessionId,proto3" json:"workflow_session_id,omitempty"`
 	BotVersion        int64  `protobuf:"varint,41,opt,name=bot_version,json=botVersion,proto3" json:"bot_version,omitempty"`
 	LastUnreadEventId string `protobuf:"bytes,42,opt,name=last_unread_event_id,json=lastUnreadEventId,proto3" json:"last_unread_event_id,omitempty"`
@@ -71098,20 +71112,19 @@ type NotiSubscription struct {
 	UserVisitedWebsite bool                   `protobuf:"varint,5,opt,name=user_visited_website,json=userVisitedWebsite,proto3" json:"user_visited_website,omitempty"`
 	// bool user_created = 6;
 	// bool user_returned = 7;
-	CampaignUserConverted     bool     `protobuf:"varint,8,opt,name=campaign_user_converted,json=campaignUserConverted,proto3" json:"campaign_user_converted,omitempty"`
-	UserOpenedEmail           bool     `protobuf:"varint,9,opt,name=user_opened_email,json=userOpenedEmail,proto3" json:"user_opened_email,omitempty"`
-	Delay                     int32    `protobuf:"varint,10,opt,name=delay,proto3" json:"delay,omitempty"`
-	PrivateMessage            bool     `protobuf:"varint,11,opt,name=private_message,json=privateMessage,proto3" json:"private_message,omitempty"`
-	ZaloOaFollowed            bool     `protobuf:"varint,12,opt,name=zalo_oa_followed,json=zaloOaFollowed,proto3" json:"zalo_oa_followed,omitempty"`
-	LeadCreated               bool     `protobuf:"varint,13,opt,name=lead_created,json=leadCreated,proto3" json:"lead_created,omitempty"`
-	TaskUpdated               int64    `protobuf:"varint,14,opt,name=task_updated,json=taskUpdated,proto3" json:"task_updated,omitempty"`
-	NewAssignedOrder          int64    `protobuf:"varint,15,opt,name=new_assigned_order,json=newAssignedOrder,proto3" json:"new_assigned_order,omitempty"`
-	LeadAssigned              int64    `protobuf:"varint,16,opt,name=lead_assigned,json=leadAssigned,proto3" json:"lead_assigned,omitempty"`
-	SegmentJoined             int64    `protobuf:"varint,17,opt,name=segment_joined,json=segmentJoined,proto3" json:"segment_joined,omitempty"`
-	TicketUpdated             int64    `protobuf:"varint,18,opt,name=ticket_updated,json=ticketUpdated,proto3" json:"ticket_updated,omitempty"`
-	TicketUpdates             []string `protobuf:"bytes,19,rep,name=ticket_updates,json=ticketUpdates,proto3" json:"ticket_updates,omitempty"` // member, reporter, mentions, assignee
-	WeeklyReportEmailDisabled int64    `protobuf:"varint,20,opt,name=weekly_report_email_disabled,json=weeklyReportEmailDisabled,proto3" json:"weekly_report_email_disabled,omitempty"`
-	SlaDueSoon                *bool    `protobuf:"varint,21,opt,name=sla_due_soon,json=slaDueSoon,proto3,oneof" json:"sla_due_soon,omitempty"` // absent: enabled; reminder for assigned conversation SLA
+	CampaignUserConverted     bool  `protobuf:"varint,8,opt,name=campaign_user_converted,json=campaignUserConverted,proto3" json:"campaign_user_converted,omitempty"`
+	UserOpenedEmail           bool  `protobuf:"varint,9,opt,name=user_opened_email,json=userOpenedEmail,proto3" json:"user_opened_email,omitempty"`
+	Delay                     int32 `protobuf:"varint,10,opt,name=delay,proto3" json:"delay,omitempty"`
+	PrivateMessage            bool  `protobuf:"varint,11,opt,name=private_message,json=privateMessage,proto3" json:"private_message,omitempty"`
+	ZaloOaFollowed            bool  `protobuf:"varint,12,opt,name=zalo_oa_followed,json=zaloOaFollowed,proto3" json:"zalo_oa_followed,omitempty"`
+	LeadCreated               bool  `protobuf:"varint,13,opt,name=lead_created,json=leadCreated,proto3" json:"lead_created,omitempty"`
+	TaskUpdated               int64 `protobuf:"varint,14,opt,name=task_updated,json=taskUpdated,proto3" json:"task_updated,omitempty"`
+	NewAssignedOrder          int64 `protobuf:"varint,15,opt,name=new_assigned_order,json=newAssignedOrder,proto3" json:"new_assigned_order,omitempty"`
+	LeadAssigned              int64 `protobuf:"varint,16,opt,name=lead_assigned,json=leadAssigned,proto3" json:"lead_assigned,omitempty"`
+	SegmentJoined             int64 `protobuf:"varint,17,opt,name=segment_joined,json=segmentJoined,proto3" json:"segment_joined,omitempty"`
+	TicketUpdated             int64 `protobuf:"varint,18,opt,name=ticket_updated,json=ticketUpdated,proto3" json:"ticket_updated,omitempty"` // repeated string ticket_updates = 19; // member, reporter, mentions, assignee
+	WeeklyReportEmailDisabled int64 `protobuf:"varint,20,opt,name=weekly_report_email_disabled,json=weeklyReportEmailDisabled,proto3" json:"weekly_report_email_disabled,omitempty"`
+	SlaDueSoon                *bool `protobuf:"varint,21,opt,name=sla_due_soon,json=slaDueSoon,proto3,oneof" json:"sla_due_soon,omitempty"` // absent: enabled; reminder for assigned conversation SLA
 	unknownFields             protoimpl.UnknownFields
 	sizeCache                 protoimpl.SizeCache
 }
@@ -71242,13 +71255,6 @@ func (x *NotiSubscription) GetTicketUpdated() int64 {
 		return x.TicketUpdated
 	}
 	return 0
-}
-
-func (x *NotiSubscription) GetTicketUpdates() []string {
-	if x != nil {
-		return x.TicketUpdates
-	}
-	return nil
 }
 
 func (x *NotiSubscription) GetWeeklyReportEmailDisabled() int64 {
@@ -82087,7 +82093,7 @@ const file_header_proto_rawDesc = "" +
 	"\x02id\x18\x02 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x03 \x01(\tR\x04name\x12\x1d\n" +
 	"\n" +
-	"avatar_url\x18\x04 \x01(\tR\tavatarUrl\"\xdd\x03\n" +
+	"avatar_url\x18\x04 \x01(\tR\tavatarUrl\"\x83\x04\n" +
 	"\tNotiEvent\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x0e\n" +
 	"\x02id\x18\x02 \x01(\tR\x02id\x12\x1d\n" +
@@ -82104,7 +82110,8 @@ const file_header_proto_rawDesc = "" +
 	" \x01(\x03R\acreated\x12(\n" +
 	"\x10group_window_sec\x18\v \x01(\x05R\x0egroupWindowSec\x12\x1f\n" +
 	"\vis_priority\x18\f \x01(\bR\n" +
-	"isPriority\x1a9\n" +
+	"isPriority\x12$\n" +
+	"\x0epush_agent_ids\x18\r \x03(\tR\fpushAgentIds\x1a9\n" +
 	"\vParamsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xf5\x04\n" +
@@ -90476,7 +90483,7 @@ const file_header_proto_rawDesc = "" +
 	"account_id\x18\x02 \x01(\tR\taccountId\x12\x14\n" +
 	"\x05rules\x18\x03 \x03(\tR\x05rules\x12\x1d\n" +
 	"\n" +
-	"call_rules\x18\x04 \x03(\tR\tcallRules\"\xdc\x05\n" +
+	"call_rules\x18\x04 \x03(\tR\tcallRules\"\xb5\x05\n" +
 	"\x10NotiSubscription\x12\x1f\n" +
 	"\vnew_message\x18\x03 \x01(\bR\n" +
 	"newMessage\x12!\n" +
@@ -90493,8 +90500,7 @@ const file_header_proto_rawDesc = "" +
 	"\x12new_assigned_order\x18\x0f \x01(\x03R\x10newAssignedOrder\x12#\n" +
 	"\rlead_assigned\x18\x10 \x01(\x03R\fleadAssigned\x12%\n" +
 	"\x0esegment_joined\x18\x11 \x01(\x03R\rsegmentJoined\x12%\n" +
-	"\x0eticket_updated\x18\x12 \x01(\x03R\rticketUpdated\x12%\n" +
-	"\x0eticket_updates\x18\x13 \x03(\tR\rticketUpdates\x12?\n" +
+	"\x0eticket_updated\x18\x12 \x01(\x03R\rticketUpdated\x12?\n" +
 	"\x1cweekly_report_email_disabled\x18\x14 \x01(\x03R\x19weeklyReportEmailDisabled\x12%\n" +
 	"\fsla_due_soon\x18\x15 \x01(\bH\x00R\n" +
 	"slaDueSoon\x88\x01\x01B\x0f\n" +
