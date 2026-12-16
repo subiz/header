@@ -715,6 +715,8 @@ message ListConversationEventsRequest {
 
 	int64 max_chars = 9;
 	string direction = 10; // '' = before, after, around
+
+	string thread_id = 16; // record comments: only the replies of this thread (id of its root comment)
 }
 
 message ListWorkflowSessionRequest {

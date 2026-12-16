@@ -1695,6 +1695,11 @@ message Message {
 	// comments routed to a session (the prompt). Lets the UI group them under the session box.
 	string agent_session_id = 62;
 	string agent_activity_id = 63;
+
+	// Record comments only, read-only: thread summary on a root comment, updated on each reply.
+	int64 reply_count = 64; // only grows: a deleted reply stays counted
+	int64 last_reply_at = 65; // ms
+	string last_reply_by = 66;
 }
 
 message MessageReferral {
@@ -11746,8 +11751,17 @@ message AgentSession {
 	string url = 16; // dashboard link to the session on the record
 
 	// Set by the agent with UpdateAgentSession
-	string external_url = 17; // e.g. run page on the agent side
+	string external_url = 17; // @deprecated: use external_urls
 	repeated AgentPlanItem plan = 18; // replaced as a whole on each update, max 20 items
+	repeated AgentExternalUrl external_urls = 27; // e.g. run page or PR on the agent side, unique by url
+
+	// true: the thread was opened by this session (the root comment Subiz posts on delegation, or the root
+	// comment that mentioned the agent). Comments in it notify nobody but mentioned or quoted people.
+	// false: the agent was mentioned inside a thread of people, which notifies as usual.
+	bool own_thread = 28;
+	// Users who wrote in the session. They get agent_asked, agent_responded and agent_failed, like the caller
+	// and the assignee.
+	repeated string participant_ids = 29;
 
 	string previous_session_id = 19; // last finished session on the same record, summarized in prompt_context
 
@@ -11758,8 +11772,8 @@ message AgentSession {
 	string last_activity_id = 23;
 	string last_activity_type = 24;
 	int64 last_activity_at = 25; // ms
-	// Last response or elicitation: opens the 10 minute follow-up window for the caller (routing=follow_up_window)
-	int64 last_reply_at = 26; // ms
+	// Last response or elicitation, ms. @deprecated: the 10 minute follow-up window was removed (2026-12-16)
+	int64 last_reply_at = 26;
 
 	int64 created = 30; // ms
 	int64 updated = 31; // ms
@@ -11771,6 +11785,11 @@ message AgentSession {
 message AgentPlanItem {
 	string content = 2;
 	string status = 3; // pending, in_progress, completed, canceled
+}
+
+message AgentExternalUrl {
+	string label = 2;
+	string url = 3; // https
 }
 
 // AgentActivity is one step of a session. The agent creates every type except prompt, which comes from users.
@@ -11799,7 +11818,9 @@ message AgentActivity {
 	// type=reaction: the comment reacted to, set by the agent; empty = the comment that called the agent.
 	string comment_id = 12;
 	string by = 13; // read-only: agent id of the AI agent, or of the user for prompt
-	string routing = 14; // prompt only: mention, thread_reply, follow_up_window
+	// prompt only: mention, thread_reply, form_answer (answers a form, see elicitation_id);
+	// follow_up_window until 2026-12-16
+	string routing = 14;
 
 	// Agent side request key (Idempotency-Key header), remembered 24h. Same key + same body = same activity.
 	string idempotency_key = 15;
@@ -11808,7 +11829,35 @@ message AgentActivity {
 	string emoji = 16; // e.g. "👀", required
 	bool remove = 17; // true: remove the agent's emoji instead of adding it
 
+	// type=elicitation, set by the agent
+	string elicitation_mode = 18; // form ("" = form). Later: approval (a change waiting for a human), url
+	// mode=form: JSON Schema of a flat object, like MCP elicitation. Properties: string (minLength, maxLength,
+	// format email/uri/date/date-time), number/integer (minimum, maximum), boolean, single-select enum (string
+	// with enum, enumNames) or multi-select (array of enum); plus required. Max 20 properties, 16 KB.
+	string requested_schema = 19;
+	// type=elicitation, read-only: open, answered (first answer wins, the form is locked), expired (the agent
+	// sent another elicitation, a response or an error first, or the session stopped; a thought or an action
+	// leaves the form open)
+	string elicitation_status = 21;
+	string answered_by = 22;
+	int64 answered_at = 23; // ms
+
+	// type=prompt answering a form, read-only
+	string elicitation_id = 24; // the elicitation activity answered; routing = form_answer
+	string elicitation_action = 25; // accept, decline, cancel
+	string elicitation_content = 26; // accept only: JSON object matching requested_schema
+
 	int64 created = 20; // ms
+}
+
+// RecordMgr.AnswerAgentElicitation: a user answers an open form of an AI agent.
+message AgentElicitationAnswer {
+	common.Context ctx = 1;
+	string account_id = 2;
+	string session_id = 3;
+	string activity_id = 4; // the elicitation
+	string action = 5; // accept, decline, cancel
+	string content = 6; // accept only: JSON object matching requested_schema
 }
 
 // RecordMgr.StopAgentSession
@@ -11867,7 +11916,9 @@ message AgentWebhookData {
 	string guidance = 8; // created, agent.guidance_updated: account.AIAgentSetting.guidance
 	string prompt_context = 9; // created: whole context formatted for an LLM, max 32000 chars
 
-	AgentActivity prompt = 10; // prompted: the user prompt (type=prompt, with comment_id, by, body, routing)
+	// prompted: the user prompt (type=prompt, with comment_id, by, body, routing; elicitation_id,
+	// elicitation_action and elicitation_content when it answers a form)
+	AgentActivity prompt = 10;
 	NotiActor caller_of_prompt = 11; // prompted: author of the prompt
 
 	NotiActor by = 12; // stop_requested, agent.*: who did it

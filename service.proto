@@ -645,13 +645,17 @@ service RecordMgr {
 	rpc CreateAgentSession(AgentSession) returns (Response); // Response.agent_session
 	rpc GetAgentSession(Id) returns (Response); // Response.agent_session with activities
 	rpc ListAgentSessions(ListAgentSessionsRequest) returns (Response); // Response.agent_sessions
-	rpc UpdateAgentSession(AgentSession) returns (Response); // agent only: external_url, plan
+	rpc UpdateAgentSession(AgentSession) returns (Response); // agent only: external_urls, plan
 	// Agent only (session token). Errors: session_stopped, activity_type_not_allowed, idempotency_conflict,
 	// body_too_long. Response.agent_activity, Response.agent_session (new state).
 	rpc CreateAgentActivity(AgentActivity) returns (Response);
 	// Users: Stop button or "Không phải cho Subot". Revokes the session tokens, then sends stop_requested.
 	rpc StopAgentSession(StopAgentSessionRequest) returns (Response);
 	rpc RetryAgentSession(Id) returns (Response); // stale or error session: send the last created/prompted again
+	// Users who can update the record: answers an open form. The first answer wins, a later one gets
+	// elicitation_closed. Creates the prompt (type=prompt with elicitation_*) and sends agent_session.prompted.
+	// Response.agent_activity (the prompt), Response.agent_session.
+	rpc AnswerAgentElicitation(AgentElicitationAnswer) returns (Response);
 
 	rpc TagRecord(header.TagRequest) returns (Empty);
 	rpc UntagRecord(header.TagRequest) returns (Empty);
