@@ -16847,6 +16847,9 @@ const (
 	RecordMgr_StopAgentSession_FullMethodName               = "/header.RecordMgr/StopAgentSession"
 	RecordMgr_RetryAgentSession_FullMethodName              = "/header.RecordMgr/RetryAgentSession"
 	RecordMgr_AnswerAgentElicitation_FullMethodName         = "/header.RecordMgr/AnswerAgentElicitation"
+	RecordMgr_SetAgentSchedule_FullMethodName               = "/header.RecordMgr/SetAgentSchedule"
+	RecordMgr_DeleteAgentSchedule_FullMethodName            = "/header.RecordMgr/DeleteAgentSchedule"
+	RecordMgr_UpdateRecordByAgent_FullMethodName            = "/header.RecordMgr/UpdateRecordByAgent"
 	RecordMgr_TagRecord_FullMethodName                      = "/header.RecordMgr/TagRecord"
 	RecordMgr_UntagRecord_FullMethodName                    = "/header.RecordMgr/UntagRecord"
 	RecordMgr_JoinRecord_FullMethodName                     = "/header.RecordMgr/JoinRecord"
@@ -16944,6 +16947,15 @@ type RecordMgrClient interface {
 	// elicitation_closed. Creates the prompt (type=prompt with elicitation_*) and sends agent_session.prompted.
 	// Response.agent_activity (the prompt), Response.agent_session.
 	AnswerAgentElicitation(ctx context.Context, in *AgentElicitationAnswer, opts ...grpc.CallOption) (*Response, error)
+	// Agent only (session token of a delegation session): sets a heartbeat, or replaces the one with the same
+	// key. Max 10 per record. Response.agent_session (with schedules).
+	SetAgentSchedule(ctx context.Context, in *AgentSchedule, opts ...grpc.CallOption) (*Response, error)
+	// The agent, or a user who can update the record (Cancel on the session): removes a heartbeat by key.
+	// Response.agent_session.
+	DeleteAgentSchedule(ctx context.Context, in *AgentSchedule, opts ...grpc.CallOption) (*Response, error)
+	// Agent only (session token, scope records:write): changes fields of the delegated record, each checked
+	// against the value the agent saw. Response.record, Response.agent_record_conflicts.
+	UpdateRecordByAgent(ctx context.Context, in *AgentRecordUpdate, opts ...grpc.CallOption) (*Response, error)
 	TagRecord(ctx context.Context, in *TagRequest, opts ...grpc.CallOption) (*Empty, error)
 	UntagRecord(ctx context.Context, in *TagRequest, opts ...grpc.CallOption) (*Empty, error)
 	JoinRecord(ctx context.Context, in *ConversationMember, opts ...grpc.CallOption) (*Empty, error)
@@ -17277,6 +17289,36 @@ func (c *recordMgrClient) AnswerAgentElicitation(ctx context.Context, in *AgentE
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Response)
 	err := c.cc.Invoke(ctx, RecordMgr_AnswerAgentElicitation_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *recordMgrClient) SetAgentSchedule(ctx context.Context, in *AgentSchedule, opts ...grpc.CallOption) (*Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Response)
+	err := c.cc.Invoke(ctx, RecordMgr_SetAgentSchedule_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *recordMgrClient) DeleteAgentSchedule(ctx context.Context, in *AgentSchedule, opts ...grpc.CallOption) (*Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Response)
+	err := c.cc.Invoke(ctx, RecordMgr_DeleteAgentSchedule_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *recordMgrClient) UpdateRecordByAgent(ctx context.Context, in *AgentRecordUpdate, opts ...grpc.CallOption) (*Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Response)
+	err := c.cc.Invoke(ctx, RecordMgr_UpdateRecordByAgent_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -17792,6 +17834,15 @@ type RecordMgrServer interface {
 	// elicitation_closed. Creates the prompt (type=prompt with elicitation_*) and sends agent_session.prompted.
 	// Response.agent_activity (the prompt), Response.agent_session.
 	AnswerAgentElicitation(context.Context, *AgentElicitationAnswer) (*Response, error)
+	// Agent only (session token of a delegation session): sets a heartbeat, or replaces the one with the same
+	// key. Max 10 per record. Response.agent_session (with schedules).
+	SetAgentSchedule(context.Context, *AgentSchedule) (*Response, error)
+	// The agent, or a user who can update the record (Cancel on the session): removes a heartbeat by key.
+	// Response.agent_session.
+	DeleteAgentSchedule(context.Context, *AgentSchedule) (*Response, error)
+	// Agent only (session token, scope records:write): changes fields of the delegated record, each checked
+	// against the value the agent saw. Response.record, Response.agent_record_conflicts.
+	UpdateRecordByAgent(context.Context, *AgentRecordUpdate) (*Response, error)
 	TagRecord(context.Context, *TagRequest) (*Empty, error)
 	UntagRecord(context.Context, *TagRequest) (*Empty, error)
 	JoinRecord(context.Context, *ConversationMember) (*Empty, error)
@@ -17941,6 +17992,15 @@ func (UnimplementedRecordMgrServer) RetryAgentSession(context.Context, *Id) (*Re
 }
 func (UnimplementedRecordMgrServer) AnswerAgentElicitation(context.Context, *AgentElicitationAnswer) (*Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method AnswerAgentElicitation not implemented")
+}
+func (UnimplementedRecordMgrServer) SetAgentSchedule(context.Context, *AgentSchedule) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetAgentSchedule not implemented")
+}
+func (UnimplementedRecordMgrServer) DeleteAgentSchedule(context.Context, *AgentSchedule) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteAgentSchedule not implemented")
+}
+func (UnimplementedRecordMgrServer) UpdateRecordByAgent(context.Context, *AgentRecordUpdate) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateRecordByAgent not implemented")
 }
 func (UnimplementedRecordMgrServer) TagRecord(context.Context, *TagRequest) (*Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method TagRecord not implemented")
@@ -18583,6 +18643,60 @@ func _RecordMgr_AnswerAgentElicitation_Handler(srv interface{}, ctx context.Cont
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(RecordMgrServer).AnswerAgentElicitation(ctx, req.(*AgentElicitationAnswer))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _RecordMgr_SetAgentSchedule_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AgentSchedule)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RecordMgrServer).SetAgentSchedule(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RecordMgr_SetAgentSchedule_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RecordMgrServer).SetAgentSchedule(ctx, req.(*AgentSchedule))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _RecordMgr_DeleteAgentSchedule_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AgentSchedule)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RecordMgrServer).DeleteAgentSchedule(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RecordMgr_DeleteAgentSchedule_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RecordMgrServer).DeleteAgentSchedule(ctx, req.(*AgentSchedule))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _RecordMgr_UpdateRecordByAgent_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AgentRecordUpdate)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RecordMgrServer).UpdateRecordByAgent(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RecordMgr_UpdateRecordByAgent_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RecordMgrServer).UpdateRecordByAgent(ctx, req.(*AgentRecordUpdate))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -19529,6 +19643,18 @@ var RecordMgr_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "AnswerAgentElicitation",
 			Handler:    _RecordMgr_AnswerAgentElicitation_Handler,
+		},
+		{
+			MethodName: "SetAgentSchedule",
+			Handler:    _RecordMgr_SetAgentSchedule_Handler,
+		},
+		{
+			MethodName: "DeleteAgentSchedule",
+			Handler:    _RecordMgr_DeleteAgentSchedule_Handler,
+		},
+		{
+			MethodName: "UpdateRecordByAgent",
+			Handler:    _RecordMgr_UpdateRecordByAgent_Handler,
 		},
 		{
 			MethodName: "TagRecord",

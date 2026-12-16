@@ -656,6 +656,15 @@ service RecordMgr {
 	// elicitation_closed. Creates the prompt (type=prompt with elicitation_*) and sends agent_session.prompted.
 	// Response.agent_activity (the prompt), Response.agent_session.
 	rpc AnswerAgentElicitation(AgentElicitationAnswer) returns (Response);
+	// Agent only (session token of a delegation session): sets a heartbeat, or replaces the one with the same
+	// key. Max 10 per record. Response.agent_session (with schedules).
+	rpc SetAgentSchedule(AgentSchedule) returns (Response);
+	// The agent, or a user who can update the record (Cancel on the session): removes a heartbeat by key.
+	// Response.agent_session.
+	rpc DeleteAgentSchedule(AgentSchedule) returns (Response);
+	// Agent only (session token, scope records:write): changes fields of the delegated record, each checked
+	// against the value the agent saw. Response.record, Response.agent_record_conflicts.
+	rpc UpdateRecordByAgent(AgentRecordUpdate) returns (Response);
 
 	rpc TagRecord(header.TagRequest) returns (Empty);
 	rpc UntagRecord(header.TagRequest) returns (Empty);

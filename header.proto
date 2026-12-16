@@ -7273,6 +7273,8 @@ message Response {
 	repeated AgentActivity agent_activities = 353;
 	WebhookTestResult webhook_test_result = 354; // AccountMgr.PingAgentWebhook
 	RecordTemplate record_template = 355; // RecordMgr.Read/Create/UpdateRecordTemplate
+	// RecordMgr.UpdateRecordByAgent: the changes not written (with reason); Response.record is the record after
+	repeated AgentRecordChange agent_record_conflicts = 356;
 }
 
 message ReportCount {
@@ -8211,8 +8213,9 @@ message Record {
 
 	// Delegation to an AI agent (account.Agent type=aiagent). The assignee stays the person responsible; the
 	// delegate only works on the record. Set or cleared with UpdateRecord. Choosing an aiagent in the assignee
-	// picker of the UI writes delegate and keeps the caller as assignee. Clearing it, closing or deleting the
-	// record sends record.delegate_removed to the agent and stops its open sessions on the record.
+	// picker of the UI writes delegate and keeps the caller as assignee. Clearing it or deleting the record
+	// sends record.delegate_removed to the agent and stops its sessions on the record. Closing the record keeps
+	// the delegate: the delegation session stops 24h later (AgentSession.stop_at) unless the record reopens.
 	string delegate = 146;
 	string delegated_by = 147; // agent id of who delegated
 	int64 delegated_at = 148; // ms
@@ -11744,7 +11747,8 @@ message AgentSession {
 
 	// Session token (ast_...), only filled in the agent_session.created/prompted webhook and never stored in
 	// clear. Rights = agent api_scopes AND the caller's permissions, limited to this record and its associations.
-	// A new one is issued on each prompt; all are revoked on stop, undelegate, close or delete.
+	// A new one is issued on each prompt, record.updated and heartbeat; all are revoked when the session stops
+	// (stop, undelegate, delete, or 24h after the record closed).
 	string token = 13;
 	int64 token_expires_at = 14; // ms, 60 minutes after issue
 	int64 respond_by = 15; // ms, deadline of the first activity after the last created/prompted (10s)
@@ -11763,9 +11767,19 @@ message AgentSession {
 	// and the assignee.
 	repeated string participant_ids = 29;
 
+	// Delegation session only. Heartbeats the agent set (SetAgentSchedule), soonest first, max 10 per record.
+	// Each is sent once as agent_session.heartbeat at its time, then removed. Users see them on the session and
+	// can cancel them. All are dropped when the session stops.
+	repeated AgentSchedule schedules = 32;
+	// ms. The record closed: the session keeps working until then and stops with reason record_closed.
+	// 0 = no stop planned; reopening the record clears it.
+	int64 stop_at = 33;
+
 	string previous_session_id = 19; // last finished session on the same record, summarized in prompt_context
 
-	string stop_reason = 20; // user_stop, not_for_agent, unassigned, record_closed, record_deleted, agent_uninstalled
+	// user_stop, not_for_agent, unassigned, record_closed (24h after the record closed), record_deleted,
+	// agent_uninstalled
+	string stop_reason = 20;
 	string stopped_by = 21;
 	int64 stopped = 22; // ms
 
@@ -11790,6 +11804,48 @@ message AgentPlanItem {
 message AgentExternalUrl {
 	string label = 2;
 	string url = 3; // https
+}
+
+// AgentSchedule is a heartbeat an AI agent sets on its delegation session: at that time Subiz sends
+// agent_session.heartbeat (with a new session token), so the agent keeps no timer of its own.
+// RecordMgr.SetAgentSchedule (agent, session token) creates it or replaces the one with the same key;
+// RecordMgr.DeleteAgentSchedule (agent, or a user who can update the record) cancels it.
+message AgentSchedule {
+	common.Context ctx = 1;
+	string account_id = 2;
+	string session_id = 3;
+	string key = 4; // chosen by the agent, unique in the session: [a-z0-9_.-], max 64 chars
+	int64 at = 5; // ms, from 1 minute to 90 days ahead; sent within a minute of it
+	string note = 6; // shown to users on the session, e.g. "Nhắc follow-up báo giá", max 200 chars
+	string data = 7; // the agent's own, sent back as is, max 2 KB
+	int64 created = 8; // ms, read-only
+	string record_id = 9; // read-only, copied from the session
+}
+
+// RecordMgr.UpdateRecordByAgent: an AI agent changes its delegated record (session token, scope
+// records:write). Each change carries the value the agent saw (from): a field a user changed since is left
+// alone and reported in conflicts, the others are written, by the agent (event by = the AI agent, by.client_id
+// = the session). Fields: title, stage, priority, amount (amount_fpv), due_at, tags (to = the whole list of tag
+// ids), attr:<key> (Record.fields). Not: assignee, members, delegate, deleting the record.
+message AgentRecordUpdate {
+	common.Context ctx = 1;
+	string account_id = 2;
+	string session_id = 3;
+	string record_id = 4;
+	repeated AgentRecordChange changes = 5;
+}
+
+// AgentRecordChange is one field of a record, before and after. Values are JSON: a string ("Proposal"), a
+// number (amount_fpv, due_at in ms), an array (tag ids), null (unset). Used by UpdateRecordByAgent and by the
+// record.updated webhook.
+message AgentRecordChange {
+	// record.updated also uses: closed (from/to: {"closed": ms, "outcome": "completed" | "canceled"} or null),
+	// assignee, members (to = the whole list of agent ids), associations (added: to = the new association),
+	// comment_added (to = the comment id; AgentWebhookData.comment holds it)
+	string field = 2;
+	string from = 3;
+	string to = 4;
+	string reason = 5; // UpdateRecordByAgent, refused changes only: conflict, not_allowed, invalid
 }
 
 // AgentActivity is one step of a session. The agent creates every type except prompt, which comes from users.
@@ -11887,12 +11943,16 @@ message ListAgentSessionsRequest {
 //   agent_session.created       data: session, caller, record, trigger_comment, previous_comments, guidance, prompt_context
 //   agent_session.prompted      data: session, record, prompt
 //   agent_session.stop_requested data: session, record, by, reason (user_stop, not_for_agent)
-//   record.delegate_removed     data: record, reason (unassigned, record_closed, record_deleted), affected_session_ids
+//   agent_session.heartbeat     data: session (new token), record, schedule (the heartbeat now due)
+//   record.updated              data: session (the delegation session, new token), record, by, changes, comment
+//                               delegate only; never for changes the agent made itself; one change per event
+//   record.delegate_removed     data: record, reason (unassigned, record_deleted), affected_session_ids
 //   agent.installed             data: by, scopes (the agent token is shown once to the admin, never sent here)
 //   agent.uninstalled           data: by
 //   agent.scopes_updated        data: by, scopes
 //   agent.guidance_updated      data: by, guidance
-// Retries: created/prompted 2s, 5s, 15s; stop_requested/delegate_removed 2s, 5s, 15s, 1m, 5m;
+// Retries: created/prompted/heartbeat/record.updated 2s, 5s, 15s; stop_requested/delegate_removed 2s, 5s, 15s,
+// 1m, 5m;
 // agent.* 1m, 5m, 30m, 2h, 6h, 12h. 401, 404, 410 are not retried. Order is not guaranteed: use session.seq.
 message AgentWebhookEvent {
 	common.Context ctx = 1;
@@ -11927,4 +11987,8 @@ message AgentWebhookData {
 
 	repeated string scopes = 15; // agent.installed, agent.scopes_updated
 	reserved 16; // was agent_token: the agent token never travels by webhook (account.AIAgentSetting.api_token)
+
+	repeated AgentRecordChange changes = 17; // record.updated
+	Event comment = 18; // record.updated with comment_added: the record_comment_added event
+	AgentSchedule schedule = 19; // agent_session.heartbeat
 }
