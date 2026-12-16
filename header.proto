@@ -791,8 +791,8 @@ message Data {
 	Noti desktop_notification = 113;
 
 	Ticket ticket = 114;
-	TicketType ticket_type = 115;
-	TicketHistoryEntry ticket_history_entry = 116;
+	// TicketType ticket_type = 115;
+	// TicketHistoryEntry ticket_history_entry = 116;
 	LiveUserView live_user_view = 117;
 	// TicketView ticket_view = 118;
 	SLAPolicy sla_policy = 119;
@@ -7991,58 +7991,6 @@ message WorkflowLog {
 	string span_type = 35;
 }
 
-message TicketType {
-	common.Context ctx = 1;
-	string account_id = 2;
-	string id = 3;
-	string prefix = 4; // max 3 character, lowercase: sbz, tec, ret
-	string category = 5; // customer, back-office, tracker
-	string name = 6;
-	string description = 7;
-	string group_id = 8;
-
-	string icon = 9; // emoji
-	repeated AttributeDefinition defs = 10;
-	int64 archived = 11;
-
-	string created_by = 12;
-	int64 created = 13;
-
-	string updated_by = 14;
-	int64 updated = 15;
-
-	repeated ResourceGroupMember permissions = 16;
-	string template_id = 18;
-	string visibility = 19; // public, internal, limited
-
-	Error error = 20;
-
-	// TicketAutoReply auto_reply = 22;
-	// TicketSatisfaction satisfaction = 23;
-	// repeated string email_channels = 24;
-}
-
-message TicketTemplate {
-	common.Context ctx = 1;
-	string account_id = 2;
-	string id = 3;
-	string title = 4;
-	int64 created = 6;
-	int64 updated = 7;
-	string creator = 8;
-
-	//template data
-	string type_id = 9;
-	Message message = 5;
-	string priority = 10;
-	string state = 11;
-	string assignee = 12;
-	repeated Tag tags = 13;
-	repeated Attribute attrs = 14;
-
-	Error error = 15;
-}
-
 // A record template prefills the dashboard's create-record form; the client applies it (the server only stores
 // it): title, description, priority, stage, assignee, tags and fields, then creates one child task per tasks entry.
 // Managed (RecordMgr.Create/Update/DeleteRecordTemplate) by account owners, admins and managers; read by agents who
@@ -8354,7 +8302,7 @@ message Ticket {
 	map<string,ConversationMember> memberM = 100; //just for compacted ticket
 	// string periodic_update_enable = 101; // on/off
 	// string every_response_enable = 102; // on/off
-	repeated ReceiptMember read_receipts = 104;
+	// repeated ReceiptMember read_receipts = 104;
 
 	int64 last_high_risk_first_response_due = 105;
 	int64 last_high_risk_every_response_due = 106;
@@ -8365,46 +8313,6 @@ message Ticket {
 	string every_response_sla_state = 110;
 	string resolution_sla_state = 111;
 	string periodic_update_sla_state = 112;
-}
-
-// @deprecated
-message ReceiptMember {
-	common.Context ctx = 1;
-	string account_id = 2;
-	string id = 3;
-	int64 last_mentioned = 4; // ms
-	int64 read_at = 5; // ticket
-	string is_subscribed = 6; // off, ""
-	string last_mentioned_event_id = 7; // for tracking, list important ev of agent
-}
-
-message TicketHistoryEntry {
-	Event event = 2; // 1 core
-	Event ref_comment = 3;
-	string ticket_id = 4;
-}
-
-message ListTicketRequest {
-	common.Context ctx = 1;
-	string account_id = 2;
-
-	string type = 5; // quick
-	string assignee = 6; // quick
-
-	WorkflowCondition condition = 7;
-	bool is_shorten = 8;
-	string order_by = 9; // updated, state, priority, created, due_date
-	string next_cursor = 11;
-	int64 limit = 12;
-
-	string query = 13;
-	bool header_only = 14;
-
-	Touchpoint touchpoint = 15;
-	bool is_deleted = 16;
-	string view_id = 17; // quick
-	bool is_count_only = 18;
-	bool is_full_search = 19;
 }
 
 message LiveViewMetric {
@@ -8658,7 +8566,7 @@ message KnowledgeBase {
 
 	File favikon = 12;
 
-	TicketType ticket_type = 13;
+	// TicketType ticket_type = 13;
 	int64 disabled_related_articles = 14;
 	repeated ResourceGroupMember permissions = 15;
 
@@ -10514,11 +10422,6 @@ message NotiSubscription {
 	optional bool sla_due_soon = 21; // absent: enabled; reminder for assigned conversation SLA
 }
 
-message TicketTypeSubscription {
-	string ticket_type = 4;
-	repeated string topics = 5; // sla_before_breach, sla_breached, ticket_updated
-}
-
 message NotiSetting {
 	common.Context ctx = 1;
 	string account_id = 2;
@@ -10531,7 +10434,7 @@ message NotiSetting {
 	NotiSubscription email = 11;
 	NotiSubscription instant = 15; // web
 
-	repeated TicketTypeSubscription ticket_types = 16;
+	// repeated TicketTypeSubscription ticket_types = 16;
 
 	repeated string notification_devices = 17; // nil ==> all , emptyarray =  ["none"] , ["web"], ["mobile"], ["web", "mobile"]
 

@@ -231,6 +231,7 @@ type TagRequest struct {
 	OrderId        string                 `protobuf:"bytes,5,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
 	TicketId       string                 `protobuf:"bytes,6,opt,name=ticket_id,json=ticketId,proto3" json:"ticket_id,omitempty"`             // tkasdlfjasdf
 	TicketNumber   string                 `protobuf:"bytes,7,opt,name=ticket_number,json=ticketNumber,proto3" json:"ticket_number,omitempty"` // SBZ-1234
+	RecordId       string                 `protobuf:"bytes,8,opt,name=record_id,json=recordId,proto3" json:"record_id,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -310,6 +311,13 @@ func (x *TagRequest) GetTicketId() string {
 func (x *TagRequest) GetTicketNumber() string {
 	if x != nil {
 		return x.TicketNumber
+	}
+	return ""
+}
+
+func (x *TagRequest) GetRecordId() string {
+	if x != nil {
+		return x.RecordId
 	}
 	return ""
 }
@@ -10187,7 +10195,7 @@ var File_request_proto protoreflect.FileDescriptor
 const file_request_proto_rawDesc = "" +
 	"\n" +
 	"\rrequest.proto\x12\x06header\x1a\fcommon.proto\x1a\raccount.proto\x1a\n" +
-	"type.proto\"\xe4\x01\n" +
+	"type.proto\"\x81\x02\n" +
 	"\n" +
 	"TagRequest\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
@@ -10197,7 +10205,8 @@ const file_request_proto_rawDesc = "" +
 	"\x02id\x18\x04 \x01(\tR\x02id\x12\x19\n" +
 	"\border_id\x18\x05 \x01(\tR\aorderId\x12\x1b\n" +
 	"\tticket_id\x18\x06 \x01(\tR\bticketId\x12#\n" +
-	"\rticket_number\x18\a \x01(\tR\fticketNumber\"\xb6\x01\n" +
+	"\rticket_number\x18\a \x01(\tR\fticketNumber\x12\x1b\n" +
+	"\trecord_id\x18\b \x01(\tR\brecordId\"\xb6\x01\n" +
 	"\x11UserReportRequest\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
 	"\n" +

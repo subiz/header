@@ -16,6 +16,7 @@ message TagRequest {
 	string order_id = 5;
 	string ticket_id = 6; // tkasdlfjasdf
 	string ticket_number = 7;  // SBZ-1234
+	string record_id = 8;
 }
 
 message UserReportRequest {
