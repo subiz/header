@@ -5244,6 +5244,20 @@ message NhanhProductFeed {
 	string connected_by = 6;
 }
 
+// KiotViet store connected with the API credentials the merchant created in KiotViet
+// (Thiết lập cửa hàng > Thiết lập kết nối API). KiotViet has no OAuth app: the feed keeps the
+// client secret and proder asks id.kiotviet.vn for an access token when it syncs.
+// Created and updated with CreateProductFeed / UpdateProductFeed (type kiotviet); proder checks the
+// credentials before saving.
+message KiotVietProductFeed {
+	string retailer = 2; // store name (Retailer header), e.g. ducckstore for ducckstore.kiotviet.vn
+	string client_id = 3;
+	// write only: never returned to clients. Empty on UpdateProductFeed keeps the saved secret.
+	string client_secret = 4;
+	int64 connected = 5; // ms, last time the credentials were checked
+	string connected_by = 6;
+}
+
 message WebsiteProductFeed {
 	string url = 4; // the domain must be verified
 	bool javascript_enabled = 12;
@@ -5291,7 +5305,7 @@ message ProductFeed {
 	common.Context ctx = 1;
 	string account_id = 2;
 	string id = 3;
-	string type = 4; // google_sheet, website, shopee, sapo, nhanhvn
+	string type = 4; // google_sheet, website, shopee, sapo, nhanhvn, kiotviet
 
 	// google sheet
 	ShopeeProductFeed shopee = 5;
@@ -5299,6 +5313,7 @@ message ProductFeed {
 	GoogleSheetProductFeed google_sheet = 7;
 	SapoProductFeed sapo = 8;
 	NhanhProductFeed nhanh = 9;
+	KiotVietProductFeed kiotviet = 10;
 
 	int64 created = 20;
 	string created_by = 21;
