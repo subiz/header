@@ -2371,9 +2371,6 @@ const (
 	AccountMgr_DeletePromotionCode_FullMethodName           = "/header.AccountMgr/DeletePromotionCode"
 	AccountMgr_RedeemPromotionCode_FullMethodName           = "/header.AccountMgr/RedeemPromotionCode"
 	AccountMgr_ListPromotionProgramInvoices_FullMethodName  = "/header.AccountMgr/ListPromotionProgramInvoices"
-	AccountMgr_CreateStripeCheckoutSession_FullMethodName   = "/header.AccountMgr/CreateStripeCheckoutSession"
-	AccountMgr_OnStripeEvent_FullMethodName                 = "/header.AccountMgr/OnStripeEvent"
-	AccountMgr_LookupStripePaymentMethod_FullMethodName     = "/header.AccountMgr/LookupStripePaymentMethod"
 	AccountMgr_AddBankAccount_FullMethodName                = "/header.AccountMgr/AddBankAccount"
 	AccountMgr_UpdateBankAccount_FullMethodName             = "/header.AccountMgr/UpdateBankAccount"
 	AccountMgr_DeleteBankAccount_FullMethodName             = "/header.AccountMgr/DeleteBankAccount"
@@ -2486,9 +2483,6 @@ type AccountMgrClient interface {
 	DeletePromotionCode(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error)
 	RedeemPromotionCode(ctx context.Context, in *RedeemRequest, opts ...grpc.CallOption) (*Response, error)
 	ListPromotionProgramInvoices(ctx context.Context, in *Id, opts ...grpc.CallOption) (*PromotionCodeUsage, error)
-	CreateStripeCheckoutSession(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Id, error)
-	OnStripeEvent(ctx context.Context, in *StripeWebhookEvent, opts ...grpc.CallOption) (*Empty, error)
-	LookupStripePaymentMethod(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error)
 	AddBankAccount(ctx context.Context, in *BankAccount, opts ...grpc.CallOption) (*Response, error)
 	UpdateBankAccount(ctx context.Context, in *BankAccount, opts ...grpc.CallOption) (*Response, error)
 	DeleteBankAccount(ctx context.Context, in *BankAccount, opts ...grpc.CallOption) (*Response, error)
@@ -3365,36 +3359,6 @@ func (c *accountMgrClient) ListPromotionProgramInvoices(ctx context.Context, in 
 	return out, nil
 }
 
-func (c *accountMgrClient) CreateStripeCheckoutSession(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Id, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Id)
-	err := c.cc.Invoke(ctx, AccountMgr_CreateStripeCheckoutSession_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *accountMgrClient) OnStripeEvent(ctx context.Context, in *StripeWebhookEvent, opts ...grpc.CallOption) (*Empty, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Empty)
-	err := c.cc.Invoke(ctx, AccountMgr_OnStripeEvent_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *accountMgrClient) LookupStripePaymentMethod(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Response)
-	err := c.cc.Invoke(ctx, AccountMgr_LookupStripePaymentMethod_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *accountMgrClient) AddBankAccount(ctx context.Context, in *BankAccount, opts ...grpc.CallOption) (*Response, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Response)
@@ -3640,9 +3604,6 @@ type AccountMgrServer interface {
 	DeletePromotionCode(context.Context, *Id) (*Response, error)
 	RedeemPromotionCode(context.Context, *RedeemRequest) (*Response, error)
 	ListPromotionProgramInvoices(context.Context, *Id) (*PromotionCodeUsage, error)
-	CreateStripeCheckoutSession(context.Context, *Id) (*Id, error)
-	OnStripeEvent(context.Context, *StripeWebhookEvent) (*Empty, error)
-	LookupStripePaymentMethod(context.Context, *Id) (*Response, error)
 	AddBankAccount(context.Context, *BankAccount) (*Response, error)
 	UpdateBankAccount(context.Context, *BankAccount) (*Response, error)
 	DeleteBankAccount(context.Context, *BankAccount) (*Response, error)
@@ -3923,15 +3884,6 @@ func (UnimplementedAccountMgrServer) RedeemPromotionCode(context.Context, *Redee
 }
 func (UnimplementedAccountMgrServer) ListPromotionProgramInvoices(context.Context, *Id) (*PromotionCodeUsage, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListPromotionProgramInvoices not implemented")
-}
-func (UnimplementedAccountMgrServer) CreateStripeCheckoutSession(context.Context, *Id) (*Id, error) {
-	return nil, status.Error(codes.Unimplemented, "method CreateStripeCheckoutSession not implemented")
-}
-func (UnimplementedAccountMgrServer) OnStripeEvent(context.Context, *StripeWebhookEvent) (*Empty, error) {
-	return nil, status.Error(codes.Unimplemented, "method OnStripeEvent not implemented")
-}
-func (UnimplementedAccountMgrServer) LookupStripePaymentMethod(context.Context, *Id) (*Response, error) {
-	return nil, status.Error(codes.Unimplemented, "method LookupStripePaymentMethod not implemented")
 }
 func (UnimplementedAccountMgrServer) AddBankAccount(context.Context, *BankAccount) (*Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method AddBankAccount not implemented")
@@ -5529,60 +5481,6 @@ func _AccountMgr_ListPromotionProgramInvoices_Handler(srv interface{}, ctx conte
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AccountMgr_CreateStripeCheckoutSession_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Id)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AccountMgrServer).CreateStripeCheckoutSession(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AccountMgr_CreateStripeCheckoutSession_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AccountMgrServer).CreateStripeCheckoutSession(ctx, req.(*Id))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AccountMgr_OnStripeEvent_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(StripeWebhookEvent)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AccountMgrServer).OnStripeEvent(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AccountMgr_OnStripeEvent_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AccountMgrServer).OnStripeEvent(ctx, req.(*StripeWebhookEvent))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AccountMgr_LookupStripePaymentMethod_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Id)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AccountMgrServer).LookupStripePaymentMethod(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AccountMgr_LookupStripePaymentMethod_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AccountMgrServer).LookupStripePaymentMethod(ctx, req.(*Id))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _AccountMgr_AddBankAccount_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(BankAccount)
 	if err := dec(in); err != nil {
@@ -6199,18 +6097,6 @@ var AccountMgr_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListPromotionProgramInvoices",
 			Handler:    _AccountMgr_ListPromotionProgramInvoices_Handler,
-		},
-		{
-			MethodName: "CreateStripeCheckoutSession",
-			Handler:    _AccountMgr_CreateStripeCheckoutSession_Handler,
-		},
-		{
-			MethodName: "OnStripeEvent",
-			Handler:    _AccountMgr_OnStripeEvent_Handler,
-		},
-		{
-			MethodName: "LookupStripePaymentMethod",
-			Handler:    _AccountMgr_LookupStripePaymentMethod_Handler,
 		},
 		{
 			MethodName: "AddBankAccount",

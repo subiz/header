@@ -199,9 +199,9 @@ service AccountMgr {
 	rpc RedeemPromotionCode(header.RedeemRequest) returns (header.Response);
 	rpc ListPromotionProgramInvoices(header.Id) returns (header.PromotionCodeUsage); // invoices in this year // filter by program
 
-	rpc CreateStripeCheckoutSession(header.Id) returns (header.Id);
-	rpc OnStripeEvent(header.StripeWebhookEvent) returns (header.Empty);
-	rpc LookupStripePaymentMethod(header.Id) returns (header.Response);
+	// rpc CreateStripeCheckoutSession(header.Id) returns (header.Id);
+	// rpc OnStripeEvent(header.StripeWebhookEvent) returns (header.Empty);
+	// rpc LookupStripePaymentMethod(header.Id) returns (header.Response);
 
 	rpc AddBankAccount(header.BankAccount) returns (Response);
 	rpc UpdateBankAccount(header.BankAccount) returns (Response);
