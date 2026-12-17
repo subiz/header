@@ -1126,6 +1126,10 @@ service Proder {
 	rpc AuthorizeSapoStore(header.AuthorizeSapoRequest) returns (header.ProductFeed); // creates or updates the sapo feed, registers webhooks, runs the first sync
 	rpc HandleSapoWebhook(header.SapoWebhookRequest) returns (header.Empty);
 
+	rpc GetNhanhAuthUrl(header.NhanhAuthUrlRequest) returns (header.Id); // id = url
+	rpc AuthorizeNhanhStore(header.AuthorizeNhanhRequest) returns (header.ProductFeed); // creates or updates the nhanhvn feed and runs the first sync
+	rpc HandleNhanhWebhook(header.NhanhWebhookRequest) returns (header.Empty);
+
 	rpc ListProductCategories(Ids) returns (header.ProductCategories);
 
 	rpc SearchProducts(header.ProductSearchRequest) returns (header.ProductStoreResult);
