@@ -541,6 +541,25 @@ message SapoWebhookRequest {
 	bytes body = 6; // raw request body
 }
 
+message NhanhAuthUrlRequest {
+	common.Context ctx = 1;
+	string account_id = 2;
+	string redirect_uri = 3; // returnLink, must be a Redirect URL registered on the Nhanh app
+}
+
+message AuthorizeNhanhRequest {
+	common.Context ctx = 1;
+	string account_id = 2;
+	string query = 3; // raw query string Nhanh sent to the redirect uri (accessCode, verifyCode)
+}
+
+message NhanhWebhookRequest {
+	common.Context ctx = 1;
+	string account_id = 2; // empty from the api route; proder fans out to every account linked to the business
+	string authorization = 3; // Authorization header, the webhooks verify token of the Nhanh app
+	bytes body = 4; // raw request body {event, businessId, data}
+}
+
 message ShopeeSyncProductRequest {
 	common.Context ctx = 1;
 	string account_id = 2;
