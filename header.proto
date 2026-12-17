@@ -5584,6 +5584,7 @@ message PipelineRule {
 	repeated BotCondition conditions = 11;
 }
 
+// @deprecated
 message Pipelines {
 	common.Context ctx = 1;
 	string account_id = 2;
@@ -5610,6 +5611,13 @@ message Pipeline {
 	int64 archived = 12;
 	string archived_by = 13;
 	bool is_system = 15; // readonly
+
+	repeated LostReason lost_reasons = 16;
+}
+
+message LostReason {
+	string reason = 4;
+	string color = 5;
 }
 
 message PipelineStage {
