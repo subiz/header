@@ -717,8 +717,8 @@ func (x *Credential) GetAdminRole() string {
 type SessionCampaign struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	Source        string                 `protobuf:"bytes,3,opt,name=source,proto3" json:"source,omitempty"`
-	Medium        string                 `protobuf:"bytes,4,opt,name=medium,proto3" json:"medium,omitempty"`
+	Source        string                 `protobuf:"bytes,3,opt,name=source,proto3" json:"source,omitempty"` // facebook.com
+	Medium        string                 `protobuf:"bytes,4,opt,name=medium,proto3" json:"medium,omitempty"` // Paid Ads
 	Term          string                 `protobuf:"bytes,5,opt,name=term,proto3" json:"term,omitempty"`
 	Content       string                 `protobuf:"bytes,6,opt,name=content,proto3" json:"content,omitempty"`
 	Id            string                 `protobuf:"bytes,7,opt,name=id,proto3" json:"id,omitempty"`

@@ -75,7 +75,6 @@ message Device {
 		social = 3;
 		advertising = 4;
 	}
-
 	SessionCampaign utm = 36;
 }
 
@@ -113,8 +112,8 @@ enum Type {
 
 message SessionCampaign {
 	string name = 2;
-	string source = 3;
-	string medium = 4;
+	string source = 3; // facebook.com
+	string medium = 4; // Paid Ads
 	string term = 5;
 	string content = 6;
 	string id = 7;

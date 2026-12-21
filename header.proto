@@ -360,7 +360,6 @@ message User {
 	string merged_by = 76; // deprecated
 	int64 merged = 77; // deprecated
 	string merged_reason = 78; // deprecated same_email, same_phone, same_record_id
-	repeated UserCompany companies = 80;   //
 
 	Error error = 79;
 }
@@ -383,6 +382,17 @@ message Touchpoint {
 
 	string action_source = 26; // for facebook conversion api only
 	string page_url = 27;
+
+	string source_type = 34;  // direct, referring, organic, social, advertising
+	enum SourceType {
+		direct = 0;
+		referring = 1;
+		organic = 2;
+		social = 3;
+		advertising = 4;
+	}
+	string ads_network = 33; // google_adwords
+	common.SessionCampaign utm = 35;
 }
 
 message ShippingAddresses {
@@ -790,7 +800,7 @@ message Data {
 
 	Noti desktop_notification = 113;
 
-	Ticket ticket = 114;
+	// Ticket ticket = 114;
 	// TicketType ticket_type = 115;
 	// TicketHistoryEntry ticket_history_entry = 116;
 	LiveUserView live_user_view = 117;
@@ -1412,7 +1422,7 @@ message Conversation {
 
 	repeated string associated_tickets = 76;
 	repeated string associated_conversations = 77;
-	Ticket ticket = 78; // main ticket, sync state and tag
+	// Ticket ticket = 78; // main ticket, sync state and tag
 
 	// string primary_bot = 79;
 	Error error = 80;
@@ -6864,7 +6874,7 @@ message RunWorkflowActionRequest {
 	User user = 4;
 	Conversation convo = 5;
 	Order order = 6;
-	Ticket ticket = 7;
+	// Ticket ticket = 7;
 	Record record = 8;
 }
 
@@ -7033,7 +7043,7 @@ message Response {
 	repeated WorkflowLog workflow_logs = 23;
 	repeated WorkflowSession workflow_sessions = 24;
 	WorkflowSession workflow_session = 26;
-	repeated Ticket tickets = 25;
+	// repeated Ticket tickets = 25;
 	// repeated TicketType ticket_types = 27;
 	// repeated TicketView ticket_views = 29;
 	repeated BotTemplate bot_templates = 30;
@@ -7289,8 +7299,8 @@ message Response {
 	ChromeExtensionCommand chrome_extension_command = 335;
 	int64 next_poll_at = 336; // Unix ms. Idle polls back off from 30 to 45 to 60 seconds.
 
-	Company company = 337;
-	repeated Company companies = 338;
+	// Company company = 337;
+	// repeated Company companies = 338;
 	repeated InboxNoti inbox_notis = 339; // NotiMgr.ListNotifications
 	repeated RecordFilterGroup record_groups = 340; // ListRecords with RecordFilter.group_by
 	repeated RecordCount record_counts = 341; // RecordMgr.CountRecords
@@ -8084,7 +8094,7 @@ message RecordType {
 	string account_id = 2;
 	string id = 3;
 	// string prefix = 4; // max 3 character, lowercase: sbz, tec, ret
-	string kind = 4; // ticket | request | issue | task | deal
+	string kind = 4; // (required) ticket | request | issue | task | deal(lead)
 	string category = 5; // purchase_request | quote_request | booking_request | registration_request | service_request | subscription_request
 
 	string name = 6;
@@ -8174,7 +8184,16 @@ message Record {
 	string assignee = 19; // The id representing the admin assigned to the ticket.
 	// string is_public = 20; // Whether or not the record is shared with the customer.
 
+	// first source
 	Touchpoint touchpoint = 21;
+
+	// for kind=lead
+	// Where the record came from, set only on create (form submission, public API), never changed afterwards.
+	// page_url: absolute http(s) URL without credentials, at most 500 bytes, dropped when invalid; indexed as
+	// page_domain (lowercase host without "www.").
+	// utm: indexed as utm_source, utm_medium, utm_campaign (not term/content). Each value at most 200 bytes.
+	Touchpoint last_source = 18;
+
 	repeated MessagePong pongs = 22; // reaction for record
 	// string duplicate_of = 26;
 
@@ -8239,12 +8258,6 @@ message Record {
 	// read-only: when an SLA first started on this record. Kept when the SLA is completed, canceled (closing the
 	// record) or cleared, like sla_breach_count: a closed record with it and no breach met its SLA.
 	int64 sla_started_at = 143;
-	// Where the record came from, set only on create (form submission, public API), never changed afterwards.
-	// page_url: absolute http(s) URL without credentials, at most 500 bytes, dropped when invalid; indexed as
-	// page_domain (lowercase host without "www.").
-	string page_url = 144;
-	// utm: indexed as utm_source, utm_medium, utm_campaign (not term/content). Each value at most 200 bytes.
-	common.SessionCampaign utm = 145;
 
 	// Delegation to an AI agent (account.Agent type=aiagent). The assignee stays the person responsible; the
 	// delegate only works on the record. Set or cleared with UpdateRecord. Choosing an aiagent in the assignee
@@ -8254,108 +8267,6 @@ message Record {
 	string delegate = 146;
 	string delegated_by = 147; // agent id of who delegated
 	int64 delegated_at = 148; // ms
-}
-
-// @deprecated
-message Ticket {
-	common.Context ctx = 1;
-	string account_id = 2;
-
-	string id = 3;
-	string number = 27; // SUB-1,SUB-2,...
-	string title = 4;
-	string category = 5; // readonly from type: customer, back-office, tracker
-	string type_id = 6;
-	string prefix = 7; // max 3 character, lowercase: sbz, tec, ret
-
-	repeated ConversationMember members = 8;
-	repeated Attribute attrs = 9;
-	Message description = 10;
-
-	string priority = 11; // low, medium, high, urgent
-	repeated Tag tags = 12;
-	int64 closed = 13;
-	string state = 14; // unassigned, open, hold, closed
-	repeated User users = 15; //only save primary user
-	string reporter = 16;
-	string reporter_type = 17; // agent
-
-	string assignee = 18; // The id representing the admin assigned to the ticket.
-	string is_public = 19; // Whether or not the ticket is shared with the customer.
-
-	Touchpoint touchpoint = 20; // read-only copy from conversation touchpoint
-	string conversation_id = 21; // main conversation
-	repeated string associated_conversations = 22;
-
-	Event last_internal_message_sent = 23;
-	string initial_by = 24; // agent_id || popup || user || bot
-
-	int64 response_sec = 25;
-	string duplicate_of = 26;
-
-	RouteResult assigned_to = 30;
-	RouteResult reassigned_to = 31;
-
-	repeated KV fields = 33;
-	repeated Rating ratings = 35;
-
-	string source = 36; // indicate where does the conversation happended (url)
-
-	Event matched_event = 45; // for search only
-
-	int64 first_replied_duration = 48;
-
-	string marked_as_spam_by = 67;
-	int64 marked_as_spam = 68;
-
-	int64 average_rating = 73;
-
-	// string user = 73;
-	int64 due_at = 74;
-
-	string sla_policy = 75;
-
-	int64 first_response_due = 76; // 0 -> dont use // sec
-	int64 every_response_due = 77; // sec 20'
-	int64 resolution_due = 78; // sec 1 ngay
-	int64 periodic_update_due = 79;
-
-	// repeated string tags = 79;
-	int64 created = 80;
-	int64 updated = 81;
-	bool archived = 82;
-	Event last_event = 83; // meanful event
-	string updated_by = 84;
-	int64 deleted = 85;
-	int64 total_messages = 86;
-
-	Error error = 87; // access_deny, not_found
-	string created_by = 91;
-
-	int64 agent_first_response_at = 92;
-	int64 agent_last_response_at = 93;
-	int64 agent_second_last_response_at = 103;
-
-	string source_id = 94; // zoho.203948.123098123
-	int64 hold_at = 96;
-	int64 total_past_hold_sec = 97;
-
-	int64 user_first_response_at = 98;
-	int64 user_last_response_at = 99;
-	map<string,ConversationMember> memberM = 100; //just for compacted ticket
-	// string periodic_update_enable = 101; // on/off
-	// string every_response_enable = 102; // on/off
-	// repeated ReceiptMember read_receipts = 104;
-
-	int64 last_high_risk_first_response_due = 105;
-	int64 last_high_risk_every_response_due = 106;
-	int64 last_high_risk_resolution_due = 107;
-	int64 last_high_risk_periodic_update_due = 108;
-
-	string first_response_sla_state = 109; // violated, done, not_apply, in_process, wait
-	string every_response_sla_state = 110;
-	string resolution_sla_state = 111;
-	string periodic_update_sla_state = 112;
 }
 
 message LiveViewMetric {
@@ -8763,27 +8674,6 @@ message LLMInputRetryPolicy {
 	// int64 silence_timeout_turns = 7;
 }
 
-message TicketUpdatedNotiEmail {
-	common.Context ctx = 1;
-	string to = 2;
-	string account_id = 3;
-
-	int64 total_assigned_tickets = 4;
-	repeated Ticket assigned_tickets = 5;
-
-	int64 total_updated_events = 6;
-	repeated Event updated_events = 7;
-
-	int64 total_new_tickets = 8;
-	repeated Ticket new_tickets = 9;
-
-	int64 total_high_risk_slas = 10;
-	repeated Ticket high_risk_sla_tickets = 11;
-
-	int64 total_breached_slas = 12;
-	repeated Ticket breached_sla_tickets = 13;
-}
-
 message ResetPasswordEmail {
 	common.Context ctx = 1;
 	string from = 2;
@@ -8814,7 +8704,7 @@ message AgentProfile {
 	string timezone = 16;
 	string gender = 18;
 	// string encrypted_password = 17;
-	int64 created = 20;
+	int64 created = 20; // after 21 dec 2026 -> use password less login, no password
 	enum ProfileState {
 		active = 0;
 		inactive = 1;
@@ -8869,6 +8759,7 @@ message ProfileEmailUsage {
 	bool email_used = 2;
 	bool first_login = 3;
 	string fullname = 4;
+	bool passwordless = 6;
 }
 
 message InviteRequest {
@@ -9381,7 +9272,6 @@ message SenActivity {
 	int64 occurred_at = 16; // event occurrence time in Unix milliseconds
 	string status = 17; // proposed, pending_approval, approved, executing, succeeded, rejected, failed, skipped, cancelled, timed_out
 	int64 duration_ms = 18; // ms
-
 
 	// Messages actually emitted by a send-message action, after rendering/generation.
 	// Their content must not be duplicated in result.
@@ -11633,36 +11523,6 @@ message CampaignRecipientPage {
 	string keyword = 3; // User ID, name, email, phone or profile ID.
 }
 
-message Company {
-	common.Context ctx = 1;
-	string account_id = 2;
-
-	string id = 3;
-	// name, domain, tax_code, phone, email, address, industry, size, source_id (mã bên CRM)
-	repeated Attribute attributes = 18;
-
-	repeated string owners = 41;      // CSKH phụ trách
-	repeated UserLabel labels = 42;
-
-	int64 created = 59;
-	int64 updated = 60;
-	int64 deleted = 72;
-	string deleted_by = 73;
-
-	string source_id = 19;
-
-	Error error = 79;
-}
-
-message UserCompany {
-	common.Context ctx = 1;
-	string account_id = 2;
-
-	string company_id = 3;
-	string role = 4;        // decision_maker | primary_contact | technical | other
-	bool is_primary = 5;
-	int64 created = 6;
-}
 
 // RecordMgr.MoveRecords: move records to another record type, one by one (an error on a record does not stop the
 // others). The caller needs to update the record in its type and to create records in the target type. A moved
