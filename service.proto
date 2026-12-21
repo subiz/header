@@ -562,10 +562,6 @@ service ConversationMgr {
 	rpc ListBlockedNumbers(Id) returns (Response); // blocked_numbers
 	rpc UnblockNumber(BlockedNumber) returns (Empty);
 
-	// rpc BlockOutgoing(OutgoingBlockRule) returns (OutgoingBlockRule);
-	// rpc ListOutgoingBlockedNumbers(Id) returns (Response);
-	// rpc UnblockOutgoingNumber(OutgoingBlockRule) returns (Empty);
-
 	rpc ListGreetingAudio(Id) returns (Response);
 	rpc CreateGreetingAudio(GreetingAudio) returns (GreetingAudio);
 	rpc UpdateGreetingAudio(GreetingAudio) returns (Response);

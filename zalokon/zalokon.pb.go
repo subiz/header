@@ -502,7 +502,7 @@ type ZaloUser struct {
 	state      protoimpl.MessageState `protogen:"open.v1"`
 	UserGender int32                  `protobuf:"varint,2,opt,name=user_gender,json=userGender,proto3" json:"user_gender,omitempty"`
 	UserId     string                 `protobuf:"bytes,3,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	//int64 user_id_by_app = 4;
+	// int64 user_id_by_app = 4;
 	Avatar      string `protobuf:"bytes,5,opt,name=avatar,proto3" json:"avatar,omitempty"`
 	DisplayName string `protobuf:"bytes,6,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
 	// int32 birth_date = 7;
