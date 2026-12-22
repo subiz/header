@@ -560,6 +560,29 @@ message NhanhWebhookRequest {
 	bytes body = 4; // raw request body {event, businessId, data}
 }
 
+message HaravanAuthUrlRequest {
+	common.Context ctx = 1;
+	string account_id = 2;
+	string redirect_uri = 3; // must be a Redirect URL registered on the Haravan app
+}
+
+message AuthorizeHaravanRequest {
+	common.Context ctx = 1;
+	string account_id = 2;
+	string query = 3; // raw query string Haravan sent to the redirect uri (code, state, scope, ...)
+	string redirect_uri = 4; // the same redirect uri as in HaravanAuthUrlRequest
+}
+
+message HaravanWebhookRequest {
+	common.Context ctx = 1;
+	string account_id = 2; // empty from the api route; proder fans out to every account linked to the shop
+	string verify_token = 3; // set only when Haravan checks the callback url (hub.verify_token), the fields below are then empty
+	int64 org_id = 4; // X-Haravan-Org-Id header
+	string topic = 5; // X-Haravan-Topic header, e.g. products/update
+	string hmac = 6; // X-Haravan-Hmacsha256 header, base64 hmac-sha256 of body with the app secret
+	bytes body = 7; // raw request body
+}
+
 message ShopeeSyncProductRequest {
 	common.Context ctx = 1;
 	string account_id = 2;

@@ -29034,6 +29034,9 @@ const (
 	Proder_GetNhanhAuthUrl_FullMethodName            = "/header.Proder/GetNhanhAuthUrl"
 	Proder_AuthorizeNhanhStore_FullMethodName        = "/header.Proder/AuthorizeNhanhStore"
 	Proder_HandleNhanhWebhook_FullMethodName         = "/header.Proder/HandleNhanhWebhook"
+	Proder_GetHaravanAuthUrl_FullMethodName          = "/header.Proder/GetHaravanAuthUrl"
+	Proder_AuthorizeHaravanShop_FullMethodName       = "/header.Proder/AuthorizeHaravanShop"
+	Proder_HandleHaravanWebhook_FullMethodName       = "/header.Proder/HandleHaravanWebhook"
 	Proder_ListProductCategories_FullMethodName      = "/header.Proder/ListProductCategories"
 	Proder_SearchProducts_FullMethodName             = "/header.Proder/SearchProducts"
 	Proder_ReadOrder_FullMethodName                  = "/header.Proder/ReadOrder"
@@ -29131,6 +29134,9 @@ type ProderClient interface {
 	GetNhanhAuthUrl(ctx context.Context, in *NhanhAuthUrlRequest, opts ...grpc.CallOption) (*Id, error)
 	AuthorizeNhanhStore(ctx context.Context, in *AuthorizeNhanhRequest, opts ...grpc.CallOption) (*ProductFeed, error)
 	HandleNhanhWebhook(ctx context.Context, in *NhanhWebhookRequest, opts ...grpc.CallOption) (*Empty, error)
+	GetHaravanAuthUrl(ctx context.Context, in *HaravanAuthUrlRequest, opts ...grpc.CallOption) (*Id, error)
+	AuthorizeHaravanShop(ctx context.Context, in *AuthorizeHaravanRequest, opts ...grpc.CallOption) (*ProductFeed, error)
+	HandleHaravanWebhook(ctx context.Context, in *HaravanWebhookRequest, opts ...grpc.CallOption) (*Empty, error)
 	ListProductCategories(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*ProductCategories, error)
 	SearchProducts(ctx context.Context, in *ProductSearchRequest, opts ...grpc.CallOption) (*ProductStoreResult, error)
 	ReadOrder(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Order, error)
@@ -29670,6 +29676,36 @@ func (c *proderClient) HandleNhanhWebhook(ctx context.Context, in *NhanhWebhookR
 	return out, nil
 }
 
+func (c *proderClient) GetHaravanAuthUrl(ctx context.Context, in *HaravanAuthUrlRequest, opts ...grpc.CallOption) (*Id, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Id)
+	err := c.cc.Invoke(ctx, Proder_GetHaravanAuthUrl_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *proderClient) AuthorizeHaravanShop(ctx context.Context, in *AuthorizeHaravanRequest, opts ...grpc.CallOption) (*ProductFeed, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ProductFeed)
+	err := c.cc.Invoke(ctx, Proder_AuthorizeHaravanShop_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *proderClient) HandleHaravanWebhook(ctx context.Context, in *HaravanWebhookRequest, opts ...grpc.CallOption) (*Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Empty)
+	err := c.cc.Invoke(ctx, Proder_HandleHaravanWebhook_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *proderClient) ListProductCategories(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*ProductCategories, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ProductCategories)
@@ -30152,6 +30188,9 @@ type ProderServer interface {
 	GetNhanhAuthUrl(context.Context, *NhanhAuthUrlRequest) (*Id, error)
 	AuthorizeNhanhStore(context.Context, *AuthorizeNhanhRequest) (*ProductFeed, error)
 	HandleNhanhWebhook(context.Context, *NhanhWebhookRequest) (*Empty, error)
+	GetHaravanAuthUrl(context.Context, *HaravanAuthUrlRequest) (*Id, error)
+	AuthorizeHaravanShop(context.Context, *AuthorizeHaravanRequest) (*ProductFeed, error)
+	HandleHaravanWebhook(context.Context, *HaravanWebhookRequest) (*Empty, error)
 	ListProductCategories(context.Context, *Ids) (*ProductCategories, error)
 	SearchProducts(context.Context, *ProductSearchRequest) (*ProductStoreResult, error)
 	ReadOrder(context.Context, *Id) (*Order, error)
@@ -30354,6 +30393,15 @@ func (UnimplementedProderServer) AuthorizeNhanhStore(context.Context, *Authorize
 }
 func (UnimplementedProderServer) HandleNhanhWebhook(context.Context, *NhanhWebhookRequest) (*Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method HandleNhanhWebhook not implemented")
+}
+func (UnimplementedProderServer) GetHaravanAuthUrl(context.Context, *HaravanAuthUrlRequest) (*Id, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetHaravanAuthUrl not implemented")
+}
+func (UnimplementedProderServer) AuthorizeHaravanShop(context.Context, *AuthorizeHaravanRequest) (*ProductFeed, error) {
+	return nil, status.Error(codes.Unimplemented, "method AuthorizeHaravanShop not implemented")
+}
+func (UnimplementedProderServer) HandleHaravanWebhook(context.Context, *HaravanWebhookRequest) (*Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method HandleHaravanWebhook not implemented")
 }
 func (UnimplementedProderServer) ListProductCategories(context.Context, *Ids) (*ProductCategories, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListProductCategories not implemented")
@@ -31369,6 +31417,60 @@ func _Proder_HandleNhanhWebhook_Handler(srv interface{}, ctx context.Context, de
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Proder_GetHaravanAuthUrl_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(HaravanAuthUrlRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ProderServer).GetHaravanAuthUrl(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Proder_GetHaravanAuthUrl_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ProderServer).GetHaravanAuthUrl(ctx, req.(*HaravanAuthUrlRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Proder_AuthorizeHaravanShop_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AuthorizeHaravanRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ProderServer).AuthorizeHaravanShop(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Proder_AuthorizeHaravanShop_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ProderServer).AuthorizeHaravanShop(ctx, req.(*AuthorizeHaravanRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Proder_HandleHaravanWebhook_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(HaravanWebhookRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ProderServer).HandleHaravanWebhook(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Proder_HandleHaravanWebhook_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ProderServer).HandleHaravanWebhook(ctx, req.(*HaravanWebhookRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _Proder_ListProductCategories_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Ids)
 	if err := dec(in); err != nil {
@@ -32341,6 +32443,18 @@ var Proder_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "HandleNhanhWebhook",
 			Handler:    _Proder_HandleNhanhWebhook_Handler,
+		},
+		{
+			MethodName: "GetHaravanAuthUrl",
+			Handler:    _Proder_GetHaravanAuthUrl_Handler,
+		},
+		{
+			MethodName: "AuthorizeHaravanShop",
+			Handler:    _Proder_AuthorizeHaravanShop_Handler,
+		},
+		{
+			MethodName: "HandleHaravanWebhook",
+			Handler:    _Proder_HandleHaravanWebhook_Handler,
 		},
 		{
 			MethodName: "ListProductCategories",
