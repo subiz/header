@@ -5268,6 +5268,16 @@ message KiotVietProductFeed {
 	string connected_by = 6;
 }
 
+// Haravan shop connected through the Subiz app on Haravan (OAuth). The access token is kept
+// server side, shared by every feed of the shop.
+message HaravanProductFeed {
+	int64 org_id = 2; // Haravan id of the shop (orgid)
+	string org_name = 3; // name of the shop
+	string domain = 4; // storefront url without trailing slash, e.g. https://ducck-store.myharavan.com
+	int64 connected = 5; // ms
+	string connected_by = 6;
+}
+
 message WebsiteProductFeed {
 	string url = 4; // the domain must be verified
 	bool javascript_enabled = 12;
@@ -5315,7 +5325,7 @@ message ProductFeed {
 	common.Context ctx = 1;
 	string account_id = 2;
 	string id = 3;
-	string type = 4; // google_sheet, website, shopee, sapo, nhanhvn, kiotviet
+	string type = 4; // google_sheet, website, shopee, sapo, nhanhvn, kiotviet, haravan
 
 	// google sheet
 	ShopeeProductFeed shopee = 5;
@@ -5324,6 +5334,7 @@ message ProductFeed {
 	SapoProductFeed sapo = 8;
 	NhanhProductFeed nhanh = 9;
 	KiotVietProductFeed kiotviet = 10;
+	HaravanProductFeed haravan = 11;
 
 	int64 created = 20;
 	string created_by = 21;

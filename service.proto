@@ -1130,6 +1130,10 @@ service Proder {
 	rpc AuthorizeNhanhStore(header.AuthorizeNhanhRequest) returns (header.ProductFeed); // creates or updates the nhanhvn feed and runs the first sync
 	rpc HandleNhanhWebhook(header.NhanhWebhookRequest) returns (header.Empty);
 
+	rpc GetHaravanAuthUrl(header.HaravanAuthUrlRequest) returns (header.Id); // id = url
+	rpc AuthorizeHaravanShop(header.AuthorizeHaravanRequest) returns (header.ProductFeed); // creates or updates the haravan feed, subscribes webhooks and runs the first sync
+	rpc HandleHaravanWebhook(header.HaravanWebhookRequest) returns (header.Empty);
+
 	rpc ListProductCategories(Ids) returns (header.ProductCategories);
 
 	rpc SearchProducts(header.ProductSearchRequest) returns (header.ProductStoreResult);
