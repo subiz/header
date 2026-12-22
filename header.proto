@@ -5348,6 +5348,11 @@ message ProductFeed {
 
 	int64 disabled = 31;
 	int64 modified = 32;
+
+	// ms, when the platform stopped accepting the feed (the merchant uninstalled the app, or the
+	// token or credentials were rejected). 0 when connected. Set and cleared by proder only;
+	// last_run.fetch_error has code access_token_expired and the reason. The merchant must reconnect.
+	int64 disconnected = 33;
 }
 
 message ProductsRequest {
