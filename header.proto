@@ -856,6 +856,7 @@ message Data {
 	RecordTemplate record_template = 162; // record_template_created, record_template_updated, record_template_deleted
 }
 
+// @deprecated
 message ConversationMeta {
 	string id = 3;
 	int64 actived = 4;
@@ -1259,7 +1260,7 @@ message ConversationMember {
 	// Record type member (RecordType.members): all, new_and_related ("" too), related, muted.
 	string is_subscribed = 38;
 	string workflow_session_id = 40;
-	int64 bot_version = 41;
+	// int64 bot_version = 41;
 
 	string last_unread_event_id = 42;
 	int64 last_unread_at = 43;
@@ -1267,6 +1268,8 @@ message ConversationMember {
 	int64 sla_started = 45;
 	int64 sla_breach_count = 46;
 	string record_type_id = 47; // RecordMgr.UpdateRecordTypeSubscription
+
+	int64 starred = 48;
 }
 
 message StartRequest {
@@ -1446,6 +1449,13 @@ message Conversation {
 	int64 total_messages = 93;  // computed for filtering
 	int64 total_human_messages = 94;  // computed for filtering
 
+	string turn = 96; // user, agent
+	string turn_reason = 97; // agent_replied
+	int64 turn_at = 98;
+
+	int64 reminder_at = 99;
+	string reminder_source = 79;
+
 	// SLA
 	string sla_policy_id = 101;
 	int64 sla_applied_at = 102;
@@ -1461,6 +1471,7 @@ message Conversation {
 
 	ConversationAnalysis analysis = 111;
 	Rating rating = 112;
+
 }
 
 message ConversationAnalysis {

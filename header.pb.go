@@ -8003,6 +8003,7 @@ func (x *Data) GetRecordTemplate() *RecordTemplate {
 	return nil
 }
 
+// @deprecated
 type ConversationMeta struct {
 	state                   protoimpl.MessageState `protogen:"open.v1"`
 	Id                      string                 `protobuf:"bytes,3,opt,name=id,proto3" json:"id,omitempty"`
@@ -8319,7 +8320,7 @@ type StartWorkflowSessionRequest struct {
 	AccountId  string                 `protobuf:"bytes,2,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
 	WorkflowId string                 `protobuf:"bytes,3,opt,name=workflow_id,json=workflowId,proto3" json:"workflow_id,omitempty"`
 	ActionId   string                 `protobuf:"bytes,4,opt,name=action_id,json=actionId,proto3" json:"action_id,omitempty"` // current executing
-	//string status = 13; // creating, running, waiting, ended, paused, error
+	// string status = 13; // creating, running, waiting, ended, paused, error
 	StartActionId  string `protobuf:"bytes,15,opt,name=start_action_id,json=startActionId,proto3" json:"start_action_id,omitempty"`
 	ObjId          string `protobuf:"bytes,17,opt,name=obj_id,json=objId,proto3" json:"obj_id,omitempty"` // for this obj
 	ThreadId       string `protobuf:"bytes,18,opt,name=thread_id,json=threadId,proto3" json:"thread_id,omitempty"`
@@ -10188,14 +10189,14 @@ type ConversationMember struct {
 	// direct events: mention, reply, invitation, assignment, AI agent to its caller; Inbox and push).
 	// Record type member (RecordType.members): all, new_and_related ("" too), related, muted.
 	IsSubscribed      string `protobuf:"bytes,38,opt,name=is_subscribed,json=isSubscribed,proto3" json:"is_subscribed,omitempty"`
-	WorkflowSessionId string `protobuf:"bytes,40,opt,name=workflow_session_id,json=workflowSessionId,proto3" json:"workflow_session_id,omitempty"`
-	BotVersion        int64  `protobuf:"varint,41,opt,name=bot_version,json=botVersion,proto3" json:"bot_version,omitempty"`
+	WorkflowSessionId string `protobuf:"bytes,40,opt,name=workflow_session_id,json=workflowSessionId,proto3" json:"workflow_session_id,omitempty"` // int64 bot_version = 41;
 	LastUnreadEventId string `protobuf:"bytes,42,opt,name=last_unread_event_id,json=lastUnreadEventId,proto3" json:"last_unread_event_id,omitempty"`
 	LastUnreadAt      int64  `protobuf:"varint,43,opt,name=last_unread_at,json=lastUnreadAt,proto3" json:"last_unread_at,omitempty"`
 	SlaBreached       int64  `protobuf:"varint,44,opt,name=sla_breached,json=slaBreached,proto3" json:"sla_breached,omitempty"` //
 	SlaStarted        int64  `protobuf:"varint,45,opt,name=sla_started,json=slaStarted,proto3" json:"sla_started,omitempty"`
 	SlaBreachCount    int64  `protobuf:"varint,46,opt,name=sla_breach_count,json=slaBreachCount,proto3" json:"sla_breach_count,omitempty"`
 	RecordTypeId      string `protobuf:"bytes,47,opt,name=record_type_id,json=recordTypeId,proto3" json:"record_type_id,omitempty"` // RecordMgr.UpdateRecordTypeSubscription
+	Starred           int64  `protobuf:"varint,48,opt,name=starred,proto3" json:"starred,omitempty"`
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
 }
@@ -10419,13 +10420,6 @@ func (x *ConversationMember) GetWorkflowSessionId() string {
 	return ""
 }
 
-func (x *ConversationMember) GetBotVersion() int64 {
-	if x != nil {
-		return x.BotVersion
-	}
-	return 0
-}
-
 func (x *ConversationMember) GetLastUnreadEventId() string {
 	if x != nil {
 		return x.LastUnreadEventId
@@ -10466,6 +10460,13 @@ func (x *ConversationMember) GetRecordTypeId() string {
 		return x.RecordTypeId
 	}
 	return ""
+}
+
+func (x *ConversationMember) GetStarred() int64 {
+	if x != nil {
+		return x.Starred
+	}
+	return 0
 }
 
 type StartRequest struct {
@@ -10952,6 +10953,11 @@ type Conversation struct {
 	TotalUserMessages     int64  `protobuf:"varint,92,opt,name=total_user_messages,json=totalUserMessages,proto3" json:"total_user_messages,omitempty"`    // computed for filtering
 	TotalMessages         int64  `protobuf:"varint,93,opt,name=total_messages,json=totalMessages,proto3" json:"total_messages,omitempty"`                  // computed for filtering
 	TotalHumanMessages    int64  `protobuf:"varint,94,opt,name=total_human_messages,json=totalHumanMessages,proto3" json:"total_human_messages,omitempty"` // computed for filtering
+	Turn                  string `protobuf:"bytes,96,opt,name=turn,proto3" json:"turn,omitempty"`                                                          // user, agent
+	TurnReason            string `protobuf:"bytes,97,opt,name=turn_reason,json=turnReason,proto3" json:"turn_reason,omitempty"`                            // agent_replied
+	TurnAt                int64  `protobuf:"varint,98,opt,name=turn_at,json=turnAt,proto3" json:"turn_at,omitempty"`
+	ReminderAt            int64  `protobuf:"varint,99,opt,name=reminder_at,json=reminderAt,proto3" json:"reminder_at,omitempty"`
+	ReminderSource        string `protobuf:"bytes,79,opt,name=reminder_source,json=reminderSource,proto3" json:"reminder_source,omitempty"`
 	// SLA
 	SlaPolicyId              string                `protobuf:"bytes,101,opt,name=sla_policy_id,json=slaPolicyId,proto3" json:"sla_policy_id,omitempty"`
 	SlaAppliedAt             int64                 `protobuf:"varint,102,opt,name=sla_applied_at,json=slaAppliedAt,proto3" json:"sla_applied_at,omitempty"`
@@ -11431,6 +11437,41 @@ func (x *Conversation) GetTotalHumanMessages() int64 {
 		return x.TotalHumanMessages
 	}
 	return 0
+}
+
+func (x *Conversation) GetTurn() string {
+	if x != nil {
+		return x.Turn
+	}
+	return ""
+}
+
+func (x *Conversation) GetTurnReason() string {
+	if x != nil {
+		return x.TurnReason
+	}
+	return ""
+}
+
+func (x *Conversation) GetTurnAt() int64 {
+	if x != nil {
+		return x.TurnAt
+	}
+	return 0
+}
+
+func (x *Conversation) GetReminderAt() int64 {
+	if x != nil {
+		return x.ReminderAt
+	}
+	return 0
+}
+
+func (x *Conversation) GetReminderSource() string {
+	if x != nil {
+		return x.ReminderSource
+	}
+	return ""
 }
 
 func (x *Conversation) GetSlaPolicyId() string {
@@ -13457,7 +13498,7 @@ type MessageButton struct {
 	Payload   string `protobuf:"bytes,4,opt,name=payload,proto3" json:"payload,omitempty"`
 	ImageUrl  string `protobuf:"bytes,5,opt,name=image_url,json=imageUrl,proto3" json:"image_url,omitempty"`
 	ProductId string `protobuf:"bytes,10,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"` // if used in type = url => product url
-	//	optional RawEvent event = 12;
+	// optional RawEvent event = 12;
 	Url           string            `protobuf:"bytes,14,opt,name=url,proto3" json:"url,omitempty"`
 	PhoneNumber   string            `protobuf:"bytes,16,opt,name=phone_number,json=phoneNumber,proto3" json:"phone_number,omitempty"`
 	WebviewSize   string            `protobuf:"bytes,18,opt,name=webview_size,json=webviewSize,proto3" json:"webview_size,omitempty"`      // fb
@@ -21287,7 +21328,7 @@ func (x *WidgetGreeting) GetHideQuickReplies() int64 {
 // //////////// CAMPAIGN //////////////
 type CampaignNotification struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	//email.Email email = 1;
+	// email.Email email = 1;
 	Enabled         bool     `protobuf:"varint,2,opt,name=enabled,proto3" json:"enabled,omitempty"`
 	SenderId        string   `protobuf:"bytes,4,opt,name=sender_id,json=senderId,proto3" json:"sender_id,omitempty"`
 	From            string   `protobuf:"bytes,5,opt,name=from,proto3" json:"from,omitempty"`
@@ -33011,6 +33052,7 @@ type Order struct {
 	DueDate       int64                  `protobuf:"varint,8,opt,name=due_date,json=dueDate,proto3" json:"due_date,omitempty"`
 	DueDateTerm   string                 `protobuf:"bytes,9,opt,name=due_date_term,json=dueDateTerm,proto3" json:"due_date_term,omitempty"` // net30 net7
 	// open; closed; canceled
+	//
 	//	(see OrderStatusCode)
 	Status         string `protobuf:"bytes,10,opt,name=status,proto3" json:"status,omitempty"`
 	Closed         int64  `protobuf:"varint,14,opt,name=closed,proto3" json:"closed,omitempty"` // close or canceled time
@@ -50480,7 +50522,7 @@ type Email struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Ctx   *common.Context        `protobuf:"bytes,1,opt,name=ctx,proto3" json:"ctx,omitempty"`
 	From  string                 `protobuf:"bytes,3,opt,name=from,proto3" json:"from,omitempty"`
-	//string to = 4;
+	// string to = 4;
 	Subject       string             `protobuf:"bytes,5,opt,name=subject,proto3" json:"subject,omitempty"`
 	Body          string             `protobuf:"bytes,6,opt,name=body,proto3" json:"body,omitempty"`
 	Header        map[string]string  `protobuf:"bytes,7,rep,name=header,proto3" json:"header,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
@@ -57899,15 +57941,15 @@ type Block struct {
 	Text    string   `protobuf:"bytes,7,opt,name=text,proto3" json:"text,omitempty"`
 	For     string   `protobuf:"bytes,21,opt,name=for,proto3" json:"for,omitempty"` // for label
 	// {
-	//"type": "input",
-	//"key": "fullname",
-	//"default_value": "234",
-	//"linked_attribute": "email",
-	//"placeholder": "123098123",
-	//"label": "Họ và tên",
-	//"input_type": "text",
-	//"is_required": true
-	//},
+	// "type": "input",
+	// "key": "fullname",
+	// "default_value": "234",
+	// "linked_attribute": "email",
+	// "placeholder": "123098123",
+	// "label": "Họ và tên",
+	// "input_type": "text",
+	// "is_required": true
+	// },
 	Label            string               `protobuf:"bytes,25,opt,name=label,proto3" json:"label,omitempty"`
 	InputType        string               `protobuf:"bytes,26,opt,name=input_type,json=inputType,proto3" json:"input_type,omitempty"` //
 	IsRequired       bool                 `protobuf:"varint,27,opt,name=is_required,json=isRequired,proto3" json:"is_required,omitempty"`
@@ -63950,9 +63992,11 @@ type SenAgent struct {
 	UpdatedBy          string             `protobuf:"bytes,19,opt,name=updated_by,json=updatedBy,proto3" json:"updated_by,omitempty"`
 	Modified           int64              `protobuf:"varint,20,opt,name=modified,proto3" json:"modified,omitempty"`
 	// autonomy level — trust bật dần theo từng agent (không phải toàn account):
-	//   supervised: mọi act action đều pending_approval, bỏ qua action_policies
-	//   semi_auto (mặc định, kể cả rỗng): theo action_policies + default_approval
-	//   autonomous: mọi act action auto — TRỪ risk_level=high, luôn phải duyệt
+	//
+	//	supervised: mọi act action đều pending_approval, bỏ qua action_policies
+	//	semi_auto (mặc định, kể cả rỗng): theo action_policies + default_approval
+	//	autonomous: mọi act action auto — TRỪ risk_level=high, luôn phải duyệt
+	//
 	// Audit trail không bao giờ tắt ở mọi level.
 	Autonomy string `protobuf:"bytes,21,opt,name=autonomy,proto3" json:"autonomy,omitempty"` // supervised | semi_auto | autonomous
 	// Feasibility check: kết quả kiểm tra tính khả thi/sẵn sàng của agent
@@ -64284,12 +64328,14 @@ type SenAction struct {
 	McpServerId string `protobuf:"bytes,12,opt,name=mcp_server_id,json=mcpServerId,proto3" json:"mcp_server_id,omitempty"` // khi source=mcp: SenMcpServer chứa tool này
 	McpToolName string `protobuf:"bytes,13,opt,name=mcp_tool_name,json=mcpToolName,proto3" json:"mcp_tool_name,omitempty"` // tên tool gốc trên MCP server (name trong catalog được prefix "<server>.")
 	// observe: read-only (tương đương MCP readOnlyHint) — execute NGAY trong run,
-	//   kết quả trả về cho agent reasoning tiếp, không qua approval, không có
-	//   state machine, chỉ ghi observation activity. Runtime tự bind định danh
-	//   khách từ session — params không bao giờ chứa user_id.
-	//   Invariant: observe = không gate. Tool read-only mà doanh nghiệp muốn
-	//   gate thì phải khai kind=act (kết quả về ở run sau qua action.succeeded).
-	//   Runtime giới hạn budget observe per run (số call + timeout).
+	//
+	//	kết quả trả về cho agent reasoning tiếp, không qua approval, không có
+	//	state machine, chỉ ghi observation activity. Runtime tự bind định danh
+	//	khách từ session — params không bao giờ chứa user_id.
+	//	Invariant: observe = không gate. Tool read-only mà doanh nghiệp muốn
+	//	gate thì phải khai kind=act (kết quả về ở run sau qua action.succeeded).
+	//	Runtime giới hạn budget observe per run (số call + timeout).
+	//
 	// act (mặc định, kể cả khi rỗng): proposal qua state machine + approval policy.
 	Kind string `protobuf:"bytes,14,opt,name=kind,proto3" json:"kind,omitempty"` // observe | act
 	// pass-through annotations của tool gốc (không lossy), ví dụ MCP tool
@@ -65992,9 +66038,9 @@ type AIAgentWebhook struct {
 	Method  string   `protobuf:"bytes,7,opt,name=method,proto3" json:"method,omitempty"` // GET, POST, DELETE
 	Headers []*KV    `protobuf:"bytes,8,rep,name=headers,proto3" json:"headers,omitempty"`
 	Fields  []string `protobuf:"bytes,10,rep,name=fields,proto3" json:"fields,omitempty"` // messages, conversation, user
-	//repeated LLMChatHistoryEntry messages = 9;
-	//Conversation conversation = 10;
-	//User user = 11;
+	// repeated LLMChatHistoryEntry messages = 9;
+	// Conversation conversation = 10;
+	// User user = 11;
 	TimeoutSec    int64 `protobuf:"varint,11,opt,name=timeout_sec,json=timeoutSec,proto3" json:"timeout_sec,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -67005,7 +67051,7 @@ type AIFunction struct {
 	Instruction string        `protobuf:"bytes,22,opt,name=instruction,proto3" json:"instruction,omitempty"` // dung de tra loi cac cau hoi thuong gap cua subiz
 	Functions   []*AIFunction `protobuf:"bytes,23,rep,name=functions,proto3" json:"functions,omitempty"`
 	// string remind_instruction = 31;
-	// string hook = 8; // '' = before_reply, after_reply
+	// string hook = 8; // ” = before_reply, after_reply
 	AssignAgentId           string `protobuf:"bytes,32,opt,name=assign_agent_id,json=assignAgentId,proto3" json:"assign_agent_id,omitempty"`                                  // use when// name=system_assign human handoff or invite_human
 	ReportAssignedAgentName bool   `protobuf:"varint,33,opt,name=report_assigned_agent_name,json=reportAssignedAgentName,proto3" json:"report_assigned_agent_name,omitempty"` // name=system_assign human handoff or invite_human
 	// name=system_update_welcome_message
@@ -73501,15 +73547,17 @@ func (x *EventAggregate) GetValue() string {
 
 type FacebookCall struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	//{
-	//"id": "c_M5YPhGE5jm0L_PMQdScLlYJlR7tU_f0rgXiTQ",
-	//"event": "terminate",
+	// {
+	// "id": "c_M5YPhGE5jm0L_PMQdScLlYJlR7tU_f0rgXiTQ",
+	// "event": "terminate",
+	//
 	//	"timestamp": 1671644824,
 	//	"status" : "[Failed | Completed]",
-	//"start_time" : 1671644824,
-	//"end_time" : 1671644944,
-	//"duration" : 120
-	//}
+	//
+	// "start_time" : 1671644824,
+	// "end_time" : 1671644944,
+	// "duration" : 120
+	// }
 	PageId        string               `protobuf:"bytes,3,opt,name=page_id,json=pageId,proto3" json:"page_id,omitempty"`
 	Id            string               `protobuf:"bytes,4,opt,name=id,proto3" json:"id,omitempty"` // Unique ID for the call. Use this in your accept, reject, or terminate API calls.
 	To            string               `protobuf:"bytes,5,opt,name=to,proto3" json:"to,omitempty"` // Callee of the call (Page ID)
@@ -75260,12 +75308,14 @@ type RecordFilterCondition struct {
 	// key=parent_type: type_id of the record's parent (association relationship=parent); "" = no parent
 	ParentType string `protobuf:"bytes,44,opt,name=parent_type,json=parentType,proto3" json:"parent_type,omitempty"`
 	// key=due_bucket, days counted in RecordFilter.timezone:
-	//   overdue (open, due before today) | today (open, due today) | next_7_days (open, due in 1..7 days)
-	//   later (open, due after 7 days) | none (open, no due date) | closed (state closed, whatever the due date)
+	//
+	//	overdue (open, due before today) | today (open, due today) | next_7_days (open, due in 1..7 days)
+	//	later (open, due after 7 days) | none (open, no due date) | closed (state closed, whatever the due date)
 	DueBucket string `protobuf:"bytes,45,opt,name=due_bucket,json=dueBucket,proto3" json:"due_bucket,omitempty"`
 	// key=sla, SLA state of the record (records without an SLA never match):
-	//   overdue (open, sla_due_at passed) | approaching (open, sla_due_at within 24h) | safe (open, sla_due_at later)
-	//   met (closed, never breached) | breached (closed, breached at least once)
+	//
+	//	overdue (open, sla_due_at passed) | approaching (open, sla_due_at within 24h) | safe (open, sla_due_at later)
+	//	met (closed, never breached) | breached (closed, breached at least once)
 	Sla          string   `protobuf:"bytes,46,opt,name=sla,proto3" json:"sla,omitempty"`
 	ClosedFromMs int64    `protobuf:"varint,47,opt,name=closed_from_ms,json=closedFromMs,proto3" json:"closed_from_ms,omitempty"` // key=closed: Record.closed >= closed_from_ms, 0 = no lower bound
 	ClosedToMs   int64    `protobuf:"varint,48,opt,name=closed_to_ms,json=closedToMs,proto3" json:"closed_to_ms,omitempty"`       // key=closed: Record.closed < closed_to_ms, 0 = no upper bound
@@ -77710,10 +77760,11 @@ type AuditEvent struct {
 	FirstHit   int64  `protobuf:"varint,29,opt,name=first_hit,json=firstHit,proto3" json:"first_hit,omitempty"` // ms, lần đầu trong cửa sổ gộp
 	HttpStatus int32  `protobuf:"varint,30,opt,name=http_status,json=httpStatus,proto3" json:"http_status,omitempty"`
 	// Chi tiết theo action, giá trị nhỏ, không bí mật. Ví dụ:
-	//   login_failed: reason=wrong_password, method=password
-	//   apikey_created: scopes=all, note=..., ttls=0
-	//   subscription_changed: plan=standard->premium, agents=10->20
-	//   password_bruteforce: failed_attempts=5, window_sec=900
+	//
+	//	login_failed: reason=wrong_password, method=password
+	//	apikey_created: scopes=all, note=..., ttls=0
+	//	subscription_changed: plan=standard->premium, agents=10->20
+	//	password_bruteforce: failed_attempts=5, window_sec=900
 	Details map[string]string `protobuf:"bytes,35,rep,name=details,proto3" json:"details,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Billing/admin: trạng thái trước và sau, JSON đã rút gọn
 	Before        string `protobuf:"bytes,36,opt,name=before,proto3" json:"before,omitempty"`
@@ -81368,7 +81419,7 @@ const file_header_proto_rawDesc = "" +
 	"\x06status\x18\n" +
 	" \x01(\tR\x06status\x12\x1a\n" +
 	"\bassignee\x18\v \x01(\tR\bassignee\x12!\n" +
-	"\fduration_sec\x18\f \x01(\x03R\vdurationSec\"\xee\t\n" +
+	"\fduration_sec\x18\f \x01(\x03R\vdurationSec\"\xe7\t\n" +
 	"\x12ConversationMember\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
 	"\n" +
@@ -81402,16 +81453,15 @@ const file_header_proto_rawDesc = "" +
 	"\x0etotal_messages\x18# \x01(\x03R\rtotalMessages\x12$\n" +
 	"\x0elast_action_at\x18% \x01(\x03R\flastActionAt\x12#\n" +
 	"\ris_subscribed\x18& \x01(\tR\fisSubscribed\x12.\n" +
-	"\x13workflow_session_id\x18( \x01(\tR\x11workflowSessionId\x12\x1f\n" +
-	"\vbot_version\x18) \x01(\x03R\n" +
-	"botVersion\x12/\n" +
+	"\x13workflow_session_id\x18( \x01(\tR\x11workflowSessionId\x12/\n" +
 	"\x14last_unread_event_id\x18* \x01(\tR\x11lastUnreadEventId\x12$\n" +
 	"\x0elast_unread_at\x18+ \x01(\x03R\flastUnreadAt\x12!\n" +
 	"\fsla_breached\x18, \x01(\x03R\vslaBreached\x12\x1f\n" +
 	"\vsla_started\x18- \x01(\x03R\n" +
 	"slaStarted\x12(\n" +
 	"\x10sla_breach_count\x18. \x01(\x03R\x0eslaBreachCount\x12$\n" +
-	"\x0erecord_type_id\x18/ \x01(\tR\frecordTypeId\";\n" +
+	"\x0erecord_type_id\x18/ \x01(\tR\frecordTypeId\x12\x18\n" +
+	"\astarred\x180 \x01(\x03R\astarred\";\n" +
 	"\x05State\x12\n" +
 	"\n" +
 	"\x06active\x10\x00\x12\b\n" +
@@ -81474,7 +81524,7 @@ const file_header_proto_rawDesc = "" +
 	"\x04text\x18\r \x01(\tR\x04text\x1a7\n" +
 	"\tDataEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xb6\x18\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xce\x19\n" +
 	"\fConversation\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x0e\n" +
 	"\x02id\x18\x02 \x01(\tR\x02id\x12\x1d\n" +
@@ -81548,7 +81598,14 @@ const file_header_proto_rawDesc = "" +
 	"\funreplied_at\x18Z \x01(\x03R\vunrepliedAt\x12.\n" +
 	"\x13total_user_messages\x18\\ \x01(\x03R\x11totalUserMessages\x12%\n" +
 	"\x0etotal_messages\x18] \x01(\x03R\rtotalMessages\x120\n" +
-	"\x14total_human_messages\x18^ \x01(\x03R\x12totalHumanMessages\x12\"\n" +
+	"\x14total_human_messages\x18^ \x01(\x03R\x12totalHumanMessages\x12\x12\n" +
+	"\x04turn\x18` \x01(\tR\x04turn\x12\x1f\n" +
+	"\vturn_reason\x18a \x01(\tR\n" +
+	"turnReason\x12\x17\n" +
+	"\aturn_at\x18b \x01(\x03R\x06turnAt\x12\x1f\n" +
+	"\vreminder_at\x18c \x01(\x03R\n" +
+	"reminderAt\x12'\n" +
+	"\x0freminder_source\x18O \x01(\tR\x0ereminderSource\x12\"\n" +
 	"\rsla_policy_id\x18e \x01(\tR\vslaPolicyId\x12$\n" +
 	"\x0esla_applied_at\x18f \x01(\x03R\fslaAppliedAt\x121\n" +
 	"\x15first_response_due_at\x18g \x01(\x03R\x12firstResponseDueAt\x12/\n" +

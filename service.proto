@@ -489,8 +489,8 @@ service ConversationMgr {
 
 	// @deprecated
 	rpc ListConversations(header.ListConversationsRequest) returns (header.Conversations);
-	rpc ListConversations2(header.ListConversationsRequest) returns (Response);
 
+	rpc ListConversations2(header.ListConversationsRequest) returns (Response);
 	rpc ListConversations3(account.ConvoFilter) returns (Response);
 	rpc CountConvoFilters(account.ConvoFilters) returns (Response);
 	rpc RemoveConvoFilter(Id) returns (Empty);
