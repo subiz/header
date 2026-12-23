@@ -79,7 +79,8 @@ message ConvoFilter {
 }
 
 message ConvoFilterCondition {
-	optional string key = 3; // tags, touchpoint, state, is_unreplied, is_unread, created, is_muted, is_spam, from_ads, fb_post_ids
+	// tags, touchpoint, state, is_unreplied, is_unread, created, is_muted, is_spam, from_ads, fb_post_ids, is_starred
+	optional string key = 3;
 	optional string op = 4; // contain_one (default), contain_all, not_contain_all
 	repeated string tags = 5;
 	optional string touchpoint_channel = 6;
@@ -96,6 +97,8 @@ message ConvoFilterCondition {
 	optional bool is_dismissed = 18;
 	optional bool is_missed = 19;
 	optional string direction = 20; // inbound, outbound
+	// key=is_starred: conversations the requester starred (its ConversationMember.starred > 0)
+	optional bool is_starred = 21;
 }
 
 message Agent {

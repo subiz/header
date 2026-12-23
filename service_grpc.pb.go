@@ -13311,6 +13311,8 @@ const (
 	ConversationMgr_UnsentMessage_FullMethodName            = "/header.ConversationMgr/UnsentMessage"
 	ConversationMgr_DismissConversation_FullMethodName      = "/header.ConversationMgr/DismissConversation"
 	ConversationMgr_ReconsiderConversation_FullMethodName   = "/header.ConversationMgr/ReconsiderConversation"
+	ConversationMgr_StarConversations_FullMethodName        = "/header.ConversationMgr/StarConversations"
+	ConversationMgr_UnstarConversations_FullMethodName      = "/header.ConversationMgr/UnstarConversations"
 	ConversationMgr_UpdateEndchatSetting_FullMethodName     = "/header.ConversationMgr/UpdateEndchatSetting"
 	ConversationMgr_GetEndchatSetting_FullMethodName        = "/header.ConversationMgr/GetEndchatSetting"
 	ConversationMgr_TerminateBot_FullMethodName             = "/header.ConversationMgr/TerminateBot"
@@ -13406,6 +13408,10 @@ type ConversationMgrClient interface {
 	UnsentMessage(ctx context.Context, in *Event, opts ...grpc.CallOption) (*Event, error)
 	DismissConversation(ctx context.Context, in *Conversation, opts ...grpc.CallOption) (*Empty, error)
 	ReconsiderConversation(ctx context.Context, in *Conversation, opts ...grpc.CallOption) (*Empty, error)
+	// The calling agent's own star on conversations it is a member of (ConversationMember.starred, ms). Listed
+	// with a key=is_starred condition.
+	StarConversations(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*Empty, error)
+	UnstarConversations(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*Empty, error)
 	UpdateEndchatSetting(ctx context.Context, in *EndchatSetting, opts ...grpc.CallOption) (*EndchatSetting, error)
 	GetEndchatSetting(ctx context.Context, in *Id, opts ...grpc.CallOption) (*EndchatSetting, error)
 	TerminateBot(ctx context.Context, in *BotTerminated, opts ...grpc.CallOption) (*Event, error)
@@ -13728,6 +13734,26 @@ func (c *conversationMgrClient) ReconsiderConversation(ctx context.Context, in *
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Empty)
 	err := c.cc.Invoke(ctx, ConversationMgr_ReconsiderConversation_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *conversationMgrClient) StarConversations(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Empty)
+	err := c.cc.Invoke(ctx, ConversationMgr_StarConversations_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *conversationMgrClient) UnstarConversations(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Empty)
+	err := c.cc.Invoke(ctx, ConversationMgr_UnstarConversations_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -14394,6 +14420,10 @@ type ConversationMgrServer interface {
 	UnsentMessage(context.Context, *Event) (*Event, error)
 	DismissConversation(context.Context, *Conversation) (*Empty, error)
 	ReconsiderConversation(context.Context, *Conversation) (*Empty, error)
+	// The calling agent's own star on conversations it is a member of (ConversationMember.starred, ms). Listed
+	// with a key=is_starred condition.
+	StarConversations(context.Context, *Ids) (*Empty, error)
+	UnstarConversations(context.Context, *Ids) (*Empty, error)
 	UpdateEndchatSetting(context.Context, *EndchatSetting) (*EndchatSetting, error)
 	GetEndchatSetting(context.Context, *Id) (*EndchatSetting, error)
 	TerminateBot(context.Context, *BotTerminated) (*Event, error)
@@ -14546,6 +14576,12 @@ func (UnimplementedConversationMgrServer) DismissConversation(context.Context, *
 }
 func (UnimplementedConversationMgrServer) ReconsiderConversation(context.Context, *Conversation) (*Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method ReconsiderConversation not implemented")
+}
+func (UnimplementedConversationMgrServer) StarConversations(context.Context, *Ids) (*Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method StarConversations not implemented")
+}
+func (UnimplementedConversationMgrServer) UnstarConversations(context.Context, *Ids) (*Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method UnstarConversations not implemented")
 }
 func (UnimplementedConversationMgrServer) UpdateEndchatSetting(context.Context, *EndchatSetting) (*EndchatSetting, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpdateEndchatSetting not implemented")
@@ -15203,6 +15239,42 @@ func _ConversationMgr_ReconsiderConversation_Handler(srv interface{}, ctx contex
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(ConversationMgrServer).ReconsiderConversation(ctx, req.(*Conversation))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ConversationMgr_StarConversations_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Ids)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ConversationMgrServer).StarConversations(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ConversationMgr_StarConversations_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ConversationMgrServer).StarConversations(ctx, req.(*Ids))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ConversationMgr_UnstarConversations_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Ids)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ConversationMgrServer).UnstarConversations(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ConversationMgr_UnstarConversations_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ConversationMgrServer).UnstarConversations(ctx, req.(*Ids))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -16449,6 +16521,14 @@ var ConversationMgr_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _ConversationMgr_ReconsiderConversation_Handler,
 		},
 		{
+			MethodName: "StarConversations",
+			Handler:    _ConversationMgr_StarConversations_Handler,
+		},
+		{
+			MethodName: "UnstarConversations",
+			Handler:    _ConversationMgr_UnstarConversations_Handler,
+		},
+		{
 			MethodName: "UpdateEndchatSetting",
 			Handler:    _ConversationMgr_UpdateEndchatSetting_Handler,
 		},
@@ -16742,6 +16822,8 @@ const (
 	RecordMgr_LeftRecord_FullMethodName                     = "/header.RecordMgr/LeftRecord"
 	RecordMgr_MarkReadRecords_FullMethodName                = "/header.RecordMgr/MarkReadRecords"
 	RecordMgr_MarkUnreadRecords_FullMethodName              = "/header.RecordMgr/MarkUnreadRecords"
+	RecordMgr_StarRecords_FullMethodName                    = "/header.RecordMgr/StarRecords"
+	RecordMgr_UnstarRecords_FullMethodName                  = "/header.RecordMgr/UnstarRecords"
 	RecordMgr_SendRecordEvent_FullMethodName                = "/header.RecordMgr/SendRecordEvent"
 	RecordMgr_ListRecordEvents_FullMethodName               = "/header.RecordMgr/ListRecordEvents"
 	RecordMgr_UpdateRecordTypeMember_FullMethodName         = "/header.RecordMgr/UpdateRecordTypeMember"
@@ -16848,6 +16930,11 @@ type RecordMgrClient interface {
 	LeftRecord(ctx context.Context, in *ConversationMember, opts ...grpc.CallOption) (*Empty, error)
 	MarkReadRecords(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*Empty, error)
 	MarkUnreadRecords(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*Empty, error)
+	// The calling agent's own star on records it is a member of (ConversationMember.starred, ms): no history, no
+	// notification. Starring a record the caller is not a member of fails (reason not_member); unstarring always
+	// works. Listed with a key=is_starred condition.
+	StarRecords(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*Empty, error)
+	UnstarRecords(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*Empty, error)
 	SendRecordEvent(ctx context.Context, in *Event, opts ...grpc.CallOption) (*Event, error)
 	ListRecordEvents(ctx context.Context, in *ListConversationEventsRequest, opts ...grpc.CallOption) (*Response, error)
 	UpdateRecordTypeMember(ctx context.Context, in *ResourceGroupMember, opts ...grpc.CallOption) (*ResourceGroupMember, error)
@@ -17265,6 +17352,26 @@ func (c *recordMgrClient) MarkUnreadRecords(ctx context.Context, in *Ids, opts .
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Empty)
 	err := c.cc.Invoke(ctx, RecordMgr_MarkUnreadRecords_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *recordMgrClient) StarRecords(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Empty)
+	err := c.cc.Invoke(ctx, RecordMgr_StarRecords_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *recordMgrClient) UnstarRecords(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Empty)
+	err := c.cc.Invoke(ctx, RecordMgr_UnstarRecords_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -17735,6 +17842,11 @@ type RecordMgrServer interface {
 	LeftRecord(context.Context, *ConversationMember) (*Empty, error)
 	MarkReadRecords(context.Context, *Ids) (*Empty, error)
 	MarkUnreadRecords(context.Context, *Ids) (*Empty, error)
+	// The calling agent's own star on records it is a member of (ConversationMember.starred, ms): no history, no
+	// notification. Starring a record the caller is not a member of fails (reason not_member); unstarring always
+	// works. Listed with a key=is_starred condition.
+	StarRecords(context.Context, *Ids) (*Empty, error)
+	UnstarRecords(context.Context, *Ids) (*Empty, error)
 	SendRecordEvent(context.Context, *Event) (*Event, error)
 	ListRecordEvents(context.Context, *ListConversationEventsRequest) (*Response, error)
 	UpdateRecordTypeMember(context.Context, *ResourceGroupMember) (*ResourceGroupMember, error)
@@ -17905,6 +18017,12 @@ func (UnimplementedRecordMgrServer) MarkReadRecords(context.Context, *Ids) (*Emp
 }
 func (UnimplementedRecordMgrServer) MarkUnreadRecords(context.Context, *Ids) (*Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method MarkUnreadRecords not implemented")
+}
+func (UnimplementedRecordMgrServer) StarRecords(context.Context, *Ids) (*Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method StarRecords not implemented")
+}
+func (UnimplementedRecordMgrServer) UnstarRecords(context.Context, *Ids) (*Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method UnstarRecords not implemented")
 }
 func (UnimplementedRecordMgrServer) SendRecordEvent(context.Context, *Event) (*Event, error) {
 	return nil, status.Error(codes.Unimplemented, "method SendRecordEvent not implemented")
@@ -18691,6 +18809,42 @@ func _RecordMgr_MarkUnreadRecords_Handler(srv interface{}, ctx context.Context, 
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(RecordMgrServer).MarkUnreadRecords(ctx, req.(*Ids))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _RecordMgr_StarRecords_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Ids)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RecordMgrServer).StarRecords(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RecordMgr_StarRecords_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RecordMgrServer).StarRecords(ctx, req.(*Ids))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _RecordMgr_UnstarRecords_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Ids)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RecordMgrServer).UnstarRecords(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RecordMgr_UnstarRecords_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RecordMgrServer).UnstarRecords(ctx, req.(*Ids))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -19565,6 +19719,14 @@ var RecordMgr_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "MarkUnreadRecords",
 			Handler:    _RecordMgr_MarkUnreadRecords_Handler,
+		},
+		{
+			MethodName: "StarRecords",
+			Handler:    _RecordMgr_StarRecords_Handler,
+		},
+		{
+			MethodName: "UnstarRecords",
+			Handler:    _RecordMgr_UnstarRecords_Handler,
 		},
 		{
 			MethodName: "SendRecordEvent",

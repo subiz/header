@@ -1269,6 +1269,9 @@ message ConversationMember {
 	int64 sla_breach_count = 46;
 	string record_type_id = 47; // RecordMgr.UpdateRecordTypeSubscription
 
+	// When the member (an agent) starred the record or conversation for itself (ms); 0 = not starred. Set by
+	// RecordMgr.StarRecords / UnstarRecords and ConversationMgr.StarConversations / UnstarConversations; listed with
+	// a key=is_starred condition.
 	int64 starred = 48;
 }
 
@@ -11043,7 +11046,7 @@ message RecordCount {
 message RecordFilterCondition {
 	// type, assignee, stage, is_deleted, is_draft, user_id, source_id, due_at, state, created, tags, is_unread, query,
 	// priority, created_by, parent_type, due_bucket, sla, closed, outcome, form_id, page_domain, utm_source,
-	// utm_medium, utm_campaign
+	// utm_medium, utm_campaign, is_starred
 	string key = 3;
 	string op = 4; // contain_one (default), contain_all, not_contain_all, contain_none, is_empty (key=tags: no tag)
 	repeated string tags = 5;
@@ -11099,6 +11102,8 @@ message RecordFilterCondition {
 	repeated string utm_sources = 52;
 	repeated string utm_mediums = 53;
 	repeated string utm_campaigns = 54;
+	// key=is_starred: records the requester starred (its ConversationMember.starred > 0); only true is supported
+	bool is_starred = 55;
 }
 
 message RuleAICondition {

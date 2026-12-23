@@ -10196,9 +10196,12 @@ type ConversationMember struct {
 	SlaStarted        int64  `protobuf:"varint,45,opt,name=sla_started,json=slaStarted,proto3" json:"sla_started,omitempty"`
 	SlaBreachCount    int64  `protobuf:"varint,46,opt,name=sla_breach_count,json=slaBreachCount,proto3" json:"sla_breach_count,omitempty"`
 	RecordTypeId      string `protobuf:"bytes,47,opt,name=record_type_id,json=recordTypeId,proto3" json:"record_type_id,omitempty"` // RecordMgr.UpdateRecordTypeSubscription
-	Starred           int64  `protobuf:"varint,48,opt,name=starred,proto3" json:"starred,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// When the member (an agent) starred the record or conversation for itself (ms); 0 = not starred. Set by
+	// RecordMgr.StarRecords / UnstarRecords and ConversationMgr.StarConversations / UnstarConversations; listed with
+	// a key=is_starred condition.
+	Starred       int64 `protobuf:"varint,48,opt,name=starred,proto3" json:"starred,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ConversationMember) Reset() {
@@ -75276,7 +75279,7 @@ type RecordFilterCondition struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// type, assignee, stage, is_deleted, is_draft, user_id, source_id, due_at, state, created, tags, is_unread, query,
 	// priority, created_by, parent_type, due_bucket, sla, closed, outcome, form_id, page_domain, utm_source,
-	// utm_medium, utm_campaign
+	// utm_medium, utm_campaign, is_starred
 	Key               string      `protobuf:"bytes,3,opt,name=key,proto3" json:"key,omitempty"`
 	Op                string      `protobuf:"bytes,4,opt,name=op,proto3" json:"op,omitempty"` // contain_one (default), contain_all, not_contain_all, contain_none, is_empty (key=tags: no tag)
 	Tags              []string    `protobuf:"bytes,5,rep,name=tags,proto3" json:"tags,omitempty"`
@@ -75324,9 +75327,11 @@ type RecordFilterCondition struct {
 	PageDomains  []string `protobuf:"bytes,51,rep,name=page_domains,json=pageDomains,proto3" json:"page_domains,omitempty"`       // key=page_domain: domain of Record.page_url (lowercase, no "www."); "" = none
 	// key=utm_*: Record.utm.source / medium / name; both sides normalized (trimmed, lowercase, inner spaces
 	// collapsed), so the match ignores case; "" = none
-	UtmSources    []string `protobuf:"bytes,52,rep,name=utm_sources,json=utmSources,proto3" json:"utm_sources,omitempty"`
-	UtmMediums    []string `protobuf:"bytes,53,rep,name=utm_mediums,json=utmMediums,proto3" json:"utm_mediums,omitempty"`
-	UtmCampaigns  []string `protobuf:"bytes,54,rep,name=utm_campaigns,json=utmCampaigns,proto3" json:"utm_campaigns,omitempty"`
+	UtmSources   []string `protobuf:"bytes,52,rep,name=utm_sources,json=utmSources,proto3" json:"utm_sources,omitempty"`
+	UtmMediums   []string `protobuf:"bytes,53,rep,name=utm_mediums,json=utmMediums,proto3" json:"utm_mediums,omitempty"`
+	UtmCampaigns []string `protobuf:"bytes,54,rep,name=utm_campaigns,json=utmCampaigns,proto3" json:"utm_campaigns,omitempty"`
+	// key=is_starred: records the requester starred (its ConversationMember.starred > 0); only true is supported
+	IsStarred     bool `protobuf:"varint,55,opt,name=is_starred,json=isStarred,proto3" json:"is_starred,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -75632,6 +75637,13 @@ func (x *RecordFilterCondition) GetUtmCampaigns() []string {
 		return x.UtmCampaigns
 	}
 	return nil
+}
+
+func (x *RecordFilterCondition) GetIsStarred() bool {
+	if x != nil {
+		return x.IsStarred
+	}
+	return false
 }
 
 type RuleAICondition struct {
@@ -89252,7 +89264,7 @@ const file_header_proto_rawDesc = "" +
 	"\vnum_unreads\x18\x03 \x01(\x03R\n" +
 	"numUnreads\x120\n" +
 	"\x14num_assigned_unreads\x18\x04 \x01(\x03R\x12numAssignedUnreads\x12\x1b\n" +
-	"\tnum_queue\x18\x05 \x01(\x03R\bnumQueue\"\xb1\t\n" +
+	"\tnum_queue\x18\x05 \x01(\x03R\bnumQueue\"\xd0\t\n" +
 	"\x15RecordFilterCondition\x12\x10\n" +
 	"\x03key\x18\x03 \x01(\tR\x03key\x12\x0e\n" +
 	"\x02op\x18\x04 \x01(\tR\x02op\x12\x12\n" +
@@ -89304,7 +89316,9 @@ const file_header_proto_rawDesc = "" +
 	"utmSources\x12\x1f\n" +
 	"\vutm_mediums\x185 \x03(\tR\n" +
 	"utmMediums\x12#\n" +
-	"\rutm_campaigns\x186 \x03(\tR\futmCampaigns\"\x9a\x01\n" +
+	"\rutm_campaigns\x186 \x03(\tR\futmCampaigns\x12\x1d\n" +
+	"\n" +
+	"is_starred\x187 \x01(\bR\tisStarred\"\x9a\x01\n" +
 	"\x0fRuleAICondition\x12\x16\n" +
 	"\x06signal\x18\x01 \x01(\tR\x06signal\x12\x1a\n" +
 	"\boperator\x18\x02 \x01(\tR\boperator\x12\x14\n" +

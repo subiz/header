@@ -904,26 +904,29 @@ func (x *ConvoFilter) GetNumUnreads() int64 {
 }
 
 type ConvoFilterCondition struct {
-	state             protoimpl.MessageState `protogen:"open.v1"`
-	Key               *string                `protobuf:"bytes,3,opt,name=key" json:"key,omitempty"` // tags, touchpoint, state, is_unreplied, is_unread, created, is_muted, is_spam, from_ads, fb_post_ids
-	Op                *string                `protobuf:"bytes,4,opt,name=op" json:"op,omitempty"`   // contain_one (default), contain_all, not_contain_all
-	Tags              []string               `protobuf:"bytes,5,rep,name=tags" json:"tags,omitempty"`
-	TouchpointChannel *string                `protobuf:"bytes,6,opt,name=touchpoint_channel,json=touchpointChannel" json:"touchpoint_channel,omitempty"`
-	TouchpointSources []string               `protobuf:"bytes,7,rep,name=touchpoint_sources,json=touchpointSources" json:"touchpoint_sources,omitempty"`
-	State             *string                `protobuf:"bytes,8,opt,name=state" json:"state,omitempty"` // active, ended
-	IsUnreplied       *bool                  `protobuf:"varint,10,opt,name=is_unreplied,json=isUnreplied" json:"is_unreplied,omitempty"`
-	IsUnread          *bool                  `protobuf:"varint,11,opt,name=is_unread,json=isUnread" json:"is_unread,omitempty"`
-	CreatedFromMs     *int64                 `protobuf:"varint,12,opt,name=created_from_ms,json=createdFromMs" json:"created_from_ms,omitempty"` //
-	CreatedToMs       *int64                 `protobuf:"varint,13,opt,name=created_to_ms,json=createdToMs" json:"created_to_ms,omitempty"`       //
-	IsMuted           *bool                  `protobuf:"varint,14,opt,name=is_muted,json=isMuted" json:"is_muted,omitempty"`
-	IsSpam            *bool                  `protobuf:"varint,15,opt,name=is_spam,json=isSpam" json:"is_spam,omitempty"`
-	FromAds           *bool                  `protobuf:"varint,16,opt,name=from_ads,json=fromAds" json:"from_ads,omitempty"`
-	FbPostIds         []string               `protobuf:"bytes,17,rep,name=fb_post_ids,json=fbPostIds" json:"fb_post_ids,omitempty"`
-	IsDismissed       *bool                  `protobuf:"varint,18,opt,name=is_dismissed,json=isDismissed" json:"is_dismissed,omitempty"`
-	IsMissed          *bool                  `protobuf:"varint,19,opt,name=is_missed,json=isMissed" json:"is_missed,omitempty"`
-	Direction         *string                `protobuf:"bytes,20,opt,name=direction" json:"direction,omitempty"` // inbound, outbound
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// tags, touchpoint, state, is_unreplied, is_unread, created, is_muted, is_spam, from_ads, fb_post_ids, is_starred
+	Key               *string  `protobuf:"bytes,3,opt,name=key" json:"key,omitempty"`
+	Op                *string  `protobuf:"bytes,4,opt,name=op" json:"op,omitempty"` // contain_one (default), contain_all, not_contain_all
+	Tags              []string `protobuf:"bytes,5,rep,name=tags" json:"tags,omitempty"`
+	TouchpointChannel *string  `protobuf:"bytes,6,opt,name=touchpoint_channel,json=touchpointChannel" json:"touchpoint_channel,omitempty"`
+	TouchpointSources []string `protobuf:"bytes,7,rep,name=touchpoint_sources,json=touchpointSources" json:"touchpoint_sources,omitempty"`
+	State             *string  `protobuf:"bytes,8,opt,name=state" json:"state,omitempty"` // active, ended
+	IsUnreplied       *bool    `protobuf:"varint,10,opt,name=is_unreplied,json=isUnreplied" json:"is_unreplied,omitempty"`
+	IsUnread          *bool    `protobuf:"varint,11,opt,name=is_unread,json=isUnread" json:"is_unread,omitempty"`
+	CreatedFromMs     *int64   `protobuf:"varint,12,opt,name=created_from_ms,json=createdFromMs" json:"created_from_ms,omitempty"` //
+	CreatedToMs       *int64   `protobuf:"varint,13,opt,name=created_to_ms,json=createdToMs" json:"created_to_ms,omitempty"`       //
+	IsMuted           *bool    `protobuf:"varint,14,opt,name=is_muted,json=isMuted" json:"is_muted,omitempty"`
+	IsSpam            *bool    `protobuf:"varint,15,opt,name=is_spam,json=isSpam" json:"is_spam,omitempty"`
+	FromAds           *bool    `protobuf:"varint,16,opt,name=from_ads,json=fromAds" json:"from_ads,omitempty"`
+	FbPostIds         []string `protobuf:"bytes,17,rep,name=fb_post_ids,json=fbPostIds" json:"fb_post_ids,omitempty"`
+	IsDismissed       *bool    `protobuf:"varint,18,opt,name=is_dismissed,json=isDismissed" json:"is_dismissed,omitempty"`
+	IsMissed          *bool    `protobuf:"varint,19,opt,name=is_missed,json=isMissed" json:"is_missed,omitempty"`
+	Direction         *string  `protobuf:"bytes,20,opt,name=direction" json:"direction,omitempty"` // inbound, outbound
+	// key=is_starred: conversations the requester starred (its ConversationMember.starred > 0)
+	IsStarred     *bool `protobuf:"varint,21,opt,name=is_starred,json=isStarred" json:"is_starred,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ConvoFilterCondition) Reset() {
@@ -1073,6 +1076,13 @@ func (x *ConvoFilterCondition) GetDirection() string {
 		return *x.Direction
 	}
 	return ""
+}
+
+func (x *ConvoFilterCondition) GetIsStarred() bool {
+	if x != nil && x.IsStarred != nil {
+		return *x.IsStarred
+	}
+	return false
 }
 
 type Agent struct {
@@ -6196,7 +6206,7 @@ const file_account_proto_rawDesc = "" +
 	" \x01(\tR\x02id\x12\x14\n" +
 	"\x05total\x18\v \x01(\x03R\x05total\x12\x1f\n" +
 	"\vnum_unreads\x18\f \x01(\x03R\n" +
-	"numUnreads\"\x99\x04\n" +
+	"numUnreads\"\xb8\x04\n" +
 	"\x14ConvoFilterCondition\x12\x10\n" +
 	"\x03key\x18\x03 \x01(\tR\x03key\x12\x0e\n" +
 	"\x02op\x18\x04 \x01(\tR\x02op\x12\x12\n" +
@@ -6215,7 +6225,9 @@ const file_account_proto_rawDesc = "" +
 	"\vfb_post_ids\x18\x11 \x03(\tR\tfbPostIds\x12!\n" +
 	"\fis_dismissed\x18\x12 \x01(\bR\visDismissed\x12\x1b\n" +
 	"\tis_missed\x18\x13 \x01(\bR\bisMissed\x12\x1c\n" +
-	"\tdirection\x18\x14 \x01(\tR\tdirection\"\xc5\a\n" +
+	"\tdirection\x18\x14 \x01(\tR\tdirection\x12\x1d\n" +
+	"\n" +
+	"is_starred\x18\x15 \x01(\bR\tisStarred\"\xc5\a\n" +
 	"\x05Agent\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x0e\n" +
 	"\x02id\x18\x02 \x01(\tR\x02id\x12\x1d\n" +

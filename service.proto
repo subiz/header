@@ -513,6 +513,11 @@ service ConversationMgr {
 	rpc DismissConversation(header.Conversation) returns (Empty);
 	rpc ReconsiderConversation(header.Conversation) returns (Empty);
 
+	// The calling agent's own star on conversations it is a member of (ConversationMember.starred, ms). Listed
+	// with a key=is_starred condition.
+	rpc StarConversations(Ids) returns (Empty);
+	rpc UnstarConversations(Ids) returns (Empty);
+
 	rpc UpdateEndchatSetting(header.EndchatSetting) returns (header.EndchatSetting);
 	rpc GetEndchatSetting(Id) returns (header.EndchatSetting);
 
@@ -670,6 +675,12 @@ service RecordMgr {
 
 	rpc MarkReadRecords(Ids) returns (Empty);
 	rpc MarkUnreadRecords(Ids) returns (Empty);
+
+	// The calling agent's own star on records it is a member of (ConversationMember.starred, ms): no history, no
+	// notification. Starring a record the caller is not a member of fails (reason not_member); unstarring always
+	// works. Listed with a key=is_starred condition.
+	rpc StarRecords(Ids) returns (Empty);
+	rpc UnstarRecords(Ids) returns (Empty);
 
 	rpc SendRecordEvent(header.Event) returns (header.Event);
 	rpc ListRecordEvents(header.ListConversationEventsRequest) returns (Response);
