@@ -110,6 +110,30 @@ message ListUserEventsRequest {
 	string type = 12;
 }
 
+// See PullSubscription
+message ListPullEventsRequest {
+	common.Context ctx = 1;
+	string account_id = 2;
+
+	// 1 to 100, 0 means 10. A page can hold fewer events than limit when they are
+	// large; use PullEvents.has_more, not the page size, to detect the last page.
+	int32 limit = 3;
+
+	// Cursors, exclusive, at most one of them can be set. Both are event ids.
+	string starting_after = 4; // events older than this one
+	string ending_before = 5; // the events right after this one, still listed newest first
+
+	// At most 20. Supports the same wildcard as PullSubscription.events.
+	// Empty means every type.
+	repeated string types = 6;
+
+	// Filter by event.created, ms, 0 means unset
+	int64 created_gt = 10;
+	int64 created_gte = 11;
+	int64 created_lt = 12;
+	int64 created_lte = 13;
+}
+
 message ListEventTypeRequest {
 	common.Context ctx = 1;
 	string account_id = 2;

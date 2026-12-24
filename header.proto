@@ -3925,6 +3925,33 @@ message WebhookDelivery {
 	int32 response_body_len = 17; // derived
 }
 
+// Pull events: customers list their events (GET .../events) instead of receiving
+// them through a webhook. Each account has exactly one subscription; events are
+// stored only while it is enabled, and are kept for 7 days.
+message PullSubscription {
+	common.Context ctx = 1;
+	string account_id = 2;
+	bool is_enabled = 3;
+
+	// Event types to store, e.g. message_sent. "*" is a wildcard: "*" matches
+	// every type, "conversation_*" matches every type with that prefix.
+	// Required when is_enabled is true.
+	repeated string events = 4;
+
+	// read only, ms
+	int64 created = 10;
+	int64 updated = 11;
+	string created_by = 12;
+	string updated_by = 13;
+}
+
+message PullEvents {
+	common.Context ctx = 1;
+	string account_id = 2;
+	repeated Event events = 3; // newest first, in the order events were stored
+	bool has_more = 4; // can be true with fewer than limit events, see ListPullEventsRequest.limit
+}
+
 message WebhookTestResult {
 	common.Context ctx = 1;
 	string account_id = 2;
