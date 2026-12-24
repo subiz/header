@@ -334,6 +334,7 @@ message User {
 	string account_id = 4;
 	repeated Attribute attributes = 18;
 
+	repeated string deal_ids = 40;
 	repeated string lead_owners = 41; // team
 	repeated UserLabel labels = 42;
 	string type = 47; // empty = guest - lead - contact
@@ -348,6 +349,7 @@ message User {
 	Event first_content_view = 57; // readonly first content view @deprecated
 
 	repeated string lead_conversion_bys = 58; // for quick search
+
 
 	int64 created = 59;
 	int64 updated = 60;
@@ -8184,8 +8186,25 @@ message RecordAssociation {
 	string record_id = 3;
 	string type = 4; // user | ticket | conversation | record
 	string to_id = 5; // us 123
-	string relationship = 6; // contact, parent, children, manager, dupplicated_of
+
+	// contact, parent, children, manager, dupplicated_of, not_dupplicated_of
+	//
+	// contact (type=user): a record can have many contacts, e.g. a Facebook user and a Zalo user who gave the same
+	// phone number. The users stay separate, they are never merged.
+	//
+	// dupplicated_of (type=record): record_id is the duplicate, to_id is the record that is kept.
+	//  - both records have the same type_id, and a record has at most one dupplicated_of
+	//  - no chain: to_id must not be a duplicate itself. When B becomes a duplicate of A, the duplicates of B are
+	//    pointed to A
+	//  - adding it closes record_id (outcome=duplicated) and copies its user and conversation associations to to_id
+	//  - removing it reopens record_id and removes the copied associations (see via_record_id)
+	//
+	// not_dupplicated_of (type=record): an agent confirmed the two records are different, do not suggest again.
+	string relationship = 6;
 	string by = 7;
+
+	string via_record_id = 8; // set when this association was copied from a duplicate: id of that duplicate
+	int64 created = 9; // ms
 }
 
 message Record {
@@ -8206,9 +8225,9 @@ message Record {
 
 	string priority = 12; // low, medium, high, urgent | "" = medium = none,
 	repeated Tag tags = 13;
-	int64 closed = 14; // computed: set when the record enters a completed/canceled stage, 0 otherwise
+	int64 closed = 14; // computed: set when the record enters a completed/canceled stage or is marked as a duplicate, 0 otherwise
 	// string number = 15;// for ticket number
-	string outcome = 16; // computed from the stage category when closed: completed | canceled; empty otherwise
+	string outcome = 16; // computed when closed: completed | canceled (from the stage category) | duplicated (has a dupplicated_of association); empty otherwise
 	int64 amount_fpv = 17;
 
 	string assignee = 19; // The id representing the admin assigned to the ticket.
@@ -8225,7 +8244,7 @@ message Record {
 	Touchpoint last_source = 18;
 
 	repeated MessagePong pongs = 22; // reaction for record
-	// string duplicate_of = 26;
+	string duplicate_of = 26; // fast index, computed from RecordAssociation.relationship=dupplicated_of
 
 	// RouteResult assigned_to = 30;
 	// RouteResult reassigned_to = 31;
@@ -8286,7 +8305,8 @@ message Record {
 	string description_version = 141; // read-only: increasing integer as a string, +1 on every committed description batch
 	string form_id = 142; // read-only: the record form whose submission created this record (filter key=form_id)
 	// read-only: when an SLA first started on this record. Kept when the SLA is completed, canceled (closing the
-	// record) or cleared, like sla_breach_count: a closed record with it and no breach met its SLA.
+	// record) or cleared, like sla_breach_count: a closed record with it and no breach met its SLA, except when
+	// outcome=duplicated: duplicates are left out of SLA, win rate and revenue reports.
 	int64 sla_started_at = 143;
 
 	// Delegation to an AI agent (account.Agent type=aiagent). The assignee stays the person responsible; the
@@ -8297,6 +8317,27 @@ message Record {
 	string delegate = 146;
 	string delegated_by = 147; // agent id of who delegated
 	int64 delegated_at = 148; // ms
+}
+
+// One merge of source into target. Stored apart from Record, used for history and undo.
+message RecordMerge {
+	common.Context ctx = 1;
+	string account_id = 2;
+	string id = 3;
+
+	string target_id = 4; // the surviving record
+	string source_id = 5; // the record merged into target (a record id, not Record.source_id)
+
+	// Copies of both records right before the merge, used to undo
+	Record target_before = 6;
+	Record source_before = 7;
+
+	string reason = 8; // same_user | same_phone | same_email | manual
+	string merged_by = 9;
+	int64 merged_at = 10; // ms
+
+	string undone_by = 11;
+	int64 undone_at = 12; // ms, 0 = still merged
 }
 
 message LiveViewMetric {
@@ -11778,4 +11819,34 @@ message AgentWebhookData {
 	repeated AgentRecordChange changes = 17; // record.updated
 	Event comment = 18; // record.updated with comment_added: the record_comment_added event
 	AgentSchedule schedule = 19; // agent_session.heartbeat
+}
+
+message RecordAssociationRequest {
+	common.Context ctx = 1;
+	string account_id = 2;
+	string record_id = 3; // khi merge: deal trùng, sẽ bị đóng
+	string type = 4; // user | ticket | conversation | record
+	string to_id = 5; // us 123, khi merge: deal được giữ
+
+	// contact, parent, children, manager, dupplicated_of, not_dupplicated_of
+	//
+	// contact (type=user): a record can have many contacts, e.g. a Facebook user and a Zalo user who gave the same
+	// phone number. The users stay separate, they are never merged.
+	//
+	// dupplicated_of (type=record): record_id is the duplicate, to_id is the record that is kept.
+	//  - both records have the same type_id, and a record has at most one dupplicated_of
+	//  - no chain: to_id must not be a duplicate itself. When B becomes a duplicate of A, the duplicates of B are
+	//    pointed to A
+	//  - adding it closes record_id (outcome=duplicated) and copies its user and conversation associations to to_id
+	//  - removing it reopens record_id and removes the copied associations (see via_record_id)
+	//
+	// not_dupplicated_of (type=record): an agent confirmed the two records are different, do not suggest again.
+	string relationship = 6;
+	string by = 7;
+
+	string via_record_id = 8; // set when this association was copied from a duplicate: id of that duplicate
+	int64 created = 9; // ms
+
+	Record overrides = 15;    // giá trị sale chọn cho deal được giữ
+	repeated string override_fields = 16; // vd: stage, amount_fpv, assignee
 }

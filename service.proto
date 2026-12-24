@@ -616,6 +616,9 @@ service RecordMgr {
 	rpc DeleteRecordType(Id) returns (Empty);
 	rpc MatchRecordTypes(Ids) returns (Response);
 
+	// rpc MergeRecord(Ids) returns (Response);
+	// rpc UnmergeRecord(Ids) returns (Response);
+
 	rpc CreateRecord(Record) returns (Response);
 	rpc UpdateRecord(Record) returns (Response);
 	rpc DeleteRecord(Id) returns (Empty);
@@ -694,7 +697,7 @@ service RecordMgr {
 	// adds the caller to the record's members. Returns the record.
 	rpc UpdateRecordSubscription(ConversationMember) returns (header.Response);
 
-	rpc AssociateRecord(RecordAssociation) returns (header.Response); // record
+	rpc AssociateRecord(RecordAssociationRequest) returns (header.Response); // record
 	rpc DissociationRecord(RecordAssociation) returns (header.Response); // record
 
 	rpc ReadPipeline(header.Id) returns (Response);
