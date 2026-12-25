@@ -1049,7 +1049,7 @@ service Sendback {
 
 // pull services, sharded by account like sendback.
 // Producers do not call this service: they publish header.Event to the kafka
-// topic pull-event-{GetAccShard(account_id, 4)}
+// topic webhook-event-{GetAccShard(account_id, 8)}
 service Pull {
 	rpc ListPullEvents(ListPullEventsRequest) returns (header.PullEvents);
 	rpc GetPullEvent(Id) returns (header.Event);

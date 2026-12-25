@@ -4295,11 +4295,11 @@ type User struct {
 	Id         string                 `protobuf:"bytes,3,opt,name=id,proto3" json:"id,omitempty"`
 	AccountId  string                 `protobuf:"bytes,4,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
 	Attributes []*Attribute           `protobuf:"bytes,18,rep,name=attributes,proto3" json:"attributes,omitempty"`
-	DealIds    []string               `protobuf:"bytes,40,rep,name=deal_ids,json=dealIds,proto3" json:"deal_ids,omitempty"`
-	LeadOwners []string               `protobuf:"bytes,41,rep,name=lead_owners,json=leadOwners,proto3" json:"lead_owners,omitempty"` // team
-	Labels     []*UserLabel           `protobuf:"bytes,42,rep,name=labels,proto3" json:"labels,omitempty"`
-	Type       string                 `protobuf:"bytes,47,opt,name=type,proto3" json:"type,omitempty"` // empty = guest - lead - contact
-	PrimaryId  string                 `protobuf:"bytes,49,opt,name=primary_id,json=primaryId,proto3" json:"primary_id,omitempty"`
+	// repeated string deal_ids = 40;
+	LeadOwners []string     `protobuf:"bytes,41,rep,name=lead_owners,json=leadOwners,proto3" json:"lead_owners,omitempty"` // team
+	Labels     []*UserLabel `protobuf:"bytes,42,rep,name=labels,proto3" json:"labels,omitempty"`
+	Type       string       `protobuf:"bytes,47,opt,name=type,proto3" json:"type,omitempty"`                            // empty = guest - lead - contact
+	PrimaryId  string       `protobuf:"bytes,49,opt,name=primary_id,json=primaryId,proto3" json:"primary_id,omitempty"` // point to contact id
 	// repeated string secondary_ids = 50;
 	ProfileId         string   `protobuf:"bytes,52,opt,name=profile_id,json=profileId,proto3" json:"profile_id,omitempty"`                           // user-id
 	ChannelSource     string   `protobuf:"bytes,53,opt,name=channel_source,json=channelSource,proto3" json:"channel_source,omitempty"`               //
@@ -4375,13 +4375,6 @@ func (x *User) GetAccountId() string {
 func (x *User) GetAttributes() []*Attribute {
 	if x != nil {
 		return x.Attributes
-	}
-	return nil
-}
-
-func (x *User) GetDealIds() []string {
-	if x != nil {
-		return x.DealIds
 	}
 	return nil
 }
@@ -81182,7 +81175,7 @@ const file_header_proto_rawDesc = "" +
 	"\x06latest\x187 \x01(\v2\r.header.EventR\x06latest\x12#\n" +
 	"\x05start\x188 \x01(\v2\r.header.EventR\x05start\x12#\n" +
 	"\x05first\x189 \x01(\v2\r.header.EventR\x05first\x12#\n" +
-	"\x05error\x18O \x01(\v2\r.header.ErrorR\x05error\"\x8a\a\n" +
+	"\x05error\x18O \x01(\v2\r.header.ErrorR\x05error\"\xef\x06\n" +
 	"\x04User\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x0e\n" +
 	"\x02id\x18\x03 \x01(\tR\x02id\x12\x1d\n" +
@@ -81190,8 +81183,7 @@ const file_header_proto_rawDesc = "" +
 	"account_id\x18\x04 \x01(\tR\taccountId\x121\n" +
 	"\n" +
 	"attributes\x18\x12 \x03(\v2\x11.header.AttributeR\n" +
-	"attributes\x12\x19\n" +
-	"\bdeal_ids\x18( \x03(\tR\adealIds\x12\x1f\n" +
+	"attributes\x12\x1f\n" +
 	"\vlead_owners\x18) \x03(\tR\n" +
 	"leadOwners\x12)\n" +
 	"\x06labels\x18* \x03(\v2\x11.header.UserLabelR\x06labels\x12\x12\n" +

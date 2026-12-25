@@ -28192,7 +28192,7 @@ const (
 //
 // pull services, sharded by account like sendback.
 // Producers do not call this service: they publish header.Event to the kafka
-// topic pull-event-{GetAccShard(account_id, 4)}
+// topic webhook-event-{GetAccShard(account_id, 8)}
 type PullClient interface {
 	ListPullEvents(ctx context.Context, in *ListPullEventsRequest, opts ...grpc.CallOption) (*PullEvents, error)
 	GetPullEvent(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Event, error)
@@ -28254,7 +28254,7 @@ func (c *pullClient) UpdatePullSubscription(ctx context.Context, in *PullSubscri
 //
 // pull services, sharded by account like sendback.
 // Producers do not call this service: they publish header.Event to the kafka
-// topic pull-event-{GetAccShard(account_id, 4)}
+// topic webhook-event-{GetAccShard(account_id, 8)}
 type PullServer interface {
 	ListPullEvents(context.Context, *ListPullEventsRequest) (*PullEvents, error)
 	GetPullEvent(context.Context, *Id) (*Event, error)

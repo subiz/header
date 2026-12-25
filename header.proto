@@ -334,11 +334,11 @@ message User {
 	string account_id = 4;
 	repeated Attribute attributes = 18;
 
-	repeated string deal_ids = 40;
+	// repeated string deal_ids = 40;
 	repeated string lead_owners = 41; // team
 	repeated UserLabel labels = 42;
 	string type = 47; // empty = guest - lead - contact
-	string primary_id = 49;
+	string primary_id = 49; // point to contact id
 	// repeated string secondary_ids = 50;
 	string profile_id = 52; // user-id
 	string channel_source = 53; //
@@ -349,7 +349,6 @@ message User {
 	Event first_content_view = 57; // readonly first content view @deprecated
 
 	repeated string lead_conversion_bys = 58; // for quick search
-
 
 	int64 created = 59;
 	int64 updated = 60;
