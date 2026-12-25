@@ -28180,10 +28180,9 @@ var Sendback_ServiceDesc = grpc.ServiceDesc{
 }
 
 const (
-	Pull_ListPullEvents_FullMethodName         = "/header.Pull/ListPullEvents"
-	Pull_GetPullEvent_FullMethodName           = "/header.Pull/GetPullEvent"
-	Pull_GetPullSubscription_FullMethodName    = "/header.Pull/GetPullSubscription"
-	Pull_UpdatePullSubscription_FullMethodName = "/header.Pull/UpdatePullSubscription"
+	Pull_PullEvents_FullMethodName     = "/header.Pull/PullEvents"
+	Pull_ListPullEvents_FullMethodName = "/header.Pull/ListPullEvents"
+	Pull_GetPullEvent_FullMethodName   = "/header.Pull/GetPullEvent"
 )
 
 // PullClient is the client API for Pull service.
@@ -28194,10 +28193,9 @@ const (
 // Producers do not call this service: they publish header.Event to the kafka
 // topic webhook-event-{GetAccShard(account_id, 8)}
 type PullClient interface {
+	PullEvents(ctx context.Context, in *PullEventsRequest, opts ...grpc.CallOption) (*PullEvents, error)
 	ListPullEvents(ctx context.Context, in *ListPullEventsRequest, opts ...grpc.CallOption) (*PullEvents, error)
 	GetPullEvent(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Event, error)
-	GetPullSubscription(ctx context.Context, in *Id, opts ...grpc.CallOption) (*PullSubscription, error)
-	UpdatePullSubscription(ctx context.Context, in *PullSubscription, opts ...grpc.CallOption) (*PullSubscription, error)
 }
 
 type pullClient struct {
@@ -28206,6 +28204,16 @@ type pullClient struct {
 
 func NewPullClient(cc grpc.ClientConnInterface) PullClient {
 	return &pullClient{cc}
+}
+
+func (c *pullClient) PullEvents(ctx context.Context, in *PullEventsRequest, opts ...grpc.CallOption) (*PullEvents, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PullEvents)
+	err := c.cc.Invoke(ctx, Pull_PullEvents_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *pullClient) ListPullEvents(ctx context.Context, in *ListPullEventsRequest, opts ...grpc.CallOption) (*PullEvents, error) {
@@ -28228,26 +28236,6 @@ func (c *pullClient) GetPullEvent(ctx context.Context, in *Id, opts ...grpc.Call
 	return out, nil
 }
 
-func (c *pullClient) GetPullSubscription(ctx context.Context, in *Id, opts ...grpc.CallOption) (*PullSubscription, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(PullSubscription)
-	err := c.cc.Invoke(ctx, Pull_GetPullSubscription_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *pullClient) UpdatePullSubscription(ctx context.Context, in *PullSubscription, opts ...grpc.CallOption) (*PullSubscription, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(PullSubscription)
-	err := c.cc.Invoke(ctx, Pull_UpdatePullSubscription_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 // PullServer is the server API for Pull service.
 // All implementations must embed UnimplementedPullServer
 // for forward compatibility.
@@ -28256,10 +28244,9 @@ func (c *pullClient) UpdatePullSubscription(ctx context.Context, in *PullSubscri
 // Producers do not call this service: they publish header.Event to the kafka
 // topic webhook-event-{GetAccShard(account_id, 8)}
 type PullServer interface {
+	PullEvents(context.Context, *PullEventsRequest) (*PullEvents, error)
 	ListPullEvents(context.Context, *ListPullEventsRequest) (*PullEvents, error)
 	GetPullEvent(context.Context, *Id) (*Event, error)
-	GetPullSubscription(context.Context, *Id) (*PullSubscription, error)
-	UpdatePullSubscription(context.Context, *PullSubscription) (*PullSubscription, error)
 	mustEmbedUnimplementedPullServer()
 }
 
@@ -28270,17 +28257,14 @@ type PullServer interface {
 // pointer dereference when methods are called.
 type UnimplementedPullServer struct{}
 
+func (UnimplementedPullServer) PullEvents(context.Context, *PullEventsRequest) (*PullEvents, error) {
+	return nil, status.Error(codes.Unimplemented, "method PullEvents not implemented")
+}
 func (UnimplementedPullServer) ListPullEvents(context.Context, *ListPullEventsRequest) (*PullEvents, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListPullEvents not implemented")
 }
 func (UnimplementedPullServer) GetPullEvent(context.Context, *Id) (*Event, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetPullEvent not implemented")
-}
-func (UnimplementedPullServer) GetPullSubscription(context.Context, *Id) (*PullSubscription, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetPullSubscription not implemented")
-}
-func (UnimplementedPullServer) UpdatePullSubscription(context.Context, *PullSubscription) (*PullSubscription, error) {
-	return nil, status.Error(codes.Unimplemented, "method UpdatePullSubscription not implemented")
 }
 func (UnimplementedPullServer) mustEmbedUnimplementedPullServer() {}
 func (UnimplementedPullServer) testEmbeddedByValue()              {}
@@ -28301,6 +28285,24 @@ func RegisterPullServer(s grpc.ServiceRegistrar, srv PullServer) {
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&Pull_ServiceDesc, srv)
+}
+
+func _Pull_PullEvents_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PullEventsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PullServer).PullEvents(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Pull_PullEvents_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PullServer).PullEvents(ctx, req.(*PullEventsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _Pull_ListPullEvents_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -28339,42 +28341,6 @@ func _Pull_GetPullEvent_Handler(srv interface{}, ctx context.Context, dec func(i
 	return interceptor(ctx, in, info, handler)
 }
 
-func _Pull_GetPullSubscription_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Id)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(PullServer).GetPullSubscription(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Pull_GetPullSubscription_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(PullServer).GetPullSubscription(ctx, req.(*Id))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _Pull_UpdatePullSubscription_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(PullSubscription)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(PullServer).UpdatePullSubscription(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Pull_UpdatePullSubscription_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(PullServer).UpdatePullSubscription(ctx, req.(*PullSubscription))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 // Pull_ServiceDesc is the grpc.ServiceDesc for Pull service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -28383,20 +28349,16 @@ var Pull_ServiceDesc = grpc.ServiceDesc{
 	HandlerType: (*PullServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
+			MethodName: "PullEvents",
+			Handler:    _Pull_PullEvents_Handler,
+		},
+		{
 			MethodName: "ListPullEvents",
 			Handler:    _Pull_ListPullEvents_Handler,
 		},
 		{
 			MethodName: "GetPullEvent",
 			Handler:    _Pull_GetPullEvent_Handler,
-		},
-		{
-			MethodName: "GetPullSubscription",
-			Handler:    _Pull_GetPullSubscription_Handler,
-		},
-		{
-			MethodName: "UpdatePullSubscription",
-			Handler:    _Pull_UpdatePullSubscription_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
