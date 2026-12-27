@@ -29405,15 +29405,7 @@ const (
 	Proder_ListOrderEvents_FullMethodName            = "/header.Proder/ListOrderEvents"
 	Proder_ListOrderBills_FullMethodName             = "/header.Proder/ListOrderBills"
 	Proder_DownloadOrder_FullMethodName              = "/header.Proder/DownloadOrder"
-	Proder_GetShopeeAuthUrl_FullMethodName           = "/header.Proder/GetShopeeAuthUrl"
-	Proder_AuthorizeShopeeShop_FullMethodName        = "/header.Proder/AuthorizeShopeeShop"
-	Proder_DeauthorizeShopeeShop_FullMethodName      = "/header.Proder/DeauthorizeShopeeShop"
 	Proder_SyncShopeeProducts_FullMethodName         = "/header.Proder/SyncShopeeProducts"
-	Proder_ShippingFee_FullMethodName                = "/header.Proder/ShippingFee"
-	Proder_ShipOrder_FullMethodName                  = "/header.Proder/ShipOrder"
-	Proder_UpdateShippingCode_FullMethodName         = "/header.Proder/UpdateShippingCode"
-	Proder_CancelShippingOrder_FullMethodName        = "/header.Proder/CancelShippingOrder"
-	Proder_PrintShippingOrders_FullMethodName        = "/header.Proder/PrintShippingOrders"
 	Proder_SeenOrder_FullMethodName                  = "/header.Proder/SeenOrder"
 	Proder_FollowOrder_FullMethodName                = "/header.Proder/FollowOrder"
 	Proder_UnfollowOrder_FullMethodName              = "/header.Proder/UnfollowOrder"
@@ -29509,17 +29501,7 @@ type ProderClient interface {
 	ListOrderEvents(ctx context.Context, in *Id, opts ...grpc.CallOption) (*OrderHistoryEntries, error)
 	ListOrderBills(ctx context.Context, in *BillsRequest, opts ...grpc.CallOption) (*Response, error)
 	DownloadOrder(ctx context.Context, in *DownloadOrderRequest, opts ...grpc.CallOption) (*File, error)
-	GetShopeeAuthUrl(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Id, error)
-	AuthorizeShopeeShop(ctx context.Context, in *AuthorizeShopeeRequest, opts ...grpc.CallOption) (*ShopeeShop, error)
-	DeauthorizeShopeeShop(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error)
 	SyncShopeeProducts(ctx context.Context, in *ShopeeSyncProductRequest, opts ...grpc.CallOption) (*ShopeeSyncProductResponse, error)
-	// rpc GHTKShippingStatus(header.GHTKOrder) returns (Empty);
-	// rpc GHNShippingStatus(header.GHNOrder2) returns (Empty);
-	ShippingFee(ctx context.Context, in *ShippingInfo, opts ...grpc.CallOption) (*ShippingInfo, error)
-	ShipOrder(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Order, error)
-	UpdateShippingCode(ctx context.Context, in *Order, opts ...grpc.CallOption) (*Order, error)
-	CancelShippingOrder(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Order, error)
-	PrintShippingOrders(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*File, error)
 	SeenOrder(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error)
 	FollowOrder(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error)
 	UnfollowOrder(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error)
@@ -30254,90 +30236,10 @@ func (c *proderClient) DownloadOrder(ctx context.Context, in *DownloadOrderReque
 	return out, nil
 }
 
-func (c *proderClient) GetShopeeAuthUrl(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Id, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Id)
-	err := c.cc.Invoke(ctx, Proder_GetShopeeAuthUrl_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *proderClient) AuthorizeShopeeShop(ctx context.Context, in *AuthorizeShopeeRequest, opts ...grpc.CallOption) (*ShopeeShop, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ShopeeShop)
-	err := c.cc.Invoke(ctx, Proder_AuthorizeShopeeShop_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *proderClient) DeauthorizeShopeeShop(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Empty)
-	err := c.cc.Invoke(ctx, Proder_DeauthorizeShopeeShop_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *proderClient) SyncShopeeProducts(ctx context.Context, in *ShopeeSyncProductRequest, opts ...grpc.CallOption) (*ShopeeSyncProductResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ShopeeSyncProductResponse)
 	err := c.cc.Invoke(ctx, Proder_SyncShopeeProducts_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *proderClient) ShippingFee(ctx context.Context, in *ShippingInfo, opts ...grpc.CallOption) (*ShippingInfo, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ShippingInfo)
-	err := c.cc.Invoke(ctx, Proder_ShippingFee_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *proderClient) ShipOrder(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Order, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Order)
-	err := c.cc.Invoke(ctx, Proder_ShipOrder_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *proderClient) UpdateShippingCode(ctx context.Context, in *Order, opts ...grpc.CallOption) (*Order, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Order)
-	err := c.cc.Invoke(ctx, Proder_UpdateShippingCode_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *proderClient) CancelShippingOrder(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Order, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Order)
-	err := c.cc.Invoke(ctx, Proder_CancelShippingOrder_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *proderClient) PrintShippingOrders(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*File, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(File)
-	err := c.cc.Invoke(ctx, Proder_PrintShippingOrders_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -30563,17 +30465,7 @@ type ProderServer interface {
 	ListOrderEvents(context.Context, *Id) (*OrderHistoryEntries, error)
 	ListOrderBills(context.Context, *BillsRequest) (*Response, error)
 	DownloadOrder(context.Context, *DownloadOrderRequest) (*File, error)
-	GetShopeeAuthUrl(context.Context, *Id) (*Id, error)
-	AuthorizeShopeeShop(context.Context, *AuthorizeShopeeRequest) (*ShopeeShop, error)
-	DeauthorizeShopeeShop(context.Context, *Id) (*Empty, error)
 	SyncShopeeProducts(context.Context, *ShopeeSyncProductRequest) (*ShopeeSyncProductResponse, error)
-	// rpc GHTKShippingStatus(header.GHTKOrder) returns (Empty);
-	// rpc GHNShippingStatus(header.GHNOrder2) returns (Empty);
-	ShippingFee(context.Context, *ShippingInfo) (*ShippingInfo, error)
-	ShipOrder(context.Context, *Id) (*Order, error)
-	UpdateShippingCode(context.Context, *Order) (*Order, error)
-	CancelShippingOrder(context.Context, *Id) (*Order, error)
-	PrintShippingOrders(context.Context, *Ids) (*File, error)
 	SeenOrder(context.Context, *Id) (*Empty, error)
 	FollowOrder(context.Context, *Id) (*Empty, error)
 	UnfollowOrder(context.Context, *Id) (*Empty, error)
@@ -30811,32 +30703,8 @@ func (UnimplementedProderServer) ListOrderBills(context.Context, *BillsRequest) 
 func (UnimplementedProderServer) DownloadOrder(context.Context, *DownloadOrderRequest) (*File, error) {
 	return nil, status.Error(codes.Unimplemented, "method DownloadOrder not implemented")
 }
-func (UnimplementedProderServer) GetShopeeAuthUrl(context.Context, *Id) (*Id, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetShopeeAuthUrl not implemented")
-}
-func (UnimplementedProderServer) AuthorizeShopeeShop(context.Context, *AuthorizeShopeeRequest) (*ShopeeShop, error) {
-	return nil, status.Error(codes.Unimplemented, "method AuthorizeShopeeShop not implemented")
-}
-func (UnimplementedProderServer) DeauthorizeShopeeShop(context.Context, *Id) (*Empty, error) {
-	return nil, status.Error(codes.Unimplemented, "method DeauthorizeShopeeShop not implemented")
-}
 func (UnimplementedProderServer) SyncShopeeProducts(context.Context, *ShopeeSyncProductRequest) (*ShopeeSyncProductResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method SyncShopeeProducts not implemented")
-}
-func (UnimplementedProderServer) ShippingFee(context.Context, *ShippingInfo) (*ShippingInfo, error) {
-	return nil, status.Error(codes.Unimplemented, "method ShippingFee not implemented")
-}
-func (UnimplementedProderServer) ShipOrder(context.Context, *Id) (*Order, error) {
-	return nil, status.Error(codes.Unimplemented, "method ShipOrder not implemented")
-}
-func (UnimplementedProderServer) UpdateShippingCode(context.Context, *Order) (*Order, error) {
-	return nil, status.Error(codes.Unimplemented, "method UpdateShippingCode not implemented")
-}
-func (UnimplementedProderServer) CancelShippingOrder(context.Context, *Id) (*Order, error) {
-	return nil, status.Error(codes.Unimplemented, "method CancelShippingOrder not implemented")
-}
-func (UnimplementedProderServer) PrintShippingOrders(context.Context, *Ids) (*File, error) {
-	return nil, status.Error(codes.Unimplemented, "method PrintShippingOrders not implemented")
 }
 func (UnimplementedProderServer) SeenOrder(context.Context, *Id) (*Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method SeenOrder not implemented")
@@ -32179,60 +32047,6 @@ func _Proder_DownloadOrder_Handler(srv interface{}, ctx context.Context, dec fun
 	return interceptor(ctx, in, info, handler)
 }
 
-func _Proder_GetShopeeAuthUrl_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Id)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ProderServer).GetShopeeAuthUrl(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Proder_GetShopeeAuthUrl_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ProderServer).GetShopeeAuthUrl(ctx, req.(*Id))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _Proder_AuthorizeShopeeShop_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(AuthorizeShopeeRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ProderServer).AuthorizeShopeeShop(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Proder_AuthorizeShopeeShop_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ProderServer).AuthorizeShopeeShop(ctx, req.(*AuthorizeShopeeRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _Proder_DeauthorizeShopeeShop_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Id)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ProderServer).DeauthorizeShopeeShop(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Proder_DeauthorizeShopeeShop_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ProderServer).DeauthorizeShopeeShop(ctx, req.(*Id))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _Proder_SyncShopeeProducts_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ShopeeSyncProductRequest)
 	if err := dec(in); err != nil {
@@ -32247,96 +32061,6 @@ func _Proder_SyncShopeeProducts_Handler(srv interface{}, ctx context.Context, de
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(ProderServer).SyncShopeeProducts(ctx, req.(*ShopeeSyncProductRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _Proder_ShippingFee_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ShippingInfo)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ProderServer).ShippingFee(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Proder_ShippingFee_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ProderServer).ShippingFee(ctx, req.(*ShippingInfo))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _Proder_ShipOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Id)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ProderServer).ShipOrder(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Proder_ShipOrder_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ProderServer).ShipOrder(ctx, req.(*Id))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _Proder_UpdateShippingCode_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Order)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ProderServer).UpdateShippingCode(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Proder_UpdateShippingCode_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ProderServer).UpdateShippingCode(ctx, req.(*Order))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _Proder_CancelShippingOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Id)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ProderServer).CancelShippingOrder(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Proder_CancelShippingOrder_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ProderServer).CancelShippingOrder(ctx, req.(*Id))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _Proder_PrintShippingOrders_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Ids)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ProderServer).PrintShippingOrders(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Proder_PrintShippingOrders_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ProderServer).PrintShippingOrders(ctx, req.(*Ids))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -32885,40 +32609,8 @@ var Proder_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _Proder_DownloadOrder_Handler,
 		},
 		{
-			MethodName: "GetShopeeAuthUrl",
-			Handler:    _Proder_GetShopeeAuthUrl_Handler,
-		},
-		{
-			MethodName: "AuthorizeShopeeShop",
-			Handler:    _Proder_AuthorizeShopeeShop_Handler,
-		},
-		{
-			MethodName: "DeauthorizeShopeeShop",
-			Handler:    _Proder_DeauthorizeShopeeShop_Handler,
-		},
-		{
 			MethodName: "SyncShopeeProducts",
 			Handler:    _Proder_SyncShopeeProducts_Handler,
-		},
-		{
-			MethodName: "ShippingFee",
-			Handler:    _Proder_ShippingFee_Handler,
-		},
-		{
-			MethodName: "ShipOrder",
-			Handler:    _Proder_ShipOrder_Handler,
-		},
-		{
-			MethodName: "UpdateShippingCode",
-			Handler:    _Proder_UpdateShippingCode_Handler,
-		},
-		{
-			MethodName: "CancelShippingOrder",
-			Handler:    _Proder_CancelShippingOrder_Handler,
-		},
-		{
-			MethodName: "PrintShippingOrders",
-			Handler:    _Proder_PrintShippingOrders_Handler,
 		},
 		{
 			MethodName: "SeenOrder",

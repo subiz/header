@@ -33152,7 +33152,7 @@ type Order struct {
 	// open; closed; canceled
 	//
 	//	(see OrderStatusCode)
-	Status         string `protobuf:"bytes,10,opt,name=status,proto3" json:"status,omitempty"`
+	Status         string `protobuf:"bytes,10,opt,name=status,proto3" json:"status,omitempty"`  // record.stage
 	Closed         int64  `protobuf:"varint,14,opt,name=closed,proto3" json:"closed,omitempty"` // close or canceled time
 	ShippingStatus string `protobuf:"bytes,73,opt,name=shipping_status,json=shippingStatus,proto3" json:"shipping_status,omitempty"`
 	// unpaid, paid, // computed using total and payment_made
@@ -56361,11 +56361,39 @@ type Record struct {
 	// picker of the UI writes delegate and keeps the caller as assignee. Clearing it or deleting the record
 	// sends record.delegate_removed to the agent and stops its sessions on the record. Closing the record keeps
 	// the delegate: the delegation session stops 24h later (AgentSession.stop_at) unless the record reopens.
-	Delegate      string `protobuf:"bytes,146,opt,name=delegate,proto3" json:"delegate,omitempty"`
-	DelegatedBy   string `protobuf:"bytes,147,opt,name=delegated_by,json=delegatedBy,proto3" json:"delegated_by,omitempty"`  // agent id of who delegated
-	DelegatedAt   int64  `protobuf:"varint,148,opt,name=delegated_at,json=delegatedAt,proto3" json:"delegated_at,omitempty"` // ms
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Delegate    string `protobuf:"bytes,146,opt,name=delegate,proto3" json:"delegate,omitempty"`
+	DelegatedBy string `protobuf:"bytes,147,opt,name=delegated_by,json=delegatedBy,proto3" json:"delegated_by,omitempty"`  // agent id of who delegated
+	DelegatedAt int64  `protobuf:"varint,148,opt,name=delegated_at,json=delegatedAt,proto3" json:"delegated_at,omitempty"` // ms
+	// order fields
+	Note               string  `protobuf:"bytes,207,opt,name=note,proto3" json:"note,omitempty"`
+	IssueDate          int64   `protobuf:"varint,262,opt,name=issue_date,json=issueDate,proto3" json:"issue_date,omitempty"`
+	ShippingStatus     string  `protobuf:"bytes,273,opt,name=shipping_status,json=shippingStatus,proto3" json:"shipping_status,omitempty"`
+	PaymentStatus      string  `protobuf:"bytes,211,opt,name=payment_status,json=paymentStatus,proto3" json:"payment_status,omitempty"`
+	Subtotal           float32 `protobuf:"fixed32,221,opt,name=subtotal,proto3" json:"subtotal,omitempty"`
+	FpvSubtotal        int64   `protobuf:"varint,222,opt,name=fpv_subtotal,json=fpvSubtotal,proto3" json:"fpv_subtotal,omitempty"`
+	Total              float32 `protobuf:"fixed32,225,opt,name=total,proto3" json:"total,omitempty"`
+	FpvTotal           int64   `protobuf:"varint,226,opt,name=fpv_total,json=fpvTotal,proto3" json:"fpv_total,omitempty"`
+	PaymentMade        float32 `protobuf:"fixed32,230,opt,name=payment_made,json=paymentMade,proto3" json:"payment_made,omitempty"`
+	FpvPaymentMade     int64   `protobuf:"varint,231,opt,name=fpv_payment_made,json=fpvPaymentMade,proto3" json:"fpv_payment_made,omitempty"`
+	Currency           string  `protobuf:"bytes,236,opt,name=currency,proto3" json:"currency,omitempty"`
+	DiscountAmount     float32 `protobuf:"fixed32,240,opt,name=discount_amount,json=discountAmount,proto3" json:"discount_amount,omitempty"`
+	FpvDiscountAmount  int64   `protobuf:"varint,241,opt,name=fpv_discount_amount,json=fpvDiscountAmount,proto3" json:"fpv_discount_amount,omitempty"`
+	DiscountPercentage int64   `protobuf:"varint,243,opt,name=discount_percentage,json=discountPercentage,proto3" json:"discount_percentage,omitempty"` // 1234 => 12.34% = 0.1234
+	DiscountType       string  `protobuf:"bytes,251,opt,name=discount_type,json=discountType,proto3" json:"discount_type,omitempty"`                    // amount || percentage
+	PosId              string  `protobuf:"bytes,244,opt,name=pos_id,json=posId,proto3" json:"pos_id,omitempty"`
+	TermAndCondition   string  `protobuf:"bytes,263,opt,name=term_and_condition,json=termAndCondition,proto3" json:"term_and_condition,omitempty"`
+	TotalTax           float32 `protobuf:"fixed32,265,opt,name=total_tax,json=totalTax,proto3" json:"total_tax,omitempty"`           // computed, override value
+	FpvTotalTax        int64   `protobuf:"varint,266,opt,name=fpv_total_tax,json=fpvTotalTax,proto3" json:"fpv_total_tax,omitempty"` // computed, override value
+	// account currency /order currency (E.g: order currency: VND, acc currency: USD, => currency_rate = 1/20k = 0.00005)
+	CurrencyRate     float32 `protobuf:"fixed32,267,opt,name=currency_rate,json=currencyRate,proto3" json:"currency_rate,omitempty"`
+	PaidAt           int64   `protobuf:"varint,268,opt,name=paid_at,json=paidAt,proto3" json:"paid_at,omitempty"`                              // complete paid
+	UserConfirmation string  `protobuf:"bytes,270,opt,name=user_confirmation,json=userConfirmation,proto3" json:"user_confirmation,omitempty"` // confirmed || rejected
+	UserConfirmed    int64   `protobuf:"varint,284,opt,name=user_confirmed,json=userConfirmed,proto3" json:"user_confirmed,omitempty"`         // ms
+	TotalDiscount    float32 `protobuf:"fixed32,271,opt,name=total_discount,json=totalDiscount,proto3" json:"total_discount,omitempty"`
+	FpvTotalDiscount int64   `protobuf:"varint,272,opt,name=fpv_total_discount,json=fpvTotalDiscount,proto3" json:"fpv_total_discount,omitempty"`
+	PrivateNote      string  `protobuf:"bytes,288,opt,name=private_note,json=privateNote,proto3" json:"private_note,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *Record) Reset() {
@@ -56844,6 +56872,188 @@ func (x *Record) GetDelegatedAt() int64 {
 		return x.DelegatedAt
 	}
 	return 0
+}
+
+func (x *Record) GetNote() string {
+	if x != nil {
+		return x.Note
+	}
+	return ""
+}
+
+func (x *Record) GetIssueDate() int64 {
+	if x != nil {
+		return x.IssueDate
+	}
+	return 0
+}
+
+func (x *Record) GetShippingStatus() string {
+	if x != nil {
+		return x.ShippingStatus
+	}
+	return ""
+}
+
+func (x *Record) GetPaymentStatus() string {
+	if x != nil {
+		return x.PaymentStatus
+	}
+	return ""
+}
+
+func (x *Record) GetSubtotal() float32 {
+	if x != nil {
+		return x.Subtotal
+	}
+	return 0
+}
+
+func (x *Record) GetFpvSubtotal() int64 {
+	if x != nil {
+		return x.FpvSubtotal
+	}
+	return 0
+}
+
+func (x *Record) GetTotal() float32 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
+
+func (x *Record) GetFpvTotal() int64 {
+	if x != nil {
+		return x.FpvTotal
+	}
+	return 0
+}
+
+func (x *Record) GetPaymentMade() float32 {
+	if x != nil {
+		return x.PaymentMade
+	}
+	return 0
+}
+
+func (x *Record) GetFpvPaymentMade() int64 {
+	if x != nil {
+		return x.FpvPaymentMade
+	}
+	return 0
+}
+
+func (x *Record) GetCurrency() string {
+	if x != nil {
+		return x.Currency
+	}
+	return ""
+}
+
+func (x *Record) GetDiscountAmount() float32 {
+	if x != nil {
+		return x.DiscountAmount
+	}
+	return 0
+}
+
+func (x *Record) GetFpvDiscountAmount() int64 {
+	if x != nil {
+		return x.FpvDiscountAmount
+	}
+	return 0
+}
+
+func (x *Record) GetDiscountPercentage() int64 {
+	if x != nil {
+		return x.DiscountPercentage
+	}
+	return 0
+}
+
+func (x *Record) GetDiscountType() string {
+	if x != nil {
+		return x.DiscountType
+	}
+	return ""
+}
+
+func (x *Record) GetPosId() string {
+	if x != nil {
+		return x.PosId
+	}
+	return ""
+}
+
+func (x *Record) GetTermAndCondition() string {
+	if x != nil {
+		return x.TermAndCondition
+	}
+	return ""
+}
+
+func (x *Record) GetTotalTax() float32 {
+	if x != nil {
+		return x.TotalTax
+	}
+	return 0
+}
+
+func (x *Record) GetFpvTotalTax() int64 {
+	if x != nil {
+		return x.FpvTotalTax
+	}
+	return 0
+}
+
+func (x *Record) GetCurrencyRate() float32 {
+	if x != nil {
+		return x.CurrencyRate
+	}
+	return 0
+}
+
+func (x *Record) GetPaidAt() int64 {
+	if x != nil {
+		return x.PaidAt
+	}
+	return 0
+}
+
+func (x *Record) GetUserConfirmation() string {
+	if x != nil {
+		return x.UserConfirmation
+	}
+	return ""
+}
+
+func (x *Record) GetUserConfirmed() int64 {
+	if x != nil {
+		return x.UserConfirmed
+	}
+	return 0
+}
+
+func (x *Record) GetTotalDiscount() float32 {
+	if x != nil {
+		return x.TotalDiscount
+	}
+	return 0
+}
+
+func (x *Record) GetFpvTotalDiscount() int64 {
+	if x != nil {
+		return x.FpvTotalDiscount
+	}
+	return 0
+}
+
+func (x *Record) GetPrivateNote() string {
+	if x != nil {
+		return x.PrivateNote
+	}
+	return ""
 }
 
 // One merge of source into target. Stored apart from Record, used for history and undo.
@@ -87405,7 +87615,7 @@ const file_header_proto_rawDesc = "" +
 	"\frelationship\x18\x06 \x01(\tR\frelationship\x12\x0e\n" +
 	"\x02by\x18\a \x01(\tR\x02by\x12\"\n" +
 	"\rvia_record_id\x18\b \x01(\tR\vviaRecordId\x12\x18\n" +
-	"\acreated\x18\t \x01(\x03R\acreated\"\xa3\x12\n" +
+	"\acreated\x18\t \x01(\x03R\acreated\"\xda\x19\n" +
 	"\x06Record\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
 	"\n" +
@@ -87485,7 +87695,34 @@ const file_header_proto_rawDesc = "" +
 	"\x0esla_started_at\x18\x8f\x01 \x01(\x03R\fslaStartedAt\x12\x1b\n" +
 	"\bdelegate\x18\x92\x01 \x01(\tR\bdelegate\x12\"\n" +
 	"\fdelegated_by\x18\x93\x01 \x01(\tR\vdelegatedBy\x12\"\n" +
-	"\fdelegated_at\x18\x94\x01 \x01(\x03R\vdelegatedAt\"\x8f\x03\n" +
+	"\fdelegated_at\x18\x94\x01 \x01(\x03R\vdelegatedAt\x12\x13\n" +
+	"\x04note\x18\xcf\x01 \x01(\tR\x04note\x12\x1e\n" +
+	"\n" +
+	"issue_date\x18\x86\x02 \x01(\x03R\tissueDate\x12(\n" +
+	"\x0fshipping_status\x18\x91\x02 \x01(\tR\x0eshippingStatus\x12&\n" +
+	"\x0epayment_status\x18\xd3\x01 \x01(\tR\rpaymentStatus\x12\x1b\n" +
+	"\bsubtotal\x18\xdd\x01 \x01(\x02R\bsubtotal\x12\"\n" +
+	"\ffpv_subtotal\x18\xde\x01 \x01(\x03R\vfpvSubtotal\x12\x15\n" +
+	"\x05total\x18\xe1\x01 \x01(\x02R\x05total\x12\x1c\n" +
+	"\tfpv_total\x18\xe2\x01 \x01(\x03R\bfpvTotal\x12\"\n" +
+	"\fpayment_made\x18\xe6\x01 \x01(\x02R\vpaymentMade\x12)\n" +
+	"\x10fpv_payment_made\x18\xe7\x01 \x01(\x03R\x0efpvPaymentMade\x12\x1b\n" +
+	"\bcurrency\x18\xec\x01 \x01(\tR\bcurrency\x12(\n" +
+	"\x0fdiscount_amount\x18\xf0\x01 \x01(\x02R\x0ediscountAmount\x12/\n" +
+	"\x13fpv_discount_amount\x18\xf1\x01 \x01(\x03R\x11fpvDiscountAmount\x120\n" +
+	"\x13discount_percentage\x18\xf3\x01 \x01(\x03R\x12discountPercentage\x12$\n" +
+	"\rdiscount_type\x18\xfb\x01 \x01(\tR\fdiscountType\x12\x16\n" +
+	"\x06pos_id\x18\xf4\x01 \x01(\tR\x05posId\x12-\n" +
+	"\x12term_and_condition\x18\x87\x02 \x01(\tR\x10termAndCondition\x12\x1c\n" +
+	"\ttotal_tax\x18\x89\x02 \x01(\x02R\btotalTax\x12#\n" +
+	"\rfpv_total_tax\x18\x8a\x02 \x01(\x03R\vfpvTotalTax\x12$\n" +
+	"\rcurrency_rate\x18\x8b\x02 \x01(\x02R\fcurrencyRate\x12\x18\n" +
+	"\apaid_at\x18\x8c\x02 \x01(\x03R\x06paidAt\x12,\n" +
+	"\x11user_confirmation\x18\x8e\x02 \x01(\tR\x10userConfirmation\x12&\n" +
+	"\x0euser_confirmed\x18\x9c\x02 \x01(\x03R\ruserConfirmed\x12&\n" +
+	"\x0etotal_discount\x18\x8f\x02 \x01(\x02R\rtotalDiscount\x12-\n" +
+	"\x12fpv_total_discount\x18\x90\x02 \x01(\x03R\x10fpvTotalDiscount\x12\"\n" +
+	"\fprivate_note\x18\xa0\x02 \x01(\tR\vprivateNote\"\x8f\x03\n" +
 	"\vRecordMerge\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
 	"\n" +

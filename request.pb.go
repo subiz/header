@@ -1014,13 +1014,14 @@ type PullEventsRequest struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
 	Ctx       *common.Context        `protobuf:"bytes,1,opt,name=ctx,proto3" json:"ctx,omitempty"`
 	AccountId string                 `protobuf:"bytes,2,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
-	// Chosen by the customer, one for each program that pulls. At most 20 per account
+	// Chosen by the customer, one for each program that pulls. At most 20 per account,
+	// 5 new ones per hour, and one request per second for each of them
 	PullId string `protobuf:"bytes,3,opt,name=pull_id,json=pullId,proto3" json:"pull_id,omitempty"`
 	// Event types to return, e.g. message_sent. "*" is a wildcard: "conversation_*"
 	// matches every type with that prefix. At most 20, empty means every type.
 	// Other events are skipped for good.
 	Types []string `protobuf:"bytes,4,rep,name=types,proto3" json:"types,omitempty"`
-	Limit int32    `protobuf:"varint,5,opt,name=limit,proto3" json:"limit,omitempty"` // 1 to 100, 0 means 100
+	Limit int32    `protobuf:"varint,5,opt,name=limit,proto3" json:"limit,omitempty"` // 1 to 1000, 0 means 100
 	// PullEvents.cursor of the last page, whose events have all been handled. Empty
 	// when the program starts: the last page is returned again.
 	Ack           string `protobuf:"bytes,6,opt,name=ack,proto3" json:"ack,omitempty"`
