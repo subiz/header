@@ -763,17 +763,17 @@ message Data {
 	Currency currency = 61;
 	ShopSetting shop_setting = 62;
 	Address shipping_address = 63;
-	OrderStatusUpdated order_status = 65;
+	// OrderStatusUpdated order_status = 65;
 	Bill bill = 66;
 	Order order_from = 67;
 	Event current = 68;
-	OrderHistoryEntry order_history_entry = 69;
+	// OrderHistoryEntry order_history_entry = 69;
 	UserOrderConfirmation user_order_confirmation = 70;
 	Pipeline pipeline = 71;
-	OrderPipelineUpdated order_pipeline_updated = 72;
+	// OrderPipelineUpdated order_pipeline_updated = 72;
 	// Task task = 73;
 	// TaskHistoryEntry task_history_entry = 74;
-	OrderPipelineStage order_pipeline_stage = 75;
+	// OrderPipelineStage order_pipeline_stage = 75;
 	ConversationModal conversation_modal = 76;
 	PhoneDevice phone_device = 78;
 	CallSetting call_setting = 79;
@@ -4904,47 +4904,17 @@ message Order {
 	float total_discount = 71;
 	int64 fpv_total_discount = 72;
 
-	repeated OrderAgent agents = 75; // read only from client
+	// repeated OrderAgent agents = 75; // read only from client
 
 	string pipeline = 80;
 	string pipeline_stage = 81;
 	int64 assigned = 82;
-	repeated OrderPipelineStage stages = 83;
+	// repeated OrderPipelineStage stages = 83;
 	repeated Tag tags = 85;
 	string private_note = 88;
 	Error error = 90;
 
 	string source_id = 91; // order source, can use to replace id
-}
-
-message OrderPipelineStage {
-	common.Context ctx = 1;
-	string account_id = 2;
-	string order_id = 3;
-	string pipeline = 4;
-	string stage = 5;
-	int64 assigned = 6;
-	// repeated Task tasks = 7;
-	int64 duration = 8; // sec // calculated using log
-
-	string agent_id = 9;
-	string assigned_by = 10;
-
-	int64 updated = 11;
-}
-
-message OrderAgent {
-	common.Context ctx = 1;
-	string account_id = 2;
-	string order_id = 3;
-	string id = 4;
-
-	int64 noti_muted = 5;
-	int64 seen = 6;
-	int64 commented = 7;
-	int64 assigned = 8;
-	// khi nao do:
-	// + duoc assign vao nhung chua xem
 }
 
 enum OrderStatusCode {
@@ -5033,41 +5003,6 @@ message CancellationCode {
 	int64 archived = 9;
 
 	int64 last_used = 10;
-}
-
-message OrderPipelineUpdated {
-	common.Context ctx = 1;
-	string account_id = 2;
-
-	string order_id = 5;
-	string pipeline_from = 6;
-	string pipeline_stage_from = 7;
-
-	string pipeline_to = 8;
-	string pipeline_stage_to = 9;
-}
-
-message OrderStatusUpdated {
-	common.Context ctx = 1;
-	string account_id = 2;
-
-	string order_id = 5;
-	string status_from = 6;
-	string status_to = 7;
-}
-
-message OrderHistoryEntry {
-	Event event = 2; // 1 core
-	Event ref_comment = 3;
-	string order_id = 4;
-}
-
-message OrderHistoryEntries {
-	common.Context ctx = 1;
-	repeated OrderHistoryEntry entries = 4;
-	int64 total = 2;
-	string anchor = 3;
-	int64 last_modified = 5;
 }
 
 // [from-date -> to-date]
@@ -5648,15 +5583,6 @@ message PipelineRule {
 
 	// and
 	repeated BotCondition conditions = 11;
-}
-
-// @deprecated
-message Pipelines {
-	common.Context ctx = 1;
-	string account_id = 2;
-	repeated Pipeline pipelines = 3;
-	string anchor = 4;
-	int64 total = 5;
 }
 
 message Pipeline {

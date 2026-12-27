@@ -1165,12 +1165,6 @@ service Proder {
 	rpc SearchProducts(header.ProductSearchRequest) returns (header.ProductStoreResult);
 	// rpc LearnProductTerms(header.Id) returns (header.Empty); // account_id
 
-	rpc ReadOrder(header.Id) returns (header.Order);
-	rpc CreateOrder(header.Order) returns (header.Order);
-	rpc UpdateOrder(header.Order) returns (header.Order);
-
-	rpc DeleteOrder(header.Id) returns (header.Empty); // soft delete, mark as deleted
-	rpc ListOrders(header.OrdersRequest) returns (header.Orders);
 	// Lists distinct Order.user.id values with a matching purchase across the account's order history. An empty response anchor marks the last page.
 	rpc ListProductBuyerIds(header.ListProductBuyerIdsRequest) returns (header.Ids);
 	// Lists distinct Order.user.id values from non-draft open or closed orders whose total matches order_value.
@@ -1184,31 +1178,13 @@ service Proder {
 	rpc UpdatePurchase(header.Bill) returns (header.Response);
 	rpc CancelPurchase(header.Bill) returns (header.Response);
 
-	rpc AddOrderComment(header.Event) returns (header.Event);
-	rpc EditOrderComment(header.Event) returns (header.Event);
-	rpc DeleteOrderComment(header.Key) returns (header.Event);
-	rpc ListOrderEvents(header.Id) returns (header.OrderHistoryEntries);
 	rpc ListOrderBills(header.BillsRequest) returns (header.Response);
-
-	rpc DownloadOrder(header.DownloadOrderRequest) returns (header.File);
-
 	rpc SyncShopeeProducts(header.ShopeeSyncProductRequest) returns (header.ShopeeSyncProductResponse);
 
-	rpc SeenOrder(header.Id) returns (Empty);
-	rpc FollowOrder(header.Id) returns (Empty);
-	rpc UnfollowOrder(header.Id) returns (Empty);
 	rpc TagOrder(header.TagRequest) returns (Empty);
 	rpc UntagOrder(header.TagRequest) returns (Empty);
 
-	rpc ReadPipeline(header.Id) returns (header.Pipeline);
-	rpc CreatePipeline(header.Pipeline) returns (header.Pipeline);
-	rpc UpdatePipeline(header.Pipeline) returns (header.Pipeline);
-	rpc DeletePipeline(Id) returns (Empty);
-	rpc ListPipelines(Ids) returns (header.Pipelines);
-	rpc DeletePipelineStage(header.PipelineStage) returns (Empty);
-	rpc PreselectPipeline(Id) returns (header.Pipeline);
 	rpc ReportOrder(header.OrderMetricsRequest) returns (header.Orders);
-
 	rpc MoveOrderToPrimary(header.Ids) returns (Empty);
 }
 

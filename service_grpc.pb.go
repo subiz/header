@@ -29579,11 +29579,6 @@ const (
 	Proder_HandleHaravanWebhook_FullMethodName       = "/header.Proder/HandleHaravanWebhook"
 	Proder_ListProductCategories_FullMethodName      = "/header.Proder/ListProductCategories"
 	Proder_SearchProducts_FullMethodName             = "/header.Proder/SearchProducts"
-	Proder_ReadOrder_FullMethodName                  = "/header.Proder/ReadOrder"
-	Proder_CreateOrder_FullMethodName                = "/header.Proder/CreateOrder"
-	Proder_UpdateOrder_FullMethodName                = "/header.Proder/UpdateOrder"
-	Proder_DeleteOrder_FullMethodName                = "/header.Proder/DeleteOrder"
-	Proder_ListOrders_FullMethodName                 = "/header.Proder/ListOrders"
 	Proder_ListProductBuyerIds_FullMethodName        = "/header.Proder/ListProductBuyerIds"
 	Proder_ListBuyerIdsByOrderValue_FullMethodName   = "/header.Proder/ListBuyerIdsByOrderValue"
 	Proder_CountOrders2_FullMethodName               = "/header.Proder/CountOrders2"
@@ -29591,25 +29586,10 @@ const (
 	Proder_MakeOrderPayment_FullMethodName           = "/header.Proder/MakeOrderPayment"
 	Proder_UpdatePurchase_FullMethodName             = "/header.Proder/UpdatePurchase"
 	Proder_CancelPurchase_FullMethodName             = "/header.Proder/CancelPurchase"
-	Proder_AddOrderComment_FullMethodName            = "/header.Proder/AddOrderComment"
-	Proder_EditOrderComment_FullMethodName           = "/header.Proder/EditOrderComment"
-	Proder_DeleteOrderComment_FullMethodName         = "/header.Proder/DeleteOrderComment"
-	Proder_ListOrderEvents_FullMethodName            = "/header.Proder/ListOrderEvents"
 	Proder_ListOrderBills_FullMethodName             = "/header.Proder/ListOrderBills"
-	Proder_DownloadOrder_FullMethodName              = "/header.Proder/DownloadOrder"
 	Proder_SyncShopeeProducts_FullMethodName         = "/header.Proder/SyncShopeeProducts"
-	Proder_SeenOrder_FullMethodName                  = "/header.Proder/SeenOrder"
-	Proder_FollowOrder_FullMethodName                = "/header.Proder/FollowOrder"
-	Proder_UnfollowOrder_FullMethodName              = "/header.Proder/UnfollowOrder"
 	Proder_TagOrder_FullMethodName                   = "/header.Proder/TagOrder"
 	Proder_UntagOrder_FullMethodName                 = "/header.Proder/UntagOrder"
-	Proder_ReadPipeline_FullMethodName               = "/header.Proder/ReadPipeline"
-	Proder_CreatePipeline_FullMethodName             = "/header.Proder/CreatePipeline"
-	Proder_UpdatePipeline_FullMethodName             = "/header.Proder/UpdatePipeline"
-	Proder_DeletePipeline_FullMethodName             = "/header.Proder/DeletePipeline"
-	Proder_ListPipelines_FullMethodName              = "/header.Proder/ListPipelines"
-	Proder_DeletePipelineStage_FullMethodName        = "/header.Proder/DeletePipelineStage"
-	Proder_PreselectPipeline_FullMethodName          = "/header.Proder/PreselectPipeline"
 	Proder_ReportOrder_FullMethodName                = "/header.Proder/ReportOrder"
 	Proder_MoveOrderToPrimary_FullMethodName         = "/header.Proder/MoveOrderToPrimary"
 )
@@ -29671,11 +29651,6 @@ type ProderClient interface {
 	HandleHaravanWebhook(ctx context.Context, in *HaravanWebhookRequest, opts ...grpc.CallOption) (*Empty, error)
 	ListProductCategories(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*ProductCategories, error)
 	SearchProducts(ctx context.Context, in *ProductSearchRequest, opts ...grpc.CallOption) (*ProductStoreResult, error)
-	ReadOrder(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Order, error)
-	CreateOrder(ctx context.Context, in *Order, opts ...grpc.CallOption) (*Order, error)
-	UpdateOrder(ctx context.Context, in *Order, opts ...grpc.CallOption) (*Order, error)
-	DeleteOrder(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error)
-	ListOrders(ctx context.Context, in *OrdersRequest, opts ...grpc.CallOption) (*Orders, error)
 	// Lists distinct Order.user.id values with a matching purchase across the account's order history. An empty response anchor marks the last page.
 	ListProductBuyerIds(ctx context.Context, in *ListProductBuyerIdsRequest, opts ...grpc.CallOption) (*Ids, error)
 	// Lists distinct Order.user.id values from non-draft open or closed orders whose total matches order_value.
@@ -29687,25 +29662,10 @@ type ProderClient interface {
 	MakeOrderPayment(ctx context.Context, in *Bill, opts ...grpc.CallOption) (*Response, error)
 	UpdatePurchase(ctx context.Context, in *Bill, opts ...grpc.CallOption) (*Response, error)
 	CancelPurchase(ctx context.Context, in *Bill, opts ...grpc.CallOption) (*Response, error)
-	AddOrderComment(ctx context.Context, in *Event, opts ...grpc.CallOption) (*Event, error)
-	EditOrderComment(ctx context.Context, in *Event, opts ...grpc.CallOption) (*Event, error)
-	DeleteOrderComment(ctx context.Context, in *Key, opts ...grpc.CallOption) (*Event, error)
-	ListOrderEvents(ctx context.Context, in *Id, opts ...grpc.CallOption) (*OrderHistoryEntries, error)
 	ListOrderBills(ctx context.Context, in *BillsRequest, opts ...grpc.CallOption) (*Response, error)
-	DownloadOrder(ctx context.Context, in *DownloadOrderRequest, opts ...grpc.CallOption) (*File, error)
 	SyncShopeeProducts(ctx context.Context, in *ShopeeSyncProductRequest, opts ...grpc.CallOption) (*ShopeeSyncProductResponse, error)
-	SeenOrder(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error)
-	FollowOrder(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error)
-	UnfollowOrder(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error)
 	TagOrder(ctx context.Context, in *TagRequest, opts ...grpc.CallOption) (*Empty, error)
 	UntagOrder(ctx context.Context, in *TagRequest, opts ...grpc.CallOption) (*Empty, error)
-	ReadPipeline(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Pipeline, error)
-	CreatePipeline(ctx context.Context, in *Pipeline, opts ...grpc.CallOption) (*Pipeline, error)
-	UpdatePipeline(ctx context.Context, in *Pipeline, opts ...grpc.CallOption) (*Pipeline, error)
-	DeletePipeline(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error)
-	ListPipelines(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*Pipelines, error)
-	DeletePipelineStage(ctx context.Context, in *PipelineStage, opts ...grpc.CallOption) (*Empty, error)
-	PreselectPipeline(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Pipeline, error)
 	ReportOrder(ctx context.Context, in *OrderMetricsRequest, opts ...grpc.CallOption) (*Orders, error)
 	MoveOrderToPrimary(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*Empty, error)
 }
@@ -30248,56 +30208,6 @@ func (c *proderClient) SearchProducts(ctx context.Context, in *ProductSearchRequ
 	return out, nil
 }
 
-func (c *proderClient) ReadOrder(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Order, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Order)
-	err := c.cc.Invoke(ctx, Proder_ReadOrder_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *proderClient) CreateOrder(ctx context.Context, in *Order, opts ...grpc.CallOption) (*Order, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Order)
-	err := c.cc.Invoke(ctx, Proder_CreateOrder_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *proderClient) UpdateOrder(ctx context.Context, in *Order, opts ...grpc.CallOption) (*Order, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Order)
-	err := c.cc.Invoke(ctx, Proder_UpdateOrder_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *proderClient) DeleteOrder(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Empty)
-	err := c.cc.Invoke(ctx, Proder_DeleteOrder_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *proderClient) ListOrders(ctx context.Context, in *OrdersRequest, opts ...grpc.CallOption) (*Orders, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Orders)
-	err := c.cc.Invoke(ctx, Proder_ListOrders_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *proderClient) ListProductBuyerIds(ctx context.Context, in *ListProductBuyerIdsRequest, opts ...grpc.CallOption) (*Ids, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Ids)
@@ -30368,46 +30278,6 @@ func (c *proderClient) CancelPurchase(ctx context.Context, in *Bill, opts ...grp
 	return out, nil
 }
 
-func (c *proderClient) AddOrderComment(ctx context.Context, in *Event, opts ...grpc.CallOption) (*Event, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Event)
-	err := c.cc.Invoke(ctx, Proder_AddOrderComment_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *proderClient) EditOrderComment(ctx context.Context, in *Event, opts ...grpc.CallOption) (*Event, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Event)
-	err := c.cc.Invoke(ctx, Proder_EditOrderComment_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *proderClient) DeleteOrderComment(ctx context.Context, in *Key, opts ...grpc.CallOption) (*Event, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Event)
-	err := c.cc.Invoke(ctx, Proder_DeleteOrderComment_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *proderClient) ListOrderEvents(ctx context.Context, in *Id, opts ...grpc.CallOption) (*OrderHistoryEntries, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(OrderHistoryEntries)
-	err := c.cc.Invoke(ctx, Proder_ListOrderEvents_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *proderClient) ListOrderBills(ctx context.Context, in *BillsRequest, opts ...grpc.CallOption) (*Response, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Response)
@@ -30418,50 +30288,10 @@ func (c *proderClient) ListOrderBills(ctx context.Context, in *BillsRequest, opt
 	return out, nil
 }
 
-func (c *proderClient) DownloadOrder(ctx context.Context, in *DownloadOrderRequest, opts ...grpc.CallOption) (*File, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(File)
-	err := c.cc.Invoke(ctx, Proder_DownloadOrder_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *proderClient) SyncShopeeProducts(ctx context.Context, in *ShopeeSyncProductRequest, opts ...grpc.CallOption) (*ShopeeSyncProductResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ShopeeSyncProductResponse)
 	err := c.cc.Invoke(ctx, Proder_SyncShopeeProducts_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *proderClient) SeenOrder(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Empty)
-	err := c.cc.Invoke(ctx, Proder_SeenOrder_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *proderClient) FollowOrder(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Empty)
-	err := c.cc.Invoke(ctx, Proder_FollowOrder_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *proderClient) UnfollowOrder(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Empty)
-	err := c.cc.Invoke(ctx, Proder_UnfollowOrder_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -30482,76 +30312,6 @@ func (c *proderClient) UntagOrder(ctx context.Context, in *TagRequest, opts ...g
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Empty)
 	err := c.cc.Invoke(ctx, Proder_UntagOrder_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *proderClient) ReadPipeline(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Pipeline, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Pipeline)
-	err := c.cc.Invoke(ctx, Proder_ReadPipeline_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *proderClient) CreatePipeline(ctx context.Context, in *Pipeline, opts ...grpc.CallOption) (*Pipeline, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Pipeline)
-	err := c.cc.Invoke(ctx, Proder_CreatePipeline_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *proderClient) UpdatePipeline(ctx context.Context, in *Pipeline, opts ...grpc.CallOption) (*Pipeline, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Pipeline)
-	err := c.cc.Invoke(ctx, Proder_UpdatePipeline_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *proderClient) DeletePipeline(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Empty)
-	err := c.cc.Invoke(ctx, Proder_DeletePipeline_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *proderClient) ListPipelines(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*Pipelines, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Pipelines)
-	err := c.cc.Invoke(ctx, Proder_ListPipelines_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *proderClient) DeletePipelineStage(ctx context.Context, in *PipelineStage, opts ...grpc.CallOption) (*Empty, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Empty)
-	err := c.cc.Invoke(ctx, Proder_DeletePipelineStage_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *proderClient) PreselectPipeline(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Pipeline, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Pipeline)
-	err := c.cc.Invoke(ctx, Proder_PreselectPipeline_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -30635,11 +30395,6 @@ type ProderServer interface {
 	HandleHaravanWebhook(context.Context, *HaravanWebhookRequest) (*Empty, error)
 	ListProductCategories(context.Context, *Ids) (*ProductCategories, error)
 	SearchProducts(context.Context, *ProductSearchRequest) (*ProductStoreResult, error)
-	ReadOrder(context.Context, *Id) (*Order, error)
-	CreateOrder(context.Context, *Order) (*Order, error)
-	UpdateOrder(context.Context, *Order) (*Order, error)
-	DeleteOrder(context.Context, *Id) (*Empty, error)
-	ListOrders(context.Context, *OrdersRequest) (*Orders, error)
 	// Lists distinct Order.user.id values with a matching purchase across the account's order history. An empty response anchor marks the last page.
 	ListProductBuyerIds(context.Context, *ListProductBuyerIdsRequest) (*Ids, error)
 	// Lists distinct Order.user.id values from non-draft open or closed orders whose total matches order_value.
@@ -30651,25 +30406,10 @@ type ProderServer interface {
 	MakeOrderPayment(context.Context, *Bill) (*Response, error)
 	UpdatePurchase(context.Context, *Bill) (*Response, error)
 	CancelPurchase(context.Context, *Bill) (*Response, error)
-	AddOrderComment(context.Context, *Event) (*Event, error)
-	EditOrderComment(context.Context, *Event) (*Event, error)
-	DeleteOrderComment(context.Context, *Key) (*Event, error)
-	ListOrderEvents(context.Context, *Id) (*OrderHistoryEntries, error)
 	ListOrderBills(context.Context, *BillsRequest) (*Response, error)
-	DownloadOrder(context.Context, *DownloadOrderRequest) (*File, error)
 	SyncShopeeProducts(context.Context, *ShopeeSyncProductRequest) (*ShopeeSyncProductResponse, error)
-	SeenOrder(context.Context, *Id) (*Empty, error)
-	FollowOrder(context.Context, *Id) (*Empty, error)
-	UnfollowOrder(context.Context, *Id) (*Empty, error)
 	TagOrder(context.Context, *TagRequest) (*Empty, error)
 	UntagOrder(context.Context, *TagRequest) (*Empty, error)
-	ReadPipeline(context.Context, *Id) (*Pipeline, error)
-	CreatePipeline(context.Context, *Pipeline) (*Pipeline, error)
-	UpdatePipeline(context.Context, *Pipeline) (*Pipeline, error)
-	DeletePipeline(context.Context, *Id) (*Empty, error)
-	ListPipelines(context.Context, *Ids) (*Pipelines, error)
-	DeletePipelineStage(context.Context, *PipelineStage) (*Empty, error)
-	PreselectPipeline(context.Context, *Id) (*Pipeline, error)
 	ReportOrder(context.Context, *OrderMetricsRequest) (*Orders, error)
 	MoveOrderToPrimary(context.Context, *Ids) (*Empty, error)
 	mustEmbedUnimplementedProderServer()
@@ -30841,21 +30581,6 @@ func (UnimplementedProderServer) ListProductCategories(context.Context, *Ids) (*
 func (UnimplementedProderServer) SearchProducts(context.Context, *ProductSearchRequest) (*ProductStoreResult, error) {
 	return nil, status.Error(codes.Unimplemented, "method SearchProducts not implemented")
 }
-func (UnimplementedProderServer) ReadOrder(context.Context, *Id) (*Order, error) {
-	return nil, status.Error(codes.Unimplemented, "method ReadOrder not implemented")
-}
-func (UnimplementedProderServer) CreateOrder(context.Context, *Order) (*Order, error) {
-	return nil, status.Error(codes.Unimplemented, "method CreateOrder not implemented")
-}
-func (UnimplementedProderServer) UpdateOrder(context.Context, *Order) (*Order, error) {
-	return nil, status.Error(codes.Unimplemented, "method UpdateOrder not implemented")
-}
-func (UnimplementedProderServer) DeleteOrder(context.Context, *Id) (*Empty, error) {
-	return nil, status.Error(codes.Unimplemented, "method DeleteOrder not implemented")
-}
-func (UnimplementedProderServer) ListOrders(context.Context, *OrdersRequest) (*Orders, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListOrders not implemented")
-}
 func (UnimplementedProderServer) ListProductBuyerIds(context.Context, *ListProductBuyerIdsRequest) (*Ids, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListProductBuyerIds not implemented")
 }
@@ -30877,62 +30602,17 @@ func (UnimplementedProderServer) UpdatePurchase(context.Context, *Bill) (*Respon
 func (UnimplementedProderServer) CancelPurchase(context.Context, *Bill) (*Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method CancelPurchase not implemented")
 }
-func (UnimplementedProderServer) AddOrderComment(context.Context, *Event) (*Event, error) {
-	return nil, status.Error(codes.Unimplemented, "method AddOrderComment not implemented")
-}
-func (UnimplementedProderServer) EditOrderComment(context.Context, *Event) (*Event, error) {
-	return nil, status.Error(codes.Unimplemented, "method EditOrderComment not implemented")
-}
-func (UnimplementedProderServer) DeleteOrderComment(context.Context, *Key) (*Event, error) {
-	return nil, status.Error(codes.Unimplemented, "method DeleteOrderComment not implemented")
-}
-func (UnimplementedProderServer) ListOrderEvents(context.Context, *Id) (*OrderHistoryEntries, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListOrderEvents not implemented")
-}
 func (UnimplementedProderServer) ListOrderBills(context.Context, *BillsRequest) (*Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListOrderBills not implemented")
 }
-func (UnimplementedProderServer) DownloadOrder(context.Context, *DownloadOrderRequest) (*File, error) {
-	return nil, status.Error(codes.Unimplemented, "method DownloadOrder not implemented")
-}
 func (UnimplementedProderServer) SyncShopeeProducts(context.Context, *ShopeeSyncProductRequest) (*ShopeeSyncProductResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method SyncShopeeProducts not implemented")
-}
-func (UnimplementedProderServer) SeenOrder(context.Context, *Id) (*Empty, error) {
-	return nil, status.Error(codes.Unimplemented, "method SeenOrder not implemented")
-}
-func (UnimplementedProderServer) FollowOrder(context.Context, *Id) (*Empty, error) {
-	return nil, status.Error(codes.Unimplemented, "method FollowOrder not implemented")
-}
-func (UnimplementedProderServer) UnfollowOrder(context.Context, *Id) (*Empty, error) {
-	return nil, status.Error(codes.Unimplemented, "method UnfollowOrder not implemented")
 }
 func (UnimplementedProderServer) TagOrder(context.Context, *TagRequest) (*Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method TagOrder not implemented")
 }
 func (UnimplementedProderServer) UntagOrder(context.Context, *TagRequest) (*Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method UntagOrder not implemented")
-}
-func (UnimplementedProderServer) ReadPipeline(context.Context, *Id) (*Pipeline, error) {
-	return nil, status.Error(codes.Unimplemented, "method ReadPipeline not implemented")
-}
-func (UnimplementedProderServer) CreatePipeline(context.Context, *Pipeline) (*Pipeline, error) {
-	return nil, status.Error(codes.Unimplemented, "method CreatePipeline not implemented")
-}
-func (UnimplementedProderServer) UpdatePipeline(context.Context, *Pipeline) (*Pipeline, error) {
-	return nil, status.Error(codes.Unimplemented, "method UpdatePipeline not implemented")
-}
-func (UnimplementedProderServer) DeletePipeline(context.Context, *Id) (*Empty, error) {
-	return nil, status.Error(codes.Unimplemented, "method DeletePipeline not implemented")
-}
-func (UnimplementedProderServer) ListPipelines(context.Context, *Ids) (*Pipelines, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListPipelines not implemented")
-}
-func (UnimplementedProderServer) DeletePipelineStage(context.Context, *PipelineStage) (*Empty, error) {
-	return nil, status.Error(codes.Unimplemented, "method DeletePipelineStage not implemented")
-}
-func (UnimplementedProderServer) PreselectPipeline(context.Context, *Id) (*Pipeline, error) {
-	return nil, status.Error(codes.Unimplemented, "method PreselectPipeline not implemented")
 }
 func (UnimplementedProderServer) ReportOrder(context.Context, *OrderMetricsRequest) (*Orders, error) {
 	return nil, status.Error(codes.Unimplemented, "method ReportOrder not implemented")
@@ -31915,96 +31595,6 @@ func _Proder_SearchProducts_Handler(srv interface{}, ctx context.Context, dec fu
 	return interceptor(ctx, in, info, handler)
 }
 
-func _Proder_ReadOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Id)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ProderServer).ReadOrder(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Proder_ReadOrder_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ProderServer).ReadOrder(ctx, req.(*Id))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _Proder_CreateOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Order)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ProderServer).CreateOrder(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Proder_CreateOrder_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ProderServer).CreateOrder(ctx, req.(*Order))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _Proder_UpdateOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Order)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ProderServer).UpdateOrder(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Proder_UpdateOrder_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ProderServer).UpdateOrder(ctx, req.(*Order))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _Proder_DeleteOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Id)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ProderServer).DeleteOrder(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Proder_DeleteOrder_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ProderServer).DeleteOrder(ctx, req.(*Id))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _Proder_ListOrders_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(OrdersRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ProderServer).ListOrders(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Proder_ListOrders_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ProderServer).ListOrders(ctx, req.(*OrdersRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _Proder_ListProductBuyerIds_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ListProductBuyerIdsRequest)
 	if err := dec(in); err != nil {
@@ -32131,78 +31721,6 @@ func _Proder_CancelPurchase_Handler(srv interface{}, ctx context.Context, dec fu
 	return interceptor(ctx, in, info, handler)
 }
 
-func _Proder_AddOrderComment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Event)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ProderServer).AddOrderComment(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Proder_AddOrderComment_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ProderServer).AddOrderComment(ctx, req.(*Event))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _Proder_EditOrderComment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Event)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ProderServer).EditOrderComment(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Proder_EditOrderComment_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ProderServer).EditOrderComment(ctx, req.(*Event))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _Proder_DeleteOrderComment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Key)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ProderServer).DeleteOrderComment(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Proder_DeleteOrderComment_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ProderServer).DeleteOrderComment(ctx, req.(*Key))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _Proder_ListOrderEvents_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Id)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ProderServer).ListOrderEvents(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Proder_ListOrderEvents_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ProderServer).ListOrderEvents(ctx, req.(*Id))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _Proder_ListOrderBills_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(BillsRequest)
 	if err := dec(in); err != nil {
@@ -32221,24 +31739,6 @@ func _Proder_ListOrderBills_Handler(srv interface{}, ctx context.Context, dec fu
 	return interceptor(ctx, in, info, handler)
 }
 
-func _Proder_DownloadOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(DownloadOrderRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ProderServer).DownloadOrder(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Proder_DownloadOrder_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ProderServer).DownloadOrder(ctx, req.(*DownloadOrderRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _Proder_SyncShopeeProducts_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ShopeeSyncProductRequest)
 	if err := dec(in); err != nil {
@@ -32253,60 +31753,6 @@ func _Proder_SyncShopeeProducts_Handler(srv interface{}, ctx context.Context, de
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(ProderServer).SyncShopeeProducts(ctx, req.(*ShopeeSyncProductRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _Proder_SeenOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Id)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ProderServer).SeenOrder(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Proder_SeenOrder_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ProderServer).SeenOrder(ctx, req.(*Id))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _Proder_FollowOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Id)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ProderServer).FollowOrder(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Proder_FollowOrder_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ProderServer).FollowOrder(ctx, req.(*Id))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _Proder_UnfollowOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Id)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ProderServer).UnfollowOrder(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Proder_UnfollowOrder_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ProderServer).UnfollowOrder(ctx, req.(*Id))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -32343,132 +31789,6 @@ func _Proder_UntagOrder_Handler(srv interface{}, ctx context.Context, dec func(i
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(ProderServer).UntagOrder(ctx, req.(*TagRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _Proder_ReadPipeline_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Id)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ProderServer).ReadPipeline(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Proder_ReadPipeline_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ProderServer).ReadPipeline(ctx, req.(*Id))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _Proder_CreatePipeline_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Pipeline)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ProderServer).CreatePipeline(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Proder_CreatePipeline_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ProderServer).CreatePipeline(ctx, req.(*Pipeline))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _Proder_UpdatePipeline_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Pipeline)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ProderServer).UpdatePipeline(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Proder_UpdatePipeline_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ProderServer).UpdatePipeline(ctx, req.(*Pipeline))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _Proder_DeletePipeline_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Id)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ProderServer).DeletePipeline(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Proder_DeletePipeline_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ProderServer).DeletePipeline(ctx, req.(*Id))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _Proder_ListPipelines_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Ids)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ProderServer).ListPipelines(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Proder_ListPipelines_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ProderServer).ListPipelines(ctx, req.(*Ids))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _Proder_DeletePipelineStage_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(PipelineStage)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ProderServer).DeletePipelineStage(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Proder_DeletePipelineStage_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ProderServer).DeletePipelineStage(ctx, req.(*PipelineStage))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _Proder_PreselectPipeline_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Id)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ProderServer).PreselectPipeline(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Proder_PreselectPipeline_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ProderServer).PreselectPipeline(ctx, req.(*Id))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -32729,26 +32049,6 @@ var Proder_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _Proder_SearchProducts_Handler,
 		},
 		{
-			MethodName: "ReadOrder",
-			Handler:    _Proder_ReadOrder_Handler,
-		},
-		{
-			MethodName: "CreateOrder",
-			Handler:    _Proder_CreateOrder_Handler,
-		},
-		{
-			MethodName: "UpdateOrder",
-			Handler:    _Proder_UpdateOrder_Handler,
-		},
-		{
-			MethodName: "DeleteOrder",
-			Handler:    _Proder_DeleteOrder_Handler,
-		},
-		{
-			MethodName: "ListOrders",
-			Handler:    _Proder_ListOrders_Handler,
-		},
-		{
 			MethodName: "ListProductBuyerIds",
 			Handler:    _Proder_ListProductBuyerIds_Handler,
 		},
@@ -32777,44 +32077,12 @@ var Proder_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _Proder_CancelPurchase_Handler,
 		},
 		{
-			MethodName: "AddOrderComment",
-			Handler:    _Proder_AddOrderComment_Handler,
-		},
-		{
-			MethodName: "EditOrderComment",
-			Handler:    _Proder_EditOrderComment_Handler,
-		},
-		{
-			MethodName: "DeleteOrderComment",
-			Handler:    _Proder_DeleteOrderComment_Handler,
-		},
-		{
-			MethodName: "ListOrderEvents",
-			Handler:    _Proder_ListOrderEvents_Handler,
-		},
-		{
 			MethodName: "ListOrderBills",
 			Handler:    _Proder_ListOrderBills_Handler,
 		},
 		{
-			MethodName: "DownloadOrder",
-			Handler:    _Proder_DownloadOrder_Handler,
-		},
-		{
 			MethodName: "SyncShopeeProducts",
 			Handler:    _Proder_SyncShopeeProducts_Handler,
-		},
-		{
-			MethodName: "SeenOrder",
-			Handler:    _Proder_SeenOrder_Handler,
-		},
-		{
-			MethodName: "FollowOrder",
-			Handler:    _Proder_FollowOrder_Handler,
-		},
-		{
-			MethodName: "UnfollowOrder",
-			Handler:    _Proder_UnfollowOrder_Handler,
 		},
 		{
 			MethodName: "TagOrder",
@@ -32823,34 +32091,6 @@ var Proder_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UntagOrder",
 			Handler:    _Proder_UntagOrder_Handler,
-		},
-		{
-			MethodName: "ReadPipeline",
-			Handler:    _Proder_ReadPipeline_Handler,
-		},
-		{
-			MethodName: "CreatePipeline",
-			Handler:    _Proder_CreatePipeline_Handler,
-		},
-		{
-			MethodName: "UpdatePipeline",
-			Handler:    _Proder_UpdatePipeline_Handler,
-		},
-		{
-			MethodName: "DeletePipeline",
-			Handler:    _Proder_DeletePipeline_Handler,
-		},
-		{
-			MethodName: "ListPipelines",
-			Handler:    _Proder_ListPipelines_Handler,
-		},
-		{
-			MethodName: "DeletePipelineStage",
-			Handler:    _Proder_DeletePipelineStage_Handler,
-		},
-		{
-			MethodName: "PreselectPipeline",
-			Handler:    _Proder_PreselectPipeline_Handler,
 		},
 		{
 			MethodName: "ReportOrder",
