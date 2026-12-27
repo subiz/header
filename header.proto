@@ -5187,8 +5187,10 @@ message Product {
 	map<string, Block> i18n_description_block = 70; // (shared) long description generated
 
 	string llm_summary = 71; // @readonly
-	int64 llm_summary_at = 72;
+	int64 llm_summary_at = 72; // last time the summary was learned, or its document confirmed unchanged
 	string llm_summary_trace = 73;
+	string llm_price_summary = 74; // @readonly short price facts by variant, learned from the product document
+	string llm_summary_document_hash = 75; // @readonly hash of the document the summaries were learned from
 
 	repeated File attachments = 80;
 	// string category_id = 81;
@@ -5706,7 +5708,9 @@ message PipelineStage {
 
 	// auto-assign to agent
 	repeated PipelineRule routes = 17;
-	repeated Record tasks = 18;
+	// 18 was repeated Task tasks: rows saved before v1.30.66 still have it, and reading a Task as a Record drops the
+	// whole stage. Never reuse 18.
+	repeated Record tasks = 23;
 
 	int64 auto_confirm_order = 19; // @deprecated temporary
 

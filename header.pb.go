@@ -35104,19 +35104,21 @@ type Product struct {
 	Price           float32 `protobuf:"fixed32,51,opt,name=price,proto3" json:"price,omitempty"`
 	Stock           int64   `protobuf:"varint,60,opt,name=stock,proto3" json:"stock,omitempty"` //
 	// pos_id based stock
-	Stocks               []*ProductStock   `protobuf:"bytes,63,rep,name=stocks,proto3" json:"stocks,omitempty"`
-	SourceId             string            `protobuf:"bytes,61,opt,name=source_id,json=sourceId,proto3" json:"source_id,omitempty"`
-	Availability         string            `protobuf:"bytes,68,opt,name=availability,proto3" json:"availability,omitempty"` // in_stock, out_of_stock, online_only, pre_order, pre_sale, sold_out
-	Tax                  *Tax              `protobuf:"bytes,64,opt,name=tax,proto3" json:"tax,omitempty"`                   // (shared)
-	Currency             string            `protobuf:"bytes,65,opt,name=currency,proto3" json:"currency,omitempty"`
-	Buttons              []*MessageButton  `protobuf:"bytes,66,rep,name=buttons,proto3" json:"buttons,omitempty"`                                                                                                                                   // for message attachment
-	ViewDurationSec      int64             `protobuf:"varint,67,opt,name=view_duration_sec,json=viewDurationSec,proto3" json:"view_duration_sec,omitempty"`                                                                                         // for event content_view only
-	NumVariants          int64             `protobuf:"varint,69,opt,name=num_variants,json=numVariants,proto3" json:"num_variants,omitempty"`                                                                                                       // computed, readonly
-	I18NDescriptionBlock map[string]*Block `protobuf:"bytes,70,rep,name=i18n_description_block,json=i18nDescriptionBlock,proto3" json:"i18n_description_block,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"` // (shared) long description generated
-	LlmSummary           string            `protobuf:"bytes,71,opt,name=llm_summary,json=llmSummary,proto3" json:"llm_summary,omitempty"`                                                                                                           // @readonly
-	LlmSummaryAt         int64             `protobuf:"varint,72,opt,name=llm_summary_at,json=llmSummaryAt,proto3" json:"llm_summary_at,omitempty"`
-	LlmSummaryTrace      string            `protobuf:"bytes,73,opt,name=llm_summary_trace,json=llmSummaryTrace,proto3" json:"llm_summary_trace,omitempty"`
-	Attachments          []*File           `protobuf:"bytes,80,rep,name=attachments,proto3" json:"attachments,omitempty"`
+	Stocks                 []*ProductStock   `protobuf:"bytes,63,rep,name=stocks,proto3" json:"stocks,omitempty"`
+	SourceId               string            `protobuf:"bytes,61,opt,name=source_id,json=sourceId,proto3" json:"source_id,omitempty"`
+	Availability           string            `protobuf:"bytes,68,opt,name=availability,proto3" json:"availability,omitempty"` // in_stock, out_of_stock, online_only, pre_order, pre_sale, sold_out
+	Tax                    *Tax              `protobuf:"bytes,64,opt,name=tax,proto3" json:"tax,omitempty"`                   // (shared)
+	Currency               string            `protobuf:"bytes,65,opt,name=currency,proto3" json:"currency,omitempty"`
+	Buttons                []*MessageButton  `protobuf:"bytes,66,rep,name=buttons,proto3" json:"buttons,omitempty"`                                                                                                                                   // for message attachment
+	ViewDurationSec        int64             `protobuf:"varint,67,opt,name=view_duration_sec,json=viewDurationSec,proto3" json:"view_duration_sec,omitempty"`                                                                                         // for event content_view only
+	NumVariants            int64             `protobuf:"varint,69,opt,name=num_variants,json=numVariants,proto3" json:"num_variants,omitempty"`                                                                                                       // computed, readonly
+	I18NDescriptionBlock   map[string]*Block `protobuf:"bytes,70,rep,name=i18n_description_block,json=i18nDescriptionBlock,proto3" json:"i18n_description_block,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"` // (shared) long description generated
+	LlmSummary             string            `protobuf:"bytes,71,opt,name=llm_summary,json=llmSummary,proto3" json:"llm_summary,omitempty"`                                                                                                           // @readonly
+	LlmSummaryAt           int64             `protobuf:"varint,72,opt,name=llm_summary_at,json=llmSummaryAt,proto3" json:"llm_summary_at,omitempty"`                                                                                                  // last time the summary was learned, or its document confirmed unchanged
+	LlmSummaryTrace        string            `protobuf:"bytes,73,opt,name=llm_summary_trace,json=llmSummaryTrace,proto3" json:"llm_summary_trace,omitempty"`
+	LlmPriceSummary        string            `protobuf:"bytes,74,opt,name=llm_price_summary,json=llmPriceSummary,proto3" json:"llm_price_summary,omitempty"`                        // @readonly short price facts by variant, learned from the product document
+	LlmSummaryDocumentHash string            `protobuf:"bytes,75,opt,name=llm_summary_document_hash,json=llmSummaryDocumentHash,proto3" json:"llm_summary_document_hash,omitempty"` // @readonly hash of the document the summaries were learned from
+	Attachments            []*File           `protobuf:"bytes,80,rep,name=attachments,proto3" json:"attachments,omitempty"`
 	// string category_id = 81;
 	Validity *ProductValidity `protobuf:"bytes,82,opt,name=validity,proto3" json:"validity,omitempty"`
 	Offers   []*ProductOffer  `protobuf:"bytes,92,rep,name=offers,proto3" json:"offers,omitempty"`
@@ -35488,6 +35490,20 @@ func (x *Product) GetLlmSummaryAt() int64 {
 func (x *Product) GetLlmSummaryTrace() string {
 	if x != nil {
 		return x.LlmSummaryTrace
+	}
+	return ""
+}
+
+func (x *Product) GetLlmPriceSummary() string {
+	if x != nil {
+		return x.LlmPriceSummary
+	}
+	return ""
+}
+
+func (x *Product) GetLlmSummaryDocumentHash() string {
+	if x != nil {
+		return x.LlmSummaryDocumentHash
 	}
 	return ""
 }
@@ -39006,11 +39022,13 @@ type PipelineStage struct {
 	Updated   int64  `protobuf:"varint,14,opt,name=updated,proto3" json:"updated,omitempty"`
 	UpdatedBy string `protobuf:"bytes,15,opt,name=updated_by,json=updatedBy,proto3" json:"updated_by,omitempty"`
 	// auto-assign to agent
-	Routes           []*PipelineRule `protobuf:"bytes,17,rep,name=routes,proto3" json:"routes,omitempty"`
-	Tasks            []*Record       `protobuf:"bytes,18,rep,name=tasks,proto3" json:"tasks,omitempty"`
-	AutoConfirmOrder int64           `protobuf:"varint,19,opt,name=auto_confirm_order,json=autoConfirmOrder,proto3" json:"auto_confirm_order,omitempty"` // @deprecated temporary
-	Deleted          int64           `protobuf:"varint,22,opt,name=deleted,proto3" json:"deleted,omitempty"`
-	Category         string          `protobuf:"bytes,21,opt,name=category,proto3" json:"category,omitempty"` // unstarted | open | completed | canceled
+	Routes []*PipelineRule `protobuf:"bytes,17,rep,name=routes,proto3" json:"routes,omitempty"`
+	// 18 was repeated Task tasks: rows saved before v1.30.66 still have it, and reading a Task as a Record drops the
+	// whole stage. Never reuse 18.
+	Tasks            []*Record `protobuf:"bytes,23,rep,name=tasks,proto3" json:"tasks,omitempty"`
+	AutoConfirmOrder int64     `protobuf:"varint,19,opt,name=auto_confirm_order,json=autoConfirmOrder,proto3" json:"auto_confirm_order,omitempty"` // @deprecated temporary
+	Deleted          int64     `protobuf:"varint,22,opt,name=deleted,proto3" json:"deleted,omitempty"`
+	Category         string    `protobuf:"bytes,21,opt,name=category,proto3" json:"category,omitempty"` // unstarted | open | completed | canceled
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -85132,7 +85150,7 @@ const file_header_proto_rawDesc = "" +
 	"\runique_values\x18\a \x01(\x03R\funiqueValues\"M\n" +
 	"\x10ProductPropValue\x12\x14\n" +
 	"\x05value\x18\x06 \x01(\tR\x05value\x12#\n" +
-	"\rproduct_count\x18\b \x01(\x03R\fproductCount\"\xa7\x0f\n" +
+	"\rproduct_count\x18\b \x01(\x03R\fproductCount\"\x8e\x10\n" +
 	"\aProduct\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
 	"\n" +
@@ -85188,7 +85206,9 @@ const file_header_proto_rawDesc = "" +
 	"\vllm_summary\x18G \x01(\tR\n" +
 	"llmSummary\x12$\n" +
 	"\x0ellm_summary_at\x18H \x01(\x03R\fllmSummaryAt\x12*\n" +
-	"\x11llm_summary_trace\x18I \x01(\tR\x0fllmSummaryTrace\x12.\n" +
+	"\x11llm_summary_trace\x18I \x01(\tR\x0fllmSummaryTrace\x12*\n" +
+	"\x11llm_price_summary\x18J \x01(\tR\x0fllmPriceSummary\x129\n" +
+	"\x19llm_summary_document_hash\x18K \x01(\tR\x16llmSummaryDocumentHash\x12.\n" +
 	"\vattachments\x18P \x03(\v2\f.header.FileR\vattachments\x123\n" +
 	"\bvalidity\x18R \x01(\v2\x17.header.ProductValidityR\bvalidity\x12,\n" +
 	"\x06offers\x18\\ \x03(\v2\x14.header.ProductOfferR\x06offers\x12\x19\n" +
@@ -85633,7 +85653,7 @@ const file_header_proto_rawDesc = "" +
 	"\n" +
 	"updated_by\x18\x0f \x01(\tR\tupdatedBy\x12,\n" +
 	"\x06routes\x18\x11 \x03(\v2\x14.header.PipelineRuleR\x06routes\x12$\n" +
-	"\x05tasks\x18\x12 \x03(\v2\x0e.header.RecordR\x05tasks\x12,\n" +
+	"\x05tasks\x18\x17 \x03(\v2\x0e.header.RecordR\x05tasks\x12,\n" +
 	"\x12auto_confirm_order\x18\x13 \x01(\x03R\x10autoConfirmOrder\x12\x18\n" +
 	"\adeleted\x18\x16 \x01(\x03R\adeleted\x12\x1a\n" +
 	"\bcategory\x18\x15 \x01(\tR\bcategory\"\xf6\x01\n" +
