@@ -4828,7 +4828,7 @@ message Order {
 
 	// open; closed; canceled
 	//	(see OrderStatusCode)
-	string status = 10;
+	string status = 10; // record.stage
 	int64 closed = 14; // close or canceled time
 
 	string shipping_status = 73;
@@ -8339,6 +8339,44 @@ message Record {
 	string delegate = 146;
 	string delegated_by = 147; // agent id of who delegated
 	int64 delegated_at = 148; // ms
+
+	// order fields
+	string note = 207;
+	int64 issue_date = 262;
+	string shipping_status = 273;
+	string payment_status = 211;
+	float subtotal = 221;
+	int64 fpv_subtotal = 222;
+	float total = 225;
+	int64 fpv_total = 226;
+	float payment_made = 230;
+	int64 fpv_payment_made = 231;
+	string currency = 236;
+
+	float discount_amount = 240;
+	int64 fpv_discount_amount = 241;
+	int64 discount_percentage = 243; // 1234 => 12.34% = 0.1234
+	string discount_type = 251; // amount || percentage
+
+	string pos_id = 244;
+
+	string term_and_condition = 263;
+
+	float total_tax = 265; // computed, override value
+	int64 fpv_total_tax = 266; // computed, override value
+
+	// account currency /order currency (E.g: order currency: VND, acc currency: USD, => currency_rate = 1/20k = 0.00005)
+	float currency_rate = 267;
+	int64 paid_at = 268; // complete paid
+	// string first_paid_order_id = 69;
+
+	string user_confirmation = 270; // confirmed || rejected
+	int64 user_confirmed = 284; // ms
+
+	float total_discount = 271;
+	int64 fpv_total_discount = 272;
+
+	string private_note = 288;
 }
 
 // One merge of source into target. Stored apart from Record, used for history and undo.

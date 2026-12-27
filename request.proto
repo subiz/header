@@ -117,7 +117,8 @@ message PullEventsRequest {
 	common.Context ctx = 1;
 	string account_id = 2;
 
-	// Chosen by the customer, one for each program that pulls. At most 20 per account
+	// Chosen by the customer, one for each program that pulls. At most 20 per account,
+	// 5 new ones per hour, and one request per second for each of them
 	string pull_id = 3;
 
 	// Event types to return, e.g. message_sent. "*" is a wildcard: "conversation_*"
@@ -125,7 +126,7 @@ message PullEventsRequest {
 	// Other events are skipped for good.
 	repeated string types = 4;
 
-	int32 limit = 5; // 1 to 100, 0 means 100
+	int32 limit = 5; // 1 to 1000, 0 means 100
 
 	// PullEvents.cursor of the last page, whose events have all been handled. Empty
 	// when the program starts: the last page is returned again.
