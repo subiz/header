@@ -5187,10 +5187,10 @@ message Product {
 	map<string, Block> i18n_description_block = 70; // (shared) long description generated
 
 	string llm_summary = 71; // @readonly
-	int64 llm_summary_at = 72; // last time the summary was learned, or its document confirmed unchanged
+	int64 llm_summary_at = 72; // last time the summary was learned
 	string llm_summary_trace = 73;
 	string llm_price_summary = 74; // @readonly short price facts by variant, learned from the product document
-	string llm_summary_document_hash = 75; // @readonly hash of the document the summaries were learned from
+	string llm_summary_document_hash = 75; // @readonly learner version and hash of the document the summaries were learned from, e.g. v1:<sha256>
 
 	repeated File attachments = 80;
 	// string category_id = 81;
@@ -8381,6 +8381,12 @@ message Record {
 	int64 fpv_total_discount = 272;
 
 	string private_note = 288;
+
+	// An order's channel is touchpoint.channel, its page touchpoint.source, its salesperson assignee.
+	string cancellation_note = 234;
+	string cancellation_code = 235; // typing_error, user_rejected
+	int64 cancelled_at = 260; // read-only
+	string cancelled_by = 261; // read-only
 }
 
 // One merge of source into target. Stored apart from Record, used for history and undo.
@@ -11020,7 +11026,8 @@ message RecordFilter {
 	string key = 3; // for realtime use
 	// -created, +created, +actived, -actived, +unreplied_at, -unread
 	// records: -updated (default), +updated, -created, +created, +due_at, -due_at, -priority, +priority, +status,
-	// -status. Records without the value (no due date, no priority) come last in both directions; ties by -id.
+	// -status, -total, +total, -balance, +balance (balance: fpv_total - fpv_payment_made). Records without the value
+	// (no due date, no priority) come last in both directions; ties by -id.
 	string order_by = 4;
 	repeated RecordFilterCondition conditions = 5;
 	string anchor = 6;
@@ -11036,7 +11043,7 @@ message RecordFilter {
 	// Also count the matching records per value of this field (Response.record_groups), over the whole filter
 	// result, not only the returned page. Works with count_only (groups only) and with query.
 	// stage, priority, assignee, created_by, tags (a record counts once per tag; no tag = ""), parent_type, due_bucket,
-	// form_id, page_domain, utm_source, utm_medium, utm_campaign
+	// form_id, page_domain, utm_source, utm_medium, utm_campaign, payment_status, shipping_status, pos_id, channel
 	string group_by = 14;
 	// IANA time zone (e.g. Asia/Ho_Chi_Minh) of the requester: where "today" starts for due_bucket conditions and
 	// group_by=due_bucket. Default: the account's time zone.
@@ -11070,6 +11077,8 @@ message RecordStats {
 	int64 num_sla_met_prev_7d = 11;
 	int64 num_sla_total_prev_7d = 12;
 	int64 computed_at = 13; // Unix ms
+	// Orders: what is still to be paid, sum of fpv_total - fpv_payment_made over the unpaid orders not canceled
+	int64 fpv_receivable = 14;
 }
 
 // RecordMgr.ListRecordTypeActivities: the history tab of a record type, newest first, in Response.events with
@@ -11151,7 +11160,7 @@ message RecordCount {
 message RecordFilterCondition {
 	// type, assignee, stage, is_deleted, is_draft, user_id, source_id, due_at, state, created, tags, is_unread, query,
 	// priority, created_by, parent_type, due_bucket, sla, closed, outcome, form_id, page_domain, utm_source,
-	// utm_medium, utm_campaign, is_starred
+	// utm_medium, utm_campaign, is_starred, payment_status, shipping_status, pos_id, channel
 	string key = 3;
 	string op = 4; // contain_one (default), contain_all, not_contain_all, contain_none, is_empty (key=tags: no tag)
 	repeated string tags = 5;
@@ -11209,6 +11218,10 @@ message RecordFilterCondition {
 	repeated string utm_campaigns = 54;
 	// key=is_starred: records the requester starred (its ConversationMember.starred > 0); only true is supported
 	bool is_starred = 55;
+	repeated string payment_statuses = 56; // key=payment_status: exact Record.payment_status (paid, unpaid); "" = none
+	repeated string shipping_statuses = 57; // key=shipping_status: exact Record.shipping_status; "" = none
+	repeated string pos_ids = 58; // key=pos_id: exact Record.pos_id; "" = none
+	repeated string channels = 59; // key=channel: exact Record.touchpoint.channel; "" = none
 }
 
 message RuleAICondition {

@@ -35114,10 +35114,10 @@ type Product struct {
 	NumVariants            int64             `protobuf:"varint,69,opt,name=num_variants,json=numVariants,proto3" json:"num_variants,omitempty"`                                                                                                       // computed, readonly
 	I18NDescriptionBlock   map[string]*Block `protobuf:"bytes,70,rep,name=i18n_description_block,json=i18nDescriptionBlock,proto3" json:"i18n_description_block,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"` // (shared) long description generated
 	LlmSummary             string            `protobuf:"bytes,71,opt,name=llm_summary,json=llmSummary,proto3" json:"llm_summary,omitempty"`                                                                                                           // @readonly
-	LlmSummaryAt           int64             `protobuf:"varint,72,opt,name=llm_summary_at,json=llmSummaryAt,proto3" json:"llm_summary_at,omitempty"`                                                                                                  // last time the summary was learned, or its document confirmed unchanged
+	LlmSummaryAt           int64             `protobuf:"varint,72,opt,name=llm_summary_at,json=llmSummaryAt,proto3" json:"llm_summary_at,omitempty"`                                                                                                  // last time the summary was learned
 	LlmSummaryTrace        string            `protobuf:"bytes,73,opt,name=llm_summary_trace,json=llmSummaryTrace,proto3" json:"llm_summary_trace,omitempty"`
 	LlmPriceSummary        string            `protobuf:"bytes,74,opt,name=llm_price_summary,json=llmPriceSummary,proto3" json:"llm_price_summary,omitempty"`                        // @readonly short price facts by variant, learned from the product document
-	LlmSummaryDocumentHash string            `protobuf:"bytes,75,opt,name=llm_summary_document_hash,json=llmSummaryDocumentHash,proto3" json:"llm_summary_document_hash,omitempty"` // @readonly hash of the document the summaries were learned from
+	LlmSummaryDocumentHash string            `protobuf:"bytes,75,opt,name=llm_summary_document_hash,json=llmSummaryDocumentHash,proto3" json:"llm_summary_document_hash,omitempty"` // @readonly learner version and hash of the document the summaries were learned from, e.g. v1:<sha256>
 	Attachments            []*File           `protobuf:"bytes,80,rep,name=attachments,proto3" json:"attachments,omitempty"`
 	// string category_id = 81;
 	Validity *ProductValidity `protobuf:"bytes,82,opt,name=validity,proto3" json:"validity,omitempty"`
@@ -56410,6 +56410,11 @@ type Record struct {
 	TotalDiscount    float32 `protobuf:"fixed32,271,opt,name=total_discount,json=totalDiscount,proto3" json:"total_discount,omitempty"`
 	FpvTotalDiscount int64   `protobuf:"varint,272,opt,name=fpv_total_discount,json=fpvTotalDiscount,proto3" json:"fpv_total_discount,omitempty"`
 	PrivateNote      string  `protobuf:"bytes,288,opt,name=private_note,json=privateNote,proto3" json:"private_note,omitempty"`
+	// An order's channel is touchpoint.channel, its page touchpoint.source, its salesperson assignee.
+	CancellationNote string `protobuf:"bytes,234,opt,name=cancellation_note,json=cancellationNote,proto3" json:"cancellation_note,omitempty"`
+	CancellationCode string `protobuf:"bytes,235,opt,name=cancellation_code,json=cancellationCode,proto3" json:"cancellation_code,omitempty"` // typing_error, user_rejected
+	CancelledAt      int64  `protobuf:"varint,260,opt,name=cancelled_at,json=cancelledAt,proto3" json:"cancelled_at,omitempty"`               // read-only
+	CancelledBy      string `protobuf:"bytes,261,opt,name=cancelled_by,json=cancelledBy,proto3" json:"cancelled_by,omitempty"`                // read-only
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -57070,6 +57075,34 @@ func (x *Record) GetFpvTotalDiscount() int64 {
 func (x *Record) GetPrivateNote() string {
 	if x != nil {
 		return x.PrivateNote
+	}
+	return ""
+}
+
+func (x *Record) GetCancellationNote() string {
+	if x != nil {
+		return x.CancellationNote
+	}
+	return ""
+}
+
+func (x *Record) GetCancellationCode() string {
+	if x != nil {
+		return x.CancellationCode
+	}
+	return ""
+}
+
+func (x *Record) GetCancelledAt() int64 {
+	if x != nil {
+		return x.CancelledAt
+	}
+	return 0
+}
+
+func (x *Record) GetCancelledBy() string {
+	if x != nil {
+		return x.CancelledBy
 	}
 	return ""
 }
@@ -74928,7 +74961,8 @@ type RecordFilter struct {
 	Key       string                 `protobuf:"bytes,3,opt,name=key,proto3" json:"key,omitempty"` // for realtime use
 	// -created, +created, +actived, -actived, +unreplied_at, -unread
 	// records: -updated (default), +updated, -created, +created, +due_at, -due_at, -priority, +priority, +status,
-	// -status. Records without the value (no due date, no priority) come last in both directions; ties by -id.
+	// -status, -total, +total, -balance, +balance (balance: fpv_total - fpv_payment_made). Records without the value
+	// (no due date, no priority) come last in both directions; ties by -id.
 	OrderBy    string                   `protobuf:"bytes,4,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`
 	Conditions []*RecordFilterCondition `protobuf:"bytes,5,rep,name=conditions,proto3" json:"conditions,omitempty"`
 	Anchor     string                   `protobuf:"bytes,6,opt,name=anchor,proto3" json:"anchor,omitempty"`
@@ -74942,7 +74976,7 @@ type RecordFilter struct {
 	// Also count the matching records per value of this field (Response.record_groups), over the whole filter
 	// result, not only the returned page. Works with count_only (groups only) and with query.
 	// stage, priority, assignee, created_by, tags (a record counts once per tag; no tag = ""), parent_type, due_bucket,
-	// form_id, page_domain, utm_source, utm_medium, utm_campaign
+	// form_id, page_domain, utm_source, utm_medium, utm_campaign, payment_status, shipping_status, pos_id, channel
 	GroupBy string `protobuf:"bytes,14,opt,name=group_by,json=groupBy,proto3" json:"group_by,omitempty"`
 	// IANA time zone (e.g. Asia/Ho_Chi_Minh) of the requester: where "today" starts for due_bucket conditions and
 	// group_by=due_bucket. Default: the account's time zone.
@@ -75161,8 +75195,10 @@ type RecordStats struct {
 	NumSlaMetPrev_7D   int64 `protobuf:"varint,11,opt,name=num_sla_met_prev_7d,json=numSlaMetPrev7d,proto3" json:"num_sla_met_prev_7d,omitempty"`
 	NumSlaTotalPrev_7D int64 `protobuf:"varint,12,opt,name=num_sla_total_prev_7d,json=numSlaTotalPrev7d,proto3" json:"num_sla_total_prev_7d,omitempty"`
 	ComputedAt         int64 `protobuf:"varint,13,opt,name=computed_at,json=computedAt,proto3" json:"computed_at,omitempty"` // Unix ms
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// Orders: what is still to be paid, sum of fpv_total - fpv_payment_made over the unpaid orders not canceled
+	FpvReceivable int64 `protobuf:"varint,14,opt,name=fpv_receivable,json=fpvReceivable,proto3" json:"fpv_receivable,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *RecordStats) Reset() {
@@ -75275,6 +75311,13 @@ func (x *RecordStats) GetNumSlaTotalPrev_7D() int64 {
 func (x *RecordStats) GetComputedAt() int64 {
 	if x != nil {
 		return x.ComputedAt
+	}
+	return 0
+}
+
+func (x *RecordStats) GetFpvReceivable() int64 {
+	if x != nil {
+		return x.FpvReceivable
 	}
 	return 0
 }
@@ -75774,7 +75817,7 @@ type RecordFilterCondition struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// type, assignee, stage, is_deleted, is_draft, user_id, source_id, due_at, state, created, tags, is_unread, query,
 	// priority, created_by, parent_type, due_bucket, sla, closed, outcome, form_id, page_domain, utm_source,
-	// utm_medium, utm_campaign, is_starred
+	// utm_medium, utm_campaign, is_starred, payment_status, shipping_status, pos_id, channel
 	Key               string      `protobuf:"bytes,3,opt,name=key,proto3" json:"key,omitempty"`
 	Op                string      `protobuf:"bytes,4,opt,name=op,proto3" json:"op,omitempty"` // contain_one (default), contain_all, not_contain_all, contain_none, is_empty (key=tags: no tag)
 	Tags              []string    `protobuf:"bytes,5,rep,name=tags,proto3" json:"tags,omitempty"`
@@ -75826,9 +75869,13 @@ type RecordFilterCondition struct {
 	UtmMediums   []string `protobuf:"bytes,53,rep,name=utm_mediums,json=utmMediums,proto3" json:"utm_mediums,omitempty"`
 	UtmCampaigns []string `protobuf:"bytes,54,rep,name=utm_campaigns,json=utmCampaigns,proto3" json:"utm_campaigns,omitempty"`
 	// key=is_starred: records the requester starred (its ConversationMember.starred > 0); only true is supported
-	IsStarred     bool `protobuf:"varint,55,opt,name=is_starred,json=isStarred,proto3" json:"is_starred,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	IsStarred        bool     `protobuf:"varint,55,opt,name=is_starred,json=isStarred,proto3" json:"is_starred,omitempty"`
+	PaymentStatuses  []string `protobuf:"bytes,56,rep,name=payment_statuses,json=paymentStatuses,proto3" json:"payment_statuses,omitempty"`    // key=payment_status: exact Record.payment_status (paid, unpaid); "" = none
+	ShippingStatuses []string `protobuf:"bytes,57,rep,name=shipping_statuses,json=shippingStatuses,proto3" json:"shipping_statuses,omitempty"` // key=shipping_status: exact Record.shipping_status; "" = none
+	PosIds           []string `protobuf:"bytes,58,rep,name=pos_ids,json=posIds,proto3" json:"pos_ids,omitempty"`                               // key=pos_id: exact Record.pos_id; "" = none
+	Channels         []string `protobuf:"bytes,59,rep,name=channels,proto3" json:"channels,omitempty"`                                         // key=channel: exact Record.touchpoint.channel; "" = none
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *RecordFilterCondition) Reset() {
@@ -76139,6 +76186,34 @@ func (x *RecordFilterCondition) GetIsStarred() bool {
 		return x.IsStarred
 	}
 	return false
+}
+
+func (x *RecordFilterCondition) GetPaymentStatuses() []string {
+	if x != nil {
+		return x.PaymentStatuses
+	}
+	return nil
+}
+
+func (x *RecordFilterCondition) GetShippingStatuses() []string {
+	if x != nil {
+		return x.ShippingStatuses
+	}
+	return nil
+}
+
+func (x *RecordFilterCondition) GetPosIds() []string {
+	if x != nil {
+		return x.PosIds
+	}
+	return nil
+}
+
+func (x *RecordFilterCondition) GetChannels() []string {
+	if x != nil {
+		return x.Channels
+	}
+	return nil
 }
 
 type RuleAICondition struct {
@@ -87635,7 +87710,7 @@ const file_header_proto_rawDesc = "" +
 	"\frelationship\x18\x06 \x01(\tR\frelationship\x12\x0e\n" +
 	"\x02by\x18\a \x01(\tR\x02by\x12\"\n" +
 	"\rvia_record_id\x18\b \x01(\tR\vviaRecordId\x12\x18\n" +
-	"\acreated\x18\t \x01(\x03R\acreated\"\xda\x19\n" +
+	"\acreated\x18\t \x01(\x03R\acreated\"\xfe\x1a\n" +
 	"\x06Record\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
 	"\n" +
@@ -87742,7 +87817,11 @@ const file_header_proto_rawDesc = "" +
 	"\x0euser_confirmed\x18\x9c\x02 \x01(\x03R\ruserConfirmed\x12&\n" +
 	"\x0etotal_discount\x18\x8f\x02 \x01(\x02R\rtotalDiscount\x12-\n" +
 	"\x12fpv_total_discount\x18\x90\x02 \x01(\x03R\x10fpvTotalDiscount\x12\"\n" +
-	"\fprivate_note\x18\xa0\x02 \x01(\tR\vprivateNote\"\x8f\x03\n" +
+	"\fprivate_note\x18\xa0\x02 \x01(\tR\vprivateNote\x12,\n" +
+	"\x11cancellation_note\x18\xea\x01 \x01(\tR\x10cancellationNote\x12,\n" +
+	"\x11cancellation_code\x18\xeb\x01 \x01(\tR\x10cancellationCode\x12\"\n" +
+	"\fcancelled_at\x18\x84\x02 \x01(\x03R\vcancelledAt\x12\"\n" +
+	"\fcancelled_by\x18\x85\x02 \x01(\tR\vcancelledBy\"\x8f\x03\n" +
 	"\vRecordMerge\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
 	"\n" +
@@ -89892,7 +89971,7 @@ const file_header_proto_rawDesc = "" +
 	"\x11RecordFilterGroup\x12\x10\n" +
 	"\x03key\x18\x02 \x01(\tR\x03key\x12\x14\n" +
 	"\x05total\x18\x03 \x01(\x03R\x05total\x12(\n" +
-	"\x10total_amount_fpv\x18\x04 \x01(\x03R\x0etotalAmountFpv\"\xfa\x03\n" +
+	"\x10total_amount_fpv\x18\x04 \x01(\x03R\x0etotalAmountFpv\"\xa1\x04\n" +
 	"\vRecordStats\x12\x17\n" +
 	"\atype_id\x18\x02 \x01(\tR\x06typeId\x12\x19\n" +
 	"\bnum_open\x18\x03 \x01(\x03R\anumOpen\x123\n" +
@@ -89907,7 +89986,8 @@ const file_header_proto_rawDesc = "" +
 	"\x13num_sla_met_prev_7d\x18\v \x01(\x03R\x0fnumSlaMetPrev7d\x120\n" +
 	"\x15num_sla_total_prev_7d\x18\f \x01(\x03R\x11numSlaTotalPrev7d\x12\x1f\n" +
 	"\vcomputed_at\x18\r \x01(\x03R\n" +
-	"computedAt\"\xb1\x01\n" +
+	"computedAt\x12%\n" +
+	"\x0efpv_receivable\x18\x0e \x01(\x03R\rfpvReceivable\"\xb1\x01\n" +
 	"\x1fListRecordTypeActivitiesRequest\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
 	"\n" +
@@ -89952,7 +90032,8 @@ const file_header_proto_rawDesc = "" +
 	"\vnum_unreads\x18\x03 \x01(\x03R\n" +
 	"numUnreads\x120\n" +
 	"\x14num_assigned_unreads\x18\x04 \x01(\x03R\x12numAssignedUnreads\x12\x1b\n" +
-	"\tnum_queue\x18\x05 \x01(\x03R\bnumQueue\"\xd0\t\n" +
+	"\tnum_queue\x18\x05 \x01(\x03R\bnumQueue\"\xdd\n" +
+	"\n" +
 	"\x15RecordFilterCondition\x12\x10\n" +
 	"\x03key\x18\x03 \x01(\tR\x03key\x12\x0e\n" +
 	"\x02op\x18\x04 \x01(\tR\x02op\x12\x12\n" +
@@ -90006,7 +90087,11 @@ const file_header_proto_rawDesc = "" +
 	"utmMediums\x12#\n" +
 	"\rutm_campaigns\x186 \x03(\tR\futmCampaigns\x12\x1d\n" +
 	"\n" +
-	"is_starred\x187 \x01(\bR\tisStarred\"\x9a\x01\n" +
+	"is_starred\x187 \x01(\bR\tisStarred\x12)\n" +
+	"\x10payment_statuses\x188 \x03(\tR\x0fpaymentStatuses\x12+\n" +
+	"\x11shipping_statuses\x189 \x03(\tR\x10shippingStatuses\x12\x17\n" +
+	"\apos_ids\x18: \x03(\tR\x06posIds\x12\x1a\n" +
+	"\bchannels\x18; \x03(\tR\bchannels\"\x9a\x01\n" +
 	"\x0fRuleAICondition\x12\x16\n" +
 	"\x06signal\x18\x01 \x01(\tR\x06signal\x12\x1a\n" +
 	"\boperator\x18\x02 \x01(\tR\boperator\x12\x14\n" +
