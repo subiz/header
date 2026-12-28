@@ -32585,6 +32585,19 @@ type OrderMetric struct {
 	UnconfirmedCount       int64                  `protobuf:"varint,76,opt,name=unconfirmed_count,json=unconfirmedCount,proto3" json:"unconfirmed_count,omitempty"`
 	UnconfirmedFpvTotalSum int64                  `protobuf:"varint,77,opt,name=unconfirmed_fpv_total_sum,json=unconfirmedFpvTotalSum,proto3" json:"unconfirmed_fpv_total_sum,omitempty"` // derived
 	Category               string                 `protobuf:"bytes,82,opt,name=category,proto3" json:"category,omitempty"`
+	// Set when the request has dims: the dim this row is of.
+	Dim          string `protobuf:"bytes,83,opt,name=dim,proto3" json:"dim,omitempty"`
+	Tag          string `protobuf:"bytes,84,opt,name=tag,proto3" json:"tag,omitempty"`                                       // dim tag: a tag id, "" = the orders without a tag
+	CustomerType string `protobuf:"bytes,85,opt,name=customer_type,json=customerType,proto3" json:"customer_type,omitempty"` // dim customer_type: new (the customer's first order is in the range) or returning
+	// The sums below leave out canceled orders. In a product or category row they are of the lines of that product,
+	// which share the total of their order by their value.
+	DeliveredCount         int64 `protobuf:"varint,86,opt,name=delivered_count,json=deliveredCount,proto3" json:"delivered_count,omitempty"` // shipping_status delivery_success, buyer_pickup or not_required
+	DeliveredFpvTotalSum   int64 `protobuf:"varint,87,opt,name=delivered_fpv_total_sum,json=deliveredFpvTotalSum,proto3" json:"delivered_fpv_total_sum,omitempty"`
+	QuantitySum            int64 `protobuf:"varint,88,opt,name=quantity_sum,json=quantitySum,proto3" json:"quantity_sum,omitempty"`                                // units sold
+	FpvCollectedSum        int64 `protobuf:"varint,89,opt,name=fpv_collected_sum,json=fpvCollectedSum,proto3" json:"fpv_collected_sum,omitempty"`                  // paid, at most the total of each order
+	FpvDeliveredOwingSum   int64 `protobuf:"varint,90,opt,name=fpv_delivered_owing_sum,json=fpvDeliveredOwingSum,proto3" json:"fpv_delivered_owing_sum,omitempty"` // delivered, still to pay
+	DeliveredOwingCount    int64 `protobuf:"varint,91,opt,name=delivered_owing_count,json=deliveredOwingCount,proto3" json:"delivered_owing_count,omitempty"`
+	FpvUndeliveredOwingSum int64 `protobuf:"varint,92,opt,name=fpv_undelivered_owing_sum,json=fpvUndeliveredOwingSum,proto3" json:"fpv_undelivered_owing_sum,omitempty"` // not delivered yet, still to pay
 	unknownFields          protoimpl.UnknownFields
 	sizeCache              protoimpl.SizeCache
 }
@@ -32855,6 +32868,76 @@ func (x *OrderMetric) GetCategory() string {
 		return x.Category
 	}
 	return ""
+}
+
+func (x *OrderMetric) GetDim() string {
+	if x != nil {
+		return x.Dim
+	}
+	return ""
+}
+
+func (x *OrderMetric) GetTag() string {
+	if x != nil {
+		return x.Tag
+	}
+	return ""
+}
+
+func (x *OrderMetric) GetCustomerType() string {
+	if x != nil {
+		return x.CustomerType
+	}
+	return ""
+}
+
+func (x *OrderMetric) GetDeliveredCount() int64 {
+	if x != nil {
+		return x.DeliveredCount
+	}
+	return 0
+}
+
+func (x *OrderMetric) GetDeliveredFpvTotalSum() int64 {
+	if x != nil {
+		return x.DeliveredFpvTotalSum
+	}
+	return 0
+}
+
+func (x *OrderMetric) GetQuantitySum() int64 {
+	if x != nil {
+		return x.QuantitySum
+	}
+	return 0
+}
+
+func (x *OrderMetric) GetFpvCollectedSum() int64 {
+	if x != nil {
+		return x.FpvCollectedSum
+	}
+	return 0
+}
+
+func (x *OrderMetric) GetFpvDeliveredOwingSum() int64 {
+	if x != nil {
+		return x.FpvDeliveredOwingSum
+	}
+	return 0
+}
+
+func (x *OrderMetric) GetDeliveredOwingCount() int64 {
+	if x != nil {
+		return x.DeliveredOwingCount
+	}
+	return 0
+}
+
+func (x *OrderMetric) GetFpvUndeliveredOwingSum() int64 {
+	if x != nil {
+		return x.FpvUndeliveredOwingSum
+	}
+	return 0
 }
 
 type Orders struct {
@@ -49660,11 +49743,14 @@ type ProductCollection struct {
 	Name      string                 `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`
 	Visiblity string                 `protobuf:"bytes,5,opt,name=visiblity,proto3" json:"visiblity,omitempty"` // public || unpublished
 	// string code = 6;
-	ProductIds    []string `protobuf:"bytes,7,rep,name=product_ids,json=productIds,proto3" json:"product_ids,omitempty"` // product ids
-	Created       int64    `protobuf:"varint,11,opt,name=created,proto3" json:"created,omitempty"`
-	CreatedBy     string   `protobuf:"bytes,12,opt,name=created_by,json=createdBy,proto3" json:"created_by,omitempty"`
-	Updated       int64    `protobuf:"varint,13,opt,name=updated,proto3" json:"updated,omitempty"`
-	UpdatedBy     string   `protobuf:"bytes,14,opt,name=updated_by,json=updatedBy,proto3" json:"updated_by,omitempty"`
+	ProductIds []string `protobuf:"bytes,7,rep,name=product_ids,json=productIds,proto3" json:"product_ids,omitempty"` // product ids
+	Created    int64    `protobuf:"varint,11,opt,name=created,proto3" json:"created,omitempty"`
+	CreatedBy  string   `protobuf:"bytes,12,opt,name=created_by,json=createdBy,proto3" json:"created_by,omitempty"`
+	Updated    int64    `protobuf:"varint,13,opt,name=updated,proto3" json:"updated,omitempty"`
+	UpdatedBy  string   `protobuf:"bytes,14,opt,name=updated_by,json=updatedBy,proto3" json:"updated_by,omitempty"`
+	// Unix ms when the collection was pinned to the sidebar of the dashboard, 0 = not pinned. Pinned collections show
+	// in the order they were pinned; the client sets it.
+	Pinned        int64 `protobuf:"varint,15,opt,name=pinned,proto3" json:"pinned,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -49767,6 +49853,13 @@ func (x *ProductCollection) GetUpdatedBy() string {
 		return x.UpdatedBy
 	}
 	return ""
+}
+
+func (x *ProductCollection) GetPinned() int64 {
+	if x != nil {
+		return x.Pinned
+	}
+	return 0
 }
 
 type ZaloCallConsent struct {
@@ -74556,8 +74649,12 @@ type RecordStats struct {
 	ComputedAt         int64 `protobuf:"varint,13,opt,name=computed_at,json=computedAt,proto3" json:"computed_at,omitempty"` // Unix ms
 	// Orders: what is still to be paid, sum of fpv_total - fpv_payment_made over the unpaid orders not canceled
 	FpvReceivable int64 `protobuf:"varint,14,opt,name=fpv_receivable,json=fpvReceivable,proto3" json:"fpv_receivable,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// Orders, "Doanh thu (7 ngày)": sum of fpv_total over the orders created in the last 7 days of the request's
+	// timezone, today included, canceled ones left out (key=created + the stages other than canceled)
+	FpvRevenue_7D     int64 `protobuf:"varint,15,opt,name=fpv_revenue_7d,json=fpvRevenue7d,proto3" json:"fpv_revenue_7d,omitempty"`
+	FpvRevenuePrev_7D int64 `protobuf:"varint,16,opt,name=fpv_revenue_prev_7d,json=fpvRevenuePrev7d,proto3" json:"fpv_revenue_prev_7d,omitempty"` // the same for the 7 days before
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *RecordStats) Reset() {
@@ -74677,6 +74774,20 @@ func (x *RecordStats) GetComputedAt() int64 {
 func (x *RecordStats) GetFpvReceivable() int64 {
 	if x != nil {
 		return x.FpvReceivable
+	}
+	return 0
+}
+
+func (x *RecordStats) GetFpvRevenue_7D() int64 {
+	if x != nil {
+		return x.FpvRevenue_7D
+	}
+	return 0
+}
+
+func (x *RecordStats) GetFpvRevenuePrev_7D() int64 {
+	if x != nil {
+		return x.FpvRevenuePrev_7D
 	}
 	return 0
 }
@@ -75228,8 +75339,10 @@ type RecordFilterCondition struct {
 	UtmMediums   []string `protobuf:"bytes,53,rep,name=utm_mediums,json=utmMediums,proto3" json:"utm_mediums,omitempty"`
 	UtmCampaigns []string `protobuf:"bytes,54,rep,name=utm_campaigns,json=utmCampaigns,proto3" json:"utm_campaigns,omitempty"`
 	// key=is_starred: records the requester starred (its ConversationMember.starred > 0); only true is supported
-	IsStarred        bool     `protobuf:"varint,55,opt,name=is_starred,json=isStarred,proto3" json:"is_starred,omitempty"`
-	PaymentStatuses  []string `protobuf:"bytes,56,rep,name=payment_statuses,json=paymentStatuses,proto3" json:"payment_statuses,omitempty"`    // key=payment_status: exact Record.payment_status (paid, unpaid); "" = none
+	IsStarred bool `protobuf:"varint,55,opt,name=is_starred,json=isStarred,proto3" json:"is_starred,omitempty"`
+	// key=payment_status: paid, partial (unpaid with a part received) or unpaid (nothing received); "" = none.
+	// Record.payment_status itself stays paid or unpaid.
+	PaymentStatuses  []string `protobuf:"bytes,56,rep,name=payment_statuses,json=paymentStatuses,proto3" json:"payment_statuses,omitempty"`
 	ShippingStatuses []string `protobuf:"bytes,57,rep,name=shipping_statuses,json=shippingStatuses,proto3" json:"shipping_statuses,omitempty"` // key=shipping_status: exact Record.shipping_status; "" = none
 	PosIds           []string `protobuf:"bytes,58,rep,name=pos_ids,json=posIds,proto3" json:"pos_ids,omitempty"`                               // key=pos_id: exact Record.pos_id; "" = none
 	Channels         []string `protobuf:"bytes,59,rep,name=channels,proto3" json:"channels,omitempty"`                                         // key=channel: exact Record.touchpoint.channel; "" = none
@@ -84279,7 +84392,7 @@ const file_header_proto_rawDesc = "" +
 	"\n" +
 	"\x06active\x10\x00\x12\n" +
 	"\n" +
-	"\x06failed\x10\x01\"\xed\t\n" +
+	"\x06failed\x10\x01\"\x8b\r\n" +
 	"\vOrderMetric\x12\x1d\n" +
 	"\n" +
 	"account_id\x18\x02 \x01(\tR\taccountId\x12\x16\n" +
@@ -84323,7 +84436,17 @@ const file_header_proto_rawDesc = "" +
 	"\x12open_fpv_total_sum\x18K \x01(\x03R\x0fopenFpvTotalSum\x12+\n" +
 	"\x11unconfirmed_count\x18L \x01(\x03R\x10unconfirmedCount\x129\n" +
 	"\x19unconfirmed_fpv_total_sum\x18M \x01(\x03R\x16unconfirmedFpvTotalSum\x12\x1a\n" +
-	"\bcategory\x18R \x01(\tR\bcategory\"\xb8\x02\n" +
+	"\bcategory\x18R \x01(\tR\bcategory\x12\x10\n" +
+	"\x03dim\x18S \x01(\tR\x03dim\x12\x10\n" +
+	"\x03tag\x18T \x01(\tR\x03tag\x12#\n" +
+	"\rcustomer_type\x18U \x01(\tR\fcustomerType\x12'\n" +
+	"\x0fdelivered_count\x18V \x01(\x03R\x0edeliveredCount\x125\n" +
+	"\x17delivered_fpv_total_sum\x18W \x01(\x03R\x14deliveredFpvTotalSum\x12!\n" +
+	"\fquantity_sum\x18X \x01(\x03R\vquantitySum\x12*\n" +
+	"\x11fpv_collected_sum\x18Y \x01(\x03R\x0ffpvCollectedSum\x125\n" +
+	"\x17fpv_delivered_owing_sum\x18Z \x01(\x03R\x14fpvDeliveredOwingSum\x122\n" +
+	"\x15delivered_owing_count\x18[ \x01(\x03R\x13deliveredOwingCount\x129\n" +
+	"\x19fpv_undelivered_owing_sum\x18\\ \x01(\x03R\x16fpvUndeliveredOwingSum\"\xb8\x02\n" +
 	"\x06Orders\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
 	"\n" +
@@ -86327,7 +86450,7 @@ const file_header_proto_rawDesc = "" +
 	"\n" +
 	"datapoints\x18\b \x03(\x03R\n" +
 	"datapoints\x12\x16\n" +
-	"\x06labels\x18\t \x03(\tR\x06labels\"\xaa\x02\n" +
+	"\x06labels\x18\t \x03(\tR\x06labels\"\xc2\x02\n" +
 	"\x11ProductCollection\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
 	"\n" +
@@ -86342,7 +86465,8 @@ const file_header_proto_rawDesc = "" +
 	"created_by\x18\f \x01(\tR\tcreatedBy\x12\x18\n" +
 	"\aupdated\x18\r \x01(\x03R\aupdated\x12\x1d\n" +
 	"\n" +
-	"updated_by\x18\x0e \x01(\tR\tupdatedBy\"S\n" +
+	"updated_by\x18\x0e \x01(\tR\tupdatedBy\x12\x16\n" +
+	"\x06pinned\x18\x0f \x01(\x03R\x06pinned\"S\n" +
 	"\x0fZaloCallConsent\x12\x12\n" +
 	"\x04code\x18\x02 \x01(\x03R\x04code\x12,\n" +
 	"\amessage\x18\x04 \x01(\v2\x12.header.I18nStringR\amessage\"\xbc\x04\n" +
@@ -89262,7 +89386,7 @@ const file_header_proto_rawDesc = "" +
 	"\x11RecordFilterGroup\x12\x10\n" +
 	"\x03key\x18\x02 \x01(\tR\x03key\x12\x14\n" +
 	"\x05total\x18\x03 \x01(\x03R\x05total\x12(\n" +
-	"\x10total_amount_fpv\x18\x04 \x01(\x03R\x0etotalAmountFpv\"\xa1\x04\n" +
+	"\x10total_amount_fpv\x18\x04 \x01(\x03R\x0etotalAmountFpv\"\xf6\x04\n" +
 	"\vRecordStats\x12\x17\n" +
 	"\atype_id\x18\x02 \x01(\tR\x06typeId\x12\x19\n" +
 	"\bnum_open\x18\x03 \x01(\x03R\anumOpen\x123\n" +
@@ -89278,7 +89402,9 @@ const file_header_proto_rawDesc = "" +
 	"\x15num_sla_total_prev_7d\x18\f \x01(\x03R\x11numSlaTotalPrev7d\x12\x1f\n" +
 	"\vcomputed_at\x18\r \x01(\x03R\n" +
 	"computedAt\x12%\n" +
-	"\x0efpv_receivable\x18\x0e \x01(\x03R\rfpvReceivable\"\xb1\x01\n" +
+	"\x0efpv_receivable\x18\x0e \x01(\x03R\rfpvReceivable\x12$\n" +
+	"\x0efpv_revenue_7d\x18\x0f \x01(\x03R\ffpvRevenue7d\x12-\n" +
+	"\x13fpv_revenue_prev_7d\x18\x10 \x01(\x03R\x10fpvRevenuePrev7d\"\xb1\x01\n" +
 	"\x1fListRecordTypeActivitiesRequest\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
 	"\n" +

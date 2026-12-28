@@ -3647,8 +3647,12 @@ type OrderMetricsRequest struct {
 	NotBusinessHours   *account.BusinessHours `protobuf:"bytes,24,opt,name=not_business_hours,json=notBusinessHours,proto3" json:"not_business_hours,omitempty"`
 	CreatedHourFrom    int64                  `protobuf:"varint,25,opt,name=created_hour_from,json=createdHourFrom,proto3" json:"created_hour_from,omitempty"`
 	CreatedHourTo      int64                  `protobuf:"varint,26,opt,name=created_hour_to,json=createdHourTo,proto3" json:"created_hour_to,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// Several dims in one call, in place of dim: each metric then names its dim. Besides the values of dim:
+	// date_channel (a row per day and channel), tag, customer_type.
+	Dims          []string `protobuf:"bytes,27,rep,name=dims,proto3" json:"dims,omitempty"`
+	Tags          []string `protobuf:"bytes,28,rep,name=tags,proto3" json:"tags,omitempty"` // or: orders with one of these tag ids; "" = orders without a tag
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *OrderMetricsRequest) Reset() {
@@ -3798,6 +3802,20 @@ func (x *OrderMetricsRequest) GetCreatedHourTo() int64 {
 		return x.CreatedHourTo
 	}
 	return 0
+}
+
+func (x *OrderMetricsRequest) GetDims() []string {
+	if x != nil {
+		return x.Dims
+	}
+	return nil
+}
+
+func (x *OrderMetricsRequest) GetTags() []string {
+	if x != nil {
+		return x.Tags
+	}
+	return nil
 }
 
 type ListProductBuyerIdsRequest struct {
@@ -11218,7 +11236,7 @@ const file_request_proto_rawDesc = "" +
 	" \x01(\x03R\tmaxHeight\x12\x1b\n" +
 	"\tmax_width\x18\v \x01(\x03R\bmaxWidth\x12\x1a\n" +
 	"\bcategory\x18\f \x01(\tR\bcategory\x12\x14\n" +
-	"\x05force\x18\r \x01(\x03R\x05force\"\x8f\x05\n" +
+	"\x05force\x18\r \x01(\x03R\x05force\"\xb7\x05\n" +
 	"\x13OrderMetricsRequest\x12\x10\n" +
 	"\x03dim\x18\x02 \x01(\tR\x03dim\x12\x0e\n" +
 	"\x02tz\x18\x03 \x01(\x05R\x02tz\x12\x1d\n" +
@@ -11240,7 +11258,9 @@ const file_request_proto_rawDesc = "" +
 	"\x0ebusiness_hours\x18\x17 \x01(\v2\x16.account.BusinessHoursR\rbusinessHours\x12D\n" +
 	"\x12not_business_hours\x18\x18 \x01(\v2\x16.account.BusinessHoursR\x10notBusinessHours\x12*\n" +
 	"\x11created_hour_from\x18\x19 \x01(\x03R\x0fcreatedHourFrom\x12&\n" +
-	"\x0fcreated_hour_to\x18\x1a \x01(\x03R\rcreatedHourTo\"\xb2\x01\n" +
+	"\x0fcreated_hour_to\x18\x1a \x01(\x03R\rcreatedHourTo\x12\x12\n" +
+	"\x04dims\x18\x1b \x03(\tR\x04dims\x12\x12\n" +
+	"\x04tags\x18\x1c \x03(\tR\x04tags\"\xb2\x01\n" +
 	"\x1aListProductBuyerIdsRequest\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
 	"\n" +

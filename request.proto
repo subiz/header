@@ -475,6 +475,10 @@ message OrderMetricsRequest {
 	account.BusinessHours not_business_hours = 24;
 	int64 created_hour_from = 25;
 	int64 created_hour_to = 26;
+	// Several dims in one call, in place of dim: each metric then names its dim. Besides the values of dim:
+	// date_channel (a row per day and channel), tag, customer_type.
+	repeated string dims = 27;
+	repeated string tags = 28; // or: orders with one of these tag ids; "" = orders without a tag
 }
 
 message ListProductBuyerIdsRequest {
