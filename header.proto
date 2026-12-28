@@ -4780,6 +4780,25 @@ message OrderMetric {
 	int64 unconfirmed_fpv_total_sum = 77; // derived
 
 	string category = 82;
+
+	// Set when the request has dims: the dim this row is of.
+	string dim = 83;
+	string tag = 84; // dim tag: a tag id, "" = the orders without a tag
+	string customer_type = 85; // dim customer_type: new (the customer's first order is in the range) or returning
+
+	// The sums below leave out canceled orders. With dims, a product or category row has the share of its lines in
+	// the total of their order (by line value), so that the rows add up to the revenue.
+	int64 delivered_count = 86; // shipping_status delivery_success, buyer_pickup or not_required
+	int64 delivered_fpv_total_sum = 87;
+	int64 quantity_sum = 88;       // units sold
+	int64 fpv_collected_sum = 89;  // received, at most the total of each order
+	// What is left to pay: fpv_total_sum - canceled_fpv_total_sum = collected + cod_pending + debt + undelivered_owing
+	int64 fpv_cod_pending_sum = 90; // delivered, payment method cod: the carrier still holds the money
+	int64 cod_pending_count = 91;
+	int64 cod_pending_oldest = 92; // Unix ms: when the oldest of them was issued
+	int64 fpv_debt_sum = 93;       // delivered, any other payment method: the customer owes it
+	int64 debt_count = 94;
+	int64 fpv_undelivered_owing_sum = 95; // not delivered yet
 }
 
 message Orders {
@@ -7326,6 +7345,9 @@ message ProductCollection {
 
 	int64 updated = 13;
 	string updated_by = 14;
+	// Unix ms when the collection was pinned to the sidebar of the dashboard, 0 = not pinned. Pinned collections show
+	// in the order they were pinned; the client sets it.
+	int64 pinned = 15;
 }
 
 message ZaloCallConsent {
@@ -11005,6 +11027,10 @@ message RecordStats {
 	int64 computed_at = 13; // Unix ms
 	// Orders: what is still to be paid, sum of fpv_total - fpv_payment_made over the unpaid orders not canceled
 	int64 fpv_receivable = 14;
+	// Orders, "Doanh thu (7 ngày)": sum of fpv_total over the orders created in the last 7 days (the window of
+	// num_completed_7d), canceled ones left out (key=created + the stages other than canceled)
+	int64 fpv_revenue_7d = 15;
+	int64 fpv_revenue_prev_7d = 16; // the same for the 7 days before
 }
 
 // RecordMgr.ListRecordTypeActivities: the history tab of a record type, newest first, in Response.events with
@@ -11144,7 +11170,9 @@ message RecordFilterCondition {
 	repeated string utm_campaigns = 54;
 	// key=is_starred: records the requester starred (its ConversationMember.starred > 0); only true is supported
 	bool is_starred = 55;
-	repeated string payment_statuses = 56; // key=payment_status: exact Record.payment_status (paid, unpaid); "" = none
+	// key=payment_status: paid, partial (unpaid with a part received) or unpaid (nothing received); "" = none.
+	// Record.payment_status itself stays paid or unpaid.
+	repeated string payment_statuses = 56;
 	repeated string shipping_statuses = 57; // key=shipping_status: exact Record.shipping_status; "" = none
 	repeated string pos_ids = 58; // key=pos_id: exact Record.pos_id; "" = none
 	repeated string channels = 59; // key=channel: exact Record.touchpoint.channel; "" = none

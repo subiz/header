@@ -29695,19 +29695,11 @@ const (
 	Proder_HandleHaravanWebhook_FullMethodName       = "/header.Proder/HandleHaravanWebhook"
 	Proder_ListProductCategories_FullMethodName      = "/header.Proder/ListProductCategories"
 	Proder_SearchProducts_FullMethodName             = "/header.Proder/SearchProducts"
-	Proder_ListProductBuyerIds_FullMethodName        = "/header.Proder/ListProductBuyerIds"
-	Proder_ListBuyerIdsByOrderValue_FullMethodName   = "/header.Proder/ListBuyerIdsByOrderValue"
-	Proder_CountOrders2_FullMethodName               = "/header.Proder/CountOrders2"
-	Proder_ImportOrders_FullMethodName               = "/header.Proder/ImportOrders"
 	Proder_MakeOrderPayment_FullMethodName           = "/header.Proder/MakeOrderPayment"
 	Proder_UpdatePurchase_FullMethodName             = "/header.Proder/UpdatePurchase"
 	Proder_CancelPurchase_FullMethodName             = "/header.Proder/CancelPurchase"
 	Proder_ListOrderBills_FullMethodName             = "/header.Proder/ListOrderBills"
 	Proder_SyncShopeeProducts_FullMethodName         = "/header.Proder/SyncShopeeProducts"
-	Proder_TagOrder_FullMethodName                   = "/header.Proder/TagOrder"
-	Proder_UntagOrder_FullMethodName                 = "/header.Proder/UntagOrder"
-	Proder_ReportOrder_FullMethodName                = "/header.Proder/ReportOrder"
-	Proder_MoveOrderToPrimary_FullMethodName         = "/header.Proder/MoveOrderToPrimary"
 )
 
 // ProderClient is the client API for Proder service.
@@ -29767,23 +29759,12 @@ type ProderClient interface {
 	HandleHaravanWebhook(ctx context.Context, in *HaravanWebhookRequest, opts ...grpc.CallOption) (*Empty, error)
 	ListProductCategories(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*ProductCategories, error)
 	SearchProducts(ctx context.Context, in *ProductSearchRequest, opts ...grpc.CallOption) (*ProductStoreResult, error)
-	// Lists distinct Order.user.id values with a matching purchase across the account's order history. An empty response anchor marks the last page.
-	ListProductBuyerIds(ctx context.Context, in *ListProductBuyerIdsRequest, opts ...grpc.CallOption) (*Ids, error)
-	// Lists distinct Order.user.id values from non-draft open or closed orders whose total matches order_value.
-	// Searches the account's full order history. An empty response anchor marks the last page.
-	ListBuyerIdsByOrderValue(ctx context.Context, in *ListBuyerIdsByOrderValueRequest, opts ...grpc.CallOption) (*Ids, error)
-	CountOrders2(ctx context.Context, in *CountOrdersRequest, opts ...grpc.CallOption) (*CountOrdersResponse, error)
-	ImportOrders(ctx context.Context, in *Orders, opts ...grpc.CallOption) (*Orders, error)
 	// fire order_updated, order_event_updated
 	MakeOrderPayment(ctx context.Context, in *Bill, opts ...grpc.CallOption) (*Response, error)
 	UpdatePurchase(ctx context.Context, in *Bill, opts ...grpc.CallOption) (*Response, error)
 	CancelPurchase(ctx context.Context, in *Bill, opts ...grpc.CallOption) (*Response, error)
 	ListOrderBills(ctx context.Context, in *BillsRequest, opts ...grpc.CallOption) (*Response, error)
 	SyncShopeeProducts(ctx context.Context, in *ShopeeSyncProductRequest, opts ...grpc.CallOption) (*ShopeeSyncProductResponse, error)
-	TagOrder(ctx context.Context, in *TagRequest, opts ...grpc.CallOption) (*Empty, error)
-	UntagOrder(ctx context.Context, in *TagRequest, opts ...grpc.CallOption) (*Empty, error)
-	ReportOrder(ctx context.Context, in *OrderMetricsRequest, opts ...grpc.CallOption) (*Orders, error)
-	MoveOrderToPrimary(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*Empty, error)
 }
 
 type proderClient struct {
@@ -30324,46 +30305,6 @@ func (c *proderClient) SearchProducts(ctx context.Context, in *ProductSearchRequ
 	return out, nil
 }
 
-func (c *proderClient) ListProductBuyerIds(ctx context.Context, in *ListProductBuyerIdsRequest, opts ...grpc.CallOption) (*Ids, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Ids)
-	err := c.cc.Invoke(ctx, Proder_ListProductBuyerIds_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *proderClient) ListBuyerIdsByOrderValue(ctx context.Context, in *ListBuyerIdsByOrderValueRequest, opts ...grpc.CallOption) (*Ids, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Ids)
-	err := c.cc.Invoke(ctx, Proder_ListBuyerIdsByOrderValue_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *proderClient) CountOrders2(ctx context.Context, in *CountOrdersRequest, opts ...grpc.CallOption) (*CountOrdersResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(CountOrdersResponse)
-	err := c.cc.Invoke(ctx, Proder_CountOrders2_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *proderClient) ImportOrders(ctx context.Context, in *Orders, opts ...grpc.CallOption) (*Orders, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Orders)
-	err := c.cc.Invoke(ctx, Proder_ImportOrders_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *proderClient) MakeOrderPayment(ctx context.Context, in *Bill, opts ...grpc.CallOption) (*Response, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Response)
@@ -30408,46 +30349,6 @@ func (c *proderClient) SyncShopeeProducts(ctx context.Context, in *ShopeeSyncPro
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ShopeeSyncProductResponse)
 	err := c.cc.Invoke(ctx, Proder_SyncShopeeProducts_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *proderClient) TagOrder(ctx context.Context, in *TagRequest, opts ...grpc.CallOption) (*Empty, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Empty)
-	err := c.cc.Invoke(ctx, Proder_TagOrder_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *proderClient) UntagOrder(ctx context.Context, in *TagRequest, opts ...grpc.CallOption) (*Empty, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Empty)
-	err := c.cc.Invoke(ctx, Proder_UntagOrder_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *proderClient) ReportOrder(ctx context.Context, in *OrderMetricsRequest, opts ...grpc.CallOption) (*Orders, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Orders)
-	err := c.cc.Invoke(ctx, Proder_ReportOrder_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *proderClient) MoveOrderToPrimary(ctx context.Context, in *Ids, opts ...grpc.CallOption) (*Empty, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Empty)
-	err := c.cc.Invoke(ctx, Proder_MoveOrderToPrimary_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -30511,23 +30412,12 @@ type ProderServer interface {
 	HandleHaravanWebhook(context.Context, *HaravanWebhookRequest) (*Empty, error)
 	ListProductCategories(context.Context, *Ids) (*ProductCategories, error)
 	SearchProducts(context.Context, *ProductSearchRequest) (*ProductStoreResult, error)
-	// Lists distinct Order.user.id values with a matching purchase across the account's order history. An empty response anchor marks the last page.
-	ListProductBuyerIds(context.Context, *ListProductBuyerIdsRequest) (*Ids, error)
-	// Lists distinct Order.user.id values from non-draft open or closed orders whose total matches order_value.
-	// Searches the account's full order history. An empty response anchor marks the last page.
-	ListBuyerIdsByOrderValue(context.Context, *ListBuyerIdsByOrderValueRequest) (*Ids, error)
-	CountOrders2(context.Context, *CountOrdersRequest) (*CountOrdersResponse, error)
-	ImportOrders(context.Context, *Orders) (*Orders, error)
 	// fire order_updated, order_event_updated
 	MakeOrderPayment(context.Context, *Bill) (*Response, error)
 	UpdatePurchase(context.Context, *Bill) (*Response, error)
 	CancelPurchase(context.Context, *Bill) (*Response, error)
 	ListOrderBills(context.Context, *BillsRequest) (*Response, error)
 	SyncShopeeProducts(context.Context, *ShopeeSyncProductRequest) (*ShopeeSyncProductResponse, error)
-	TagOrder(context.Context, *TagRequest) (*Empty, error)
-	UntagOrder(context.Context, *TagRequest) (*Empty, error)
-	ReportOrder(context.Context, *OrderMetricsRequest) (*Orders, error)
-	MoveOrderToPrimary(context.Context, *Ids) (*Empty, error)
 	mustEmbedUnimplementedProderServer()
 }
 
@@ -30697,18 +30587,6 @@ func (UnimplementedProderServer) ListProductCategories(context.Context, *Ids) (*
 func (UnimplementedProderServer) SearchProducts(context.Context, *ProductSearchRequest) (*ProductStoreResult, error) {
 	return nil, status.Error(codes.Unimplemented, "method SearchProducts not implemented")
 }
-func (UnimplementedProderServer) ListProductBuyerIds(context.Context, *ListProductBuyerIdsRequest) (*Ids, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListProductBuyerIds not implemented")
-}
-func (UnimplementedProderServer) ListBuyerIdsByOrderValue(context.Context, *ListBuyerIdsByOrderValueRequest) (*Ids, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListBuyerIdsByOrderValue not implemented")
-}
-func (UnimplementedProderServer) CountOrders2(context.Context, *CountOrdersRequest) (*CountOrdersResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method CountOrders2 not implemented")
-}
-func (UnimplementedProderServer) ImportOrders(context.Context, *Orders) (*Orders, error) {
-	return nil, status.Error(codes.Unimplemented, "method ImportOrders not implemented")
-}
 func (UnimplementedProderServer) MakeOrderPayment(context.Context, *Bill) (*Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method MakeOrderPayment not implemented")
 }
@@ -30723,18 +30601,6 @@ func (UnimplementedProderServer) ListOrderBills(context.Context, *BillsRequest) 
 }
 func (UnimplementedProderServer) SyncShopeeProducts(context.Context, *ShopeeSyncProductRequest) (*ShopeeSyncProductResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method SyncShopeeProducts not implemented")
-}
-func (UnimplementedProderServer) TagOrder(context.Context, *TagRequest) (*Empty, error) {
-	return nil, status.Error(codes.Unimplemented, "method TagOrder not implemented")
-}
-func (UnimplementedProderServer) UntagOrder(context.Context, *TagRequest) (*Empty, error) {
-	return nil, status.Error(codes.Unimplemented, "method UntagOrder not implemented")
-}
-func (UnimplementedProderServer) ReportOrder(context.Context, *OrderMetricsRequest) (*Orders, error) {
-	return nil, status.Error(codes.Unimplemented, "method ReportOrder not implemented")
-}
-func (UnimplementedProderServer) MoveOrderToPrimary(context.Context, *Ids) (*Empty, error) {
-	return nil, status.Error(codes.Unimplemented, "method MoveOrderToPrimary not implemented")
 }
 func (UnimplementedProderServer) mustEmbedUnimplementedProderServer() {}
 func (UnimplementedProderServer) testEmbeddedByValue()                {}
@@ -31711,78 +31577,6 @@ func _Proder_SearchProducts_Handler(srv interface{}, ctx context.Context, dec fu
 	return interceptor(ctx, in, info, handler)
 }
 
-func _Proder_ListProductBuyerIds_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListProductBuyerIdsRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ProderServer).ListProductBuyerIds(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Proder_ListProductBuyerIds_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ProderServer).ListProductBuyerIds(ctx, req.(*ListProductBuyerIdsRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _Proder_ListBuyerIdsByOrderValue_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListBuyerIdsByOrderValueRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ProderServer).ListBuyerIdsByOrderValue(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Proder_ListBuyerIdsByOrderValue_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ProderServer).ListBuyerIdsByOrderValue(ctx, req.(*ListBuyerIdsByOrderValueRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _Proder_CountOrders2_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CountOrdersRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ProderServer).CountOrders2(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Proder_CountOrders2_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ProderServer).CountOrders2(ctx, req.(*CountOrdersRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _Proder_ImportOrders_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Orders)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ProderServer).ImportOrders(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Proder_ImportOrders_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ProderServer).ImportOrders(ctx, req.(*Orders))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _Proder_MakeOrderPayment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Bill)
 	if err := dec(in); err != nil {
@@ -31869,78 +31663,6 @@ func _Proder_SyncShopeeProducts_Handler(srv interface{}, ctx context.Context, de
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(ProderServer).SyncShopeeProducts(ctx, req.(*ShopeeSyncProductRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _Proder_TagOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(TagRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ProderServer).TagOrder(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Proder_TagOrder_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ProderServer).TagOrder(ctx, req.(*TagRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _Proder_UntagOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(TagRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ProderServer).UntagOrder(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Proder_UntagOrder_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ProderServer).UntagOrder(ctx, req.(*TagRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _Proder_ReportOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(OrderMetricsRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ProderServer).ReportOrder(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Proder_ReportOrder_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ProderServer).ReportOrder(ctx, req.(*OrderMetricsRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _Proder_MoveOrderToPrimary_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Ids)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ProderServer).MoveOrderToPrimary(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: Proder_MoveOrderToPrimary_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ProderServer).MoveOrderToPrimary(ctx, req.(*Ids))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -32165,22 +31887,6 @@ var Proder_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _Proder_SearchProducts_Handler,
 		},
 		{
-			MethodName: "ListProductBuyerIds",
-			Handler:    _Proder_ListProductBuyerIds_Handler,
-		},
-		{
-			MethodName: "ListBuyerIdsByOrderValue",
-			Handler:    _Proder_ListBuyerIdsByOrderValue_Handler,
-		},
-		{
-			MethodName: "CountOrders2",
-			Handler:    _Proder_CountOrders2_Handler,
-		},
-		{
-			MethodName: "ImportOrders",
-			Handler:    _Proder_ImportOrders_Handler,
-		},
-		{
 			MethodName: "MakeOrderPayment",
 			Handler:    _Proder_MakeOrderPayment_Handler,
 		},
@@ -32199,22 +31905,6 @@ var Proder_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "SyncShopeeProducts",
 			Handler:    _Proder_SyncShopeeProducts_Handler,
-		},
-		{
-			MethodName: "TagOrder",
-			Handler:    _Proder_TagOrder_Handler,
-		},
-		{
-			MethodName: "UntagOrder",
-			Handler:    _Proder_UntagOrder_Handler,
-		},
-		{
-			MethodName: "ReportOrder",
-			Handler:    _Proder_ReportOrder_Handler,
-		},
-		{
-			MethodName: "MoveOrderToPrimary",
-			Handler:    _Proder_MoveOrderToPrimary_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

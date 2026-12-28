@@ -1169,14 +1169,6 @@ service Proder {
 	rpc SearchProducts(header.ProductSearchRequest) returns (header.ProductStoreResult);
 	// rpc LearnProductTerms(header.Id) returns (header.Empty); // account_id
 
-	// Lists distinct Order.user.id values with a matching purchase across the account's order history. An empty response anchor marks the last page.
-	rpc ListProductBuyerIds(header.ListProductBuyerIdsRequest) returns (header.Ids);
-	// Lists distinct Order.user.id values from non-draft open or closed orders whose total matches order_value.
-	// Searches the account's full order history. An empty response anchor marks the last page.
-	rpc ListBuyerIdsByOrderValue(header.ListBuyerIdsByOrderValueRequest) returns (header.Ids);
-	rpc CountOrders2(header.CountOrdersRequest) returns (header.CountOrdersResponse);
-	rpc ImportOrders(header.Orders) returns (header.Orders);
-
 	// fire order_updated, order_event_updated
 	rpc MakeOrderPayment(header.Bill) returns (header.Response);
 	rpc UpdatePurchase(header.Bill) returns (header.Response);
@@ -1184,12 +1176,6 @@ service Proder {
 
 	rpc ListOrderBills(header.BillsRequest) returns (header.Response);
 	rpc SyncShopeeProducts(header.ShopeeSyncProductRequest) returns (header.ShopeeSyncProductResponse);
-
-	rpc TagOrder(header.TagRequest) returns (Empty);
-	rpc UntagOrder(header.TagRequest) returns (Empty);
-
-	rpc ReportOrder(header.OrderMetricsRequest) returns (header.Orders);
-	rpc MoveOrderToPrimary(header.Ids) returns (Empty);
 }
 
 service Speex {
