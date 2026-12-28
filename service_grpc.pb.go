@@ -16803,6 +16803,7 @@ const (
 	RecordMgr_CountRecords_FullMethodName                   = "/header.RecordMgr/CountRecords"
 	RecordMgr_GetRecordStats_FullMethodName                 = "/header.RecordMgr/GetRecordStats"
 	RecordMgr_ReportRecords_FullMethodName                  = "/header.RecordMgr/ReportRecords"
+	RecordMgr_ReportOrder_FullMethodName                    = "/header.RecordMgr/ReportOrder"
 	RecordMgr_ListRecordTypeActivities_FullMethodName       = "/header.RecordMgr/ListRecordTypeActivities"
 	RecordMgr_PongRecordEvent_FullMethodName                = "/header.RecordMgr/PongRecordEvent"
 	RecordMgr_CreateAgentSession_FullMethodName             = "/header.RecordMgr/CreateAgentSession"
@@ -16900,6 +16901,7 @@ type RecordMgrClient interface {
 	// Records over time (Response.record_report): per day/week/month of created or closed, split by an optional key
 	// (e.g. utm_campaign). Computed on the record index on every call, not pushed.
 	ReportRecords(ctx context.Context, in *RecordReportRequest, opts ...grpc.CallOption) (*Response, error)
+	ReportOrder(ctx context.Context, in *OrderMetricsRequest, opts ...grpc.CallOption) (*Orders, error)
 	// History tab of a record type (see ListRecordTypeActivitiesRequest): Response.events, Response.next_anchor.
 	ListRecordTypeActivities(ctx context.Context, in *ListRecordTypeActivitiesRequest, opts ...grpc.CallOption) (*Response, error)
 	PongRecordEvent(ctx context.Context, in *Event, opts ...grpc.CallOption) (*Event, error)
@@ -17173,6 +17175,16 @@ func (c *recordMgrClient) ReportRecords(ctx context.Context, in *RecordReportReq
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Response)
 	err := c.cc.Invoke(ctx, RecordMgr_ReportRecords_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *recordMgrClient) ReportOrder(ctx context.Context, in *OrderMetricsRequest, opts ...grpc.CallOption) (*Orders, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Orders)
+	err := c.cc.Invoke(ctx, RecordMgr_ReportOrder_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -17868,6 +17880,7 @@ type RecordMgrServer interface {
 	// Records over time (Response.record_report): per day/week/month of created or closed, split by an optional key
 	// (e.g. utm_campaign). Computed on the record index on every call, not pushed.
 	ReportRecords(context.Context, *RecordReportRequest) (*Response, error)
+	ReportOrder(context.Context, *OrderMetricsRequest) (*Orders, error)
 	// History tab of a record type (see ListRecordTypeActivitiesRequest): Response.events, Response.next_anchor.
 	ListRecordTypeActivities(context.Context, *ListRecordTypeActivitiesRequest) (*Response, error)
 	PongRecordEvent(context.Context, *Event) (*Event, error)
@@ -18027,6 +18040,9 @@ func (UnimplementedRecordMgrServer) GetRecordStats(context.Context, *RecordFilte
 }
 func (UnimplementedRecordMgrServer) ReportRecords(context.Context, *RecordReportRequest) (*Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method ReportRecords not implemented")
+}
+func (UnimplementedRecordMgrServer) ReportOrder(context.Context, *OrderMetricsRequest) (*Orders, error) {
+	return nil, status.Error(codes.Unimplemented, "method ReportOrder not implemented")
 }
 func (UnimplementedRecordMgrServer) ListRecordTypeActivities(context.Context, *ListRecordTypeActivitiesRequest) (*Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListRecordTypeActivities not implemented")
@@ -18549,6 +18565,24 @@ func _RecordMgr_ReportRecords_Handler(srv interface{}, ctx context.Context, dec 
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(RecordMgrServer).ReportRecords(ctx, req.(*RecordReportRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _RecordMgr_ReportOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(OrderMetricsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RecordMgrServer).ReportOrder(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RecordMgr_ReportOrder_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RecordMgrServer).ReportOrder(ctx, req.(*OrderMetricsRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -19815,6 +19849,10 @@ var RecordMgr_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ReportRecords",
 			Handler:    _RecordMgr_ReportRecords_Handler,
+		},
+		{
+			MethodName: "ReportOrder",
+			Handler:    _RecordMgr_ReportOrder_Handler,
 		},
 		{
 			MethodName: "ListRecordTypeActivities",
