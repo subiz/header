@@ -7831,8 +7831,13 @@ type CampaignSendLogRequest struct {
 	ExcludeUserIds    []string `protobuf:"bytes,26,rep,name=exclude_user_ids,json=excludeUserIds,proto3" json:"exclude_user_ids,omitempty"`        // only valid with filter
 	UnsubscribedAtGt  int64    `protobuf:"varint,27,opt,name=unsubscribed_at_gt,json=unsubscribedAtGt,proto3" json:"unsubscribed_at_gt,omitempty"` // email only
 	UnsubscribedAtLte int64    `protobuf:"varint,28,opt,name=unsubscribed_at_lte,json=unsubscribedAtLte,proto3" json:"unsubscribed_at_lte,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// Filter by what happened to the recipient: delivered, seen, clicked, replied,
+	// refused, unsubscribed, spam_reported, bounced. Each value means the entry's
+	// <value>_at > 0. Combined (AND) with the other filters; empty omits the filter.
+	AnyOf         []string `protobuf:"bytes,29,rep,name=any_of,json=anyOf,proto3" json:"any_of,omitempty"`    // keep recipients with at least one of these
+	NoneOf        []string `protobuf:"bytes,30,rep,name=none_of,json=noneOf,proto3" json:"none_of,omitempty"` // drop recipients with any of these
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *CampaignSendLogRequest) Reset() {
@@ -8038,6 +8043,20 @@ func (x *CampaignSendLogRequest) GetUnsubscribedAtLte() int64 {
 		return x.UnsubscribedAtLte
 	}
 	return 0
+}
+
+func (x *CampaignSendLogRequest) GetAnyOf() []string {
+	if x != nil {
+		return x.AnyOf
+	}
+	return nil
+}
+
+func (x *CampaignSendLogRequest) GetNoneOf() []string {
+	if x != nil {
+		return x.NoneOf
+	}
+	return nil
 }
 
 type BroadcastCampaignTimeseriesRequest struct {
@@ -11717,7 +11736,7 @@ const file_request_proto_rawDesc = "" +
 	"\x12worker_unavailable\x10\x02\x12\x15\n" +
 	"\x11retryable_failure\x10\x03\x12\x15\n" +
 	"\x11permanent_failure\x10\x04\x12\x16\n" +
-	"\x12unknown_after_send\x10\x05\"\xc2\x06\n" +
+	"\x12unknown_after_send\x10\x05\"\xf2\x06\n" +
 	"\x16CampaignSendLogRequest\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
 	"\n" +
@@ -11748,7 +11767,9 @@ const file_request_proto_rawDesc = "" +
 	"\buser_ids\x18\x19 \x03(\tR\auserIds\x12(\n" +
 	"\x10exclude_user_ids\x18\x1a \x03(\tR\x0eexcludeUserIds\x12,\n" +
 	"\x12unsubscribed_at_gt\x18\x1b \x01(\x03R\x10unsubscribedAtGt\x12.\n" +
-	"\x13unsubscribed_at_lte\x18\x1c \x01(\x03R\x11unsubscribedAtLte\"\x97\x02\n" +
+	"\x13unsubscribed_at_lte\x18\x1c \x01(\x03R\x11unsubscribedAtLte\x12\x15\n" +
+	"\x06any_of\x18\x1d \x03(\tR\x05anyOf\x12\x17\n" +
+	"\anone_of\x18\x1e \x03(\tR\x06noneOf\"\x97\x02\n" +
 	"\"BroadcastCampaignTimeseriesRequest\x12!\n" +
 	"\x03ctx\x18\x01 \x01(\v2\x0f.common.ContextR\x03ctx\x12\x1d\n" +
 	"\n" +

@@ -8,6 +8,7 @@ import "google/protobuf/struct.proto";
 import "common.proto";
 import "account.proto";
 import "type.proto";
+import "request.proto";
 import "locale.generated.proto"; // run node lang.js to generate this file
 
 message Empty {
@@ -6292,13 +6293,8 @@ message Campaign {
 	// broadcast: unit is number of users tried
 
 	repeated MarketingMessage messages = 15;
-	// OutboundCallCampaign outbound_call = 16;
-
 	string state = 18; // pause (default), active
-
 	bool is_building_audient = 17; // clear data after the campaign is finished or deleted
-	// bool is_completed = 18;
-
 	int64 audient_count = 19; // number of user in segments, read-only
 	int64 impression_count = 20; // @deprecated, use broadcast_send_count
 	int64 goal_reached_count = 21;
@@ -6325,8 +6321,6 @@ message Campaign {
 	int64 broadcast_recent_sent_at = 41;
 	int64 broadcast_finished_at = 42;
 
-	// string purpose = 43; // CUSTOMER_SUPPORT, TRANSACTION, PROMOTION
-
 	int64 broadcast_delivered_count = 44;
 	int64 broadcast_read_count = 45;
 
@@ -6342,6 +6336,7 @@ message Campaign {
 	int64 modified = 57;
 
 	int64 total_credit_spend_fpv = 58; // vnd
+	string parent_campaign = 61; // id of the campaign this one follows up
 }
 
 message MarketingMessage {
@@ -6402,6 +6397,13 @@ message CampaignSendLogEntry {
 	// A retry clears it until the new final result is established.
 	int64 processed_at = 42;
 	string channel = 43; // canonical channel for the reported result
+
+	// The customer replied to this campaign message. Automatic replies (out of
+	// office) do not count.
+	int64 replied_at = 44;
+	// The customer replied asking not to be contacted again ("đừng spam tôi nữa").
+	// replied_at is also set.
+	int64 refused_at = 45;
 }
 
 message CampaignSendLog {
@@ -8957,6 +8959,11 @@ message UsersRequest {
 
 	repeated string user_ids = 5;
 	bool keep_secondary = 6; // return secondary, do not transform to primary
+
+	// Campaign.audient_request only: recipients of a previous campaign matching this
+	// filter. Do not combine with condition or user_ids. Resolved by the campaign
+	// service when sending starts; ctx, account_id, anchor and limit are ignored.
+	CampaignSendLogRequest campaign_send_log = 8;
 }
 
 message CountRecipientsRequest {

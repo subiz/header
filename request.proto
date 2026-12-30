@@ -1032,6 +1032,12 @@ message CampaignSendLogRequest {
 
 	int64 unsubscribed_at_gt = 27; // email only
 	int64 unsubscribed_at_lte = 28;
+
+	// Filter by what happened to the recipient: delivered, seen, clicked, replied,
+	// refused, unsubscribed, spam_reported, bounced. Each value means the entry's
+	// <value>_at > 0. Combined (AND) with the other filters; empty omits the filter.
+	repeated string any_of = 29; // keep recipients with at least one of these
+	repeated string none_of = 30; // drop recipients with any of these
 }
 
 message BroadcastCampaignTimeseriesRequest {
