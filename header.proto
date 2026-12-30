@@ -9777,7 +9777,7 @@ message AIAgent {
 	string collect_user_information_prompt = 75;
 	Form collect_user_information = 78;
 
-	Message welcome_message = 79;
+	Message welcome_message = 79; // always the first of welcome_messages
 	string welcome_message_prompt = 80;
 	repeated Trigger welcome_message_triggers = 87;
 	Frequently welcome_message_initiative_frequency = 84;
@@ -9787,6 +9787,11 @@ message AIAgent {
 	AIAgentWebhook custom_webhook = 88;
 	repeated string supervisors = 89;
 	repeated string tags = 90;
+
+	// full list of the default greeting variants, welcome_message included. The widget shows the first one and
+	// rotates through the rest while the visitor has not replied. welcome_message is kept equal to
+	// welcome_messages[0] for readers that only know the old field. Empty for agents saved before this field existed
+	repeated Message welcome_messages = 91;
 }
 
 message AIAgentWebhook {
