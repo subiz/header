@@ -1207,6 +1207,10 @@ service CampaignMgr {
 	rpc ReportChomeExtensionCommand(ReportChromeExtensionCommandRequest) returns (Response);
 
 	rpc SendTestMessage(TestMessageRequest) returns (header.Response);
+
+	rpc ListMarketingOptOuts(MarketingOptOutRequest) returns (MarketingOptOuts);
+	rpc CreateMarketingOptOut(MarketingOptOut) returns (MarketingOptOut);
+	rpc DeleteMarketingOptOut(MarketingOptOut) returns (Empty); // by channel, source and address
 }
 
 service CreditMgr {

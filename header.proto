@@ -7021,6 +7021,42 @@ message BlockedEmail {
 	int64 last_blocked = 8;
 }
 
+// a customer who does not want marketing messages on a channel. Campaigns skip
+// this address, whichever customer has it. Other messages are not affected
+message MarketingOptOut {
+	common.Context ctx = 1;
+	string account_id = 2;
+
+	string channel = 3; // same as MarketingMessage.channel: email, facebook, instagram, zalo, zalo_personal, zns
+	string source = 4; // page id, zalo oa id. Empty for email and zns
+	string address = 5; // email address, phone number, psid, zalo id
+
+	string reason = 6; // refused (in a reply), unsubscribed (link), spam_reported, agent
+	string comment = 7; // what the customer wrote
+	string user_id = 8;
+	string campaign_id = 9;
+	string conversation_id = 10;
+	string event_id = 11;
+	int64 created = 12;
+	string created_by = 13; // agent id or system
+}
+
+message MarketingOptOuts {
+	repeated MarketingOptOut opt_outs = 1;
+	string anchor = 2;
+	int64 total = 3;
+}
+
+message MarketingOptOutRequest {
+	common.Context ctx = 1;
+	string account_id = 2;
+	string channel = 3; // empty for every channel
+	string query = 4; // part of the address
+	string user_id = 5;
+	int64 limit = 6;
+	string anchor = 7;
+}
+
 message Response {
 	common.Context ctx = 1;
 	string account_id = 2;

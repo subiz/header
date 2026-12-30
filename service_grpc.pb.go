@@ -32031,6 +32031,9 @@ const (
 	CampaignMgr_PollChromeExtensionCommand_FullMethodName        = "/header.CampaignMgr/PollChromeExtensionCommand"
 	CampaignMgr_ReportChomeExtensionCommand_FullMethodName       = "/header.CampaignMgr/ReportChomeExtensionCommand"
 	CampaignMgr_SendTestMessage_FullMethodName                   = "/header.CampaignMgr/SendTestMessage"
+	CampaignMgr_ListMarketingOptOuts_FullMethodName              = "/header.CampaignMgr/ListMarketingOptOuts"
+	CampaignMgr_CreateMarketingOptOut_FullMethodName             = "/header.CampaignMgr/CreateMarketingOptOut"
+	CampaignMgr_DeleteMarketingOptOut_FullMethodName             = "/header.CampaignMgr/DeleteMarketingOptOut"
 )
 
 // CampaignMgrClient is the client API for CampaignMgr service.
@@ -32060,6 +32063,9 @@ type CampaignMgrClient interface {
 	PollChromeExtensionCommand(ctx context.Context, in *PollChromeExtensionCommandRequest, opts ...grpc.CallOption) (*Response, error)
 	ReportChomeExtensionCommand(ctx context.Context, in *ReportChromeExtensionCommandRequest, opts ...grpc.CallOption) (*Response, error)
 	SendTestMessage(ctx context.Context, in *TestMessageRequest, opts ...grpc.CallOption) (*Response, error)
+	ListMarketingOptOuts(ctx context.Context, in *MarketingOptOutRequest, opts ...grpc.CallOption) (*MarketingOptOuts, error)
+	CreateMarketingOptOut(ctx context.Context, in *MarketingOptOut, opts ...grpc.CallOption) (*MarketingOptOut, error)
+	DeleteMarketingOptOut(ctx context.Context, in *MarketingOptOut, opts ...grpc.CallOption) (*Empty, error)
 }
 
 type campaignMgrClient struct {
@@ -32240,6 +32246,36 @@ func (c *campaignMgrClient) SendTestMessage(ctx context.Context, in *TestMessage
 	return out, nil
 }
 
+func (c *campaignMgrClient) ListMarketingOptOuts(ctx context.Context, in *MarketingOptOutRequest, opts ...grpc.CallOption) (*MarketingOptOuts, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(MarketingOptOuts)
+	err := c.cc.Invoke(ctx, CampaignMgr_ListMarketingOptOuts_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *campaignMgrClient) CreateMarketingOptOut(ctx context.Context, in *MarketingOptOut, opts ...grpc.CallOption) (*MarketingOptOut, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(MarketingOptOut)
+	err := c.cc.Invoke(ctx, CampaignMgr_CreateMarketingOptOut_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *campaignMgrClient) DeleteMarketingOptOut(ctx context.Context, in *MarketingOptOut, opts ...grpc.CallOption) (*Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Empty)
+	err := c.cc.Invoke(ctx, CampaignMgr_DeleteMarketingOptOut_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // CampaignMgrServer is the server API for CampaignMgr service.
 // All implementations must embed UnimplementedCampaignMgrServer
 // for forward compatibility.
@@ -32267,6 +32303,9 @@ type CampaignMgrServer interface {
 	PollChromeExtensionCommand(context.Context, *PollChromeExtensionCommandRequest) (*Response, error)
 	ReportChomeExtensionCommand(context.Context, *ReportChromeExtensionCommandRequest) (*Response, error)
 	SendTestMessage(context.Context, *TestMessageRequest) (*Response, error)
+	ListMarketingOptOuts(context.Context, *MarketingOptOutRequest) (*MarketingOptOuts, error)
+	CreateMarketingOptOut(context.Context, *MarketingOptOut) (*MarketingOptOut, error)
+	DeleteMarketingOptOut(context.Context, *MarketingOptOut) (*Empty, error)
 	mustEmbedUnimplementedCampaignMgrServer()
 }
 
@@ -32327,6 +32366,15 @@ func (UnimplementedCampaignMgrServer) ReportChomeExtensionCommand(context.Contex
 }
 func (UnimplementedCampaignMgrServer) SendTestMessage(context.Context, *TestMessageRequest) (*Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method SendTestMessage not implemented")
+}
+func (UnimplementedCampaignMgrServer) ListMarketingOptOuts(context.Context, *MarketingOptOutRequest) (*MarketingOptOuts, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListMarketingOptOuts not implemented")
+}
+func (UnimplementedCampaignMgrServer) CreateMarketingOptOut(context.Context, *MarketingOptOut) (*MarketingOptOut, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateMarketingOptOut not implemented")
+}
+func (UnimplementedCampaignMgrServer) DeleteMarketingOptOut(context.Context, *MarketingOptOut) (*Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteMarketingOptOut not implemented")
 }
 func (UnimplementedCampaignMgrServer) mustEmbedUnimplementedCampaignMgrServer() {}
 func (UnimplementedCampaignMgrServer) testEmbeddedByValue()                     {}
@@ -32655,6 +32703,60 @@ func _CampaignMgr_SendTestMessage_Handler(srv interface{}, ctx context.Context, 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _CampaignMgr_ListMarketingOptOuts_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MarketingOptOutRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CampaignMgrServer).ListMarketingOptOuts(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CampaignMgr_ListMarketingOptOuts_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CampaignMgrServer).ListMarketingOptOuts(ctx, req.(*MarketingOptOutRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CampaignMgr_CreateMarketingOptOut_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MarketingOptOut)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CampaignMgrServer).CreateMarketingOptOut(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CampaignMgr_CreateMarketingOptOut_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CampaignMgrServer).CreateMarketingOptOut(ctx, req.(*MarketingOptOut))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CampaignMgr_DeleteMarketingOptOut_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MarketingOptOut)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CampaignMgrServer).DeleteMarketingOptOut(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CampaignMgr_DeleteMarketingOptOut_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CampaignMgrServer).DeleteMarketingOptOut(ctx, req.(*MarketingOptOut))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // CampaignMgr_ServiceDesc is the grpc.ServiceDesc for CampaignMgr service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -32729,6 +32831,18 @@ var CampaignMgr_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "SendTestMessage",
 			Handler:    _CampaignMgr_SendTestMessage_Handler,
+		},
+		{
+			MethodName: "ListMarketingOptOuts",
+			Handler:    _CampaignMgr_ListMarketingOptOuts_Handler,
+		},
+		{
+			MethodName: "CreateMarketingOptOut",
+			Handler:    _CampaignMgr_CreateMarketingOptOut_Handler,
+		},
+		{
+			MethodName: "DeleteMarketingOptOut",
+			Handler:    _CampaignMgr_DeleteMarketingOptOut_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
