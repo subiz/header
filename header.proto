@@ -2879,6 +2879,11 @@ message RealtimeToken {
 	int64 package_size = 9;
 }
 
+message PsEntry {
+	Event event = 4;
+	repeated string topics = 5;
+}
+
 message PsMessage {
 	common.Context ctx = 1;
 	string account_id = 2;
@@ -2886,6 +2891,8 @@ message PsMessage {
 	Event event = 4;
 	repeated string topics = 5;
 	bool not_urgent = 6;
+
+	repeated PsEntry messages = 7; // rthelper luôn dùng trường này, kể cả khi chỉ có một event
 }
 
 message AccountWeb {
@@ -11928,4 +11935,28 @@ message RecordAssociationRequest {
 
 	Record overrides = 15;    // giá trị sale chọn cho deal được giữ
 	repeated string override_fields = 16; // vd: stage, amount_fpv, assignee
+}
+
+message RealtimeSubSyncRequest {
+	common.Context ctx = 1;
+	string account_id = 2;
+
+	string process_id = 4;
+	string address = 5;             // <pod ip>:24222
+	int32 shard_index = 6;
+	int32 shard_total = 7;          // $SHARD, mặc định 1: nhận mọi account
+	string boot_id = 8;             // boot_id và version publisher đang có
+	int64 version = 9;              // 0: chưa có bản sao, đang gửi tất cả
+	bool leaving = 10;               // service đang tắt
+}
+
+message RealtimeInterest {
+	common.Context ctx = 1;
+	string process_id = 11;          // gửi cho process nào
+	string boot_id = 12;
+	int64 from_version = 13;         // phần thay đổi tính từ version này
+	int64 version = 14;
+	bool full = 15;                  // true: thay toàn bộ, bỏ qua from_version
+	repeated string add = 16;
+	repeated string remove = 17;
 }

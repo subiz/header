@@ -21959,6 +21959,7 @@ const (
 	Pubsub_Poll_FullMethodName         = "/header.Pubsub/Poll"
 	Pubsub_Subscribe_FullMethodName    = "/header.Pubsub/Subscribe"
 	Pubsub_CleanUp_FullMethodName      = "/header.Pubsub/CleanUp"
+	Pubsub_SyncInterest_FullMethodName = "/header.Pubsub/SyncInterest"
 )
 
 // PubsubClient is the client API for Pubsub service.
@@ -21972,6 +21973,7 @@ type PubsubClient interface {
 	Poll(ctx context.Context, in *RealtimeSubscription, opts ...grpc.CallOption) (*PollResult, error)
 	Subscribe(ctx context.Context, in *RealtimeSubscription, opts ...grpc.CallOption) (*RealtimeSubscription, error)
 	CleanUp(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error)
+	SyncInterest(ctx context.Context, in *RealtimeSubSyncRequest, opts ...grpc.CallOption) (*RealtimeInterest, error)
 }
 
 type pubsubClient struct {
@@ -22032,6 +22034,16 @@ func (c *pubsubClient) CleanUp(ctx context.Context, in *Id, opts ...grpc.CallOpt
 	return out, nil
 }
 
+func (c *pubsubClient) SyncInterest(ctx context.Context, in *RealtimeSubSyncRequest, opts ...grpc.CallOption) (*RealtimeInterest, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RealtimeInterest)
+	err := c.cc.Invoke(ctx, Pubsub_SyncInterest_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // PubsubServer is the server API for Pubsub service.
 // All implementations must embed UnimplementedPubsubServer
 // for forward compatibility.
@@ -22043,6 +22055,7 @@ type PubsubServer interface {
 	Poll(context.Context, *RealtimeSubscription) (*PollResult, error)
 	Subscribe(context.Context, *RealtimeSubscription) (*RealtimeSubscription, error)
 	CleanUp(context.Context, *Id) (*Empty, error)
+	SyncInterest(context.Context, *RealtimeSubSyncRequest) (*RealtimeInterest, error)
 	mustEmbedUnimplementedPubsubServer()
 }
 
@@ -22067,6 +22080,9 @@ func (UnimplementedPubsubServer) Subscribe(context.Context, *RealtimeSubscriptio
 }
 func (UnimplementedPubsubServer) CleanUp(context.Context, *Id) (*Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method CleanUp not implemented")
+}
+func (UnimplementedPubsubServer) SyncInterest(context.Context, *RealtimeSubSyncRequest) (*RealtimeInterest, error) {
+	return nil, status.Error(codes.Unimplemented, "method SyncInterest not implemented")
 }
 func (UnimplementedPubsubServer) mustEmbedUnimplementedPubsubServer() {}
 func (UnimplementedPubsubServer) testEmbeddedByValue()                {}
@@ -22179,6 +22195,24 @@ func _Pubsub_CleanUp_Handler(srv interface{}, ctx context.Context, dec func(inte
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Pubsub_SyncInterest_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RealtimeSubSyncRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PubsubServer).SyncInterest(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Pubsub_SyncInterest_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PubsubServer).SyncInterest(ctx, req.(*RealtimeSubSyncRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Pubsub_ServiceDesc is the grpc.ServiceDesc for Pubsub service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -22206,6 +22240,10 @@ var Pubsub_ServiceDesc = grpc.ServiceDesc{
 			MethodName: "CleanUp",
 			Handler:    _Pubsub_CleanUp_Handler,
 		},
+		{
+			MethodName: "SyncInterest",
+			Handler:    _Pubsub_SyncInterest_Handler,
+		},
 	},
 	Streams:  []grpc.StreamDesc{},
 	Metadata: "service.proto",
@@ -22219,7 +22257,7 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type RealtimePublisherClient interface {
-	Subscribe(ctx context.Context, in *RealtimeSubscription, opts ...grpc.CallOption) (*Empty, error)
+	Subscribe(ctx context.Context, in *RealtimeInterest, opts ...grpc.CallOption) (*Response, error)
 }
 
 type realtimePublisherClient struct {
@@ -22230,9 +22268,9 @@ func NewRealtimePublisherClient(cc grpc.ClientConnInterface) RealtimePublisherCl
 	return &realtimePublisherClient{cc}
 }
 
-func (c *realtimePublisherClient) Subscribe(ctx context.Context, in *RealtimeSubscription, opts ...grpc.CallOption) (*Empty, error) {
+func (c *realtimePublisherClient) Subscribe(ctx context.Context, in *RealtimeInterest, opts ...grpc.CallOption) (*Response, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Empty)
+	out := new(Response)
 	err := c.cc.Invoke(ctx, RealtimePublisher_Subscribe_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
@@ -22244,7 +22282,7 @@ func (c *realtimePublisherClient) Subscribe(ctx context.Context, in *RealtimeSub
 // All implementations must embed UnimplementedRealtimePublisherServer
 // for forward compatibility.
 type RealtimePublisherServer interface {
-	Subscribe(context.Context, *RealtimeSubscription) (*Empty, error)
+	Subscribe(context.Context, *RealtimeInterest) (*Response, error)
 	mustEmbedUnimplementedRealtimePublisherServer()
 }
 
@@ -22255,7 +22293,7 @@ type RealtimePublisherServer interface {
 // pointer dereference when methods are called.
 type UnimplementedRealtimePublisherServer struct{}
 
-func (UnimplementedRealtimePublisherServer) Subscribe(context.Context, *RealtimeSubscription) (*Empty, error) {
+func (UnimplementedRealtimePublisherServer) Subscribe(context.Context, *RealtimeInterest) (*Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method Subscribe not implemented")
 }
 func (UnimplementedRealtimePublisherServer) mustEmbedUnimplementedRealtimePublisherServer() {}
@@ -22280,7 +22318,7 @@ func RegisterRealtimePublisherServer(s grpc.ServiceRegistrar, srv RealtimePublis
 }
 
 func _RealtimePublisher_Subscribe_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(RealtimeSubscription)
+	in := new(RealtimeInterest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
@@ -22292,7 +22330,7 @@ func _RealtimePublisher_Subscribe_Handler(srv interface{}, ctx context.Context, 
 		FullMethod: RealtimePublisher_Subscribe_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(RealtimePublisherServer).Subscribe(ctx, req.(*RealtimeSubscription))
+		return srv.(RealtimePublisherServer).Subscribe(ctx, req.(*RealtimeInterest))
 	}
 	return interceptor(ctx, in, info, handler)
 }

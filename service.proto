@@ -825,10 +825,11 @@ service Pubsub {
 	rpc Poll(RealtimeSubscription) returns (PollResult);
 	rpc Subscribe(RealtimeSubscription) returns (RealtimeSubscription);
 	rpc CleanUp(Id) returns (Empty);
+	rpc SyncInterest(RealtimeSubSyncRequest) returns (RealtimeInterest);
 }
 
 service RealtimePublisher {
-	rpc Subscribe(RealtimeSubscription) returns (Empty);
+	rpc Subscribe(RealtimeInterest) returns (Response);
 }
 
 service TiktokService {
