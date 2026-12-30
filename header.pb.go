@@ -20198,13 +20198,14 @@ func (x *PsEntry) GetTopics() []string {
 }
 
 type PsMessage struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Ctx           *common.Context        `protobuf:"bytes,1,opt,name=ctx,proto3" json:"ctx,omitempty"`
-	AccountId     string                 `protobuf:"bytes,2,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
-	Event         *Event                 `protobuf:"bytes,4,opt,name=event,proto3" json:"event,omitempty"`
-	Topics        []string               `protobuf:"bytes,5,rep,name=topics,proto3" json:"topics,omitempty"`
-	NotUrgent     bool                   `protobuf:"varint,6,opt,name=not_urgent,json=notUrgent,proto3" json:"not_urgent,omitempty"`
-	Messages      []*PsEntry             `protobuf:"bytes,7,rep,name=messages,proto3" json:"messages,omitempty"` // rthelper luôn dùng trường này, kể cả khi chỉ có một event
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Ctx       *common.Context        `protobuf:"bytes,1,opt,name=ctx,proto3" json:"ctx,omitempty"`
+	AccountId string                 `protobuf:"bytes,2,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
+	// @deprecated
+	Event         *Event     `protobuf:"bytes,4,opt,name=event,proto3" json:"event,omitempty"`
+	Topics        []string   `protobuf:"bytes,5,rep,name=topics,proto3" json:"topics,omitempty"`
+	NotUrgent     bool       `protobuf:"varint,6,opt,name=not_urgent,json=notUrgent,proto3" json:"not_urgent,omitempty"`
+	Messages      []*PsEntry `protobuf:"bytes,7,rep,name=messages,proto3" json:"messages,omitempty"` // rthelper luôn dùng trường này, kể cả khi chỉ có một event
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }

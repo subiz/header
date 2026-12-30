@@ -2888,6 +2888,7 @@ message PsMessage {
 	common.Context ctx = 1;
 	string account_id = 2;
 
+	// @deprecated
 	Event event = 4;
 	repeated string topics = 5;
 	bool not_urgent = 6;

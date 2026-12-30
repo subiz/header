@@ -299,9 +299,10 @@ func WithErrorStack() grpc.DialOption {
 		default:
 			// good grpc err but not our error
 			// codes.Internal
+			// only the head of the input: a request can be megabytes
 			input, _ := json.Marshal(req)
 			cred := FromGrpcCtx(ctx).GetCredential()
-			return log.EServer(err, log.M{"grpc_code": grpcerr.Code().String(), "cred": cred, "input": string(input), "_function_name": method}) // report
+			return log.EServer(err, log.M{"grpc_code": grpcerr.Code().String(), "cred": cred, "input": log.Substring(string(input), 0, 1000), "_function_name": method}) // report
 		}
 	})
 }
