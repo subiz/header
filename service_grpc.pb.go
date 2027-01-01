@@ -6268,6 +6268,11 @@ var Crash_ServiceDesc = grpc.ServiceDesc{
 const (
 	UserMgr_MergeUser_FullMethodName                        = "/header.UserMgr/MergeUser"
 	UserMgr_DetachUser_FullMethodName                       = "/header.UserMgr/DetachUser"
+	UserMgr_MoveUser_FullMethodName                         = "/header.UserMgr/MoveUser"
+	UserMgr_SplitUser_FullMethodName                        = "/header.UserMgr/SplitUser"
+	UserMgr_PromoteUser_FullMethodName                      = "/header.UserMgr/PromoteUser"
+	UserMgr_DismissContact_FullMethodName                   = "/header.UserMgr/DismissContact"
+	UserMgr_LookupUserRelations_FullMethodName              = "/header.UserMgr/LookupUserRelations"
 	UserMgr_CreateUser2_FullMethodName                      = "/header.UserMgr/CreateUser2"
 	UserMgr_UpdateUser_FullMethodName                       = "/header.UserMgr/UpdateUser"
 	UserMgr_TryUpdateUser_FullMethodName                    = "/header.UserMgr/TryUpdateUser"
@@ -6344,6 +6349,17 @@ const (
 type UserMgrClient interface {
 	MergeUser(ctx context.Context, in *Users, opts ...grpc.CallOption) (*User, error)
 	DetachUser(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error)
+	// Move a secondary (users[1]) to another shared lead (users[0]).
+	MoveUser(ctx context.Context, in *Users, opts ...grpc.CallOption) (*User, error)
+	// Move the CRM data of a single-channel lead to a new lead, which is returned.
+	SplitUser(ctx context.Context, in *Id, opts ...grpc.CallOption) (*User, error)
+	// Turn a standalone profile into a lead, even while it has duplicates.
+	PromoteUser(ctx context.Context, in *Id, opts ...grpc.CallOption) (*User, error)
+	// Hide the suggestion between users[0] and users[1] for 30 days.
+	DismissContact(ctx context.Context, in *Users, opts ...grpc.CallOption) (*User, error)
+	// Response.user is the requested profile with its secondaries, Response.users
+	// are the suggested duplicates the agent may read.
+	LookupUserRelations(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error)
 	CreateUser2(ctx context.Context, in *User, opts ...grpc.CallOption) (*User, error)
 	UpdateUser(ctx context.Context, in *User, opts ...grpc.CallOption) (*User, error)
 	// rpc UpdateUsers(header.Users) returns (header.Response);
@@ -6437,6 +6453,56 @@ func (c *userMgrClient) DetachUser(ctx context.Context, in *Id, opts ...grpc.Cal
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Empty)
 	err := c.cc.Invoke(ctx, UserMgr_DetachUser_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userMgrClient) MoveUser(ctx context.Context, in *Users, opts ...grpc.CallOption) (*User, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(User)
+	err := c.cc.Invoke(ctx, UserMgr_MoveUser_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userMgrClient) SplitUser(ctx context.Context, in *Id, opts ...grpc.CallOption) (*User, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(User)
+	err := c.cc.Invoke(ctx, UserMgr_SplitUser_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userMgrClient) PromoteUser(ctx context.Context, in *Id, opts ...grpc.CallOption) (*User, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(User)
+	err := c.cc.Invoke(ctx, UserMgr_PromoteUser_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userMgrClient) DismissContact(ctx context.Context, in *Users, opts ...grpc.CallOption) (*User, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(User)
+	err := c.cc.Invoke(ctx, UserMgr_DismissContact_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userMgrClient) LookupUserRelations(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Response)
+	err := c.cc.Invoke(ctx, UserMgr_LookupUserRelations_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -7111,6 +7177,17 @@ func (c *userMgrClient) TriggerSyncUserTag(ctx context.Context, in *Id, opts ...
 type UserMgrServer interface {
 	MergeUser(context.Context, *Users) (*User, error)
 	DetachUser(context.Context, *Id) (*Empty, error)
+	// Move a secondary (users[1]) to another shared lead (users[0]).
+	MoveUser(context.Context, *Users) (*User, error)
+	// Move the CRM data of a single-channel lead to a new lead, which is returned.
+	SplitUser(context.Context, *Id) (*User, error)
+	// Turn a standalone profile into a lead, even while it has duplicates.
+	PromoteUser(context.Context, *Id) (*User, error)
+	// Hide the suggestion between users[0] and users[1] for 30 days.
+	DismissContact(context.Context, *Users) (*User, error)
+	// Response.user is the requested profile with its secondaries, Response.users
+	// are the suggested duplicates the agent may read.
+	LookupUserRelations(context.Context, *Id) (*Response, error)
 	CreateUser2(context.Context, *User) (*User, error)
 	UpdateUser(context.Context, *User) (*User, error)
 	// rpc UpdateUsers(header.Users) returns (header.Response);
@@ -7195,6 +7272,21 @@ func (UnimplementedUserMgrServer) MergeUser(context.Context, *Users) (*User, err
 }
 func (UnimplementedUserMgrServer) DetachUser(context.Context, *Id) (*Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method DetachUser not implemented")
+}
+func (UnimplementedUserMgrServer) MoveUser(context.Context, *Users) (*User, error) {
+	return nil, status.Error(codes.Unimplemented, "method MoveUser not implemented")
+}
+func (UnimplementedUserMgrServer) SplitUser(context.Context, *Id) (*User, error) {
+	return nil, status.Error(codes.Unimplemented, "method SplitUser not implemented")
+}
+func (UnimplementedUserMgrServer) PromoteUser(context.Context, *Id) (*User, error) {
+	return nil, status.Error(codes.Unimplemented, "method PromoteUser not implemented")
+}
+func (UnimplementedUserMgrServer) DismissContact(context.Context, *Users) (*User, error) {
+	return nil, status.Error(codes.Unimplemented, "method DismissContact not implemented")
+}
+func (UnimplementedUserMgrServer) LookupUserRelations(context.Context, *Id) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method LookupUserRelations not implemented")
 }
 func (UnimplementedUserMgrServer) CreateUser2(context.Context, *User) (*User, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateUser2 not implemented")
@@ -7447,6 +7539,96 @@ func _UserMgr_DetachUser_Handler(srv interface{}, ctx context.Context, dec func(
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(UserMgrServer).DetachUser(ctx, req.(*Id))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserMgr_MoveUser_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Users)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserMgrServer).MoveUser(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserMgr_MoveUser_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserMgrServer).MoveUser(ctx, req.(*Users))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserMgr_SplitUser_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Id)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserMgrServer).SplitUser(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserMgr_SplitUser_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserMgrServer).SplitUser(ctx, req.(*Id))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserMgr_PromoteUser_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Id)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserMgrServer).PromoteUser(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserMgr_PromoteUser_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserMgrServer).PromoteUser(ctx, req.(*Id))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserMgr_DismissContact_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Users)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserMgrServer).DismissContact(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserMgr_DismissContact_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserMgrServer).DismissContact(ctx, req.(*Users))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserMgr_LookupUserRelations_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Id)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserMgrServer).LookupUserRelations(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserMgr_LookupUserRelations_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserMgrServer).LookupUserRelations(ctx, req.(*Id))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -8653,6 +8835,26 @@ var UserMgr_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "DetachUser",
 			Handler:    _UserMgr_DetachUser_Handler,
+		},
+		{
+			MethodName: "MoveUser",
+			Handler:    _UserMgr_MoveUser_Handler,
+		},
+		{
+			MethodName: "SplitUser",
+			Handler:    _UserMgr_SplitUser_Handler,
+		},
+		{
+			MethodName: "PromoteUser",
+			Handler:    _UserMgr_PromoteUser_Handler,
+		},
+		{
+			MethodName: "DismissContact",
+			Handler:    _UserMgr_DismissContact_Handler,
+		},
+		{
+			MethodName: "LookupUserRelations",
+			Handler:    _UserMgr_LookupUserRelations_Handler,
 		},
 		{
 			MethodName: "CreateUser2",
