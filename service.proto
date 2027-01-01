@@ -232,6 +232,17 @@ service Crash {
 service UserMgr {
 	rpc MergeUser(header.Users) returns (header.User);
 	rpc DetachUser(header.Id) returns (header.Empty);
+	// Move a secondary (users[1]) to another shared lead (users[0]).
+	rpc MoveUser(header.Users) returns (header.User);
+	// Move the CRM data of a single-channel lead to a new lead, which is returned.
+	rpc SplitUser(header.Id) returns (header.User);
+	// Turn a standalone profile into a lead, even while it has duplicates.
+	rpc PromoteUser(header.Id) returns (header.User);
+	// Hide the suggestion between users[0] and users[1] for 30 days.
+	rpc DismissContact(header.Users) returns (header.User);
+	// Response.user is the requested profile with its secondaries, Response.users
+	// are the suggested duplicates the agent may read.
+	rpc LookupUserRelations(header.Id) returns (header.Response);
 
 	rpc CreateUser2(header.User) returns (header.User);
 	rpc UpdateUser(header.User) returns (header.User);
