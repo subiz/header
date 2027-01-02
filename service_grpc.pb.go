@@ -6339,6 +6339,8 @@ const (
 	UserMgr_UpdateSegmentMember_FullMethodName              = "/header.UserMgr/UpdateSegmentMember"
 	UserMgr_RemoveSegmentMember_FullMethodName              = "/header.UserMgr/RemoveSegmentMember"
 	UserMgr_TriggerSyncUserTag_FullMethodName               = "/header.UserMgr/TriggerSyncUserTag"
+	UserMgr_ReadPipeline_FullMethodName                     = "/header.UserMgr/ReadPipeline"
+	UserMgr_UpdatePipeline_FullMethodName                   = "/header.UserMgr/UpdatePipeline"
 )
 
 // UserMgrClient is the client API for UserMgr service.
@@ -6429,6 +6431,8 @@ type UserMgrClient interface {
 	UpdateSegmentMember(ctx context.Context, in *ResourceGroupMember, opts ...grpc.CallOption) (*ResourceGroupMember, error)
 	RemoveSegmentMember(ctx context.Context, in *ResourceGroupMember, opts ...grpc.CallOption) (*Empty, error)
 	TriggerSyncUserTag(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Empty, error)
+	ReadPipeline(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error)
+	UpdatePipeline(ctx context.Context, in *Pipeline, opts ...grpc.CallOption) (*Response, error)
 }
 
 type userMgrClient struct {
@@ -7169,6 +7173,26 @@ func (c *userMgrClient) TriggerSyncUserTag(ctx context.Context, in *Id, opts ...
 	return out, nil
 }
 
+func (c *userMgrClient) ReadPipeline(ctx context.Context, in *Id, opts ...grpc.CallOption) (*Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Response)
+	err := c.cc.Invoke(ctx, UserMgr_ReadPipeline_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *userMgrClient) UpdatePipeline(ctx context.Context, in *Pipeline, opts ...grpc.CallOption) (*Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Response)
+	err := c.cc.Invoke(ctx, UserMgr_UpdatePipeline_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // UserMgrServer is the server API for UserMgr service.
 // All implementations must embed UnimplementedUserMgrServer
 // for forward compatibility.
@@ -7257,6 +7281,8 @@ type UserMgrServer interface {
 	UpdateSegmentMember(context.Context, *ResourceGroupMember) (*ResourceGroupMember, error)
 	RemoveSegmentMember(context.Context, *ResourceGroupMember) (*Empty, error)
 	TriggerSyncUserTag(context.Context, *Id) (*Empty, error)
+	ReadPipeline(context.Context, *Id) (*Response, error)
+	UpdatePipeline(context.Context, *Pipeline) (*Response, error)
 	mustEmbedUnimplementedUserMgrServer()
 }
 
@@ -7485,6 +7511,12 @@ func (UnimplementedUserMgrServer) RemoveSegmentMember(context.Context, *Resource
 }
 func (UnimplementedUserMgrServer) TriggerSyncUserTag(context.Context, *Id) (*Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method TriggerSyncUserTag not implemented")
+}
+func (UnimplementedUserMgrServer) ReadPipeline(context.Context, *Id) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method ReadPipeline not implemented")
+}
+func (UnimplementedUserMgrServer) UpdatePipeline(context.Context, *Pipeline) (*Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdatePipeline not implemented")
 }
 func (UnimplementedUserMgrServer) mustEmbedUnimplementedUserMgrServer() {}
 func (UnimplementedUserMgrServer) testEmbeddedByValue()                 {}
@@ -8821,6 +8853,42 @@ func _UserMgr_TriggerSyncUserTag_Handler(srv interface{}, ctx context.Context, d
 	return interceptor(ctx, in, info, handler)
 }
 
+func _UserMgr_ReadPipeline_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Id)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserMgrServer).ReadPipeline(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserMgr_ReadPipeline_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserMgrServer).ReadPipeline(ctx, req.(*Id))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _UserMgr_UpdatePipeline_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Pipeline)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserMgrServer).UpdatePipeline(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserMgr_UpdatePipeline_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserMgrServer).UpdatePipeline(ctx, req.(*Pipeline))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // UserMgr_ServiceDesc is the grpc.ServiceDesc for UserMgr service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -9119,6 +9187,14 @@ var UserMgr_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "TriggerSyncUserTag",
 			Handler:    _UserMgr_TriggerSyncUserTag_Handler,
+		},
+		{
+			MethodName: "ReadPipeline",
+			Handler:    _UserMgr_ReadPipeline_Handler,
+		},
+		{
+			MethodName: "UpdatePipeline",
+			Handler:    _UserMgr_UpdatePipeline_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

@@ -365,6 +365,8 @@ message User {
 	string merged_reason = 78; // deprecated same_email, same_phone, same_record_id
 
 	Error error = 79;
+	string stage = 80;
+	repeated RecordPipeline stages = 81; // computed pipeline
 }
 
 // lookup contact point to user_id
